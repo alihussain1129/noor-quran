@@ -15,30 +15,30 @@ GoRouter buildRouter() => GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
+            GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/prayer', builder: (_, __) => const PrayerScreen()),
+            GoRoute(path: '/prayer', builder: (_, _) => const PrayerScreen()),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/wallpaper',
-              builder: (_, __) => const WallpaperStudioScreen(),
+              builder: (_, _) => const WallpaperStudioScreen(),
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/quran', builder: (_, __) => const QuranScreen()),
+            GoRoute(path: '/quran', builder: (_, _) => const QuranScreen()),
           ],
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/more', builder: (_, __) => const MoreScreen()),
+            GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           ],
         ),
       ],

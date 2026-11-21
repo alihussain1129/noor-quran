@@ -5,7 +5,7 @@ import '../design_system/noor_tokens.dart';
 
 abstract final class NoorTheme {
   static ThemeData light() => _build(
-    ColorScheme(
+    const ColorScheme(
       brightness: Brightness.light,
       primary: NoorColors.emerald,
       onPrimary: NoorColors.ivory,
@@ -13,18 +13,18 @@ abstract final class NoorTheme {
       onSecondary: NoorColors.deepGreen,
       tertiary: NoorColors.aqua,
       onTertiary: NoorColors.deepGreen,
-      error: const Color(0xFFB3261E),
+      error: Color(0xFFB3261E),
       onError: Colors.white,
       surface: NoorColors.ivory,
       onSurface: NoorColors.lightText,
       surfaceContainerHighest: NoorColors.lightSurfaceAlt,
       onSurfaceVariant: NoorColors.lightMuted,
-      outline: const Color(0xFFCFD8D4),
+      outline: Color(0xFFCFD8D4),
     ),
   );
 
   static ThemeData dark() => _build(
-    ColorScheme(
+    const ColorScheme(
       brightness: Brightness.dark,
       primary: NoorColors.aqua,
       onPrimary: NoorColors.deepGreen,
@@ -32,13 +32,13 @@ abstract final class NoorTheme {
       onSecondary: NoorColors.deepGreen,
       tertiary: NoorColors.emerald,
       onTertiary: NoorColors.ivory,
-      error: const Color(0xFFF2B8B5),
-      onError: const Color(0xFF601410),
+      error: Color(0xFFF2B8B5),
+      onError: Color(0xFF601410),
       surface: NoorColors.night,
       onSurface: NoorColors.darkText,
       surfaceContainerHighest: NoorColors.darkSurfaceAlt,
       onSurfaceVariant: NoorColors.darkMuted,
-      outline: const Color(0xFF2E4A4A),
+      outline: Color(0xFF2E4A4A),
     ),
   );
 
