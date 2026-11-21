@@ -161,13 +161,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get permissionUnknown => 'غَيْرُ مَعْلُوم';
 
   @override
-  String get noLicenceRecord => 'لَا يُوجَدُ سِجِلُّ تَرْخِيص';
+  String get noLicenceRecord => 'لا يوجد سجل للترخيص';
 
   @override
-  String get canBundleNo => 'غَيْرُ مُعْتَمَدٍ لِلتَّضْمِين';
+  String get canBundleNo => 'غير مُصرَّح بإدراجه ضمن التطبيق';
 
   @override
-  String get canBundleYes => 'مُعْتَمَدٌ لِلتَّضْمِين';
+  String get canBundleYes => 'مُصرَّح بإدراجه ضمن التطبيق';
 
   @override
   String get quranReaderTitle => 'الْقُرْآنُ الْكَرِيم';
@@ -193,24 +193,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerReadingSettings => 'إعدادات القراءة';
 
   @override
-  String get readerAyahByAyah => 'آية آية';
+  String get readerAyahByAyah => 'آيةً آيةً';
 
   @override
-  String get readerContinuous => 'متواصل';
+  String get readerContinuous => 'عرض متواصل';
 
   @override
-  String get readerBookmarkRemove => 'إزالة العلامة';
+  String get readerBookmarkRemove => 'إزالة الإشارة المرجعية';
 
   @override
   String readerBookmarkAyah(int number) {
-    return 'وضع علامة على الآية $number';
+    return 'إضافة إشارة مرجعية إلى الآية $number';
   }
 
   @override
   String get readerPlay => 'تشغيل';
 
   @override
-  String get readerBookmark => 'علامة';
+  String get readerBookmark => 'إشارة مرجعية';
 
   @override
   String get readerCopy => 'نسخ';
@@ -262,18 +262,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readerNoTranslation =>
-      'لم تُثبَّت أي ترجمة بعد. تُضاف الترجمات الأردية والإنجليزية فقط بعد التحقق من كل مصدر وترخيصه.';
+      'لم تُثبَّت أي ترجمة بعد. لن تُضاف الترجمات الأردية والإنجليزية إلا بعد التحقق من مصدر كلٍّ منها وترخيصه.';
 
   @override
   String get readerViewSources => 'عرض المصادر';
 
   @override
   String get readerNoAudio =>
-      'لم يُثبَّت الصوت بعد. يُضاف فقط بعد التحقق من مصدر التلاوة وترخيصه.';
+      'لم يُثبَّت أي محتوى صوتي بعد. لن يُضاف إلا بعد التحقق من مصدر التلاوة وترخيصه.';
 
   @override
   String get readerNoTafseer =>
-      'لم يُثبَّت أي تفسير بعد. يُضاف فقط بعد التحقق من كل مصدر وترخيصه.';
+      'لم يُثبَّت أي تفسير بعد. لن يُضاف إلا بعد التحقق من مصدره وترخيصه.';
 
   @override
   String readerCopied(String ref) {
@@ -304,7 +304,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tafseerCouldNotRead => 'تعذّرت قراءة هذا التفسير.';
 
   @override
-  String get tafseerNoEntry => 'ليس لهذا التفسير مدخل لهذه الآية.';
+  String get tafseerNoEntry => 'لا توجد مادة في هذا التفسير لهذه الآية.';
 
   @override
   String tafseerCovers(int start, int end) {
@@ -313,13 +313,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sourcesNotClearedRelease =>
-      'يُذكر أنه لغير الاستخدام التجاري. غير معتمد للإصدار.';
+      'مذكور أنه مخصص للاستخدام غير التجاري. غير مُصرَّح بإصداره.';
 
   @override
   String get quranSearchAyahs => 'البحث في الآيات';
 
   @override
-  String get quranSearchHint => 'ابحث بالعربية أو الاسم أو المعنى أو الرقم';
+  String get quranSearchHint =>
+      'ابحث في النص العربي أو اسم السورة أو المعنى أو الرقم';
 
   @override
   String get quranClear => 'مسح';
@@ -331,10 +332,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranFavouriteSurahs => 'السور المفضلة';
 
   @override
-  String get quranSortedAz => 'مرتبة أبجديًا. اضغط للترتيب المصحفي';
+  String get quranSortedAz => 'مرتبة أبجديًا. اضغط للترتيب وفق ترتيب المصحف';
 
   @override
-  String get quranMushafOrder => 'الترتيب المصحفي. اضغط للترتيب الأبجدي';
+  String get quranMushafOrder => 'وفق ترتيب المصحف. اضغط للترتيب الأبجدي';
 
   @override
   String get quranContinueReading => 'متابعة القراءة';
@@ -346,7 +347,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranLastRead(int number) {
-    return 'آخر قراءة · الآية $number';
+    return 'آخر موضع للقراءة · الآية $number';
   }
 
   @override
@@ -357,28 +358,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranNoFavourites =>
-      'لا توجد سور مفضلة بعد.\nاضغط على النجمة بجانب أي سورة لإضافتها.';
+      'لا توجد سور مفضلة بعد.\nاضغط على النجمة بجانب أي سورة لإضافتها إلى المفضلة.';
 
   @override
   String get quranNoSurahMatch => 'لا توجد سورة تطابق بحثك.';
 
   @override
-  String get searchHint => 'ابحث في النص العربي أو 2:255';
+  String get searchHint => 'ابحث في النص العربي أو أدخل رقم آية مثل 2:255';
 
   @override
-  String get searchPrompt => 'اكتب كلمات عربية، أو آية مثل 2:255.';
+  String get searchPrompt => 'اكتب كلمات عربية أو رقم آية مثل 2:255.';
 
   @override
   String get searchNoResults => 'لا توجد آيات مطابقة.';
 
   @override
   String searchShowingFirst(int count) {
-    return 'عرض أول $count نتيجة. أضف كلمات أخرى لتضييق البحث.';
+    return 'تُعرض أول $count نتيجة. أضف كلمات أخرى لتضييق نطاق البحث.';
   }
 
   @override
   String get bookmarksEmpty =>
-      'لا توجد علامات مرجعية بعد. اضغط على أيقونة العلامة أثناء القراءة.';
+      'لا توجد إشارات مرجعية بعد. اضغط على أيقونة الإشارة المرجعية أثناء القراءة.';
 
   @override
   String bookmarksAyahN(int number) {

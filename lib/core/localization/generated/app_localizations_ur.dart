@@ -161,30 +161,30 @@ class AppLocalizationsUr extends AppLocalizations {
   String get permissionUnknown => 'نامعلوم';
 
   @override
-  String get noLicenceRecord => 'لائسنس کا کوئی ریکارڈ نہیں';
+  String get noLicenceRecord => 'لائسنس کا کوئی ریکارڈ موجود نہیں';
 
   @override
-  String get canBundleNo => 'شامل کرنے کی منظوری نہیں';
+  String get canBundleNo => 'ایپ میں شامل کرنے کی اجازت نہیں';
 
   @override
-  String get canBundleYes => 'شامل کرنے کی منظوری ہے';
+  String get canBundleYes => 'ایپ میں شامل کرنے کی اجازت ہے';
 
   @override
   String get quranReaderTitle => 'قرآن مجید';
 
   @override
-  String get surahWord => 'سورہ';
+  String get surahWord => 'سورۃ';
 
   @override
   String get versesWord => 'آیات';
 
   @override
   String get quranNotInstalled =>
-      'قرآنی متن ابھی انسٹال نہیں ہوا۔ یہ صرف ماخذ کے لائسنس کی تصدیق کے بعد شامل کیا جاتا ہے۔';
+      'قرآنی متن ابھی انسٹال نہیں ہوا۔ اسے صرف ماخذ کے لائسنس کی تصدیق کے بعد شامل کیا جائے گا۔';
 
   @override
   String get quranCredit =>
-      'قرآنی متن: تنزیل پراجیکٹ، لائسنس CC BY 3.0۔ متن میں کوئی تبدیلی نہیں کی گئی۔ ماخذ اور اپ ڈیٹس: tanzil.net';
+      'قرآنی متن: تنزیل پراجیکٹ، CC BY 3.0 لائسنس کے تحت۔ متن جوں کا توں رکھا گیا ہے۔ ماخذ اور تازہ کاریوں کے لیے: tanzil.net';
 
   @override
   String get readerSurahNotFound => 'سورہ نہیں ملی';
@@ -203,7 +203,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String readerBookmarkAyah(int number) {
-    return 'آیت $number بک مارک کریں';
+    return 'آیت $number کو بک مارک کریں';
   }
 
   @override
@@ -213,7 +213,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get readerBookmark => 'بک مارک';
 
   @override
-  String get readerCopy => 'کاپی';
+  String get readerCopy => 'کاپی کریں';
 
   @override
   String get readerTafseer => 'تفسیر';
@@ -246,7 +246,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String readerArabicSize(int size) {
-    return 'عربی کا سائز: $size';
+    return 'عربی متن کا فونٹ سائز: $size';
   }
 
   @override
@@ -262,18 +262,18 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get readerNoTranslation =>
-      'ابھی کوئی ترجمہ انسٹال نہیں ہوا۔ اردو اور انگریزی تراجم ہر ماخذ اور لائسنس کی تصدیق کے بعد ہی شامل کیے جاتے ہیں۔';
+      'ابھی کوئی ترجمہ انسٹال نہیں ہوا۔ اردو اور انگریزی تراجم صرف ہر ماخذ اور اس کے لائسنس کی تصدیق کے بعد شامل کیے جائیں گے۔';
 
   @override
   String get readerViewSources => 'ماخذ دیکھیں';
 
   @override
   String get readerNoAudio =>
-      'آڈیو ابھی انسٹال نہیں ہوا۔ یہ صرف تلاوت کے ماخذ اور اس کے لائسنس کی تصدیق کے بعد شامل کیا جاتا ہے۔';
+      'آڈیو ابھی انسٹال نہیں ہوئی۔ اسے صرف تلاوت کے ماخذ اور اس کے لائسنس کی تصدیق کے بعد شامل کیا جائے گا۔';
 
   @override
   String get readerNoTafseer =>
-      'ابھی کوئی تفسیر انسٹال نہیں ہوئی۔ یہ ہر ماخذ اور اس کے لائسنس کی تصدیق کے بعد ہی شامل کی جاتی ہے۔';
+      'ابھی کوئی تفسیر انسٹال نہیں ہوئی۔ اسے ہر ماخذ اور اس کے لائسنس کی تصدیق کے بعد ہی شامل کیا جائے گا۔';
 
   @override
   String readerCopied(String ref) {
@@ -304,22 +304,24 @@ class AppLocalizationsUr extends AppLocalizations {
   String get tafseerCouldNotRead => 'یہ تفسیر پڑھی نہیں جا سکی۔';
 
   @override
-  String get tafseerNoEntry => 'اس تفسیر میں اس آیت کے لیے کوئی اندراج نہیں۔';
+  String get tafseerNoEntry =>
+      'اس تفسیر میں اس آیت کے بارے میں کوئی مواد موجود نہیں۔';
 
   @override
   String tafseerCovers(int start, int end) {
-    return 'آیات $start-$end پر مشتمل';
+    return 'آیات $start تا $end پر مشتمل ہے';
   }
 
   @override
   String get sourcesNotClearedRelease =>
-      'غیر تجارتی بتایا گیا ہے۔ ریلیز کی منظوری نہیں۔';
+      'اسے غیر تجارتی استعمال کے لیے بتایا گیا ہے۔ ریلیز میں شامل کرنے کی منظوری نہیں۔';
 
   @override
   String get quranSearchAyahs => 'آیات تلاش کریں';
 
   @override
-  String get quranSearchHint => 'عربی، نام، مطلب یا نمبر سے تلاش کریں';
+  String get quranSearchHint =>
+      'عربی متن، سورہ کے نام، مفہوم یا نمبر سے تلاش کریں';
 
   @override
   String get quranClear => 'صاف کریں';
@@ -332,10 +334,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get quranSortedAz =>
-      'حروفِ تہجی کی ترتیب۔ مصحف کی ترتیب کے لیے ٹیپ کریں';
+      'حروفِ تہجی کے مطابق ترتیب۔ مصحف کی ترتیب کے لیے ٹیپ کریں';
 
   @override
-  String get quranMushafOrder => 'مصحف کی ترتیب۔ حروفِ تہجی کے لیے ٹیپ کریں';
+  String get quranMushafOrder =>
+      'مصحف کی ترتیب۔ حروفِ تہجی کے مطابق ترتیب کے لیے ٹیپ کریں';
 
   @override
   String get quranContinueReading => 'مطالعہ جاری رکھیں';
@@ -347,7 +350,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String quranLastRead(int number) {
-    return 'آخری مطالعہ · آیت $number';
+    return 'آخری بار پڑھی گئی آیت · $number';
   }
 
   @override
@@ -358,19 +361,20 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get quranNoFavourites =>
-      'ابھی کوئی پسندیدہ سورہ نہیں۔\nکسی بھی سورہ کے ستارے پر ٹیپ کریں۔';
+      'ابھی کوئی سورۃ پسندیدہ فہرست میں شامل نہیں۔\nکسی بھی سورۃ کے ساتھ موجود ستارے پر ٹیپ کرکے اسے شامل کریں۔';
 
   @override
-  String get quranNoSurahMatch => 'آپ کی تلاش سے کوئی سورہ نہیں ملی۔';
+  String get quranNoSurahMatch => 'آپ کی تلاش سے کوئی سورۃ نہیں ملی۔';
 
   @override
-  String get searchHint => 'عربی متن یا 2:255 تلاش کریں';
+  String get searchHint => 'عربی متن یا آیت کا حوالہ، مثلاً 2:255، تلاش کریں';
 
   @override
-  String get searchPrompt => 'عربی الفاظ لکھیں، یا آیت جیسے 2:255۔';
+  String get searchPrompt =>
+      'عربی الفاظ یا آیت کا حوالہ، مثلاً 2:255، درج کریں۔';
 
   @override
-  String get searchNoResults => 'کوئی مطابق آیت نہیں ملی۔';
+  String get searchNoResults => 'کوئی مطابقت رکھنے والی آیت نہیں ملی۔';
 
   @override
   String searchShowingFirst(int count) {
@@ -379,7 +383,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get bookmarksEmpty =>
-      'ابھی کوئی بک مارک نہیں۔ مطالعے کے دوران بک مارک کے آئیکن پر ٹیپ کریں۔';
+      'ابھی کوئی بک مارک نہیں۔ مطالعے کے دوران بک مارک کے نشان پر ٹیپ کریں۔';
 
   @override
   String bookmarksAyahN(int number) {
