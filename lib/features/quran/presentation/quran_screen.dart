@@ -23,6 +23,11 @@ class QuranScreen extends ConsumerWidget {
         title: Text(l.quranReaderTitle),
         actions: [
           IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => context.push('/quran/search'),
+          ),
+          IconButton(
             tooltip: 'Bookmarks',
             icon: const Icon(Icons.bookmarks_outlined),
             onPressed: () => context.push('/quran/bookmarks'),
