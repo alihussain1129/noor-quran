@@ -26,7 +26,6 @@ class MoreScreen extends ConsumerWidget {
       (Icons.headphones_rounded, l.itemAudio, 'M3'),
       (Icons.bookmark_border_rounded, l.itemBookmarks, 'M3'),
       (Icons.family_restroom_rounded, l.itemFamily, 'M12'),
-      (Icons.verified_outlined, l.itemSources, 'M2'),
     ];
 
     Widget label(String t) => Text(
@@ -99,6 +98,12 @@ class MoreScreen extends ConsumerWidget {
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
                   ),
+                ListTile(
+                  leading: Icon(Icons.verified_outlined, color: cs.primary),
+                  title: Text(l.itemSources),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/more/sources'),
+                ),
                 ListTile(
                   leading: Icon(Icons.info_outline_rounded, color: cs.primary),
                   title: Text(l.aboutTitle),

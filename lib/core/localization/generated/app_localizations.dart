@@ -327,6 +327,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fonts: Manrope, Noto Naskh Arabic and Noto Nastaliq Urdu, licensed under the SIL Open Font License 1.1.'**
   String get aboutFonts;
+
+  /// No description provided for @sourcesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every source is listed here with its licence status. Religious content is added only after its source and licence are verified.'**
+  String get sourcesIntro;
+
+  /// No description provided for @statusUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get statusUnverified;
+
+  /// No description provided for @statusLicencePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence pending'**
+  String get statusLicencePending;
+
+  /// No description provided for @statusVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get statusVerified;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// No description provided for @redistributionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Redistribution'**
+  String get redistributionLabel;
+
+  /// No description provided for @offlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline storage'**
+  String get offlineLabel;
+
+  /// No description provided for @permissionYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionYes;
+
+  /// No description provided for @permissionNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get permissionNo;
+
+  /// No description provided for @permissionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get permissionUnknown;
+
+  /// No description provided for @noLicenceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'No licence record'**
+  String get noLicenceRecord;
+
+  /// No description provided for @canBundleNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not cleared for bundling'**
+  String get canBundleNo;
+
+  /// No description provided for @canBundleYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared for bundling'**
+  String get canBundleYes;
 }
 
 class _AppLocalizationsDelegate

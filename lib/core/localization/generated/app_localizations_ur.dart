@@ -128,4 +128,44 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get aboutFonts =>
       'فونٹس: Manrope، Noto Naskh Arabic اور Noto Nastaliq Urdu، جو SIL اوپن فونٹ لائسنس 1.1 کے تحت ہیں۔';
+
+  @override
+  String get sourcesIntro =>
+      'ہر ماخذ اپنے لائسنس کی حیثیت کے ساتھ یہاں درج ہے۔ دینی مواد صرف ماخذ اور لائسنس کی تصدیق کے بعد شامل کیا جاتا ہے۔';
+
+  @override
+  String get statusUnverified => 'غیر تصدیق شدہ';
+
+  @override
+  String get statusLicencePending => 'لائسنس زیرِ جائزہ';
+
+  @override
+  String get statusVerified => 'تصدیق شدہ';
+
+  @override
+  String get statusRejected => 'مسترد';
+
+  @override
+  String get redistributionLabel => 'دوبارہ تقسیم';
+
+  @override
+  String get offlineLabel => 'آف لائن محفوظ کرنا';
+
+  @override
+  String get permissionYes => 'اجازت ہے';
+
+  @override
+  String get permissionNo => 'اجازت نہیں';
+
+  @override
+  String get permissionUnknown => 'نامعلوم';
+
+  @override
+  String get noLicenceRecord => 'لائسنس کا کوئی ریکارڈ نہیں';
+
+  @override
+  String get canBundleNo => 'شامل کرنے کی منظوری نہیں';
+
+  @override
+  String get canBundleYes => 'شامل کرنے کی منظوری ہے';
 }

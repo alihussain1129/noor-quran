@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/more_screen.dart';
+import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_studio_screen.dart';
@@ -44,6 +45,10 @@ GoRouter buildRouter() => GoRouter(
               builder: (_, _) => const MoreScreen(),
               routes: [
                 GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
+                GoRoute(
+                  path: 'sources',
+                  builder: (_, _) => const SourcesScreen(),
+                ),
               ],
             ),
           ],

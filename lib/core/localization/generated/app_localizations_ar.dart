@@ -128,4 +128,44 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aboutFonts =>
       'الْخُطُوط: Manrope وNoto Naskh Arabic وNoto Nastaliq Urdu، بِتَرْخِيصِ SIL Open Font License 1.1.';
+
+  @override
+  String get sourcesIntro =>
+      'كُلُّ مَصْدَرٍ مُدْرَجٌ هُنَا مَعَ حَالَةِ تَرْخِيصِهِ. لَا يُضَافُ الْمُحْتَوَى الدِّينِيُّ إِلَّا بَعْدَ التَّحَقُّقِ مِنْ مَصْدَرِهِ وَتَرْخِيصِه.';
+
+  @override
+  String get statusUnverified => 'غَيْرُ مُتَحَقَّقٍ مِنْه';
+
+  @override
+  String get statusLicencePending => 'التَّرْخِيصُ قَيْدَ الْمُرَاجَعَة';
+
+  @override
+  String get statusVerified => 'مُتَحَقَّقٌ مِنْه';
+
+  @override
+  String get statusRejected => 'مَرْفُوض';
+
+  @override
+  String get redistributionLabel => 'إِعَادَةُ التَّوْزِيع';
+
+  @override
+  String get offlineLabel => 'التَّخْزِينُ دُونَ إِنْتَرْنِت';
+
+  @override
+  String get permissionYes => 'مَسْمُوح';
+
+  @override
+  String get permissionNo => 'غَيْرُ مَسْمُوح';
+
+  @override
+  String get permissionUnknown => 'غَيْرُ مَعْلُوم';
+
+  @override
+  String get noLicenceRecord => 'لَا يُوجَدُ سِجِلُّ تَرْخِيص';
+
+  @override
+  String get canBundleNo => 'غَيْرُ مُعْتَمَدٍ لِلتَّضْمِين';
+
+  @override
+  String get canBundleYes => 'مُعْتَمَدٌ لِلتَّضْمِين';
 }

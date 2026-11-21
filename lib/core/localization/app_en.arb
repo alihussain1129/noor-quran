@@ -26,7 +26,13 @@
   "sections": "Sections",
   "notBuiltYet": "Not built yet",
   "plannedFor": "Planned for {milestone}",
-  "@plannedFor": { "placeholders": { "milestone": { "type": "String" } } },
+  "@plannedFor": {
+    "placeholders": {
+      "milestone": {
+        "type": "String"
+      }
+    }
+  },
   "itemHadith": "Hadith",
   "itemDuas": "Duas & Adhkar",
   "itemQibla": "Qibla",
@@ -38,5 +44,18 @@
   "itemSources": "Content sources & licences",
   "aboutTitle": "About Noor",
   "aboutBody": "Noor is a private, offline-first Islamic companion. It needs no account and does not upload your location or reading history.",
-  "aboutFonts": "Fonts: Manrope, Noto Naskh Arabic and Noto Nastaliq Urdu, licensed under the SIL Open Font License 1.1."
+  "aboutFonts": "Fonts: Manrope, Noto Naskh Arabic and Noto Nastaliq Urdu, licensed under the SIL Open Font License 1.1.",
+  "sourcesIntro": "Every source is listed here with its licence status. Religious content is added only after its source and licence are verified.",
+  "statusUnverified": "Unverified",
+  "statusLicencePending": "Licence pending",
+  "statusVerified": "Verified",
+  "statusRejected": "Rejected",
+  "redistributionLabel": "Redistribution",
+  "offlineLabel": "Offline storage",
+  "permissionYes": "Allowed",
+  "permissionNo": "Not allowed",
+  "permissionUnknown": "Unknown",
+  "noLicenceRecord": "No licence record",
+  "canBundleNo": "Not cleared for bundling",
+  "canBundleYes": "Cleared for bundling"
 }
