@@ -24,6 +24,7 @@ object NoorWallpaperStore {
     const val PREFS = "noor_wallpaper"
     const val KEY = "snapshot"
     fun layerFile(context: Context): File = File(context.filesDir, "noor_ayah_layer.png")
+    fun backgroundFile(context: Context): File = File(context.filesDir, "noor_background.png")
 }
 
 /**
@@ -39,6 +40,8 @@ class NoorWallpaperService : WallpaperService() {
         private var visible = false
         private var layer: Bitmap? = null
         private var layerStamp = -1L
+        private var background: Bitmap? = null
+        private var backgroundStamp = -1L
         private var baseTypeface: Typeface? = null
 
         private val tick = object : Runnable {
@@ -74,6 +77,8 @@ class NoorWallpaperService : WallpaperService() {
             handler.removeCallbacks(tick)
             layer?.recycle()
             layer = null
+            background?.recycle()
+            background = null
             super.onDestroy()
         }
 
@@ -159,6 +164,23 @@ class NoorWallpaperService : WallpaperService() {
             return layer
         }
 
+        private fun loadBackground(): Bitmap? {
+            val f = NoorWallpaperStore.backgroundFile(this@NoorWallpaperService)
+            if (!f.exists()) {
+                background?.recycle()
+                background = null
+                backgroundStamp = -1L
+                return null
+            }
+            val stamp = f.lastModified() xor f.length()
+            if (background == null || stamp != backgroundStamp) {
+                background?.recycle()
+                background = BitmapFactory.decodeFile(f.absolutePath)
+                backgroundStamp = stamp
+            }
+            return background
+        }
+
         private fun render(canvas: Canvas) {
             val w = canvas.width.toFloat()
             val h = canvas.height.toFloat()
@@ -199,6 +221,12 @@ class NoorWallpaperService : WallpaperService() {
                 0f, 0f, 0f, h, 0xFF092D2DL.toInt(), 0xFF125352L.toInt(), Shader.TileMode.CLAMP,
             )
             canvas.drawRect(0f, 0f, w, h, bg)
+            if (h >= w) {
+                val scene = loadBackground()
+                if (scene != null) {
+                    canvas.drawBitmap(scene, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+                }
+            }
             if (overlay > 0f) {
                 val o = Paint()
                 o.color = Color.argb((overlay * 255).toInt(), 0, 0, 0)

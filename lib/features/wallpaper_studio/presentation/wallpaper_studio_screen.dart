@@ -210,7 +210,12 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
     var ok = false;
     try {
       final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
+      final scene = _backgrounds[_bg].scenery;
+      final scenePng = scene == null
+          ? null
+          : await renderSceneryPng(scene, width: width, height: height);
       ok =
+          await saveLiveBackground(scenePng) &&
           await publishLiveContent(
             snapshot: snapshot,
             width: width,

@@ -17,6 +17,17 @@ Future<bool> saveLiveContent(String json, Uint8List? layer) async {
   }
 }
 
+/// Stores the scene image the live wallpaper draws behind everything.
+/// Passing null removes it, so the wallpaper uses its plain gradient.
+Future<bool> saveLiveBackground(Uint8List? png) async {
+  try {
+    return await _channel.invokeMethod<bool>('saveBackground', {'png': png}) ??
+        false;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Opens Android's own live wallpaper preview. The person confirms there.
 /// True means the screen opened, not that the wallpaper was applied.
 Future<bool> openLivePicker() async {

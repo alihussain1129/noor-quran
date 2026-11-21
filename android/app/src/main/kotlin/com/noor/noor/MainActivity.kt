@@ -43,6 +43,25 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "saveBackground" -> {
+                        try {
+                            val bytes = call.argument<ByteArray>("png")
+                            val file = NoorWallpaperStore.backgroundFile(this)
+                            if (bytes != null) {
+                                val tmp = File(filesDir, "noor_background.tmp")
+                                tmp.writeBytes(bytes)
+                                if (!tmp.renameTo(file)) {
+                                    file.delete()
+                                    tmp.renameTo(file)
+                                }
+                            } else {
+                                file.delete()
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "openPicker" -> {
                         val component = ComponentName(this, NoorWallpaperService::class.java)
                         try {
