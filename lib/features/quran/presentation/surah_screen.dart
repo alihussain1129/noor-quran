@@ -20,7 +20,6 @@ import '../data/tafseer_providers.dart';
 import 'ayah_badge.dart';
 import 'ayah_translations.dart';
 import 'quran_text_style.dart';
-import 'tafseer_sheet.dart';
 import 'translation_toggles.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
@@ -96,12 +95,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
       _note(AppLocalizations.of(context).readerNoTafseer);
       return;
     }
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: NoorReaderPalette.of(context).bgBottom,
-      builder: (_) => TafseerSheet(surah: surah, ayah: ayah),
-    );
+    await context.push('/quran/tafseer/$surah/$ayah');
   }
 
   void _openSettings() {
