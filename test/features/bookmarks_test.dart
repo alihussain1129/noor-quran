@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/database/app_database.dart';
+import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/features/quran/data/bookmark_providers.dart';
 import 'package:noor/features/quran/data/bookmark_repository.dart';
 import 'package:noor/features/quran/presentation/bookmarks_screen.dart';
@@ -64,7 +65,11 @@ void main() {
   group('bookmarks screen', () {
     Widget host(List<Bookmark> items) => ProviderScope(
       overrides: [bookmarksProvider.overrideWith((ref) async => items)],
-      child: const MaterialApp(home: BookmarksScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BookmarksScreen(),
+      ),
     );
 
     testWidgets('shows an empty message', (tester) async {
