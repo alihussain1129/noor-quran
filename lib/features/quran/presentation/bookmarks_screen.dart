@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../data/bookmark_providers.dart';
 import '../data/surah_names.dart';
 
@@ -16,7 +17,7 @@ class BookmarksScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final items = ref.watch(bookmarksProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Bookmarks')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).itemBookmarks)),
       body: items.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
@@ -26,7 +27,7 @@ class BookmarksScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(NoorSpacing.lg),
                 child: Text(
-                  'No bookmarks yet. Tap the bookmark icon while reading.',
+                  AppLocalizations.of(context).bookmarksEmpty,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurfaceVariant, height: 1.5),
                 ),
@@ -46,9 +47,11 @@ class BookmarksScreen extends ConsumerWidget {
                     surahNames[b.surah - 1],
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('Ayah ${b.ayah}'),
+                  subtitle: Text(
+                    AppLocalizations.of(context).bookmarksAyahN(b.ayah),
+                  ),
                   trailing: IconButton(
-                    tooltip: 'Remove bookmark',
+                    tooltip: AppLocalizations.of(context).readerBookmarkRemove,
                     icon: const Icon(Icons.delete_outline_rounded),
                     onPressed: () async {
                       await ref

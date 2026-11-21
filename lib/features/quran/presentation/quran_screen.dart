@@ -84,12 +84,12 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: 'Search ayahs',
+              tooltip: AppLocalizations.of(context).quranSearchAyahs,
               icon: Icon(Icons.manage_search_rounded, color: p.accentText),
               onPressed: () => context.push('/quran/search'),
             ),
             IconButton(
-              tooltip: 'Bookmarks',
+              tooltip: AppLocalizations.of(context).itemBookmarks,
               icon: Icon(Icons.bookmarks_outlined, color: p.accentText),
               onPressed: () => context.push('/quran/bookmarks'),
             ),
@@ -140,8 +140,8 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                           palette: p,
                           message:
                               _filter == _Filter.favourites && _query.isEmpty
-                              ? 'No favourite surahs yet.\nTap the star on any surah to add it.'
-                              : 'No surah matches your search.',
+                              ? AppLocalizations.of(context).quranNoFavourites
+                              : AppLocalizations.of(context).quranNoSurahMatch,
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(
@@ -213,13 +213,13 @@ class _SearchField extends StatelessWidget {
         style: TextStyle(color: p.text),
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: 'Search Arabic, name, meaning or number',
+          hintText: AppLocalizations.of(context).quranSearchHint,
           hintStyle: TextStyle(color: p.muted),
           prefixIcon: Icon(Icons.search_rounded, color: p.accentText),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear',
+                  tooltip: AppLocalizations.of(context).quranClear,
                   icon: Icon(Icons.close_rounded, color: p.muted),
                   onPressed: onClear,
                 ),
@@ -262,21 +262,21 @@ class _FilterBar extends StatelessWidget {
         children: [
           _Chip(
             palette: p,
-            label: 'All',
+            label: AppLocalizations.of(context).quranFilterAll,
             selected: filter == _Filter.all,
             onTap: () => onFilter(_Filter.all),
           ),
           const SizedBox(width: 8),
           _Chip(
             palette: p,
-            label: 'Makki',
+            label: AppLocalizations.of(context).typeMakki,
             selected: filter == _Filter.makki,
             onTap: () => onFilter(_Filter.makki),
           ),
           const SizedBox(width: 8),
           _Chip(
             palette: p,
-            label: 'Madani',
+            label: AppLocalizations.of(context).typeMadani,
             selected: filter == _Filter.madani,
             onTap: () => onFilter(_Filter.madani),
           ),
@@ -284,15 +284,15 @@ class _FilterBar extends StatelessWidget {
           _Chip(
             palette: p,
             icon: Icons.star_rounded,
-            semantics: 'Favourite surahs',
+            semantics: AppLocalizations.of(context).quranFavouriteSurahs,
             selected: filter == _Filter.favourites,
             onTap: () => onFilter(_Filter.favourites),
           ),
           const SizedBox(width: 8),
           IconButton(
             tooltip: alphabetical
-                ? 'Sorted A–Z. Tap for Mushaf order'
-                : 'Mushaf order. Tap for A–Z',
+                ? AppLocalizations.of(context).quranSortedAz
+                : AppLocalizations.of(context).quranMushafOrder,
             icon: Icon(
               alphabetical
                   ? Icons.sort_by_alpha_rounded
@@ -415,7 +415,7 @@ class _ContinueCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Continue reading',
+                          AppLocalizations.of(context).quranContinueReading,
                           style: TextStyle(
                             color: p.text,
                             fontWeight: FontWeight.w700,
@@ -423,7 +423,10 @@ class _ContinueCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${meta.transliteration} · Ayah ${position.ayah}',
+                          AppLocalizations.of(context).quranContinueSubtitle(
+                            meta.transliteration,
+                            position.ayah,
+                          ),
                           style: TextStyle(color: p.muted),
                         ),
                       ],
@@ -520,7 +523,7 @@ class _SurahRow extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          'Last read · Ayah $lastAyah',
+                          AppLocalizations.of(context).quranLastRead(lastAyah!),
                           style: TextStyle(
                             color: p.accentText,
                             fontSize: 12,
@@ -545,8 +548,8 @@ class _SurahRow extends StatelessWidget {
               ),
               IconButton(
                 tooltip: favourite
-                    ? 'Remove from favourites'
-                    : 'Add to favourites',
+                    ? AppLocalizations.of(context).quranRemoveFavourite
+                    : AppLocalizations.of(context).quranAddFavourite,
                 icon: Icon(
                   favourite ? Icons.star_rounded : Icons.star_border_rounded,
                   color: favourite ? p.accent : p.muted,
@@ -576,7 +579,9 @@ class _TypePill extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        medinan ? 'Madani' : 'Makki',
+        medinan
+            ? AppLocalizations.of(context).typeMadani
+            : AppLocalizations.of(context).typeMakki,
         style: TextStyle(
           color: medinan ? p.madaniFg : p.makkiFg,
           fontSize: 11,

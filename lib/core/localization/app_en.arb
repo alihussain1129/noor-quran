@@ -151,5 +151,56 @@
       }
     }
   },
-  "sourcesNotClearedRelease": "Reported non-commercial. Not cleared for release."
+  "sourcesNotClearedRelease": "Reported non-commercial. Not cleared for release.",
+  "quranSearchAyahs": "Search ayahs",
+  "quranSearchHint": "Search Arabic, name, meaning or number",
+  "quranClear": "Clear",
+  "quranFilterAll": "All",
+  "quranFavouriteSurahs": "Favourite surahs",
+  "quranSortedAz": "Sorted A–Z. Tap for Mushaf order",
+  "quranMushafOrder": "Mushaf order. Tap for A–Z",
+  "quranContinueReading": "Continue reading",
+  "quranContinueSubtitle": "{surah} · Ayah {number}",
+  "@quranContinueSubtitle": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quranLastRead": "Last read · Ayah {number}",
+  "@quranLastRead": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quranRemoveFavourite": "Remove from favourites",
+  "quranAddFavourite": "Add to favourites",
+  "quranNoFavourites": "No favourite surahs yet.\nTap the star on any surah to add it.",
+  "quranNoSurahMatch": "No surah matches your search.",
+  "searchHint": "Search Arabic text or 2:255",
+  "searchPrompt": "Type Arabic words, or an ayah like 2:255.",
+  "searchNoResults": "No matching ayahs.",
+  "searchShowingFirst": "Showing the first {count} results. Add more words to narrow down.",
+  "@searchShowingFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarksEmpty": "No bookmarks yet. Tap the bookmark icon while reading.",
+  "bookmarksAyahN": "Ayah {number}",
+  "@bookmarksAyahN": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }

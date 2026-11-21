@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../data/search_providers.dart';
 import '../data/surah_names.dart';
 import 'quran_text_style.dart';
@@ -43,8 +44,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           controller: _controller,
           autofocus: true,
           textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(
-            hintText: 'Search Arabic text or 2:255',
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context).searchHint,
             border: InputBorder.none,
           ),
           onChanged: _onChanged,
@@ -55,7 +56,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
       ),
       body: _query.trim().isEmpty
-          ? const _Message('Type Arabic words, or an ayah like 2:255.')
+          ? _Message(AppLocalizations.of(context).searchPrompt)
           : ref
                 .watch(searchResultsProvider(_query))
                 .when(
@@ -63,7 +64,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       const Center(child: CircularProgressIndicator()),
                   error: (e, _) => Center(child: Text('$e')),
                   data: (res) => res.hits.isEmpty
-                      ? const _Message('No matching ayahs.')
+                      ? _Message(AppLocalizations.of(context).searchNoResults)
                       : _Results(res),
                 ),
     );
@@ -106,7 +107,7 @@ class _Results extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.all(NoorSpacing.md),
             child: Text(
-              'Showing the first ${hits.length} results. Add more words to narrow down.',
+              AppLocalizations.of(context).searchShowingFirst(hits.length),
               textAlign: TextAlign.center,
               style: TextStyle(color: cs.onSurfaceVariant),
             ),

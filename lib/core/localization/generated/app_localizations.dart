@@ -657,6 +657,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reported non-commercial. Not cleared for release.'**
   String get sourcesNotClearedRelease;
+
+  /// No description provided for @quranSearchAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ayahs'**
+  String get quranSearchAyahs;
+
+  /// No description provided for @quranSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Arabic, name, meaning or number'**
+  String get quranSearchHint;
+
+  /// No description provided for @quranClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get quranClear;
+
+  /// No description provided for @quranFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get quranFilterAll;
+
+  /// No description provided for @quranFavouriteSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite surahs'**
+  String get quranFavouriteSurahs;
+
+  /// No description provided for @quranSortedAz.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted A–Z. Tap for Mushaf order'**
+  String get quranSortedAz;
+
+  /// No description provided for @quranMushafOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf order. Tap for A–Z'**
+  String get quranMushafOrder;
+
+  /// No description provided for @quranContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get quranContinueReading;
+
+  /// No description provided for @quranContinueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} · Ayah {number}'**
+  String quranContinueSubtitle(String surah, int number);
+
+  /// No description provided for @quranLastRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read · Ayah {number}'**
+  String quranLastRead(int number);
+
+  /// No description provided for @quranRemoveFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get quranRemoveFavourite;
+
+  /// No description provided for @quranAddFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get quranAddFavourite;
+
+  /// No description provided for @quranNoFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favourite surahs yet.\nTap the star on any surah to add it.'**
+  String get quranNoFavourites;
+
+  /// No description provided for @quranNoSurahMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No surah matches your search.'**
+  String get quranNoSurahMatch;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Arabic text or 2:255'**
+  String get searchHint;
+
+  /// No description provided for @searchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type Arabic words, or an ayah like 2:255.'**
+  String get searchPrompt;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching ayahs.'**
+  String get searchNoResults;
+
+  /// No description provided for @searchShowingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {count} results. Add more words to narrow down.'**
+  String searchShowingFirst(int count);
+
+  /// No description provided for @bookmarksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet. Tap the bookmark icon while reading.'**
+  String get bookmarksEmpty;
+
+  /// No description provided for @bookmarksAyahN.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {number}'**
+  String bookmarksAyahN(int number);
 }
 
 class _AppLocalizationsDelegate

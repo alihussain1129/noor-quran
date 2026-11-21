@@ -314,4 +314,74 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sourcesNotClearedRelease =>
       'يُذكر أنه لغير الاستخدام التجاري. غير معتمد للإصدار.';
+
+  @override
+  String get quranSearchAyahs => 'البحث في الآيات';
+
+  @override
+  String get quranSearchHint => 'ابحث بالعربية أو الاسم أو المعنى أو الرقم';
+
+  @override
+  String get quranClear => 'مسح';
+
+  @override
+  String get quranFilterAll => 'الكل';
+
+  @override
+  String get quranFavouriteSurahs => 'السور المفضلة';
+
+  @override
+  String get quranSortedAz => 'مرتبة أبجديًا. اضغط للترتيب المصحفي';
+
+  @override
+  String get quranMushafOrder => 'الترتيب المصحفي. اضغط للترتيب الأبجدي';
+
+  @override
+  String get quranContinueReading => 'متابعة القراءة';
+
+  @override
+  String quranContinueSubtitle(String surah, int number) {
+    return '$surah · الآية $number';
+  }
+
+  @override
+  String quranLastRead(int number) {
+    return 'آخر قراءة · الآية $number';
+  }
+
+  @override
+  String get quranRemoveFavourite => 'إزالة من المفضلة';
+
+  @override
+  String get quranAddFavourite => 'إضافة إلى المفضلة';
+
+  @override
+  String get quranNoFavourites =>
+      'لا توجد سور مفضلة بعد.\nاضغط على النجمة بجانب أي سورة لإضافتها.';
+
+  @override
+  String get quranNoSurahMatch => 'لا توجد سورة تطابق بحثك.';
+
+  @override
+  String get searchHint => 'ابحث في النص العربي أو 2:255';
+
+  @override
+  String get searchPrompt => 'اكتب كلمات عربية، أو آية مثل 2:255.';
+
+  @override
+  String get searchNoResults => 'لا توجد آيات مطابقة.';
+
+  @override
+  String searchShowingFirst(int count) {
+    return 'عرض أول $count نتيجة. أضف كلمات أخرى لتضييق البحث.';
+  }
+
+  @override
+  String get bookmarksEmpty =>
+      'لا توجد علامات مرجعية بعد. اضغط على أيقونة العلامة أثناء القراءة.';
+
+  @override
+  String bookmarksAyahN(int number) {
+    return 'الآية $number';
+  }
 }

@@ -314,4 +314,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sourcesNotClearedRelease =>
       'Reported non-commercial. Not cleared for release.';
+
+  @override
+  String get quranSearchAyahs => 'Search ayahs';
+
+  @override
+  String get quranSearchHint => 'Search Arabic, name, meaning or number';
+
+  @override
+  String get quranClear => 'Clear';
+
+  @override
+  String get quranFilterAll => 'All';
+
+  @override
+  String get quranFavouriteSurahs => 'Favourite surahs';
+
+  @override
+  String get quranSortedAz => 'Sorted A–Z. Tap for Mushaf order';
+
+  @override
+  String get quranMushafOrder => 'Mushaf order. Tap for A–Z';
+
+  @override
+  String get quranContinueReading => 'Continue reading';
+
+  @override
+  String quranContinueSubtitle(String surah, int number) {
+    return '$surah · Ayah $number';
+  }
+
+  @override
+  String quranLastRead(int number) {
+    return 'Last read · Ayah $number';
+  }
+
+  @override
+  String get quranRemoveFavourite => 'Remove from favourites';
+
+  @override
+  String get quranAddFavourite => 'Add to favourites';
+
+  @override
+  String get quranNoFavourites =>
+      'No favourite surahs yet.\nTap the star on any surah to add it.';
+
+  @override
+  String get quranNoSurahMatch => 'No surah matches your search.';
+
+  @override
+  String get searchHint => 'Search Arabic text or 2:255';
+
+  @override
+  String get searchPrompt => 'Type Arabic words, or an ayah like 2:255.';
+
+  @override
+  String get searchNoResults => 'No matching ayahs.';
+
+  @override
+  String searchShowingFirst(int count) {
+    return 'Showing the first $count results. Add more words to narrow down.';
+  }
+
+  @override
+  String get bookmarksEmpty =>
+      'No bookmarks yet. Tap the bookmark icon while reading.';
+
+  @override
+  String bookmarksAyahN(int number) {
+    return 'Ayah $number';
+  }
 }

@@ -314,4 +314,75 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get sourcesNotClearedRelease =>
       'غیر تجارتی بتایا گیا ہے۔ ریلیز کی منظوری نہیں۔';
+
+  @override
+  String get quranSearchAyahs => 'آیات تلاش کریں';
+
+  @override
+  String get quranSearchHint => 'عربی، نام، مطلب یا نمبر سے تلاش کریں';
+
+  @override
+  String get quranClear => 'صاف کریں';
+
+  @override
+  String get quranFilterAll => 'سب';
+
+  @override
+  String get quranFavouriteSurahs => 'پسندیدہ سورتیں';
+
+  @override
+  String get quranSortedAz =>
+      'حروفِ تہجی کی ترتیب۔ مصحف کی ترتیب کے لیے ٹیپ کریں';
+
+  @override
+  String get quranMushafOrder => 'مصحف کی ترتیب۔ حروفِ تہجی کے لیے ٹیپ کریں';
+
+  @override
+  String get quranContinueReading => 'مطالعہ جاری رکھیں';
+
+  @override
+  String quranContinueSubtitle(String surah, int number) {
+    return '$surah · آیت $number';
+  }
+
+  @override
+  String quranLastRead(int number) {
+    return 'آخری مطالعہ · آیت $number';
+  }
+
+  @override
+  String get quranRemoveFavourite => 'پسندیدہ سے ہٹائیں';
+
+  @override
+  String get quranAddFavourite => 'پسندیدہ میں شامل کریں';
+
+  @override
+  String get quranNoFavourites =>
+      'ابھی کوئی پسندیدہ سورہ نہیں۔\nکسی بھی سورہ کے ستارے پر ٹیپ کریں۔';
+
+  @override
+  String get quranNoSurahMatch => 'آپ کی تلاش سے کوئی سورہ نہیں ملی۔';
+
+  @override
+  String get searchHint => 'عربی متن یا 2:255 تلاش کریں';
+
+  @override
+  String get searchPrompt => 'عربی الفاظ لکھیں، یا آیت جیسے 2:255۔';
+
+  @override
+  String get searchNoResults => 'کوئی مطابق آیت نہیں ملی۔';
+
+  @override
+  String searchShowingFirst(int count) {
+    return 'پہلے $count نتائج دکھائے جا رہے ہیں۔ تلاش محدود کرنے کے لیے مزید الفاظ شامل کریں۔';
+  }
+
+  @override
+  String get bookmarksEmpty =>
+      'ابھی کوئی بک مارک نہیں۔ مطالعے کے دوران بک مارک کے آئیکن پر ٹیپ کریں۔';
+
+  @override
+  String bookmarksAyahN(int number) {
+    return 'آیت $number';
+  }
 }
