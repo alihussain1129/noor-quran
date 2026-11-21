@@ -85,4 +85,67 @@ void main() {
     expect(await repo.bismillah(), isNotNull);
     await db.close();
   });
+
+  test(
+    'preserves every source verse exactly through SQLite and repository',
+    () async {
+      final db = await open();
+      await seedContentRegistry(db);
+      await clearTanzil(db);
+      await QuranInstaller.install(db, text);
+
+      final expected = parseTanzilText(text);
+      final stored = await db.query(
+        'quran_ayah',
+        columns: ['surah', 'ayah', 'text', 'source_id'],
+        orderBy: 'surah, ayah',
+      );
+      expect(stored, hasLength(expected.length));
+      for (var i = 0; i < expected.length; i++) {
+        final source = expected[i];
+        final row = stored[i];
+        final reference = '${source.surah}:${source.ayah}';
+        expect(row['surah'], source.surah, reason: 'surah $reference');
+        expect(row['ayah'], source.ayah, reason: 'ayah $reference');
+        expect(row['text'], source.text, reason: 'Arabic text $reference');
+        expect(row['source_id'], tanzilSourceId, reason: 'source $reference');
+      }
+
+      final repository = QuranRepository(db);
+      for (var surah = 1; surah <= 114; surah++) {
+        final expectedTexts = expected
+            .where((row) => row.surah == surah)
+            .map((row) => row.text)
+            .toList();
+        final actualTexts = (await repository.ayahs(surah))
+            .map((ayah) => ayah.text)
+            .toList();
+        expect(actualTexts, expectedTexts, reason: 'repository surah $surah');
+      }
+      await db.close();
+    },
+  );
+
+  test('detects and repairs a changed Quran harakah in the database', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await clearTanzil(db);
+    await QuranInstaller.install(db, text);
+
+    // Change one kasrah to a fathah while keeping the verse count and
+    // installed-version metadata untouched.
+    final changed = await db.rawUpdate(
+      "UPDATE quran_ayah SET text = REPLACE(text, 'ِ', 'َ') "
+      'WHERE surah = 1 AND ayah = 2',
+    );
+    expect(changed, 1);
+    expect(await ayahCount(db), 6236);
+    expect(await QuranInstaller.isInstalled(db), isFalse);
+
+    await QuranInstaller.ensureInstalled(db, () async => text);
+    expect(await QuranInstaller.isInstalled(db), isTrue);
+    final firstSurah = await QuranRepository(db).ayahs(1);
+    expect(firstSurah[1].text, parseTanzilText(text)[1].text);
+    await db.close();
+  });
 }

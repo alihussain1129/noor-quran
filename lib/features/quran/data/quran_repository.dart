@@ -36,7 +36,9 @@ class QuranRepository {
         .toList();
   }
 
-  /// Tanzil keeps the bismillah only as verse 1 of Al-Fatihah.
+  /// Returns Al-Fatihah's standard Bismillah. Tanzil also prefixes a
+  /// Bismillah to the first-ayah row of every surah except At-Tawbah; the
+  /// reader splits that exact per-surah prefix for display.
   Future<String?> bismillah() async {
     final rows = await _db.query(
       'quran_ayah',

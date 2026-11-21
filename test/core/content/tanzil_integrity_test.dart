@@ -10,6 +10,7 @@ import 'package:noor/core/content/registry_reviews.dart';
 import 'package:noor/core/content/registry_seed.dart';
 import 'package:noor/core/content/tanzil_constants.dart';
 import 'package:noor/core/database/app_database.dart';
+import 'package:noor/features/quran/presentation/quran_ayah_presentation.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Ayah count per surah in the Hafs (6,236-verse) numbering, index 0 = surah 1.
@@ -78,6 +79,58 @@ void main() {
 
   test('no ayah has empty text', () {
     expect(rows.where((r) => r.text.trim().isEmpty), isEmpty);
+  });
+
+  test('surah opening Bismillah is split without losing its exact marks', () {
+    final firstAyahBySurah = <int, QuranAyahRow>{
+      for (final row in rows.where((r) => r.ayah == 1)) row.surah: row,
+    };
+    final standard = firstAyahBySurah[1]!.text;
+
+    expect(
+      tanzilOpeningBismillah(
+        surah: 1,
+        firstAyahText: standard,
+        standardBismillah: standard,
+      ),
+      isNull,
+    );
+    expect(
+      tanzilOpeningBismillah(
+        surah: 9,
+        firstAyahText: firstAyahBySurah[9]!.text,
+        standardBismillah: standard,
+      ),
+      isNull,
+    );
+
+    for (var surah = 2; surah <= 114; surah++) {
+      if (surah == 9) continue;
+      final first = firstAyahBySurah[surah]!;
+      final prefix = tanzilOpeningBismillah(
+        surah: surah,
+        firstAyahText: first.text,
+        standardBismillah: standard,
+      );
+      expect(prefix, isNotNull, reason: 'surah $surah');
+      final exactPrefix = prefix!;
+      final body = tanzilAyahBodyForDisplay(first.text, exactPrefix);
+      expect(body, isNot(startsWith(exactPrefix)), reason: 'surah $surah');
+      expect('$exactPrefix $body', first.text, reason: 'surah $surah round-trip');
+      if (surah == 95 || surah == 97) {
+        expect(
+          exactPrefix,
+          tanzilIdghamBismillah,
+          reason: 'surah $surah idgham',
+        );
+      } else {
+        expect(
+          exactPrefix,
+          standard,
+          reason: 'surah $surah standard Bismillah',
+        );
+      }
+    }
   });
 
   test(

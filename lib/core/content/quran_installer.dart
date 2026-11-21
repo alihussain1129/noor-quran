@@ -64,16 +64,44 @@ List<QuranAyahRow> parseTanzilText(String raw) {
 
 abstract final class QuranInstaller {
   static Future<bool> isInstalled(Database db) async {
-    final n =
-        (await db.rawQuery('SELECT COUNT(*) AS c FROM quran_ayah')).first['c']!
-            as int;
-    final v =
-        (await db.rawQuery(
-              'SELECT COUNT(*) AS c FROM content_version WHERE id = ? AND installed = 1',
-              [tanzilVersionId],
-            )).first['c']!
-            as int;
-    return n == tanzilExpectedVerses && v == 1;
+    final versionRows = await db.query(
+      'content_version',
+      columns: ['source_id', 'checksum_sha256', 'installed'],
+      where: 'id = ?',
+      whereArgs: [tanzilVersionId],
+      limit: 1,
+    );
+    if (versionRows.length != 1) return false;
+    final version = versionRows.single;
+    if (version['source_id'] != tanzilSourceId ||
+        version['checksum_sha256'] != tanzilUthmaniSha256 ||
+        version['installed'] != 1) {
+      return false;
+    }
+
+    final rows = await db.query(
+      'quran_ayah',
+      columns: ['surah', 'ayah', 'text', 'source_id'],
+      orderBy: 'surah, ayah',
+    );
+    if (rows.length != tanzilExpectedVerses) return false;
+
+    // Reconstruct the exact canonical payload installed by parseTanzilText.
+    // Checking the stored text (not just its row count) catches accidental
+    // edits to Arabic letters, harakat, shaddah and Quranic annotation marks.
+    final canonical = StringBuffer();
+    for (final row in rows) {
+      if (row['source_id'] != tanzilSourceId) return false;
+      canonical
+        ..write(row['surah'])
+        ..write('|')
+        ..write(row['ayah'])
+        ..write('|')
+        ..write(row['text'])
+        ..write('\n');
+    }
+    final digest = sha256.convert(utf8.encode(canonical.toString())).toString();
+    return digest == tanzilDatabaseSha256;
   }
 
   /// Installs the Tanzil text. Refuses unless the registry clears the source

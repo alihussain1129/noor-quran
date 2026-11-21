@@ -19,6 +19,7 @@ import '../data/surah_meta_model.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_badge.dart';
 import 'ayah_translations.dart';
+import 'quran_ayah_presentation.dart';
 import 'quran_text_style.dart';
 import 'translation_toggles.dart';
 
@@ -73,9 +74,14 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _copy(Ayah ayah, SurahMeta meta) async {
+  Future<void> _copy(
+    Ayah ayah,
+    SurahMeta meta, {
+    String? openingBismillah,
+  }) async {
+    final ayahText = tanzilAyahBodyForDisplay(ayah.text, openingBismillah);
     final text =
-        '${ayah.text}\n\n'
+        '$ayahText\n\n'
         '${meta.transliteration} ${ayah.surah}:${ayah.number}\n'
         'Quran text: Tanzil Project (tanzil.net)';
     await Clipboard.setData(ClipboardData(text: text));
@@ -138,11 +144,11 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final meta = surahMetaData[n - 1];
     final settings = ref.watch(readerSettingsProvider);
     final ayahs = ref.watch(surahAyahsProvider(n));
+    // The canonical Bismillah is used to identify the exact prefix in each
+    // surah's own first ayah; surahs 95 and 97 have a distinct idgham form.
     final bismillah = ref
         .watch(bismillahProvider)
         .maybeWhen(data: (v) => v, orElse: () => null);
-    // Al-Fatihah carries it as verse 1; At-Tawbah has none.
-    final showBismillah = n != 1 && n != 9 ? bismillah : null;
     final continuous = settings.mode == ReadingMode.continuous;
     final bookmarks = ref
         .watch(bookmarksProvider)
@@ -231,6 +237,13 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 ),
               );
             }
+            final openingBismillah = bismillah == null
+                ? null
+                : tanzilOpeningBismillah(
+                    surah: n,
+                    firstAyahText: list.first.text,
+                    standardBismillah: bismillah,
+                  );
             if (!_opened) {
               _opened = true;
               if (_ayah > list.length) _ayah = list.length;
@@ -244,7 +257,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 current: _ayah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
-                bismillah: showBismillah,
+                bismillah: openingBismillah,
                 credit: l.quranCredit,
                 header: header,
                 onVisibleAyah: _setAyah,
@@ -257,12 +270,18 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               current: _ayah,
               size: settings.arabicSize,
               height: settings.lineHeight,
-              bismillah: showBismillah,
+              bismillah: openingBismillah,
               header: header,
               marked: marked,
               onSelect: _setAyah,
               onBookmark: () => unawaited(_toggleBookmark(marked)),
-              onCopy: () => unawaited(_copy(list[index - 1], meta)),
+              onCopy: () => unawaited(
+                _copy(
+                  list[index - 1],
+                  meta,
+                  openingBismillah: index == 1 ? openingBismillah : null,
+                ),
+              ),
               onPlay: () => _note(AppLocalizations.of(context).readerNoAudio),
               onTafseer: () => unawaited(_openTafseer(n, index)),
               onPrevSurah: n > 1
@@ -539,6 +558,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
                     _AyahTile(
                       key: _keys[i],
                       ayah: widget.ayahs[i],
+                      openingBismillah: i == 0 ? widget.bismillah : null,
                       style: style,
                       palette: p,
                     ),
@@ -557,10 +577,12 @@ class _AyahTile extends StatelessWidget {
   const _AyahTile({
     super.key,
     required this.ayah,
+    required this.openingBismillah,
     required this.style,
     required this.palette,
   });
   final Ayah ayah;
+  final String? openingBismillah;
   final TextStyle style;
   final NoorReaderPalette palette;
 
@@ -577,7 +599,12 @@ class _AyahTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Text(ayah.text, style: style)),
+                Expanded(
+                  child: Text(
+                    tanzilAyahBodyForDisplay(ayah.text, openingBismillah),
+                    style: style,
+                  ),
+                ),
                 const SizedBox(width: 10),
                 AyahBadge(number: ayah.number, palette: p),
               ],
@@ -672,7 +699,7 @@ class _AyahView extends StatelessWidget {
                           ),
                         ),
                       Text(
-                        ayah.text,
+                        tanzilAyahBodyForDisplay(ayah.text, bismillah),
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
                         style: style,

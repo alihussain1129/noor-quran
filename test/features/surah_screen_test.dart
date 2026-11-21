@@ -54,7 +54,13 @@ Future<Widget> _host(
       surahAyahsProvider.overrideWith(
         (ref, s) async => [
           for (var i = 1; i <= count; i++)
-            Ayah(surah: s, number: i, text: 'TEST-AYAH-$s-$i'),
+            Ayah(
+              surah: s,
+              number: i,
+              text: i == 1 && s != 1 && s != 9
+                  ? '$_bismillah TEST-AYAH-$s-$i'
+                  : 'TEST-AYAH-$s-$i',
+            ),
         ],
       ),
       bismillahProvider.overrideWith((ref) async => _bismillah),
@@ -116,6 +122,8 @@ void main() {
     await tester.pumpWidget(await _host(2));
     await tester.pumpAndSettle();
     expect(find.text(_bismillah), findsOneWidget);
+    expect(find.text('TEST-AYAH-2-1'), findsOneWidget);
+    expect(find.text('$_bismillah TEST-AYAH-2-1'), findsNothing);
   });
 
   testWidgets('Al-Fatihah does not duplicate the bismillah', (tester) async {
