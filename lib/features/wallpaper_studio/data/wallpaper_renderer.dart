@@ -1,0 +1,135 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Draws a wallpaper straight onto a canvas, with no widgets, so it also works
+/// in a background isolate. The Quran font is loaded here under its own family
+/// name. If it cannot be loaded this throws: a wallpaper must never be made
+/// with a silently substituted font.
+const wallpaperFontFamily = 'NoorWallpaperUthmani';
+const _fontAsset = 'assets/fonts/KFGQPC-UthmanicHafs-V22.ttf';
+
+class WallpaperSpec {
+  const WallpaperSpec({
+    required this.width,
+    required this.height,
+    required this.top,
+    required this.bottom,
+    required this.text,
+    required this.accent,
+    required this.arabic,
+    required this.reference,
+  });
+
+  final int width;
+  final int height;
+  final Color top;
+  final Color bottom;
+  final Color text;
+  final Color accent;
+  final String arabic;
+  final String reference;
+}
+
+Future<void>? _fontLoad;
+
+Future<void> _loadFont() async {
+  final loader = FontLoader(wallpaperFontFamily)
+    ..addFont(rootBundle.load(_fontAsset));
+  await loader.load();
+}
+
+Future<void> _ensureFont() async {
+  final pending = _fontLoad ??= _loadFont();
+  try {
+    await pending;
+  } catch (_) {
+    _fontLoad = null;
+    rethrow;
+  }
+}
+
+Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
+  await _ensureFont();
+
+  final w = s.width.toDouble();
+  final h = s.height.toDouble();
+  final k = w / 360; // all sizes are designed at 360 wide
+  final full = Rect.fromLTWH(0, 0, w, h);
+
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder, full);
+
+  canvas.drawRect(
+    full,
+    Paint()
+      ..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), [
+        s.top,
+        s.bottom,
+      ]),
+  );
+
+  final frame = Rect.fromLTRB(28 * k, 28 * k, w - 28 * k, h - 28 * k);
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(frame, Radius.circular(24 * k)),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5 * k
+      ..color = s.accent.withValues(alpha: 0.5),
+  );
+
+  final textWidth = frame.width - 2 * 28 * k;
+  final left = frame.left + 28 * k;
+  final topInner = frame.top + 48 * k;
+  final bottomInner = frame.bottom - 48 * k;
+
+  final ref = TextPainter(
+    text: TextSpan(
+      text: s.reference,
+      style: TextStyle(
+        color: s.accent,
+        fontSize: 20 * k,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout(minWidth: textWidth, maxWidth: textWidth);
+  final refTop = bottomInner - ref.height;
+
+  final availHeight = refTop - topInner - 12 * k;
+  TextPainter arabic(double size) => TextPainter(
+    text: TextSpan(
+      text: s.arabic,
+      style: TextStyle(
+        fontFamily: wallpaperFontFamily,
+        fontFamilyFallback: const <String>[],
+        fontSize: size,
+        height: 2.0,
+        color: s.text,
+      ),
+    ),
+    textDirection: TextDirection.rtl,
+    textAlign: TextAlign.center,
+  )..layout(minWidth: textWidth, maxWidth: textWidth);
+
+  var size = 30 * k;
+  var tp = arabic(size);
+  while (tp.height > availHeight && size > 10 * k) {
+    size -= 1 * k;
+    tp = arabic(size);
+  }
+  tp.paint(canvas, Offset(left, topInner + (availHeight - tp.height) / 2));
+  ref.paint(canvas, Offset(left, refTop));
+
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(s.width, s.height);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  if (data == null) {
+    throw StateError('Could not encode the wallpaper image.');
+  }
+  return data.buffer.asUint8List();
+}
