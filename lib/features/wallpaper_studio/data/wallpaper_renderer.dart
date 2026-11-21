@@ -71,7 +71,7 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
     canvas.drawRect(
       full,
       Paint()
-        ..shader = ui.Gradient.linear(Offset(0, 0), Offset(0, h), [
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), [
           s.top,
           s.bottom,
         ]),
