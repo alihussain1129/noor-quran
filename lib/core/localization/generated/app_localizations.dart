@@ -945,6 +945,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque.'**
   String get qiblaNote;
+
+  /// No description provided for @qiblaStaticDial.
+  ///
+  /// In en, this message translates to:
+  /// **'The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone\'s compass or a known landmark to find north.'**
+  String get qiblaStaticDial;
 }
 
 class _AppLocalizationsDelegate

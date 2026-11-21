@@ -146,6 +146,28 @@ class _CompassBody extends ConsumerWidget {
                 ),
               ] else ...[
                 const SizedBox(height: NoorSpacing.sm),
+                if (!waiting) ...[
+                  SizedBox(
+                    width: 280,
+                    height: 280,
+                    child: CustomPaint(
+                      painter: _DialPainter(
+                        ring: p.line,
+                        tick: p.muted,
+                        accent: p.accent,
+                        text: p.text,
+                        qibla: qibla,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: NoorSpacing.sm),
+                  Text(
+                    l.qiblaStaticDial,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.muted, height: 1.45),
+                  ),
+                  const SizedBox(height: NoorSpacing.sm),
+                ],
                 Text(
                   waiting ? l.qiblaWaiting : l.qiblaNoSensor,
                   textAlign: TextAlign.center,

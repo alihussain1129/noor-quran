@@ -230,5 +230,6 @@
   "qiblaNoSensor": "This phone has no compass sensor, or it is not responding. The bearing is given in degrees from north.",
   "qiblaAligned": "You are facing the Qibla",
   "qiblaCalibrate": "If the dial jumps, move the phone in a figure-eight to calibrate it. Keep it away from metal and magnets.",
-  "qiblaNote": "Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque."
+  "qiblaNote": "Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque.",
+  "qiblaStaticDial": "The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone's compass or a known landmark to find north."
 }

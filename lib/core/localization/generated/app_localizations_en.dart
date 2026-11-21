@@ -479,4 +479,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qiblaNote =>
       'Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque.';
+
+  @override
+  String get qiblaStaticDial =>
+      'The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone\'s compass or a known landmark to find north.';
 }

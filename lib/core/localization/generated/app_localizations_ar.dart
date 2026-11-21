@@ -479,4 +479,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get qiblaNote =>
       'تختلف دقة البوصلة من هاتف لآخر. قارنها باتجاه قبلة معروف، مثل مسجدك المحلي.';
+
+  @override
+  String get qiblaStaticDial =>
+      'القرص أدناه ثابت لا يتحرك. الشمال في الأعلى والعلامة الذهبية تُظهر اتجاه القبلة من الشمال. استخدم بوصلة هاتف آخر أو معلمًا معروفًا لتحديد الشمال.';
 }

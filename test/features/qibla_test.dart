@@ -75,7 +75,7 @@ void main() {
     expect(find.text('You are facing the Qibla'), findsOneWidget);
   });
 
-  testWidgets('no compass sensor shows the bearing without a dial', (
+  testWidgets('no compass sensor shows the bearing and a fixed dial', (
     tester,
   ) async {
     final q = qiblaBearing(31.5204, 74.3587);
@@ -85,6 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('${q.round()}°'), findsOneWidget);
     expect(find.textContaining('no compass sensor'), findsOneWidget);
+    expect(find.textContaining('does not move'), findsOneWidget);
     expect(find.byType(CustomPaint), findsWidgets);
   });
 }
