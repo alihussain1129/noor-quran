@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/content/quran_installer.dart';
 import 'package:noor/core/database/app_database.dart';
 import 'package:noor/features/quran/data/search_repository.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 // ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
