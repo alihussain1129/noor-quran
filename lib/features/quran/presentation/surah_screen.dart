@@ -1,21 +1,31 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
 import '../data/quran_providers.dart';
 import '../data/reader_settings.dart';
 import '../data/reading_position.dart';
-import '../data/surah_names.dart';
+import '../data/surah_meta_data.dart';
+import '../data/surah_meta_model.dart';
 import 'quran_text_style.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
+
+const _noAudioMessage =
+    'Audio is not installed yet. It is added only after a recitation source '
+    'and its licence are verified.';
+const _noTafseerMessage =
+    'No tafseer is installed yet. It is added only after each source and its '
+    'licence are verified.';
 
 class SurahScreen extends ConsumerStatefulWidget {
   const SurahScreen({super.key, required this.number, this.initialAyah});
@@ -59,6 +69,23 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     ref.invalidate(bookmarksProvider);
   }
 
+  void _note(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _copy(Ayah ayah, SurahMeta meta) async {
+    final text =
+        '${ayah.text}\n\n'
+        '${meta.transliteration} ${ayah.surah}:${ayah.number}\n'
+        'Quran text: Tanzil Project (tanzil.net)';
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) {
+      _note('Copied ${meta.transliteration} ${ayah.surah}:${ayah.number}');
+    }
+  }
+
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -68,97 +95,231 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
+    final p = NoorReaderPalette.of(context);
     final n = widget.number;
-    final valid = n >= 1 && n <= surahNames.length;
-    final name = valid ? surahNames[n - 1] : '';
+    final gradient = BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [p.bgTop, p.bgBottom],
+      ),
+    );
+
+    if (n < 1 || n > surahMetaData.length) {
+      return DecoratedBox(
+        decoration: gradient,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(foregroundColor: p.accentText),
+          body: Center(
+            child: Text('Surah not found', style: TextStyle(color: p.muted)),
+          ),
+        ),
+      );
+    }
+
+    final l = AppLocalizations.of(context);
+    final meta = surahMetaData[n - 1];
     final settings = ref.watch(readerSettingsProvider);
     final ayahs = ref.watch(surahAyahsProvider(n));
     final bismillah = ref
         .watch(bismillahProvider)
         .maybeWhen(data: (v) => v, orElse: () => null);
+    // Al-Fatihah carries it as verse 1; At-Tawbah has none.
     final showBismillah = n != 1 && n != 9 ? bismillah : null;
     final continuous = settings.mode == ReadingMode.continuous;
     final bookmarks = ref
         .watch(bookmarksProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <Bookmark>[]);
     final marked = bookmarks.any((b) => b.surah == n && b.ayah == _ayah);
+    final header = _SurahHeader(
+      meta: meta,
+      palette: p,
+      ayahsWord: l.versesWord,
+    );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${l.surahWord} $n · $name'),
-        actions: [
-          IconButton(
-            tooltip: marked ? 'Remove bookmark' : 'Bookmark ayah $_ayah',
-            icon: Icon(
-              marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-            ),
-            onPressed: () => unawaited(_toggleBookmark(marked)),
-          ),
-          IconButton(
-            tooltip: continuous ? 'Ayah by ayah' : 'Continuous',
-            icon: Icon(
-              continuous
-                  ? Icons.view_carousel_outlined
-                  : Icons.view_agenda_outlined,
-            ),
-            onPressed: () => ref
-                .read(readerSettingsProvider.notifier)
-                .setMode(
-                  continuous ? ReadingMode.ayahByAyah : ReadingMode.continuous,
+    return DecoratedBox(
+      decoration: gradient,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          foregroundColor: p.accentText,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                meta.transliteration,
+                style: TextStyle(
+                  color: p.text,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
                 ),
+              ),
+              Text(
+                '$n:$_ayah',
+                style: TextStyle(
+                  color: p.accentText,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: 'Reading settings',
-            icon: const Icon(Icons.text_fields_rounded),
-            onPressed: _openSettings,
-          ),
-        ],
-      ),
-      body: ayahs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
-        data: (list) {
-          if (list.isEmpty) {
-            return Center(child: Text(l.quranNotInstalled));
-          }
-          if (!_opened) {
-            _opened = true;
-            if (_ayah > list.length) _ayah = list.length;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _persist(_ayah);
-            });
-          }
-          if (continuous) {
-            return _ContinuousView(
+          actions: [
+            IconButton(
+              tooltip: marked ? 'Remove bookmark' : 'Bookmark ayah $_ayah',
+              icon: Icon(
+                marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+              ),
+              onPressed: () => unawaited(_toggleBookmark(marked)),
+            ),
+            IconButton(
+              tooltip: continuous ? 'Ayah by ayah' : 'Continuous',
+              icon: Icon(
+                continuous
+                    ? Icons.view_carousel_outlined
+                    : Icons.view_agenda_outlined,
+              ),
+              onPressed: () => ref
+                  .read(readerSettingsProvider.notifier)
+                  .setMode(
+                    continuous
+                        ? ReadingMode.ayahByAyah
+                        : ReadingMode.continuous,
+                  ),
+            ),
+            IconButton(
+              tooltip: 'Reading settings',
+              icon: const Icon(Icons.text_fields_rounded),
+              onPressed: _openSettings,
+            ),
+          ],
+        ),
+        body: ayahs.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('$e')),
+          data: (list) {
+            if (list.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(NoorSpacing.lg),
+                  child: Text(
+                    l.quranNotInstalled,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.muted, height: 1.5),
+                  ),
+                ),
+              );
+            }
+            if (!_opened) {
+              _opened = true;
+              if (_ayah > list.length) _ayah = list.length;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _persist(_ayah);
+              });
+            }
+            if (continuous) {
+              return _ContinuousView(
+                ayahs: list,
+                current: _ayah,
+                size: settings.arabicSize,
+                height: settings.lineHeight,
+                bismillah: showBismillah,
+                credit: l.quranCredit,
+                header: header,
+                onVisibleAyah: _setAyah,
+              );
+            }
+            final index = _ayah.clamp(1, list.length);
+            return _AyahView(
               ayahs: list,
+              surah: n,
               current: _ayah,
               size: settings.arabicSize,
               height: settings.lineHeight,
               bismillah: showBismillah,
-              credit: l.quranCredit,
-              onVisibleAyah: _setAyah,
+              header: header,
+              marked: marked,
+              onSelect: _setAyah,
+              onBookmark: () => unawaited(_toggleBookmark(marked)),
+              onCopy: () => unawaited(_copy(list[index - 1], meta)),
+              onPlay: () => _note(_noAudioMessage),
+              onTafseer: () => _note(_noTafseerMessage),
+              onPrevSurah: n > 1
+                  ? () => context.pushReplacement(
+                      '/quran/surah/${n - 1}?ayah=$_lastAyahSentinel',
+                    )
+                  : null,
+              onNextSurah: n < 114
+                  ? () =>
+                        context.pushReplacement('/quran/surah/${n + 1}?ayah=1')
+                  : null,
             );
-          }
-          return _AyahView(
-            ayahs: list,
-            surah: n,
-            current: _ayah,
-            size: settings.arabicSize,
-            height: settings.lineHeight,
-            bismillah: showBismillah,
-            onSelect: _setAyah,
-            onPrevSurah: n > 1
-                ? () => context.pushReplacement(
-                    '/quran/surah/${n - 1}?ayah=$_lastAyahSentinel',
-                  )
-                : null,
-            onNextSurah: n < 114
-                ? () => context.pushReplacement('/quran/surah/${n + 1}?ayah=1')
-                : null,
-          );
-        },
+          },
+        ),
       ),
+    );
+  }
+}
+
+class _SurahHeader extends StatelessWidget {
+  const _SurahHeader({
+    required this.meta,
+    required this.palette,
+    required this.ayahsWord,
+  });
+  final SurahMeta meta;
+  final NoorReaderPalette palette;
+  final String ayahsWord;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: NoorSpacing.md),
+      child: Column(
+        children: [
+          Text(
+            meta.arabic,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontFamily: uthmaniFontFamily,
+              fontFamilyFallback: const <String>[],
+              fontSize: 32,
+              height: 1.6,
+              color: p.accentText,
+            ),
+          ),
+          Text(
+            '${meta.english} · ${meta.medinan ? 'Madani' : 'Makki'} · '
+            '${meta.ayahs} $ayahsWord',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: p.muted, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Parchment extends StatelessWidget {
+  const _Parchment({required this.palette, required this.child});
+  final NoorReaderPalette palette;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      decoration: BoxDecoration(
+        color: p.parchment,
+        borderRadius: BorderRadius.circular(NoorRadius.card),
+        border: Border.all(color: p.accent.withValues(alpha: 0.55)),
+        boxShadow: NoorShadows.soft(Theme.of(context).brightness),
+      ),
+      child: child,
     );
   }
 }
@@ -171,6 +332,7 @@ class _ContinuousView extends StatefulWidget {
     required this.height,
     required this.bismillah,
     required this.credit,
+    required this.header,
     required this.onVisibleAyah,
   });
   final List<Ayah> ayahs;
@@ -179,6 +341,7 @@ class _ContinuousView extends StatefulWidget {
   final double height;
   final String? bismillah;
   final String credit;
+  final Widget header;
   final ValueChanged<int> onVisibleAyah;
 
   @override
@@ -230,7 +393,11 @@ class _ContinuousViewState extends State<_ContinuousView> {
 
   @override
   Widget build(BuildContext context) {
-    final style = uthmaniQuranStyle(size: widget.size, height: widget.height);
+    final p = NoorReaderPalette.of(context);
+    final style = uthmaniQuranStyle(
+      size: widget.size,
+      height: widget.height,
+    ).copyWith(color: p.parchmentText);
     return NotificationListener<ScrollEndNotification>(
       onNotification: (_) {
         final a = _firstVisible();
@@ -243,19 +410,33 @@ class _ContinuousViewState extends State<_ContinuousView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.bismillah != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  widget.bismillah!,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: style,
-                ),
+            widget.header,
+            _Parchment(
+              palette: p,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.bismillah != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        widget.bismillah!,
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: style,
+                      ),
+                    ),
+                  for (var i = 0; i < widget.ayahs.length; i++)
+                    _AyahTile(
+                      key: _keys[i],
+                      ayah: widget.ayahs[i],
+                      style: style,
+                      palette: p,
+                    ),
+                ],
               ),
-            for (var i = 0; i < widget.ayahs.length; i++)
-              _AyahTile(key: _keys[i], ayah: widget.ayahs[i], style: style),
-            _Credit(text: widget.credit),
+            ),
+            _Credit(text: widget.credit, palette: p),
           ],
         ),
       ),
@@ -264,13 +445,19 @@ class _ContinuousViewState extends State<_ContinuousView> {
 }
 
 class _AyahTile extends StatelessWidget {
-  const _AyahTile({super.key, required this.ayah, required this.style});
+  const _AyahTile({
+    super.key,
+    required this.ayah,
+    required this.style,
+    required this.palette,
+  });
   final Ayah ayah;
   final TextStyle style;
+  final NoorReaderPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final p = palette;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Directionality(
@@ -280,15 +467,20 @@ class _AyahTile extends StatelessWidget {
           children: [
             Expanded(child: Text(ayah.text, style: style)),
             const SizedBox(width: 10),
-            CircleAvatar(
-              radius: 14,
-              backgroundColor: cs.primary.withValues(alpha: 0.12),
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: p.accent, width: 1.3),
+              ),
               child: Text(
                 '${ayah.number}',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: cs.primary,
+                  color: p.parchmentText,
                 ),
               ),
             ),
@@ -307,7 +499,13 @@ class _AyahView extends StatelessWidget {
     required this.size,
     required this.height,
     required this.bismillah,
+    required this.header,
+    required this.marked,
     required this.onSelect,
+    required this.onBookmark,
+    required this.onCopy,
+    required this.onPlay,
+    required this.onTafseer,
     required this.onPrevSurah,
     required this.onNextSurah,
   });
@@ -317,7 +515,13 @@ class _AyahView extends StatelessWidget {
   final double size;
   final double height;
   final String? bismillah;
+  final Widget header;
+  final bool marked;
   final ValueChanged<int> onSelect;
+  final VoidCallback onBookmark;
+  final VoidCallback onCopy;
+  final VoidCallback onPlay;
+  final VoidCallback onTafseer;
   final VoidCallback? onPrevSurah;
   final VoidCallback? onNextSurah;
 
@@ -331,10 +535,13 @@ class _AyahView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final p = NoorReaderPalette.of(context);
     final count = ayahs.length;
     final ayah = ayahs[(current.clamp(1, count)) - 1];
-    final style = uthmaniQuranStyle(size: size, height: height);
+    final style = uthmaniQuranStyle(
+      size: size,
+      height: height,
+    ).copyWith(color: p.parchmentText);
     final VoidCallback? prev = current > 1
         ? () => onSelect(current - 1)
         : onPrevSurah;
@@ -348,62 +555,217 @@ class _AyahView extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(NoorSpacing.md),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (current == 1 && bismillah != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(
-                      bismillah!,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                      style: style,
-                    ),
+                header,
+                _Parchment(
+                  palette: p,
+                  child: Column(
+                    children: [
+                      if (current == 1 && bismillah != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Text(
+                            bismillah!,
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
+                            style: style,
+                          ),
+                        ),
+                      Text(
+                        ayah.text,
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: style,
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: p.accent),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          '$surah:${ayah.number}',
+                          style: TextStyle(
+                            color: p.parchmentText,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                Text(
-                  ayah.text,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: style,
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  '$surah:${ayah.number}',
-                  style: TextStyle(
-                    color: cs.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                const SizedBox(height: NoorSpacing.md),
+                _TranslationSlot(palette: p),
               ],
             ),
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  tooltip: current > 1 ? 'Previous ayah' : 'Previous surah',
-                  icon: const Icon(Icons.chevron_left_rounded),
-                  onPressed: prev,
-                ),
-                TextButton(
-                  onPressed: () => _jump(context),
-                  child: Text('${ayah.number} / $count'),
-                ),
-                IconButton(
-                  tooltip: current < count ? 'Next ayah' : 'Next surah',
-                  icon: const Icon(Icons.chevron_right_rounded),
-                  onPressed: next,
-                ),
-              ],
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      _Action(
+                        icon: Icons.play_circle_outline_rounded,
+                        label: 'Play',
+                        color: p.muted,
+                        onTap: onPlay,
+                      ),
+                      _Action(
+                        icon: marked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        label: 'Bookmark',
+                        color: marked ? p.accent : p.accentText,
+                        onTap: onBookmark,
+                      ),
+                      _Action(
+                        icon: Icons.copy_rounded,
+                        label: 'Copy',
+                        color: p.accentText,
+                        onTap: onCopy,
+                      ),
+                      _Action(
+                        icon: Icons.menu_book_outlined,
+                        label: 'Tafseer',
+                        color: p.muted,
+                        onTap: onTafseer,
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        tooltip: current > 1
+                            ? 'Previous ayah'
+                            : 'Previous surah',
+                        icon: Icon(
+                          Icons.chevron_left_rounded,
+                          color: p.accentText,
+                        ),
+                        onPressed: prev,
+                      ),
+                      TextButton(
+                        onPressed: () => _jump(context),
+                        child: Text(
+                          '${ayah.number} / $count',
+                          style: TextStyle(color: p.accentText),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: current < count ? 'Next ayah' : 'Next surah',
+                        icon: Icon(
+                          Icons.chevron_right_rounded,
+                          color: p.accentText,
+                        ),
+                        onPressed: next,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 26),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(color: color, fontSize: 12)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown until a licensed translation pack is installed. Never filled with
+/// placeholder religious text.
+class _TranslationSlot extends StatelessWidget {
+  const _TranslationSlot({required this.palette});
+  final NoorReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Container(
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.translate_rounded, color: p.accentText, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Translation',
+                style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'No translation is installed yet. Urdu and English translations '
+            'are added only after each source and licence is verified.',
+            style: TextStyle(color: p.muted, height: 1.5),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => context.push('/more/sources'),
+              child: Text(
+                'View sources',
+                style: TextStyle(color: p.accentText),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -496,22 +858,23 @@ class _SettingsSheet extends ConsumerWidget {
 }
 
 class _Credit extends StatelessWidget {
-  const _Credit({required this.text});
+  const _Credit({required this.text, required this.palette});
   final String text;
+  final NoorReaderPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final p = palette;
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(text, style: TextStyle(color: cs.onSurfaceVariant, height: 1.5)),
+          Text(text, style: TextStyle(color: p.muted, height: 1.5)),
           const SizedBox(height: 6),
           SelectableText(
             'https://tanzil.net',
-            style: TextStyle(color: cs.primary),
+            style: TextStyle(color: p.accentText),
           ),
         ],
       ),
