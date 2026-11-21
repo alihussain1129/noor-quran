@@ -61,6 +61,10 @@ Color _statusColor(ColorScheme cs, VerificationStatus s) => switch (s) {
 String _permission(AppLocalizations l, bool? v) =>
     v == null ? l.permissionUnknown : (v ? l.permissionYes : l.permissionNo);
 
+/// Translation and tafseer packs are third-party texts with their own terms.
+bool _isPackCategory(String category) =>
+    category == 'translation' || category == 'tafseer';
+
 class _SourceCard extends StatelessWidget {
   const _SourceCard({required this.entry});
   final RegistryEntry entry;
@@ -149,6 +153,25 @@ class _SourceCard extends StatelessWidget {
             Text(
               entry.source.notes!,
               style: TextStyle(color: cs.onSurfaceVariant, height: 1.45),
+            ),
+          ],
+          if (_isPackCategory(entry.source.category) && !entry.canBundle) ...[
+            const SizedBox(height: 10),
+            Container(
+              key: const ValueKey('not-cleared-release'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: NoorColors.gold.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(NoorRadius.chip),
+              ),
+              child: Text(
+                'Reported non-commercial. Not cleared for release.',
+                style: TextStyle(
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
             ),
           ],
           const SizedBox(height: 10),
