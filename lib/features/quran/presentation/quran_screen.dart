@@ -1,122 +1,606 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../app/theme/noor_colors.dart';
+import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../data/quran_providers.dart';
 import '../data/reading_position.dart';
-import '../data/surah_names.dart';
+import '../data/surah_favourites.dart';
+import '../data/surah_meta_data.dart';
+import '../data/surah_meta_model.dart';
+import '../data/surah_search.dart';
+import 'quran_text_style.dart';
 
-class QuranScreen extends ConsumerWidget {
+enum _Filter { all, makki, madani, favourites }
+
+class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final surahs = ref.watch(surahListProvider);
-    final last = ref.watch(lastReadProvider);
+  ConsumerState<QuranScreen> createState() => _QuranScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.quranReaderTitle),
-        actions: [
-          IconButton(
-            tooltip: 'Search',
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () => context.push('/quran/search'),
+class _QuranScreenState extends ConsumerState<QuranScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+  _Filter _filter = _Filter.all;
+  bool _alphabetical = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<SurahMeta> _visible(Set<int> favs) {
+    final list = surahMetaData
+        .where(
+          (s) => switch (_filter) {
+            _Filter.all => true,
+            _Filter.makki => !s.medinan,
+            _Filter.madani => s.medinan,
+            _Filter.favourites => favs.contains(s.number),
+          },
+        )
+        .where((s) => surahMatches(s, _query))
+        .toList();
+    if (_alphabetical) {
+      list.sort(
+        (a, b) =>
+            foldLatin(a.transliteration)
+                .compareTo(foldLatin(b.transliteration)),
+      );
+    }
+    return list;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = NoorReaderPalette.of(context);
+    final installed = ref.watch(surahListProvider);
+    final last = ref.watch(lastReadProvider);
+    final favs = ref.watch(favouriteSurahsProvider);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [p.bgTop, p.bgBottom],
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: Text(
+            l.quranReaderTitle,
+            style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
           ),
+          actions: [
+            IconButton(
+              tooltip: 'Search ayahs',
+              icon: Icon(Icons.manage_search_rounded, color: p.accentText),
+              onPressed: () => context.push('/quran/search'),
+            ),
+            IconButton(
+              tooltip: 'Bookmarks',
+              icon: Icon(Icons.bookmarks_outlined, color: p.accentText),
+              onPressed: () => context.push('/quran/bookmarks'),
+            ),
+          ],
+        ),
+        body: installed.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('$e')),
+          data: (list) {
+            if (list.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(NoorSpacing.lg),
+                  child: Text(
+                    l.quranNotInstalled,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.muted, height: 1.5),
+                  ),
+                ),
+              );
+            }
+            final visible = _visible(favs);
+            final lastValid =
+                last != null && last.surah >= 1 && last.surah <= 114;
+            return Column(
+              children: [
+                _SearchField(
+                  controller: _search,
+                  palette: p,
+                  onChanged: (v) => setState(() => _query = v),
+                  onClear: () {
+                    _search.clear();
+                    setState(() => _query = '');
+                  },
+                ),
+                _FilterBar(
+                  palette: p,
+                  filter: _filter,
+                  alphabetical: _alphabetical,
+                  onFilter: (f) => setState(() => _filter = f),
+                  onToggleSort: () =>
+                      setState(() => _alphabetical = !_alphabetical),
+                ),
+                if (lastValid) _ContinueCard(position: last, palette: p),
+                Expanded(
+                  child: visible.isEmpty
+                      ? _EmptyState(
+                          palette: p,
+                          message:
+                              _filter == _Filter.favourites && _query.isEmpty
+                              ? 'No favourite surahs yet.\nTap the star on any surah to add it.'
+                              : 'No surah matches your search.',
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(
+                            NoorSpacing.md,
+                            NoorSpacing.xs,
+                            NoorSpacing.md,
+                            NoorSpacing.lg,
+                          ),
+                          itemCount: visible.length,
+                          itemBuilder: (context, i) {
+                            final s = visible[i];
+                            return _SurahRow(
+                              meta: s,
+                              palette: p,
+                              ayahsWord: l.versesWord,
+                              lastAyah: lastValid && last.surah == s.number
+                                  ? last.ayah
+                                  : null,
+                              favourite: favs.contains(s.number),
+                              onTap: () =>
+                                  context.push('/quran/surah/${s.number}'),
+                              onToggleFavourite: () => unawaited(
+                                ref
+                                    .read(favouriteSurahsProvider.notifier)
+                                    .toggle(s.number),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchField extends StatelessWidget {
+  const _SearchField({
+    required this.controller,
+    required this.palette,
+    required this.onChanged,
+    required this.onClear,
+  });
+  final TextEditingController controller;
+  final NoorReaderPalette palette;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(28),
+      borderSide: BorderSide(color: p.line),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        NoorSpacing.md,
+        NoorSpacing.xs,
+        NoorSpacing.md,
+        NoorSpacing.sm,
+      ),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        style: TextStyle(color: p.text),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Search Arabic, name, meaning or number',
+          hintStyle: TextStyle(color: p.muted),
+          prefixIcon: Icon(Icons.search_rounded, color: p.accentText),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear',
+                  icon: Icon(Icons.close_rounded, color: p.muted),
+                  onPressed: onClear,
+                ),
+          filled: true,
+          fillColor: p.field,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: border,
+          enabledBorder: border,
+          focusedBorder: border.copyWith(
+            borderSide: BorderSide(color: p.accent, width: 1.6),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.palette,
+    required this.filter,
+    required this.alphabetical,
+    required this.onFilter,
+    required this.onToggleSort,
+  });
+  final NoorReaderPalette palette;
+  final _Filter filter;
+  final bool alphabetical;
+  final ValueChanged<_Filter> onFilter;
+  final VoidCallback onToggleSort;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md),
+        children: [
+          _Chip(
+            palette: p,
+            label: 'All',
+            selected: filter == _Filter.all,
+            onTap: () => onFilter(_Filter.all),
+          ),
+          const SizedBox(width: 8),
+          _Chip(
+            palette: p,
+            label: 'Makki',
+            selected: filter == _Filter.makki,
+            onTap: () => onFilter(_Filter.makki),
+          ),
+          const SizedBox(width: 8),
+          _Chip(
+            palette: p,
+            label: 'Madani',
+            selected: filter == _Filter.madani,
+            onTap: () => onFilter(_Filter.madani),
+          ),
+          const SizedBox(width: 8),
+          _Chip(
+            palette: p,
+            icon: Icons.star_rounded,
+            semantics: 'Favourite surahs',
+            selected: filter == _Filter.favourites,
+            onTap: () => onFilter(_Filter.favourites),
+          ),
+          const SizedBox(width: 8),
           IconButton(
-            tooltip: 'Bookmarks',
-            icon: const Icon(Icons.bookmarks_outlined),
-            onPressed: () => context.push('/quran/bookmarks'),
+            tooltip: alphabetical
+                ? 'Sorted A–Z. Tap for Mushaf order'
+                : 'Mushaf order. Tap for A–Z',
+            icon: Icon(
+              alphabetical
+                  ? Icons.sort_by_alpha_rounded
+                  : Icons.format_list_numbered_rounded,
+              color: p.accentText,
+            ),
+            onPressed: onToggleSort,
           ),
         ],
       ),
-      body: surahs.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
-        data: (list) {
-          if (list.isEmpty) {
-            return Center(
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    required this.palette,
+    required this.selected,
+    required this.onTap,
+    this.label,
+    this.icon,
+    this.semantics,
+  });
+  final NoorReaderPalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+  final String? label;
+  final IconData? icon;
+  final String? semantics;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final radius = BorderRadius.circular(26);
+    final fg = selected ? NoorColors.deepGreen : p.text;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semantics ?? label,
+      excludeSemantics: true,
+      child: AnimatedContainer(
+        duration: NoorMotion.fast,
+        curve: NoorMotion.curve,
+        decoration: BoxDecoration(
+          color: selected ? p.accent : Colors.transparent,
+          borderRadius: radius,
+          border: Border.all(color: selected ? p.accent : p.line),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 56),
               child: Padding(
-                padding: const EdgeInsets.all(NoorSpacing.lg),
-                child: Text(
-                  l.quranNotInstalled,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: cs.onSurfaceVariant, height: 1.5),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Center(
+                  child: icon != null
+                      ? Icon(icon, size: 22, color: fg)
+                      : Text(
+                          label ?? '',
+                          style: TextStyle(
+                            color: fg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
-            );
-          }
-          final showCard =
-              last != null &&
-              last.surah >= 1 &&
-              last.surah <= surahNames.length;
-          final offset = showCard ? 1 : 0;
-          return ListView.builder(
-            padding: const EdgeInsets.all(NoorSpacing.md),
-            itemCount: list.length + offset,
-            itemBuilder: (context, i) {
-              if (showCard && i == 0) {
-                return _ContinueCard(position: last);
-              }
-              final s = list[i - offset];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    radius: 18,
-                    backgroundColor: cs.primary.withValues(alpha: 0.12),
-                    child: Text(
-                      '${s.number}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: cs.primary,
-                      ),
-                    ),
-                  ),
-                  title: Text(
-                    s.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text('${s.ayahCount} ${l.versesWord}'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('/quran/surah/${s.number}'),
-                ),
-              );
-            },
-          );
-        },
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({required this.position});
+  const _ContinueCard({required this.position, required this.palette});
   final ReadingPosition position;
+  final NoorReaderPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      color: cs.primary.withValues(alpha: 0.10),
-      child: ListTile(
-        leading: Icon(Icons.bookmark_rounded, color: cs.primary),
-        title: const Text(
-          'Continue reading',
-          style: TextStyle(fontWeight: FontWeight.w700),
+    final p = palette;
+    final meta = surahMetaData[position.surah - 1];
+    final radius = BorderRadius.circular(NoorRadius.chip + 4);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        NoorSpacing.md,
+        NoorSpacing.xs,
+        NoorSpacing.md,
+        NoorSpacing.sm,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: radius,
+          border: Border.all(color: p.accent.withValues(alpha: 0.6)),
+          boxShadow: NoorShadows.soft(Theme.of(context).brightness),
         ),
-        subtitle: Text(
-          '${surahNames[position.surah - 1]} · Ayah ${position.ayah}',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: () => context.push(
+              '/quran/surah/${position.surah}?ayah=${position.ayah}',
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: NoorSpacing.md,
+                vertical: 12,
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.menu_book_rounded, color: p.accentText, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Continue reading',
+                          style: TextStyle(
+                            color: p.text,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${meta.transliteration} · Ayah ${position.ayah}',
+                          style: TextStyle(color: p.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: p.accentText),
+                ],
+              ),
+            ),
+          ),
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => context.push(
-          '/quran/surah/${position.surah}?ayah=${position.ayah}',
+      ),
+    );
+  }
+}
+
+class _SurahRow extends StatelessWidget {
+  const _SurahRow({
+    required this.meta,
+    required this.palette,
+    required this.ayahsWord,
+    required this.lastAyah,
+    required this.favourite,
+    required this.onTap,
+    required this.onToggleFavourite,
+  });
+  final SurahMeta meta;
+  final NoorReaderPalette palette;
+  final String ayahsWord;
+  final int? lastAyah;
+  final bool favourite;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavourite;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final isLast = lastAyah != null;
+    return Container(
+      decoration: BoxDecoration(
+        color: isLast ? p.accent.withValues(alpha: 0.10) : null,
+        border: Border(bottom: BorderSide(color: p.line)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: p.surface,
+                  border: Border.all(color: p.accent, width: 1.4),
+                ),
+                child: Text(
+                  '${meta.number}',
+                  style: TextStyle(
+                    color: p.accentText,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        meta.arabic,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                          fontFamily: uthmaniFontFamily,
+                          fontFamilyFallback: const <String>[],
+                          fontSize: 22,
+                          height: 1.6,
+                          color: p.text,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${meta.transliteration} · ${meta.english}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: p.muted, fontSize: 13),
+                    ),
+                    if (isLast)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          'Last read · Ayah $lastAyah',
+                          style: TextStyle(
+                            color: p.accentText,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${meta.ayahs} $ayahsWord',
+                    style: TextStyle(color: p.muted, fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+                  _TypePill(medinan: meta.medinan, palette: p),
+                ],
+              ),
+              IconButton(
+                tooltip: favourite
+                    ? 'Remove from favourites'
+                    : 'Add to favourites',
+                icon: Icon(
+                  favourite ? Icons.star_rounded : Icons.star_border_rounded,
+                  color: favourite ? p.accent : p.muted,
+                ),
+                onPressed: onToggleFavourite,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TypePill extends StatelessWidget {
+  const _TypePill({required this.medinan, required this.palette});
+  final bool medinan;
+  final NoorReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: medinan ? p.madaniBg : p.makkiBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        medinan ? 'Madani' : 'Makki',
+        style: TextStyle(
+          color: medinan ? p.madaniFg : p.makkiFg,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.palette, required this.message});
+  final NoorReaderPalette palette;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(NoorSpacing.lg),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: palette.muted, height: 1.5),
         ),
       ),
     );
