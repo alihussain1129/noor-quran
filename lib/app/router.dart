@@ -1,0 +1,71 @@
+import 'package:go_router/go_router.dart';
+
+import '../features/home/presentation/home_screen.dart';
+import '../features/more/presentation/about_screen.dart';
+import '../features/more/presentation/more_screen.dart';
+import '../features/more/presentation/sources_screen.dart';
+import '../features/prayer/presentation/prayer_screen.dart';
+import '../features/quran/presentation/quran_screen.dart';
+import '../features/quran/presentation/surah_screen.dart';
+import '../features/wallpaper_studio/presentation/wallpaper_studio_screen.dart';
+import 'shell/main_shell.dart';
+
+GoRouter buildRouter() => GoRouter(
+  initialLocation: '/home',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => MainShell(navigationShell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/prayer', builder: (_, _) => const PrayerScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/wallpaper',
+              builder: (_, _) => const WallpaperStudioScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/quran',
+              builder: (_, _) => const QuranScreen(),
+              routes: [
+                GoRoute(
+                  path: 'surah/:n',
+                  builder: (_, state) => SurahScreen(
+                    number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/more',
+              builder: (_, _) => const MoreScreen(),
+              routes: [
+                GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
+                GoRoute(
+                  path: 'sources',
+                  builder: (_, _) => const SourcesScreen(),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);

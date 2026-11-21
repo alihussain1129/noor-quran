@@ -1,0 +1,77 @@
+import 'package:sqflite/sqflite.dart';
+
+import 'migration.dart';
+import 'migration_v3.dart';
+
+Future<void> _v1(Database db) async {
+  // Where a piece of content comes from.
+  await db.execute('''
+    CREATE TABLE content_source (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      owner TEXT,
+      url TEXT,
+      category TEXT NOT NULL,
+      notes TEXT
+    )
+  ''');
+
+  // Licence record per source. NULL permission = unknown (never assume).
+  await db.execute('''
+    CREATE TABLE content_licence (
+      id TEXT PRIMARY KEY,
+      source_id TEXT NOT NULL
+        REFERENCES content_source(id) ON DELETE CASCADE,
+      licence_name TEXT,
+      licence_url TEXT,
+      attribution TEXT,
+      redistribution_allowed INTEGER,
+      offline_storage_allowed INTEGER,
+      update_policy TEXT,
+      verification_status TEXT NOT NULL DEFAULT 'unverified',
+      verified_on TEXT,
+      notes TEXT
+    )
+  ''');
+  await db.execute(
+    'CREATE INDEX idx_licence_source ON content_licence(source_id)',
+  );
+
+  // Installed/available copies of a resource.
+  await db.execute('''
+    CREATE TABLE content_version (
+      id TEXT PRIMARY KEY,
+      source_id TEXT NOT NULL REFERENCES content_source(id),
+      resource_kind TEXT NOT NULL,
+      language TEXT,
+      version TEXT,
+      retrieved_on TEXT,
+      checksum_sha256 TEXT,
+      installed INTEGER NOT NULL DEFAULT 0
+    )
+  ''');
+  await db.execute(
+    'CREATE INDEX idx_version_source ON content_version(source_id)',
+  );
+}
+
+Future<void> _v2(Database db) async {
+  // The Quran text, one row per verse. Source is always a registry source.
+  await db.execute('''
+    CREATE TABLE quran_ayah (
+      surah INTEGER NOT NULL,
+      ayah INTEGER NOT NULL,
+      text TEXT NOT NULL,
+      source_id TEXT NOT NULL REFERENCES content_source(id),
+      PRIMARY KEY (surah, ayah)
+    )
+  ''');
+  await db.execute('CREATE INDEX idx_ayah_source ON quran_ayah(source_id)');
+}
+
+/// Append new Migration(n, ...) entries here. Never edit an old one.
+final List<Migration> appMigrations = [
+  const Migration(1, _v1),
+  const Migration(2, _v2),
+  const Migration(3, migrationV3),
+];

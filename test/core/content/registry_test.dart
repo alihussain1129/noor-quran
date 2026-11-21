@@ -1,0 +1,87 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/core/content/content_models.dart';
+import 'package:noor/core/content/content_registry_repository.dart';
+import 'package:noor/core/content/registry_seed.dart';
+import 'package:noor/core/database/app_database.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  sqfliteFfiInit();
+
+  Future<Database> open() =>
+      AppDatabase.open(factory: databaseFactoryFfi, path: inMemoryDatabasePath);
+
+  test(
+    'seed adds the three spec sources and clears none for bundling',
+    () async {
+      final db = await open();
+      await seedContentRegistry(db);
+      final entries = await ContentRegistryRepository(db).entries();
+
+      expect(
+        entries.map((e) => e.source.id),
+        containsAll(['tanzil', 'quran_foundation', 'sunnah_com']),
+      );
+      expect(entries.length, 3);
+      for (final e in entries) {
+        expect(e.licence?.status, VerificationStatus.licencePending);
+        expect(e.licence?.redistributionAllowed, isNull);
+        expect(e.canBundle, isFalse);
+      }
+      await db.close();
+    },
+  );
+
+  test('seeding twice does not duplicate rows', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await seedContentRegistry(db);
+    expect((await ContentRegistryRepository(db).entries()).length, 3);
+    await db.close();
+  });
+
+  test('reseeding never overwrites a reviewed licence status', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await db.update(
+      'content_licence',
+      {'verification_status': 'verified'},
+      where: 'id = ?',
+      whereArgs: ['lic_tanzil'],
+    );
+    await seedContentRegistry(db);
+
+    final tanzil = (await ContentRegistryRepository(
+      db,
+    ).entries()).firstWhere((e) => e.source.id == 'tanzil');
+    expect(tanzil.licence?.status, VerificationStatus.verified);
+    await db.close();
+  });
+
+  test('canBundle needs verified status and both permissions true', () {
+    const source = ContentSource(id: 's', name: 'S', category: 'quran_text');
+    RegistryEntry entry(
+      VerificationStatus st,
+      bool? redistribute,
+      bool? offline,
+    ) => RegistryEntry(
+      source: source,
+      licence: ContentLicence(
+        id: 'l',
+        sourceId: 's',
+        status: st,
+        redistributionAllowed: redistribute,
+        offlineStorageAllowed: offline,
+      ),
+    );
+
+    expect(entry(VerificationStatus.verified, true, true).canBundle, isTrue);
+    expect(entry(VerificationStatus.verified, true, null).canBundle, isFalse);
+    expect(entry(VerificationStatus.verified, false, true).canBundle, isFalse);
+    expect(
+      entry(VerificationStatus.licencePending, true, true).canBundle,
+      isFalse,
+    );
+    expect(const RegistryEntry(source: source).canBundle, isFalse);
+  });
+}
