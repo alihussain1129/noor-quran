@@ -528,4 +528,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get wallpaperSetFailed => 'وال پیپر نہیں لگ سکا۔';
+
+  @override
+  String get wallpaperLive => 'لائیو وال پیپر لگائیں';
+
+  @override
+  String get wallpaperLiveFailed => 'لائیو وال پیپر کی اسکرین نہیں کھل سکی۔';
 }

@@ -244,5 +244,7 @@
   "wallpaperLock": "Lock screen",
   "wallpaperBoth": "Home and lock screen",
   "wallpaperSetDone": "Wallpaper updated.",
-  "wallpaperSetFailed": "Could not set the wallpaper."
+  "wallpaperSetFailed": "Could not set the wallpaper.",
+  "wallpaperLive": "Apply as live wallpaper",
+  "wallpaperLiveFailed": "Could not open the live wallpaper screen."
 }

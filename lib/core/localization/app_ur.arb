@@ -154,5 +154,7 @@
   "wallpaperLock": "لاک اسکرین",
   "wallpaperBoth": "ہوم اور لاک اسکرین",
   "wallpaperSetDone": "وال پیپر تبدیل ہو گیا۔",
-  "wallpaperSetFailed": "وال پیپر نہیں لگ سکا۔"
+  "wallpaperSetFailed": "وال پیپر نہیں لگ سکا۔",
+  "wallpaperLive": "لائیو وال پیپر لگائیں",
+  "wallpaperLiveFailed": "لائیو وال پیپر کی اسکرین نہیں کھل سکی۔"
 }

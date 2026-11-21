@@ -154,5 +154,7 @@
   "wallpaperLock": "شاشة القفل",
   "wallpaperBoth": "الشاشة الرئيسية وشاشة القفل",
   "wallpaperSetDone": "تم تحديث الخلفية.",
-  "wallpaperSetFailed": "تعذّر تعيين الخلفية."
+  "wallpaperSetFailed": "تعذّر تعيين الخلفية.",
+  "wallpaperLive": "تعيين كخلفية حية",
+  "wallpaperLiveFailed": "تعذّر فتح شاشة الخلفية الحية."
 }

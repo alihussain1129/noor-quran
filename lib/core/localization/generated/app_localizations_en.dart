@@ -523,4 +523,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wallpaperSetFailed => 'Could not set the wallpaper.';
+
+  @override
+  String get wallpaperLive => 'Apply as live wallpaper';
+
+  @override
+  String get wallpaperLiveFailed => 'Could not open the live wallpaper screen.';
 }

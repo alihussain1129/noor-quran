@@ -8,6 +8,9 @@ import '../../quran/data/quran_providers.dart';
 import '../../quran/data/surah_meta_data.dart';
 import '../../quran/presentation/quran_text_style.dart';
 import '../data/wallpaper_renderer.dart';
+import '../data/live_wallpaper_channel.dart';
+import '../data/live_wallpaper_publisher.dart';
+import '../data/wallpaper_content.dart';
 import '../data/wallpaper_saver.dart';
 import '../data/wallpaper_setter.dart';
 import '../data/wallpaper_text.dart';
@@ -152,6 +155,36 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSetFailed)));
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _applyLive() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    final screen = View.of(context).physicalSize;
+    final scale = screen.width > 1080 ? 1080 / screen.width : 1.0;
+    final width = (screen.width * scale).round();
+    final height = (screen.height * scale).round();
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    setState(() => _saving = true);
+    var ok = false;
+    try {
+      final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
+      ok =
+          await publishLiveContent(
+            snapshot: snapshot,
+            width: width,
+            height: height,
+          ) &&
+          await openLivePicker();
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(l.wallpaperLiveFailed)));
     }
   }
 
@@ -345,6 +378,12 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
                 : () => _chooseTarget(text, ayah),
             icon: const Icon(Icons.wallpaper_rounded),
             label: Text(l.wallpaperSet),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          FilledButton.tonalIcon(
+            onPressed: _saving ? null : _applyLive,
+            icon: const Icon(Icons.auto_awesome_rounded),
+            label: Text(l.wallpaperLive),
           ),
         ],
       ),

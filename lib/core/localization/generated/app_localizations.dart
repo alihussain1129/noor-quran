@@ -1029,6 +1029,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not set the wallpaper.'**
   String get wallpaperSetFailed;
+
+  /// No description provided for @wallpaperLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply as live wallpaper'**
+  String get wallpaperLive;
+
+  /// No description provided for @wallpaperLiveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the live wallpaper screen.'**
+  String get wallpaperLiveFailed;
 }
 
 class _AppLocalizationsDelegate

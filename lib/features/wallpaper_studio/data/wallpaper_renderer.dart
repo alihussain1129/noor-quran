@@ -40,7 +40,7 @@ Future<void> _loadFont() async {
   await loader.load();
 }
 
-Future<void> _ensureFont() async {
+Future<void> ensureWallpaperFont() async {
   final pending = _fontLoad ??= _loadFont();
   try {
     await pending;
@@ -51,7 +51,7 @@ Future<void> _ensureFont() async {
 }
 
 Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
-  await _ensureFont();
+  await ensureWallpaperFont();
 
   final w = s.width.toDouble();
   final h = s.height.toDouble();

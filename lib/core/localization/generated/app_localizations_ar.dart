@@ -523,4 +523,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallpaperSetFailed => 'تعذّر تعيين الخلفية.';
+
+  @override
+  String get wallpaperLive => 'تعيين كخلفية حية';
+
+  @override
+  String get wallpaperLiveFailed => 'تعذّر فتح شاشة الخلفية الحية.';
 }
