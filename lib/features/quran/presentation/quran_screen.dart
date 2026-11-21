@@ -8,6 +8,7 @@ import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_colors.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../shared/widgets/noor_backdrop.dart';
 import '../data/quran_providers.dart';
 import '../data/reading_position.dart';
 import '../data/surah_favourites.dart';
@@ -67,14 +68,8 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     final last = ref.watch(lastReadProvider);
     final favs = ref.watch(favouriteSurahsProvider);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [p.bgTop, p.bgBottom],
-        ),
-      ),
+    return NoorBackdrop(
+      palette: p,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -466,14 +461,19 @@ class _SurahRow extends StatelessWidget {
     final p = palette;
     final isLast = lastAyah != null;
     return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: isLast ? p.accent.withValues(alpha: 0.10) : null,
-        border: Border(bottom: BorderSide(color: p.line)),
+        color: isLast ? p.accent.withValues(alpha: 0.14) : p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: p.accent.withValues(alpha: isLast ? 0.7 : 0.35),
+        ),
       ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           child: Row(
             children: [
               Container(

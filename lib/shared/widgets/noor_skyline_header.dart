@@ -101,7 +101,7 @@ class NoorSkylineHeader extends StatelessWidget {
                           subtitle,
                           style: TextStyle(color: p.accentText, fontSize: 13),
                         ),
-                        if (clock != null) clock!,
+                        ?clock,
                         if (caption != null)
                           Text(
                             caption!,
