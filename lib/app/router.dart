@@ -44,6 +44,9 @@ GoRouter buildRouter() => GoRouter(
                   path: 'surah/:n',
                   builder: (_, state) => SurahScreen(
                     number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+                    initialAyah: int.tryParse(
+                      state.uri.queryParameters['ayah'] ?? '',
+                    ),
                   ),
                 ),
               ],
