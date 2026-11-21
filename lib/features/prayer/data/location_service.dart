@@ -38,14 +38,21 @@ class GeolocatorLocationService implements LocationService {
       }
       Position? pos;
       try {
-        pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.low,
-            timeLimit: Duration(seconds: 20),
-          ),
-        );
-      } catch (_) {
         pos = await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        pos = null;
+      }
+      if (pos == null) {
+        try {
+          pos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.low,
+              timeLimit: Duration(seconds: 30),
+            ),
+          );
+        } catch (_) {
+          pos = null;
+        }
       }
       if (pos == null) {
         return const LocationResult(LocationOutcome.unavailable);
