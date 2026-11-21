@@ -148,5 +148,11 @@
   "wallpaperSave": "گیلری میں محفوظ کریں",
   "wallpaperSaved": "گیلری میں محفوظ ہو گئی۔",
   "wallpaperSaveFailed": "تصویر محفوظ نہیں ہو سکی۔",
-  "wallpaperNeedQuran": "قرآن کا متن ابھی انسٹال نہیں ہے، اس لیے دکھانے کو کچھ نہیں۔"
+  "wallpaperNeedQuran": "قرآن کا متن ابھی انسٹال نہیں ہے، اس لیے دکھانے کو کچھ نہیں۔",
+  "wallpaperSet": "وال پیپر کے طور پر لگائیں",
+  "wallpaperHome": "ہوم اسکرین",
+  "wallpaperLock": "لاک اسکرین",
+  "wallpaperBoth": "ہوم اور لاک اسکرین",
+  "wallpaperSetDone": "وال پیپر تبدیل ہو گیا۔",
+  "wallpaperSetFailed": "وال پیپر نہیں لگ سکا۔"
 }

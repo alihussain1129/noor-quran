@@ -510,4 +510,22 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get wallpaperNeedQuran =>
       'قرآن کا متن ابھی انسٹال نہیں ہے، اس لیے دکھانے کو کچھ نہیں۔';
+
+  @override
+  String get wallpaperSet => 'وال پیپر کے طور پر لگائیں';
+
+  @override
+  String get wallpaperHome => 'ہوم اسکرین';
+
+  @override
+  String get wallpaperLock => 'لاک اسکرین';
+
+  @override
+  String get wallpaperBoth => 'ہوم اور لاک اسکرین';
+
+  @override
+  String get wallpaperSetDone => 'وال پیپر تبدیل ہو گیا۔';
+
+  @override
+  String get wallpaperSetFailed => 'وال پیپر نہیں لگ سکا۔';
 }

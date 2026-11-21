@@ -505,4 +505,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wallpaperNeedQuran =>
       'The Quran text is not installed, so there is nothing to show yet.';
+
+  @override
+  String get wallpaperSet => 'Set as wallpaper';
+
+  @override
+  String get wallpaperHome => 'Home screen';
+
+  @override
+  String get wallpaperLock => 'Lock screen';
+
+  @override
+  String get wallpaperBoth => 'Home and lock screen';
+
+  @override
+  String get wallpaperSetDone => 'Wallpaper updated.';
+
+  @override
+  String get wallpaperSetFailed => 'Could not set the wallpaper.';
 }

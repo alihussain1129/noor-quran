@@ -1,3 +1,4 @@
+import 'package:async_wallpaper/async_wallpaper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,7 @@ import '../../quran/data/surah_meta_data.dart';
 import '../../quran/presentation/quran_text_style.dart';
 import '../data/wallpaper_renderer.dart';
 import '../data/wallpaper_saver.dart';
+import '../data/wallpaper_setter.dart';
 import '../data/wallpaper_text.dart';
 
 class _Bg {
@@ -82,6 +84,72 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSaved)));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSaveFailed)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _chooseTarget(String text, int ayah) async {
+    final l = AppLocalizations.of(context);
+    final target = await showModalBottomSheet<WallpaperTarget>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.home_rounded),
+              title: Text(l.wallpaperHome),
+              onTap: () => Navigator.pop(ctx, WallpaperTarget.home),
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_rounded),
+              title: Text(l.wallpaperLock),
+              onTap: () => Navigator.pop(ctx, WallpaperTarget.lock),
+            ),
+            ListTile(
+              leading: const Icon(Icons.smartphone_rounded),
+              title: Text(l.wallpaperBoth),
+              onTap: () => Navigator.pop(ctx, WallpaperTarget.both),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (target == null || !mounted) return;
+    await _setNow(text, ayah, target);
+  }
+
+  Future<void> _setNow(String text, int ayah, WallpaperTarget target) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    final screen = View.of(context).physicalSize;
+    final scale = screen.width > 1440 ? 1440 / screen.width : 1.0;
+    final width = (screen.width * scale).round();
+    final height = (screen.height * scale).round();
+    setState(() => _saving = true);
+    try {
+      final bg = _backgrounds[_bg];
+      final png = await renderWallpaperPng(
+        WallpaperSpec(
+          width: width,
+          height: height,
+          top: bg.top,
+          bottom: bg.bottom,
+          text: bg.text,
+          accent: bg.accent,
+          arabic: text,
+          reference: '$_surah:$ayah',
+        ),
+      );
+      final applied = await setWallpaperPng(png, target);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(applied ? l.wallpaperSetDone : l.wallpaperSetFailed),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSetFailed)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -269,6 +337,14 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
                   )
                 : const Icon(Icons.download_rounded),
             label: Text(l.wallpaperSave),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: (text == null || _saving)
+                ? null
+                : () => _chooseTarget(text, ayah),
+            icon: const Icon(Icons.wallpaper_rounded),
+            label: Text(l.wallpaperSet),
           ),
         ],
       ),

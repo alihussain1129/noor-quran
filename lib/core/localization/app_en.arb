@@ -238,5 +238,11 @@
   "wallpaperSave": "Save to gallery",
   "wallpaperSaved": "Saved to your gallery.",
   "wallpaperSaveFailed": "Could not save the image.",
-  "wallpaperNeedQuran": "The Quran text is not installed, so there is nothing to show yet."
+  "wallpaperNeedQuran": "The Quran text is not installed, so there is nothing to show yet.",
+  "wallpaperSet": "Set as wallpaper",
+  "wallpaperHome": "Home screen",
+  "wallpaperLock": "Lock screen",
+  "wallpaperBoth": "Home and lock screen",
+  "wallpaperSetDone": "Wallpaper updated.",
+  "wallpaperSetFailed": "Could not set the wallpaper."
 }

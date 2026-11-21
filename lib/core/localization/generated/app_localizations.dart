@@ -993,6 +993,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The Quran text is not installed, so there is nothing to show yet.'**
   String get wallpaperNeedQuran;
+
+  /// No description provided for @wallpaperSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as wallpaper'**
+  String get wallpaperSet;
+
+  /// No description provided for @wallpaperHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen'**
+  String get wallpaperHome;
+
+  /// No description provided for @wallpaperLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen'**
+  String get wallpaperLock;
+
+  /// No description provided for @wallpaperBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Home and lock screen'**
+  String get wallpaperBoth;
+
+  /// No description provided for @wallpaperSetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper updated.'**
+  String get wallpaperSetDone;
+
+  /// No description provided for @wallpaperSetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the wallpaper.'**
+  String get wallpaperSetFailed;
 }
 
 class _AppLocalizationsDelegate

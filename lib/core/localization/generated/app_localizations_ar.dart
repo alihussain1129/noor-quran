@@ -505,4 +505,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get wallpaperNeedQuran =>
       'نص القرآن غير مثبّت بعد، فلا يوجد ما يُعرض.';
+
+  @override
+  String get wallpaperSet => 'تعيين كخلفية';
+
+  @override
+  String get wallpaperHome => 'الشاشة الرئيسية';
+
+  @override
+  String get wallpaperLock => 'شاشة القفل';
+
+  @override
+  String get wallpaperBoth => 'الشاشة الرئيسية وشاشة القفل';
+
+  @override
+  String get wallpaperSetDone => 'تم تحديث الخلفية.';
+
+  @override
+  String get wallpaperSetFailed => 'تعذّر تعيين الخلفية.';
 }

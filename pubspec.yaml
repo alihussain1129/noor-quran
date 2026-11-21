@@ -47,6 +47,7 @@ dependencies:
   geolocator: ^14.1.2
   flutter_compass: ^0.8.1
   gal: ^3.0.1
+  async_wallpaper: ^3.7.0
 
 dev_dependencies:
   flutter_test:

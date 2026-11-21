@@ -148,5 +148,11 @@
   "wallpaperSave": "حفظ في المعرض",
   "wallpaperSaved": "تم الحفظ في المعرض.",
   "wallpaperSaveFailed": "تعذّر حفظ الصورة.",
-  "wallpaperNeedQuran": "نص القرآن غير مثبّت بعد، فلا يوجد ما يُعرض."
+  "wallpaperNeedQuran": "نص القرآن غير مثبّت بعد، فلا يوجد ما يُعرض.",
+  "wallpaperSet": "تعيين كخلفية",
+  "wallpaperHome": "الشاشة الرئيسية",
+  "wallpaperLock": "شاشة القفل",
+  "wallpaperBoth": "الشاشة الرئيسية وشاشة القفل",
+  "wallpaperSetDone": "تم تحديث الخلفية.",
+  "wallpaperSetFailed": "تعذّر تعيين الخلفية."
 }
