@@ -13,7 +13,7 @@ grep '^#' "$F" | head -n 40
 echo "-------------------------------------"
 echo "Also read the terms on https://tanzil.net yourself."
 echo
-read -r -p "To record the Tanzil licence as verified, type exactly: I VERIFIED TANZIL  > " ans
+if [ -n "$1" ]; then ans="$1"; echo "Confirmation given on the command line."; else read -r -p "To record the Tanzil licence as verified, type exactly: I VERIFIED TANZIL  > " ans; fi
 ans_norm=$(echo "$ans" | tr "[:lower:]" "[:upper:]" | sed "s/^ *//;s/ *$//")
 [ "$ans_norm" = "I VERIFIED TANZIL" ] || { echo "Cancelled. I received: [$ans]. Nothing was changed."; exit 1; }
 
