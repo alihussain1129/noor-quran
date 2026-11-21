@@ -185,4 +185,133 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get quranCredit =>
       'قرآنی متن: تنزیل پراجیکٹ، لائسنس CC BY 3.0۔ متن میں کوئی تبدیلی نہیں کی گئی۔ ماخذ اور اپ ڈیٹس: tanzil.net';
+
+  @override
+  String get readerSurahNotFound => 'سورہ نہیں ملی';
+
+  @override
+  String get readerReadingSettings => 'مطالعے کی ترتیبات';
+
+  @override
+  String get readerAyahByAyah => 'آیت بہ آیت';
+
+  @override
+  String get readerContinuous => 'مسلسل';
+
+  @override
+  String get readerBookmarkRemove => 'بک مارک ہٹائیں';
+
+  @override
+  String readerBookmarkAyah(int number) {
+    return 'آیت $number بک مارک کریں';
+  }
+
+  @override
+  String get readerPlay => 'چلائیں';
+
+  @override
+  String get readerBookmark => 'بک مارک';
+
+  @override
+  String get readerCopy => 'کاپی';
+
+  @override
+  String get readerTafseer => 'تفسیر';
+
+  @override
+  String get readerPrevAyah => 'پچھلی آیت';
+
+  @override
+  String get readerPrevSurah => 'پچھلی سورہ';
+
+  @override
+  String get readerNextAyah => 'اگلی آیت';
+
+  @override
+  String get readerNextSurah => 'اگلی سورہ';
+
+  @override
+  String get readerGoToAyah => 'آیت پر جائیں';
+
+  @override
+  String get readerCancel => 'منسوخ کریں';
+
+  @override
+  String get readerGo => 'جائیں';
+
+  @override
+  String readerEnterNumber(int count) {
+    return '1 سے $count تک نمبر درج کریں';
+  }
+
+  @override
+  String readerArabicSize(int size) {
+    return 'عربی کا سائز: $size';
+  }
+
+  @override
+  String readerLineHeight(String height) {
+    return 'سطر کی اونچائی: $height';
+  }
+
+  @override
+  String get readerTranslations => 'تراجم';
+
+  @override
+  String get readerTranslationTitle => 'ترجمہ';
+
+  @override
+  String get readerNoTranslation =>
+      'ابھی کوئی ترجمہ انسٹال نہیں ہوا۔ اردو اور انگریزی تراجم ہر ماخذ اور لائسنس کی تصدیق کے بعد ہی شامل کیے جاتے ہیں۔';
+
+  @override
+  String get readerViewSources => 'ماخذ دیکھیں';
+
+  @override
+  String get readerNoAudio =>
+      'آڈیو ابھی انسٹال نہیں ہوا۔ یہ صرف تلاوت کے ماخذ اور اس کے لائسنس کی تصدیق کے بعد شامل کیا جاتا ہے۔';
+
+  @override
+  String get readerNoTafseer =>
+      'ابھی کوئی تفسیر انسٹال نہیں ہوئی۔ یہ ہر ماخذ اور اس کے لائسنس کی تصدیق کے بعد ہی شامل کی جاتی ہے۔';
+
+  @override
+  String readerCopied(String ref) {
+    return '$ref کاپی ہو گیا';
+  }
+
+  @override
+  String get readerJuz => 'پارہ';
+
+  @override
+  String get readerPage => 'صفحہ';
+
+  @override
+  String get readerAyah => 'آیت';
+
+  @override
+  String get typeMakki => 'مکی';
+
+  @override
+  String get typeMadani => 'مدنی';
+
+  @override
+  String tafseerTitle(String ref) {
+    return 'تفسیر $ref';
+  }
+
+  @override
+  String get tafseerCouldNotRead => 'یہ تفسیر پڑھی نہیں جا سکی۔';
+
+  @override
+  String get tafseerNoEntry => 'اس تفسیر میں اس آیت کے لیے کوئی اندراج نہیں۔';
+
+  @override
+  String tafseerCovers(int start, int end) {
+    return 'آیات $start-$end پر مشتمل';
+  }
+
+  @override
+  String get sourcesNotClearedRelease =>
+      'غیر تجارتی بتایا گیا ہے۔ ریلیز کی منظوری نہیں۔';
 }

@@ -165,7 +165,7 @@ class _SourceCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(NoorRadius.chip),
               ),
               child: Text(
-                'Reported non-commercial. Not cleared for release.',
+                l.sourcesNotClearedRelease,
                 style: TextStyle(
                   color: cs.onSurface,
                   fontWeight: FontWeight.w700,

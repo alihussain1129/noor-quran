@@ -185,4 +185,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranCredit =>
       'Quran text: Tanzil Project, licensed CC BY 3.0. The text is unchanged. Source and updates: tanzil.net';
+
+  @override
+  String get readerSurahNotFound => 'Surah not found';
+
+  @override
+  String get readerReadingSettings => 'Reading settings';
+
+  @override
+  String get readerAyahByAyah => 'Ayah by ayah';
+
+  @override
+  String get readerContinuous => 'Continuous';
+
+  @override
+  String get readerBookmarkRemove => 'Remove bookmark';
+
+  @override
+  String readerBookmarkAyah(int number) {
+    return 'Bookmark ayah $number';
+  }
+
+  @override
+  String get readerPlay => 'Play';
+
+  @override
+  String get readerBookmark => 'Bookmark';
+
+  @override
+  String get readerCopy => 'Copy';
+
+  @override
+  String get readerTafseer => 'Tafseer';
+
+  @override
+  String get readerPrevAyah => 'Previous ayah';
+
+  @override
+  String get readerPrevSurah => 'Previous surah';
+
+  @override
+  String get readerNextAyah => 'Next ayah';
+
+  @override
+  String get readerNextSurah => 'Next surah';
+
+  @override
+  String get readerGoToAyah => 'Go to ayah';
+
+  @override
+  String get readerCancel => 'Cancel';
+
+  @override
+  String get readerGo => 'Go';
+
+  @override
+  String readerEnterNumber(int count) {
+    return 'Enter a number from 1 to $count';
+  }
+
+  @override
+  String readerArabicSize(int size) {
+    return 'Arabic size: $size';
+  }
+
+  @override
+  String readerLineHeight(String height) {
+    return 'Line height: $height';
+  }
+
+  @override
+  String get readerTranslations => 'Translations';
+
+  @override
+  String get readerTranslationTitle => 'Translation';
+
+  @override
+  String get readerNoTranslation =>
+      'No translation is installed yet. Urdu and English translations are added only after each source and licence is verified.';
+
+  @override
+  String get readerViewSources => 'View sources';
+
+  @override
+  String get readerNoAudio =>
+      'Audio is not installed yet. It is added only after a recitation source and its licence are verified.';
+
+  @override
+  String get readerNoTafseer =>
+      'No tafseer is installed yet. It is added only after each source and its licence are verified.';
+
+  @override
+  String readerCopied(String ref) {
+    return 'Copied $ref';
+  }
+
+  @override
+  String get readerJuz => 'Juz';
+
+  @override
+  String get readerPage => 'Page';
+
+  @override
+  String get readerAyah => 'Ayah';
+
+  @override
+  String get typeMakki => 'Makki';
+
+  @override
+  String get typeMadani => 'Madani';
+
+  @override
+  String tafseerTitle(String ref) {
+    return 'Tafseer $ref';
+  }
+
+  @override
+  String get tafseerCouldNotRead => 'This tafseer could not be read.';
+
+  @override
+  String get tafseerNoEntry => 'This tafseer has no entry for this ayah.';
+
+  @override
+  String tafseerCovers(int start, int end) {
+    return 'Covers ayahs $start-$end';
+  }
+
+  @override
+  String get sourcesNotClearedRelease =>
+      'Reported non-commercial. Not cleared for release.';
 }

@@ -62,5 +62,94 @@
   "surahWord": "Surah",
   "versesWord": "verses",
   "quranNotInstalled": "The Quran text is not installed yet. It is added only after its source licence is verified.",
-  "quranCredit": "Quran text: Tanzil Project, licensed CC BY 3.0. The text is unchanged. Source and updates: tanzil.net"
+  "quranCredit": "Quran text: Tanzil Project, licensed CC BY 3.0. The text is unchanged. Source and updates: tanzil.net",
+  "readerSurahNotFound": "Surah not found",
+  "readerReadingSettings": "Reading settings",
+  "readerAyahByAyah": "Ayah by ayah",
+  "readerContinuous": "Continuous",
+  "readerBookmarkRemove": "Remove bookmark",
+  "readerBookmarkAyah": "Bookmark ayah {number}",
+  "@readerBookmarkAyah": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "readerPlay": "Play",
+  "readerBookmark": "Bookmark",
+  "readerCopy": "Copy",
+  "readerTafseer": "Tafseer",
+  "readerPrevAyah": "Previous ayah",
+  "readerPrevSurah": "Previous surah",
+  "readerNextAyah": "Next ayah",
+  "readerNextSurah": "Next surah",
+  "readerGoToAyah": "Go to ayah",
+  "readerCancel": "Cancel",
+  "readerGo": "Go",
+  "readerEnterNumber": "Enter a number from 1 to {count}",
+  "@readerEnterNumber": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerArabicSize": "Arabic size: {size}",
+  "@readerArabicSize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "readerLineHeight": "Line height: {height}",
+  "@readerLineHeight": {
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "readerTranslations": "Translations",
+  "readerTranslationTitle": "Translation",
+  "readerNoTranslation": "No translation is installed yet. Urdu and English translations are added only after each source and licence is verified.",
+  "readerViewSources": "View sources",
+  "readerNoAudio": "Audio is not installed yet. It is added only after a recitation source and its licence are verified.",
+  "readerNoTafseer": "No tafseer is installed yet. It is added only after each source and its licence are verified.",
+  "readerCopied": "Copied {ref}",
+  "@readerCopied": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "readerJuz": "Juz",
+  "readerPage": "Page",
+  "readerAyah": "Ayah",
+  "typeMakki": "Makki",
+  "typeMadani": "Madani",
+  "tafseerTitle": "Tafseer {ref}",
+  "@tafseerTitle": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "tafseerCouldNotRead": "This tafseer could not be read.",
+  "tafseerNoEntry": "This tafseer has no entry for this ayah.",
+  "tafseerCovers": "Covers ayahs {start}-{end}",
+  "@tafseerCovers": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesNotClearedRelease": "Reported non-commercial. Not cleared for release."
 }

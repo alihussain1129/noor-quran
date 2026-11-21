@@ -26,13 +26,6 @@ import 'translation_toggles.dart';
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
 
-const _noAudioMessage =
-    'Audio is not installed yet. It is added only after a recitation source '
-    'and its licence are verified.';
-const _noTafseerMessage =
-    'No tafseer is installed yet. It is added only after each source and its '
-    'licence are verified.';
-
 class SurahScreen extends ConsumerStatefulWidget {
   const SurahScreen({super.key, required this.number, this.initialAyah});
   final int number;
@@ -88,7 +81,11 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
         'Quran text: Tanzil Project (tanzil.net)';
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
-      _note('Copied ${meta.transliteration} ${ayah.surah}:${ayah.number}');
+      _note(
+        AppLocalizations.of(
+          context,
+        ).readerCopied('${meta.transliteration} ${ayah.surah}:${ayah.number}'),
+      );
     }
   }
 
@@ -96,7 +93,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final packs = await ref.read(tafseerPacksProvider.future);
     if (!mounted) return;
     if (packs.isEmpty) {
-      _note(_noTafseerMessage);
+      _note(AppLocalizations.of(context).readerNoTafseer);
       return;
     }
     await showModalBottomSheet<void>(
@@ -134,7 +131,10 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
           backgroundColor: Colors.transparent,
           appBar: AppBar(foregroundColor: p.accentText),
           body: Center(
-            child: Text('Surah not found', style: TextStyle(color: p.muted)),
+            child: Text(
+              AppLocalizations.of(context).readerSurahNotFound,
+              style: TextStyle(color: p.muted),
+            ),
           ),
         ),
       );
@@ -189,14 +189,18 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: marked ? 'Remove bookmark' : 'Bookmark ayah $_ayah',
+              tooltip: marked
+                  ? AppLocalizations.of(context).readerBookmarkRemove
+                  : AppLocalizations.of(context).readerBookmarkAyah(_ayah),
               icon: Icon(
                 marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
               ),
               onPressed: () => unawaited(_toggleBookmark(marked)),
             ),
             IconButton(
-              tooltip: continuous ? 'Ayah by ayah' : 'Continuous',
+              tooltip: continuous
+                  ? AppLocalizations.of(context).readerAyahByAyah
+                  : AppLocalizations.of(context).readerContinuous,
               icon: Icon(
                 continuous
                     ? Icons.view_carousel_outlined
@@ -211,7 +215,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   ),
             ),
             IconButton(
-              tooltip: 'Reading settings',
+              tooltip: AppLocalizations.of(context).readerReadingSettings,
               icon: const Icon(Icons.text_fields_rounded),
               onPressed: _openSettings,
             ),
@@ -265,7 +269,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               onSelect: _setAyah,
               onBookmark: () => unawaited(_toggleBookmark(marked)),
               onCopy: () => unawaited(_copy(list[index - 1], meta)),
-              onPlay: () => _note(_noAudioMessage),
+              onPlay: () => _note(AppLocalizations.of(context).readerNoAudio),
               onTafseer: () => unawaited(_openTafseer(n, index)),
               onPrevSurah: n > 1
                   ? () => context.pushReplacement(
@@ -331,7 +335,7 @@ class _SurahHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${meta.english} · ${meta.medinan ? 'Madani' : 'Makki'} · '
+                  '${meta.english} · ${meta.medinan ? AppLocalizations.of(context).typeMadani : AppLocalizations.of(context).typeMakki} · '
                   '${meta.ayahs} $ayahsWord',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -347,21 +351,21 @@ class _SurahHeader extends StatelessWidget {
             children: [
               _StripCell(
                 key: const ValueKey('strip-juz'),
-                label: 'Juz',
+                label: AppLocalizations.of(context).readerJuz,
                 value: '$juz',
                 palette: b,
               ),
               Container(width: 1, height: 34, color: b.line),
               _StripCell(
                 key: const ValueKey('strip-page'),
-                label: 'Page',
+                label: AppLocalizations.of(context).readerPage,
                 value: '$page',
                 palette: b,
               ),
               Container(width: 1, height: 34, color: b.line),
               _StripCell(
                 key: const ValueKey('strip-ayah'),
-                label: 'Ayah',
+                label: AppLocalizations.of(context).readerAyah,
                 value: '$a',
                 palette: b,
               ),
@@ -711,7 +715,7 @@ class _AyahView extends StatelessWidget {
                     children: [
                       _Action(
                         icon: Icons.play_circle_outline_rounded,
-                        label: 'Play',
+                        label: AppLocalizations.of(context).readerPlay,
                         color: p.muted,
                         onTap: onPlay,
                       ),
@@ -719,19 +723,19 @@ class _AyahView extends StatelessWidget {
                         icon: marked
                             ? Icons.bookmark_rounded
                             : Icons.bookmark_border_rounded,
-                        label: 'Bookmark',
+                        label: AppLocalizations.of(context).readerBookmark,
                         color: marked ? p.accent : p.accentText,
                         onTap: onBookmark,
                       ),
                       _Action(
                         icon: Icons.copy_rounded,
-                        label: 'Copy',
+                        label: AppLocalizations.of(context).readerCopy,
                         color: p.accentText,
                         onTap: onCopy,
                       ),
                       _Action(
                         icon: Icons.menu_book_outlined,
-                        label: 'Tafseer',
+                        label: AppLocalizations.of(context).readerTafseer,
                         color: p.muted,
                         onTap: onTafseer,
                       ),
@@ -742,8 +746,8 @@ class _AyahView extends StatelessWidget {
                     children: [
                       IconButton(
                         tooltip: current > 1
-                            ? 'Previous ayah'
-                            : 'Previous surah',
+                            ? AppLocalizations.of(context).readerPrevAyah
+                            : AppLocalizations.of(context).readerPrevSurah,
                         icon: Icon(
                           Icons.chevron_left_rounded,
                           color: p.accentText,
@@ -758,7 +762,9 @@ class _AyahView extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: current < count ? 'Next ayah' : 'Next surah',
+                        tooltip: current < count
+                            ? AppLocalizations.of(context).readerNextAyah
+                            : AppLocalizations.of(context).readerNextSurah,
                         icon: Icon(
                           Icons.chevron_right_rounded,
                           color: p.accentText,
@@ -834,15 +840,14 @@ class _TranslationSlot extends StatelessWidget {
               Icon(Icons.translate_rounded, color: p.accentText, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Translation',
+                AppLocalizations.of(context).readerTranslationTitle,
                 style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'No translation is installed yet. Urdu and English translations '
-            'are added only after each source and licence is verified.',
+            AppLocalizations.of(context).readerNoTranslation,
             style: TextStyle(color: p.muted, height: 1.5),
           ),
           Align(
@@ -850,7 +855,7 @@ class _TranslationSlot extends StatelessWidget {
             child: TextButton(
               onPressed: () => context.push('/more/sources'),
               child: Text(
-                'View sources',
+                AppLocalizations.of(context).readerViewSources,
                 style: TextStyle(color: p.accentText),
               ),
             ),
@@ -882,7 +887,11 @@ class _JumpDialogState extends State<_JumpDialog> {
   void _submit() {
     final v = int.tryParse(_c.text.trim());
     if (v == null || v < 1 || v > widget.count) {
-      setState(() => _error = 'Enter a number from 1 to ${widget.count}');
+      setState(
+        () =>
+            _error = AppLocalizations.of(context)
+                .readerEnterNumber(widget.count),
+      );
       return;
     }
     Navigator.pop(context, v);
@@ -891,7 +900,7 @@ class _JumpDialogState extends State<_JumpDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Go to ayah'),
+      title: Text(AppLocalizations.of(context).readerGoToAyah),
       content: TextField(
         controller: _c,
         autofocus: true,
@@ -905,9 +914,12 @@ class _JumpDialogState extends State<_JumpDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(context).readerCancel),
         ),
-        TextButton(onPressed: _submit, child: const Text('Go')),
+        TextButton(
+          onPressed: _submit,
+          child: Text(AppLocalizations.of(context).readerGo),
+        ),
       ],
     );
   }
@@ -927,14 +939,20 @@ class _SettingsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Arabic size: ${s.arabicSize.round()}'),
+            Text(
+              AppLocalizations.of(context)
+                  .readerArabicSize(s.arabicSize.round()),
+            ),
             Slider(
               value: s.arabicSize,
               min: ReaderSettings.minArabicSize,
               max: ReaderSettings.maxArabicSize,
               onChanged: n.setArabicSize,
             ),
-            Text('Line height: ${s.lineHeight.toStringAsFixed(1)}'),
+            Text(
+              AppLocalizations.of(context)
+                  .readerLineHeight(s.lineHeight.toStringAsFixed(1)),
+            ),
             Slider(
               value: s.lineHeight,
               min: ReaderSettings.minLineHeight,

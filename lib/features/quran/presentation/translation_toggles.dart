@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/generated/app_localizations.dart';
 import '../data/translation_providers.dart';
 import '../data/translation_settings.dart';
 
@@ -22,7 +23,7 @@ class TranslationToggles extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 8),
-        const Text('Translations'),
+        Text(AppLocalizations.of(context).readerTranslations),
         for (final pack in packs)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

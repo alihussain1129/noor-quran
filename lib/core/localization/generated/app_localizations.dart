@@ -435,6 +435,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quran text: Tanzil Project, licensed CC BY 3.0. The text is unchanged. Source and updates: tanzil.net'**
   String get quranCredit;
+
+  /// No description provided for @readerSurahNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah not found'**
+  String get readerSurahNotFound;
+
+  /// No description provided for @readerReadingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading settings'**
+  String get readerReadingSettings;
+
+  /// No description provided for @readerAyahByAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah by ayah'**
+  String get readerAyahByAyah;
+
+  /// No description provided for @readerContinuous.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous'**
+  String get readerContinuous;
+
+  /// No description provided for @readerBookmarkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get readerBookmarkRemove;
+
+  /// No description provided for @readerBookmarkAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark ayah {number}'**
+  String readerBookmarkAyah(int number);
+
+  /// No description provided for @readerPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get readerPlay;
+
+  /// No description provided for @readerBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get readerBookmark;
+
+  /// No description provided for @readerCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get readerCopy;
+
+  /// No description provided for @readerTafseer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafseer'**
+  String get readerTafseer;
+
+  /// No description provided for @readerPrevAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous ayah'**
+  String get readerPrevAyah;
+
+  /// No description provided for @readerPrevSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous surah'**
+  String get readerPrevSurah;
+
+  /// No description provided for @readerNextAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ayah'**
+  String get readerNextAyah;
+
+  /// No description provided for @readerNextSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next surah'**
+  String get readerNextSurah;
+
+  /// No description provided for @readerGoToAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to ayah'**
+  String get readerGoToAyah;
+
+  /// No description provided for @readerCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get readerCancel;
+
+  /// No description provided for @readerGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get readerGo;
+
+  /// No description provided for @readerEnterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to {count}'**
+  String readerEnterNumber(int count);
+
+  /// No description provided for @readerArabicSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic size: {size}'**
+  String readerArabicSize(int size);
+
+  /// No description provided for @readerLineHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Line height: {height}'**
+  String readerLineHeight(String height);
+
+  /// No description provided for @readerTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get readerTranslations;
+
+  /// No description provided for @readerTranslationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get readerTranslationTitle;
+
+  /// No description provided for @readerNoTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'No translation is installed yet. Urdu and English translations are added only after each source and licence is verified.'**
+  String get readerNoTranslation;
+
+  /// No description provided for @readerViewSources.
+  ///
+  /// In en, this message translates to:
+  /// **'View sources'**
+  String get readerViewSources;
+
+  /// No description provided for @readerNoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is not installed yet. It is added only after a recitation source and its licence are verified.'**
+  String get readerNoAudio;
+
+  /// No description provided for @readerNoTafseer.
+  ///
+  /// In en, this message translates to:
+  /// **'No tafseer is installed yet. It is added only after each source and its licence are verified.'**
+  String get readerNoTafseer;
+
+  /// No description provided for @readerCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {ref}'**
+  String readerCopied(String ref);
+
+  /// No description provided for @readerJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz'**
+  String get readerJuz;
+
+  /// No description provided for @readerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get readerPage;
+
+  /// No description provided for @readerAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah'**
+  String get readerAyah;
+
+  /// No description provided for @typeMakki.
+  ///
+  /// In en, this message translates to:
+  /// **'Makki'**
+  String get typeMakki;
+
+  /// No description provided for @typeMadani.
+  ///
+  /// In en, this message translates to:
+  /// **'Madani'**
+  String get typeMadani;
+
+  /// No description provided for @tafseerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafseer {ref}'**
+  String tafseerTitle(String ref);
+
+  /// No description provided for @tafseerCouldNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'This tafseer could not be read.'**
+  String get tafseerCouldNotRead;
+
+  /// No description provided for @tafseerNoEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'This tafseer has no entry for this ayah.'**
+  String get tafseerNoEntry;
+
+  /// No description provided for @tafseerCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers ayahs {start}-{end}'**
+  String tafseerCovers(int start, int end);
+
+  /// No description provided for @sourcesNotClearedRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported non-commercial. Not cleared for release.'**
+  String get sourcesNotClearedRelease;
 }
 
 class _AppLocalizationsDelegate

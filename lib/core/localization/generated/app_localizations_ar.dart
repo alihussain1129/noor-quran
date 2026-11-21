@@ -185,4 +185,133 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get quranCredit =>
       'النَّصُّ الْقُرْآنِيُّ: مَشْرُوعُ تَنْزِيل، بِرُخْصَةِ CC BY 3.0. لَمْ يُغَيَّرِ النَّصّ. الْمَصْدَرُ وَالتَّحْدِيثَات: tanzil.net';
+
+  @override
+  String get readerSurahNotFound => 'السورة غير موجودة';
+
+  @override
+  String get readerReadingSettings => 'إعدادات القراءة';
+
+  @override
+  String get readerAyahByAyah => 'آية آية';
+
+  @override
+  String get readerContinuous => 'متواصل';
+
+  @override
+  String get readerBookmarkRemove => 'إزالة العلامة';
+
+  @override
+  String readerBookmarkAyah(int number) {
+    return 'وضع علامة على الآية $number';
+  }
+
+  @override
+  String get readerPlay => 'تشغيل';
+
+  @override
+  String get readerBookmark => 'علامة';
+
+  @override
+  String get readerCopy => 'نسخ';
+
+  @override
+  String get readerTafseer => 'التفسير';
+
+  @override
+  String get readerPrevAyah => 'الآية السابقة';
+
+  @override
+  String get readerPrevSurah => 'السورة السابقة';
+
+  @override
+  String get readerNextAyah => 'الآية التالية';
+
+  @override
+  String get readerNextSurah => 'السورة التالية';
+
+  @override
+  String get readerGoToAyah => 'الانتقال إلى آية';
+
+  @override
+  String get readerCancel => 'إلغاء';
+
+  @override
+  String get readerGo => 'اذهب';
+
+  @override
+  String readerEnterNumber(int count) {
+    return 'أدخل رقمًا من 1 إلى $count';
+  }
+
+  @override
+  String readerArabicSize(int size) {
+    return 'حجم الخط العربي: $size';
+  }
+
+  @override
+  String readerLineHeight(String height) {
+    return 'ارتفاع السطر: $height';
+  }
+
+  @override
+  String get readerTranslations => 'الترجمات';
+
+  @override
+  String get readerTranslationTitle => 'الترجمة';
+
+  @override
+  String get readerNoTranslation =>
+      'لم تُثبَّت أي ترجمة بعد. تُضاف الترجمات الأردية والإنجليزية فقط بعد التحقق من كل مصدر وترخيصه.';
+
+  @override
+  String get readerViewSources => 'عرض المصادر';
+
+  @override
+  String get readerNoAudio =>
+      'لم يُثبَّت الصوت بعد. يُضاف فقط بعد التحقق من مصدر التلاوة وترخيصه.';
+
+  @override
+  String get readerNoTafseer =>
+      'لم يُثبَّت أي تفسير بعد. يُضاف فقط بعد التحقق من كل مصدر وترخيصه.';
+
+  @override
+  String readerCopied(String ref) {
+    return 'تم نسخ $ref';
+  }
+
+  @override
+  String get readerJuz => 'الجزء';
+
+  @override
+  String get readerPage => 'الصفحة';
+
+  @override
+  String get readerAyah => 'الآية';
+
+  @override
+  String get typeMakki => 'مكية';
+
+  @override
+  String get typeMadani => 'مدنية';
+
+  @override
+  String tafseerTitle(String ref) {
+    return 'تفسير $ref';
+  }
+
+  @override
+  String get tafseerCouldNotRead => 'تعذّرت قراءة هذا التفسير.';
+
+  @override
+  String get tafseerNoEntry => 'ليس لهذا التفسير مدخل لهذه الآية.';
+
+  @override
+  String tafseerCovers(int start, int end) {
+    return 'يشمل الآيات $start-$end';
+  }
+
+  @override
+  String get sourcesNotClearedRelease =>
+      'يُذكر أنه لغير الاستخدام التجاري. غير معتمد للإصدار.';
 }

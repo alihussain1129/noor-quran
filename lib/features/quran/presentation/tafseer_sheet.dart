@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_translations.dart' show urduFontFamily;
 import 'quran_text_style.dart' show uthmaniFontFamily;
@@ -34,7 +35,7 @@ class TafseerSheet extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Tafseer $surah:$ayah',
+                AppLocalizations.of(context).tafseerTitle('$surah:$ayah'),
                 style: TextStyle(
                   color: p.accentText,
                   fontWeight: FontWeight.w800,
@@ -102,13 +103,13 @@ class _PackSection extends ConsumerWidget {
           entry.when(
             loading: () => const SizedBox.shrink(),
             error: (e, s) => Text(
-              'This tafseer could not be read.',
+              AppLocalizations.of(context).tafseerCouldNotRead,
               style: TextStyle(color: p.muted),
             ),
             data: (e) {
               if (e == null) {
                 return Text(
-                  'This tafseer has no entry for this ayah.',
+                  AppLocalizations.of(context).tafseerNoEntry,
                   style: TextStyle(color: p.muted),
                 );
               }
@@ -117,7 +118,8 @@ class _PackSection extends ConsumerWidget {
                 children: [
                   if (e.isRange)
                     Text(
-                      'Covers ayahs ${e.ayahStart}-${e.ayahEnd}',
+                      AppLocalizations.of(context)
+                          .tafseerCovers(e.ayahStart, e.ayahEnd),
                       style: TextStyle(color: p.muted, fontSize: 12),
                     ),
                   Text(
