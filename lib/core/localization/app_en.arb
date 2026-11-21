@@ -203,5 +203,24 @@
       }
     }
   },
-  "itemDhikr": "Dhikr"
+  "itemDhikr": "Dhikr",
+  "prayerFajr": "Fajr",
+  "prayerSunrise": "Sunrise",
+  "prayerDhuhr": "Dhuhr",
+  "prayerAsr": "Asr",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isha",
+  "prayerLocationNeeded": "Prayer times need your approximate location. It stays on this phone and is never uploaded.",
+  "prayerUseLocation": "Use my location",
+  "prayerUpdateLocation": "Update location",
+  "prayerServicesOff": "Location is switched off on this phone. Turn it on, then try again.",
+  "prayerDenied": "Location permission was refused, so no times can be shown. You can try again.",
+  "prayerDeniedForever": "Location permission is blocked. Allow it for Noor in the phone's app settings, then try again.",
+  "prayerUnavailable": "Could not get your location. Try again outdoors or with a better signal.",
+  "prayerMethod": "Calculation method",
+  "prayerAsrSetting": "Asr calculation",
+  "prayerAsrHanafi": "Hanafi",
+  "prayerAsrStandard": "Standard (Shafi'i, Maliki, Hanbali)",
+  "prayerDisclaimer": "Times are calculated on your phone and can differ by a few minutes from your local mosque timetable.",
+  "nextPrayerSetup": "Tap to allow your approximate location and see today's times."
 }

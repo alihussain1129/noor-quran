@@ -392,4 +392,68 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get itemDhikr => 'ذکر';
+
+  @override
+  String get prayerFajr => 'فجر';
+
+  @override
+  String get prayerSunrise => 'طلوعِ آفتاب';
+
+  @override
+  String get prayerDhuhr => 'ظہر';
+
+  @override
+  String get prayerAsr => 'عصر';
+
+  @override
+  String get prayerMaghrib => 'مغرب';
+
+  @override
+  String get prayerIsha => 'عشاء';
+
+  @override
+  String get prayerLocationNeeded =>
+      'نماز کے اوقات کے لیے آپ کا تقریبی مقام درکار ہے۔ یہ مقام اسی فون پر رہتا ہے اور کبھی اپلوڈ نہیں ہوتا۔';
+
+  @override
+  String get prayerUseLocation => 'میرا مقام استعمال کریں';
+
+  @override
+  String get prayerUpdateLocation => 'مقام اپڈیٹ کریں';
+
+  @override
+  String get prayerServicesOff =>
+      'اس فون پر مقام بند ہے۔ اسے آن کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get prayerDenied =>
+      'مقام کی اجازت نہیں دی گئی، اس لیے اوقات نہیں دکھائے جا سکتے۔ آپ دوبارہ کوشش کر سکتے ہیں۔';
+
+  @override
+  String get prayerDeniedForever =>
+      'مقام کی اجازت بلاک ہے۔ فون کی ایپ سیٹنگز میں نور کے لیے اجازت دیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get prayerUnavailable =>
+      'آپ کا مقام معلوم نہیں ہو سکا۔ کھلی جگہ یا بہتر سگنل میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get prayerMethod => 'حساب کا طریقہ';
+
+  @override
+  String get prayerAsrSetting => 'عصر کا حساب';
+
+  @override
+  String get prayerAsrHanafi => 'حنفی';
+
+  @override
+  String get prayerAsrStandard => 'معیاری (شافعی، مالکی، حنبلی)';
+
+  @override
+  String get prayerDisclaimer =>
+      'اوقات آپ کے فون پر حساب کیے جاتے ہیں اور مقامی مسجد کے نقشے سے چند منٹ مختلف ہو سکتے ہیں۔';
+
+  @override
+  String get nextPrayerSetup =>
+      'اپنا تقریبی مقام دینے کے لیے ٹیپ کریں اور آج کے اوقات دیکھیں۔';
 }

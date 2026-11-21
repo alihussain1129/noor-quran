@@ -72,6 +72,27 @@ void main() {
     expect(find.textContaining('12:00:00'), findsOneWidget);
   });
 
+  testWidgets('without a location Home asks to set it up', (tester) async {
+    await tester.pumpWidget(await _host(tester));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tap to allow'), findsOneWidget);
+    expect(find.byKey(const ValueKey('next-prayer-countdown')), findsNothing);
+  });
+
+  testWidgets('with a saved location Home shows the next prayer countdown', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await _host(
+        tester,
+        prefs: {'prayer.lat': 31.5204, 'prayer.lon': 74.3587},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('next-prayer-countdown')), findsOneWidget);
+    expect(find.textContaining('Tap to allow'), findsNothing);
+  });
+
   testWidgets('an unbuilt shortcut says so plainly', (tester) async {
     await tester.pumpWidget(await _host(tester));
     await tester.pumpAndSettle();

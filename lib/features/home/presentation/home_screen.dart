@@ -12,6 +12,7 @@ import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../../../shared/widgets/noor_panel.dart';
 import '../../../shared/widgets/noor_skyline_header.dart';
+import '../../prayer/presentation/next_prayer_line.dart';
 import '../../quran/data/quran_models.dart';
 import '../../quran/data/quran_providers.dart';
 import '../../quran/data/reading_position.dart';
@@ -104,14 +105,7 @@ class HomeScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  l.nextPrayerNote,
-                                  style: TextStyle(
-                                    color: p.muted,
-                                    height: 1.4,
-                                    fontSize: 13,
-                                  ),
-                                ),
+                                NextPrayerLine(palette: p, now: today),
                               ],
                             ),
                           ),

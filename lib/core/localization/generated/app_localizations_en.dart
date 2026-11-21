@@ -387,4 +387,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemDhikr => 'Dhikr';
+
+  @override
+  String get prayerFajr => 'Fajr';
+
+  @override
+  String get prayerSunrise => 'Sunrise';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get prayerLocationNeeded =>
+      'Prayer times need your approximate location. It stays on this phone and is never uploaded.';
+
+  @override
+  String get prayerUseLocation => 'Use my location';
+
+  @override
+  String get prayerUpdateLocation => 'Update location';
+
+  @override
+  String get prayerServicesOff =>
+      'Location is switched off on this phone. Turn it on, then try again.';
+
+  @override
+  String get prayerDenied =>
+      'Location permission was refused, so no times can be shown. You can try again.';
+
+  @override
+  String get prayerDeniedForever =>
+      'Location permission is blocked. Allow it for Noor in the phone\'s app settings, then try again.';
+
+  @override
+  String get prayerUnavailable =>
+      'Could not get your location. Try again outdoors or with a better signal.';
+
+  @override
+  String get prayerMethod => 'Calculation method';
+
+  @override
+  String get prayerAsrSetting => 'Asr calculation';
+
+  @override
+  String get prayerAsrHanafi => 'Hanafi';
+
+  @override
+  String get prayerAsrStandard => 'Standard (Shafi\'i, Maliki, Hanbali)';
+
+  @override
+  String get prayerDisclaimer =>
+      'Times are calculated on your phone and can differ by a few minutes from your local mosque timetable.';
+
+  @override
+  String get nextPrayerSetup =>
+      'Tap to allow your approximate location and see today\'s times.';
 }

@@ -388,4 +388,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get itemDhikr => 'الذِّكْر';
+
+  @override
+  String get prayerFajr => 'الفجر';
+
+  @override
+  String get prayerSunrise => 'الشروق';
+
+  @override
+  String get prayerDhuhr => 'الظهر';
+
+  @override
+  String get prayerAsr => 'العصر';
+
+  @override
+  String get prayerMaghrib => 'المغرب';
+
+  @override
+  String get prayerIsha => 'العشاء';
+
+  @override
+  String get prayerLocationNeeded =>
+      'تحتاج أوقات الصلاة إلى موقعك التقريبي. يبقى الموقع على هذا الهاتف ولا يُرفع أبدًا.';
+
+  @override
+  String get prayerUseLocation => 'استخدم موقعي';
+
+  @override
+  String get prayerUpdateLocation => 'تحديث الموقع';
+
+  @override
+  String get prayerServicesOff =>
+      'الموقع متوقف على هذا الهاتف. شغّله ثم حاول مرة أخرى.';
+
+  @override
+  String get prayerDenied =>
+      'تم رفض إذن الموقع، لذلك لا يمكن عرض الأوقات. يمكنك المحاولة مرة أخرى.';
+
+  @override
+  String get prayerDeniedForever =>
+      'إذن الموقع محظور. اسمح به لتطبيق نور من إعدادات الهاتف ثم حاول مرة أخرى.';
+
+  @override
+  String get prayerUnavailable =>
+      'تعذّر تحديد موقعك. حاول مرة أخرى في مكان مفتوح أو بإشارة أفضل.';
+
+  @override
+  String get prayerMethod => 'طريقة الحساب';
+
+  @override
+  String get prayerAsrSetting => 'حساب العصر';
+
+  @override
+  String get prayerAsrHanafi => 'حنفي';
+
+  @override
+  String get prayerAsrStandard => 'المعتاد (شافعي، مالكي، حنبلي)';
+
+  @override
+  String get prayerDisclaimer =>
+      'تُحسب الأوقات على هاتفك وقد تختلف ببضع دقائق عن جدول مسجدك المحلي.';
+
+  @override
+  String get nextPrayerSetup => 'اضغط للسماح بموقعك التقريبي وعرض أوقات اليوم.';
 }

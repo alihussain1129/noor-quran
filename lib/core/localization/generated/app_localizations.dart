@@ -783,6 +783,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dhikr'**
   String get itemDhikr;
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get prayerSunrise;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha'**
+  String get prayerIsha;
+
+  /// No description provided for @prayerLocationNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times need your approximate location. It stays on this phone and is never uploaded.'**
+  String get prayerLocationNeeded;
+
+  /// No description provided for @prayerUseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get prayerUseLocation;
+
+  /// No description provided for @prayerUpdateLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update location'**
+  String get prayerUpdateLocation;
+
+  /// No description provided for @prayerServicesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is switched off on this phone. Turn it on, then try again.'**
+  String get prayerServicesOff;
+
+  /// No description provided for @prayerDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was refused, so no times can be shown. You can try again.'**
+  String get prayerDenied;
+
+  /// No description provided for @prayerDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it for Noor in the phone\'s app settings, then try again.'**
+  String get prayerDeniedForever;
+
+  /// No description provided for @prayerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your location. Try again outdoors or with a better signal.'**
+  String get prayerUnavailable;
+
+  /// No description provided for @prayerMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation method'**
+  String get prayerMethod;
+
+  /// No description provided for @prayerAsrSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr calculation'**
+  String get prayerAsrSetting;
+
+  /// No description provided for @prayerAsrHanafi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanafi'**
+  String get prayerAsrHanafi;
+
+  /// No description provided for @prayerAsrStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (Shafi\'i, Maliki, Hanbali)'**
+  String get prayerAsrStandard;
+
+  /// No description provided for @prayerDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are calculated on your phone and can differ by a few minutes from your local mosque timetable.'**
+  String get prayerDisclaimer;
+
+  /// No description provided for @nextPrayerSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to allow your approximate location and see today\'s times.'**
+  String get nextPrayerSetup;
 }
 
 class _AppLocalizationsDelegate
