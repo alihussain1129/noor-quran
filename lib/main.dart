@@ -20,8 +20,8 @@ Future<void> main() async {
   final db = await AppDatabase.open();
   await seedContentRegistry(db);
   await seedFontRegistry(db);
-  await applyRegistryReviews(db);
   await seedScriptEditions(db);
+  await applyRegistryReviews(db);
 
   // The installer refuses unless the registry clears the source.
   try {
