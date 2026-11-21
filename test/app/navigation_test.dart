@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quran').last);
     await tester.pumpAndSettle();
-    expect(find.text('Al-Fatihah'), findsOneWidget);
+    expect(find.text('Al-Faatiha · The Opening'), findsOneWidget);
     expect(find.text('7 verses'), findsOneWidget);
   });
 
