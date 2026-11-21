@@ -46,15 +46,16 @@ void main() {
     await seedContentRegistry(db);
     await db.close();
 
+    final next = latestVersion(appMigrations) + 1;
     final v2 = [
       ...appMigrations,
-      Migration(3, (db) async {
+      Migration(next, (db) async {
         await db.execute('ALTER TABLE content_source ADD COLUMN extra TEXT');
       }),
     ];
     db = await AppDatabase.open(factory: factory, path: path, migrations: v2);
 
-    expect(await db.getVersion(), 3);
+    expect(await db.getVersion(), next);
     final cols = await db.rawQuery('PRAGMA table_info(content_source)');
     expect(cols.map((c) => c['name']), contains('extra'));
     final count = await db.rawQuery('SELECT COUNT(*) AS c FROM content_source');
