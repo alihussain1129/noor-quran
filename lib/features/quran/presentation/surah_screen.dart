@@ -15,6 +15,8 @@ import '../data/reader_settings.dart';
 import '../data/reading_position.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
+import 'ayah_badge.dart';
+import 'ayah_translations.dart';
 import 'quran_text_style.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
@@ -460,32 +462,22 @@ class _AyahTile extends StatelessWidget {
     final p = palette;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Text(ayah.text, style: style)),
-            const SizedBox(width: 10),
-            Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: p.accent, width: 1.3),
-              ),
-              child: Text(
-                '${ayah.number}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: p.parchmentText,
-                ),
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text(ayah.text, style: style)),
+                const SizedBox(width: 10),
+                AyahBadge(number: ayah.number, palette: p),
+              ],
             ),
-          ],
-        ),
+          ),
+          AyahTranslations(surah: ayah.surah, ayah: ayah.number, palette: p),
+        ],
       ),
     );
   }
@@ -579,28 +571,18 @@ class _AyahView extends StatelessWidget {
                         style: style,
                       ),
                       const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: p.accent),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          '$surah:${ayah.number}',
-                          style: TextStyle(
-                            color: p.parchmentText,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
+                      AyahBadge(number: ayah.number, palette: p, size: 48),
                     ],
                   ),
                 ),
                 const SizedBox(height: NoorSpacing.md),
-                _TranslationSlot(palette: p),
+                AyahTranslations(
+                  surah: surah,
+                  ayah: ayah.number,
+                  palette: p,
+                  card: true,
+                  whenEmpty: _TranslationSlot(palette: p),
+                ),
               ],
             ),
           ),

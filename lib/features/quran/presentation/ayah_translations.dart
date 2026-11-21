@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/design_system/noor_tokens.dart';
+import '../../../app/theme/noor_reader_palette.dart';
+import '../data/translation_providers.dart';
+
+const urduFontFamily = 'NotoNastaliqUrdu';
+
+/// Every installed translation of one ayah, each labelled with its translator.
+/// [card] true: separate cards (ayah mode). False: plain lines that sit inside
+/// the parchment (continuous mode). [whenEmpty] is shown when no pack is
+/// installed or the packs cannot be read.
+class AyahTranslations extends ConsumerWidget {
+  const AyahTranslations({
+    super.key,
+    required this.surah,
+    required this.ayah,
+    required this.palette,
+    this.card = false,
+    this.whenEmpty,
+  });
+
+  final int surah;
+  final int ayah;
+  final NoorReaderPalette palette;
+  final bool card;
+  final Widget? whenEmpty;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final empty = whenEmpty ?? const SizedBox.shrink();
+    return ref
+        .watch(translationPacksProvider)
+        .when(
+          loading: () => const SizedBox.shrink(),
+          error: (e, s) => empty,
+          data: (packs) {
+            if (packs.isEmpty) return empty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final pack in packs)
+                  _PackLine(
+                    pack: pack,
+                    surah: surah,
+                    ayah: ayah,
+                    palette: palette,
+                    card: card,
+                  ),
+              ],
+            );
+          },
+        );
+  }
+}
+
+class _PackLine extends ConsumerWidget {
+  const _PackLine({
+    required this.pack,
+    required this.surah,
+    required this.ayah,
+    required this.palette,
+    required this.card,
+  });
+
+  final TranslationPack pack;
+  final int surah;
+  final int ayah;
+  final NoorReaderPalette palette;
+  final bool card;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = ref
+        .watch(translationSurahProvider((pack: pack.id, surah: surah)))
+        .maybeWhen(data: (m) => m[ayah], orElse: () => null);
+    if (text == null) return const SizedBox.shrink();
+
+    final p = palette;
+    final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
+    final urdu = pack.language == 'ur';
+    final bodyColor = card ? p.text : p.parchmentText;
+    final labelColor = card
+        ? p.accentText
+        : p.parchmentText.withValues(alpha: 0.7);
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          pack.translator,
+          textDirection: dir,
+          style: TextStyle(
+            color: labelColor,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          text,
+          textDirection: dir,
+          style: TextStyle(
+            color: bodyColor,
+            fontFamily: urdu ? urduFontFamily : null,
+            fontSize: urdu ? 20 : 15,
+            height: urdu ? 2.1 : 1.55,
+          ),
+        ),
+      ],
+    );
+
+    if (!card) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 4),
+        child: body,
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.line),
+      ),
+      child: body,
+    );
+  }
+}

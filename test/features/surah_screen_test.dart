@@ -7,6 +7,9 @@ import 'package:noor/features/quran/data/bookmark_providers.dart';
 import 'package:noor/features/quran/data/quran_models.dart';
 import 'package:noor/features/quran/data/quran_providers.dart';
 import 'package:noor/features/quran/data/surah_meta_data.dart';
+import 'package:noor/features/quran/data/translation_providers.dart';
+import 'package:noor/features/quran/presentation/ayah_badge.dart';
+import 'package:noor/features/quran/presentation/ayah_translations.dart';
 import 'package:noor/features/quran/presentation/surah_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,11 +17,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Quran text. Real text integrity is covered by the Tanzil tests.
 const _bismillah = 'TEST-BISMILLAH';
 
+const _ur = TranslationPack(
+  id: 'ur.test',
+  sourceId: 's1',
+  language: 'ur',
+  isRtl: true,
+  title: 'Test Urdu',
+  translator: 'Test Urdu Translator',
+);
+const _en = TranslationPack(
+  id: 'en.test',
+  sourceId: 's2',
+  language: 'en',
+  isRtl: false,
+  title: 'Test English',
+  translator: 'Test English Translator',
+);
+
 Future<Widget> _host(
   int surah, {
   int? ayah,
   bool ayahMode = false,
   int count = 3,
+  List<TranslationPack> packs = const [],
 }) async {
   SharedPreferences.setMockInitialValues({if (ayahMode) 'reader.mode': 1});
   final p = await SharedPreferences.getInstance();
@@ -33,6 +54,13 @@ Future<Widget> _host(
       ),
       bismillahProvider.overrideWith((ref) async => _bismillah),
       bookmarksProvider.overrideWith((ref) async => const <Bookmark>[]),
+      translationPacksProvider.overrideWith((ref) async => packs),
+      translationSurahProvider.overrideWith(
+        (ref, key) async => {
+          for (var i = 1; i <= count; i++)
+            i: 'TEST-${key.pack}-${key.surah}-$i',
+        },
+      ),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -91,6 +119,53 @@ void main() {
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('Tafseer'), findsOneWidget);
   });
+
+  testWidgets('ayah mode shows each translation with its translator', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await _host(2, ayah: 2, ayahMode: true, packs: const [_en, _ur]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('TEST-ur.test-2-2'), findsOneWidget);
+    expect(find.text('TEST-en.test-2-2'), findsOneWidget);
+    expect(find.text('Test Urdu Translator'), findsOneWidget);
+    expect(find.text('Test English Translator'), findsOneWidget);
+    expect(
+      find.textContaining('No translation is installed yet'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Urdu is Nastaliq and right-to-left, English is left-to-right', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await _host(2, ayah: 2, ayahMode: true, packs: const [_en, _ur]),
+    );
+    await tester.pumpAndSettle();
+    final ur = tester.widget<Text>(find.text('TEST-ur.test-2-2'));
+    expect(ur.style?.fontFamily, urduFontFamily);
+    expect(ur.textDirection, TextDirection.rtl);
+    final en = tester.widget<Text>(find.text('TEST-en.test-2-2'));
+    expect(en.style?.fontFamily, isNull);
+    expect(en.textDirection, TextDirection.ltr);
+  });
+
+  testWidgets(
+    'continuous mode puts translations and a badge under every ayah',
+    (tester) async {
+      await tester.pumpWidget(await _host(2, packs: const [_en, _ur]));
+      await tester.pumpAndSettle();
+      for (var i = 1; i <= 3; i++) {
+        expect(find.text('TEST-AYAH-2-$i'), findsOneWidget);
+        expect(find.text('TEST-ur.test-2-$i'), findsOneWidget);
+        expect(find.text('TEST-en.test-2-$i'), findsOneWidget);
+      }
+      expect(find.byType(AyahBadge), findsNWidgets(3));
+      expect(find.text('Test Urdu Translator'), findsNWidgets(3));
+    },
+  );
 
   testWidgets('Tafseer and Play say plainly that nothing is installed', (
     tester,
