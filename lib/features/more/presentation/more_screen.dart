@@ -20,7 +20,6 @@ class MoreScreen extends ConsumerWidget {
     final items = <(IconData, String, String?)>[
       (Icons.auto_stories_rounded, l.itemHadith, 'M10'),
       (Icons.favorite_border_rounded, l.itemDuas, 'M10'),
-      (Icons.explore_rounded, l.itemQibla, 'M11'),
       (Icons.calendar_month_rounded, l.itemCalendar, 'M11'),
       (Icons.nightlight_round, l.itemRamadan, 'M11'),
       (Icons.headphones_rounded, l.itemAudio, 'M3'),
@@ -98,6 +97,12 @@ class MoreScreen extends ConsumerWidget {
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
                   ),
+                ListTile(
+                  leading: Icon(Icons.explore_rounded, color: cs.primary),
+                  title: Text(l.itemQibla),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/more/qibla'),
+                ),
                 ListTile(
                   leading: Icon(Icons.verified_outlined, color: cs.primary),
                   title: Text(l.itemSources),
