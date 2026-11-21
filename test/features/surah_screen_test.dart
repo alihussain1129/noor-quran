@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/bookmark_providers.dart';
@@ -13,6 +14,7 @@ import 'package:noor/features/quran/data/translation_providers.dart';
 import 'package:noor/features/quran/presentation/ayah_badge.dart';
 import 'package:noor/features/quran/presentation/ayah_translations.dart';
 import 'package:noor/features/quran/presentation/surah_screen.dart';
+import 'package:noor/features/quran/presentation/tafseer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Fixture strings are deliberately fake: tests must never contain invented
@@ -73,10 +75,24 @@ Future<Widget> _host(
         },
       ),
     ],
-    child: MaterialApp(
+    child: MaterialApp.router(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: SurahScreen(number: surah, initialAyah: ayah),
+      routerConfig: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => SurahScreen(number: surah, initialAyah: ayah),
+          ),
+          GoRoute(
+            path: '/quran/tafseer/:s/:a',
+            builder: (_, state) => TafseerScreen(
+              surah: int.parse(state.pathParameters['s']!),
+              ayah: int.parse(state.pathParameters['a']!),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -249,7 +265,7 @@ void main() {
   });
 
   testWidgets(
-    'Tafseer opens a sheet with the pack author when one is installed',
+    'Tafseer opens its own screen with the pack author when one is installed',
     (tester) async {
       const pack = TafseerPack(
         id: 't1',
@@ -266,7 +282,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tafseer'));
       await tester.pumpAndSettle();
-      expect(find.text('Test Tafseer Author'), findsOneWidget);
+      expect(find.text('Test Tafseer Author'), findsWidgets);
       expect(find.text('TEST-TAFSEER-t1-2-2'), findsOneWidget);
       expect(find.textContaining('No tafseer is installed yet'), findsNothing);
     },

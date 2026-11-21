@@ -27,10 +27,10 @@ Widget _host({required List<TafseerPack> packs}) => ProviderScope(
       ),
     ),
   ],
-  child: MaterialApp(
+  child: const MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const TafseerScreen(surah: 1, ayah: 1),
+    home: TafseerScreen(surah: 1, ayah: 1),
   ),
 );
 
