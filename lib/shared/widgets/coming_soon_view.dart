@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../app/design_system/noor_tokens.dart';
+import '../../core/localization/generated/app_localizations.dart';
+import 'fade_slide_in.dart';
 
 class ComingSoonView extends StatelessWidget {
   const ComingSoonView({
@@ -17,6 +19,7 @@ class ComingSoonView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -25,17 +28,8 @@ class ComingSoonView extends StatelessWidget {
         ),
       ),
       body: Center(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: NoorMotion.normal,
-          curve: NoorMotion.curve,
-          builder: (context, t, child) => Opacity(
-            opacity: t,
-            child: Transform.translate(
-              offset: Offset(0, 16 * (1 - t)),
-              child: child,
-            ),
-          ),
+        child: FadeSlideIn(
+          index: 0,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -51,13 +45,13 @@ class ComingSoonView extends StatelessWidget {
               ),
               const SizedBox(height: NoorSpacing.lg),
               Text(
-                'Not built yet',
+                l.notBuiltYet,
                 style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: NoorSpacing.xs),
               Text(
-                'Planned for $milestone',
+                l.plannedFor(milestone),
                 style: TextStyle(color: cs.onSurfaceVariant),
               ),
             ],

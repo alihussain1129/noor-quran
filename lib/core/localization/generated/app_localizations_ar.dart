@@ -1,0 +1,131 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'نُور';
+
+  @override
+  String get tagline => 'نُورُكَ الْيَوْمِيُّ.';
+
+  @override
+  String get tabHome => 'الرَّئِيسِيَّة';
+
+  @override
+  String get tabPrayer => 'الصَّلَاة';
+
+  @override
+  String get tabWallpaper => 'الْخَلْفِيَّات';
+
+  @override
+  String get tabQuran => 'الْقُرْآن';
+
+  @override
+  String get tabMore => 'الْمَزِيد';
+
+  @override
+  String get wallpaperStudio => 'اسْتُودْيُو الْخَلْفِيَّات';
+
+  @override
+  String get salam => 'السَّلَامُ عَلَيْكُمْ';
+
+  @override
+  String get greetingMorning => 'صَبَاحُ الْخَيْر';
+
+  @override
+  String get greetingAfternoon => 'طَابَ يَوْمُكَ';
+
+  @override
+  String get greetingEvening => 'مَسَاءُ الْخَيْر';
+
+  @override
+  String get nextPrayerTitle => 'الصَّلَاةُ الْقَادِمَة';
+
+  @override
+  String get nextPrayerNote =>
+      'تُحْسَبُ مَوَاقِيتُ الصَّلَاةِ عَلَى جِهَازِكَ. سَيَتَوَفَّرُ الْإِعْدَادُ فِي تَحْدِيثٍ قَادِم.';
+
+  @override
+  String get dailyVerseTitle => 'آيَةُ الْيَوْم';
+
+  @override
+  String get dailyVerseNote =>
+      'لَا يُضَافُ نَصُّ الْقُرْآنِ إِلَّا بَعْدَ التَّحَقُّقِ مِنْ مَصْدَرِهِ وَتَرْخِيصِه.';
+
+  @override
+  String get quickAccess => 'وُصُولٌ سَرِيع';
+
+  @override
+  String get appearance => 'الْمَظْهَر';
+
+  @override
+  String get themeSystem => 'النِّظَام';
+
+  @override
+  String get themeLight => 'فَاتِح';
+
+  @override
+  String get themeDark => 'دَاكِن';
+
+  @override
+  String get language => 'اللُّغَة';
+
+  @override
+  String get languageSystem => 'النِّظَام';
+
+  @override
+  String get sections => 'الْأَقْسَام';
+
+  @override
+  String get notBuiltYet => 'لَمْ يُنْجَزْ بَعْد';
+
+  @override
+  String plannedFor(String milestone) {
+    return 'مُخَطَّطٌ لَهُ فِي $milestone';
+  }
+
+  @override
+  String get itemHadith => 'الْحَدِيث';
+
+  @override
+  String get itemDuas => 'الْأَدْعِيَةُ وَالْأَذْكَار';
+
+  @override
+  String get itemQibla => 'الْقِبْلَة';
+
+  @override
+  String get itemCalendar => 'التَّقْوِيمُ الْهِجْرِيّ';
+
+  @override
+  String get itemRamadan => 'رَمَضَان';
+
+  @override
+  String get itemAudio => 'الْمَكْتَبَةُ الصَّوْتِيَّة';
+
+  @override
+  String get itemBookmarks => 'الْعَلَامَاتُ الْمَرْجِعِيَّة';
+
+  @override
+  String get itemFamily => 'تَفْضِيلَاتُ الْعَائِلَة';
+
+  @override
+  String get itemSources => 'مَصَادِرُ الْمُحْتَوَى وَالتَّرَاخِيص';
+
+  @override
+  String get aboutTitle => 'عَنْ نُور';
+
+  @override
+  String get aboutBody =>
+      'نُورٌ رَفِيقٌ إِسْلَامِيٌّ خَاصٌّ يَعْمَلُ دُونَ إِنْتَرْنِتَ أَوَّلًا. لَا يَتَطَلَّبُ حِسَابًا وَلَا يَرْفَعُ مَوْقِعَكَ أَوْ سِجِلَّ قِرَاءَتِك.';
+
+  @override
+  String get aboutFonts =>
+      'الْخُطُوط: Manrope وNoto Naskh Arabic وNoto Nastaliq Urdu، بِتَرْخِيصِ SIL Open Font License 1.1.';
+}

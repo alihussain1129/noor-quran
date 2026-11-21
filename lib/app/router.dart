@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../features/home/presentation/home_screen.dart';
+import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
@@ -38,7 +39,13 @@ GoRouter buildRouter() => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
+            GoRoute(
+              path: '/more',
+              builder: (_, _) => const MoreScreen(),
+              routes: [
+                GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
+              ],
+            ),
           ],
         ),
       ],

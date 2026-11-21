@@ -1,64 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../app/locale_controller.dart';
 import '../../../app/theme/theme_controller.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
-  static const _items = <(IconData, String, String)>[
-    (Icons.auto_stories_rounded, 'Hadith', 'M10'),
-    (Icons.favorite_border_rounded, 'Duas & Adhkar', 'M10'),
-    (Icons.explore_rounded, 'Qibla', 'M11'),
-    (Icons.calendar_month_rounded, 'Islamic calendar', 'M11'),
-    (Icons.nightlight_round, 'Ramadan', 'M11'),
-    (Icons.headphones_rounded, 'Audio library', 'M3'),
-    (Icons.bookmark_border_rounded, 'Bookmarks', 'M3'),
-    (Icons.family_restroom_rounded, 'Family preferences', 'M12'),
-    (Icons.verified_outlined, 'Content sources & licences', 'M2'),
-    (Icons.info_outline_rounded, 'About Noor', 'M1'),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
     final mode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
+
+    final items = <(IconData, String, String?)>[
+      (Icons.auto_stories_rounded, l.itemHadith, 'M10'),
+      (Icons.favorite_border_rounded, l.itemDuas, 'M10'),
+      (Icons.explore_rounded, l.itemQibla, 'M11'),
+      (Icons.calendar_month_rounded, l.itemCalendar, 'M11'),
+      (Icons.nightlight_round, l.itemRamadan, 'M11'),
+      (Icons.headphones_rounded, l.itemAudio, 'M3'),
+      (Icons.bookmark_border_rounded, l.itemBookmarks, 'M3'),
+      (Icons.family_restroom_rounded, l.itemFamily, 'M12'),
+      (Icons.verified_outlined, l.itemSources, 'M2'),
+    ];
+
+    Widget label(String t) => Text(
+      t,
+      style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w700),
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'More',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
+        title: Text(
+          l.tabMore,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
         ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
-          Text(
-            'Appearance',
-            style: TextStyle(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          label(l.appearance),
           const SizedBox(height: NoorSpacing.sm),
           SegmentedButton<ThemeMode>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: ThemeMode.system,
-                icon: Icon(Icons.brightness_auto_rounded),
-                label: Text('System'),
+                icon: const Icon(Icons.brightness_auto_rounded),
+                label: Text(l.themeSystem),
               ),
               ButtonSegment(
                 value: ThemeMode.light,
-                icon: Icon(Icons.light_mode_rounded),
-                label: Text('Light'),
+                icon: const Icon(Icons.light_mode_rounded),
+                label: Text(l.themeLight),
               ),
               ButtonSegment(
                 value: ThemeMode.dark,
-                icon: Icon(Icons.dark_mode_rounded),
-                label: Text('Dark'),
+                icon: const Icon(Icons.dark_mode_rounded),
+                label: Text(l.themeDark),
               ),
             ],
             selected: {mode},
@@ -66,26 +69,42 @@ class MoreScreen extends ConsumerWidget {
                 ref.read(themeModeProvider.notifier).setMode(s.first),
           ),
           const SizedBox(height: NoorSpacing.lg),
-          Text(
-            'Sections',
-            style: TextStyle(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+          label(l.language),
+          const SizedBox(height: NoorSpacing.sm),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: 'system', label: Text(l.languageSystem)),
+              const ButtonSegment(value: 'en', label: Text('English')),
+              const ButtonSegment(value: 'ur', label: Text('اردو')),
+              const ButtonSegment(value: 'ar', label: Text('الْعَرَبِيَّة')),
+            ],
+            selected: {locale?.languageCode ?? 'system'},
+            onSelectionChanged: (s) => ref
+                .read(localeProvider.notifier)
+                .setLocale(s.first == 'system' ? null : Locale(s.first)),
           ),
+          const SizedBox(height: NoorSpacing.lg),
+          label(l.sections),
           const SizedBox(height: NoorSpacing.sm),
           Card(
             child: Column(
               children: [
-                for (final item in _items)
+                for (final item in items)
                   ListTile(
                     leading: Icon(item.$1, color: cs.primary),
                     title: Text(item.$2),
                     trailing: Text(
-                      item.$3,
+                      item.$3 ?? '',
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
                   ),
+                ListTile(
+                  leading: Icon(Icons.info_outline_rounded, color: cs.primary),
+                  title: Text(l.aboutTitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/more/about'),
+                ),
               ],
             ),
           ),
