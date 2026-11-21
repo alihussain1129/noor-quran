@@ -50,7 +50,12 @@ void main() {
     await tester.pumpWidget(_host(tester, ayahs: const []));
     await tester.pumpAndSettle();
     expect(find.textContaining('not installed'), findsOneWidget);
-    final save = tester.widget<FilledButton>(find.byType(FilledButton));
-    expect(save.onPressed, isNull);
+    final actions = tester.widgetList<FilledButton>(find.byType(FilledButton));
+    expect(actions, isNotEmpty);
+    for (final b in actions) {
+      expect(b.onPressed, isNull);
+    }
+    final set = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
+    expect(set.onPressed, isNull);
   });
 }

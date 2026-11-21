@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 
 const liveWallpaperChannelName = 'com.noor.noor/live_wallpaper';

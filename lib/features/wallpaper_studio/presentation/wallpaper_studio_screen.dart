@@ -381,7 +381,7 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
           ),
           const SizedBox(height: NoorSpacing.sm),
           FilledButton.tonalIcon(
-            onPressed: _saving ? null : _applyLive,
+            onPressed: (text == null || _saving) ? null : _applyLive,
             icon: const Icon(Icons.auto_awesome_rounded),
             label: Text(l.wallpaperLive),
           ),
