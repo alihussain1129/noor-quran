@@ -19,7 +19,16 @@ class QuranScreen extends ConsumerWidget {
     final last = ref.watch(lastReadProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.quranReaderTitle)),
+      appBar: AppBar(
+        title: Text(l.quranReaderTitle),
+        actions: [
+          IconButton(
+            tooltip: 'Bookmarks',
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () => context.push('/quran/bookmarks'),
+          ),
+        ],
+      ),
       body: surahs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),

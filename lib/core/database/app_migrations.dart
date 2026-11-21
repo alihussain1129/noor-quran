@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'migration.dart';
 import 'migration_v3.dart';
+import 'migration_v4.dart';
 
 Future<void> _v1(Database db) async {
   // Where a piece of content comes from.
@@ -74,4 +75,5 @@ final List<Migration> appMigrations = [
   const Migration(1, _v1),
   const Migration(2, _v2),
   const Migration(3, migrationV3),
+  const Migration(4, migrationV4),
 ];

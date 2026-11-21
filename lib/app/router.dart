@@ -5,6 +5,7 @@ import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
+import '../features/quran/presentation/bookmarks_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
 import '../features/quran/presentation/surah_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_studio_screen.dart';
@@ -40,6 +41,10 @@ GoRouter buildRouter() => GoRouter(
               path: '/quran',
               builder: (_, _) => const QuranScreen(),
               routes: [
+                GoRoute(
+                  path: 'bookmarks',
+                  builder: (_, _) => const BookmarksScreen(),
+                ),
                 GoRoute(
                   path: 'surah/:n',
                   builder: (_, state) => SurahScreen(

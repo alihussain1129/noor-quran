@@ -57,7 +57,7 @@ void main() {
         'sync_resource',
       ]),
     );
-    expect(latestVersion(appMigrations), 3);
+    expect(latestVersion(appMigrations), greaterThanOrEqualTo(3));
   });
 
   test(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
 import '../data/quran_providers.dart';
 import '../data/reader_settings.dart';
@@ -48,6 +49,16 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     _persist(a);
   }
 
+  Future<void> _toggleBookmark(bool marked) async {
+    final repo = ref.read(bookmarkRepositoryProvider);
+    if (marked) {
+      await repo.remove(widget.number, _ayah);
+    } else {
+      await repo.add(widget.number, _ayah);
+    }
+    ref.invalidate(bookmarksProvider);
+  }
+
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -68,11 +79,22 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
         .maybeWhen(data: (v) => v, orElse: () => null);
     final showBismillah = n != 1 && n != 9 ? bismillah : null;
     final continuous = settings.mode == ReadingMode.continuous;
+    final bookmarks = ref
+        .watch(bookmarksProvider)
+        .maybeWhen(data: (v) => v, orElse: () => const <Bookmark>[]);
+    final marked = bookmarks.any((b) => b.surah == n && b.ayah == _ayah);
 
     return Scaffold(
       appBar: AppBar(
         title: Text('${l.surahWord} $n · $name'),
         actions: [
+          IconButton(
+            tooltip: marked ? 'Remove bookmark' : 'Bookmark ayah $_ayah',
+            icon: Icon(
+              marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            ),
+            onPressed: () => unawaited(_toggleBookmark(marked)),
+          ),
           IconButton(
             tooltip: continuous ? 'Ayah by ayah' : 'Continuous',
             icon: Icon(
