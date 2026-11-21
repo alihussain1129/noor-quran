@@ -14,13 +14,15 @@ import '../data/wallpaper_content.dart';
 import '../data/wallpaper_saver.dart';
 import '../data/wallpaper_setter.dart';
 import '../data/wallpaper_text.dart';
+import 'scenery_painter.dart';
 
 class _Bg {
-  const _Bg(this.top, this.bottom, this.text, this.accent);
+  const _Bg(this.top, this.bottom, this.text, this.accent, [this.scenery]);
   final Color top;
   final Color bottom;
   final Color text;
   final Color accent;
+  final SceneryKind? scenery;
 }
 
 const _backgrounds = <_Bg>[
@@ -47,6 +49,41 @@ const _backgrounds = <_Bg>[
     Color(0xFFEADFC0),
     Color(0xFF1F2A24),
     Color(0xFF8A6D1D),
+  ),
+  _Bg(
+    Color(0xFF2B1B4D),
+    Color(0xFFE8704A),
+    Color(0xFFF5EBD0),
+    Color(0xFFFFD98A),
+    SceneryKind.sunset,
+  ),
+  _Bg(
+    Color(0xFF050B1F),
+    Color(0xFF173A66),
+    Color(0xFFEAF0FF),
+    Color(0xFFE9C88A),
+    SceneryKind.night,
+  ),
+  _Bg(
+    Color(0xFF1E3C72),
+    Color(0xFFCFE3F2),
+    Color(0xFFF5F8FF),
+    Color(0xFFFFE9A8),
+    SceneryKind.mountains,
+  ),
+  _Bg(
+    Color(0xFF14325C),
+    Color(0xFF071F36),
+    Color(0xFFFFF4DC),
+    Color(0xFFFFD99A),
+    SceneryKind.sea,
+  ),
+  _Bg(
+    Color(0xFF071A2E),
+    Color(0xFF1F7A7A),
+    Color(0xFFF5EBD0),
+    Color(0xFFE9C88A),
+    SceneryKind.mosque,
   ),
 ];
 
@@ -79,6 +116,7 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
           bottom: bg.bottom,
           text: bg.text,
           accent: bg.accent,
+          scenery: bg.scenery,
           arabic: text,
           reference: '$_surah:$ayah',
         ),
@@ -141,6 +179,7 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
           bottom: bg.bottom,
           text: bg.text,
           accent: bg.accent,
+          scenery: bg.scenery,
           arabic: text,
           reference: '$_surah:$ayah',
         ),
@@ -330,8 +369,9 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
             ),
           ),
           const SizedBox(height: NoorSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            runSpacing: 8,
             children: [
               for (var i = 0; i < _backgrounds.length; i++)
                 GestureDetector(
@@ -341,6 +381,7 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
                     width: 44,
                     height: 44,
                     margin: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
@@ -353,6 +394,13 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
                         width: i == _bg ? 3 : 1,
                       ),
                     ),
+                    child: _backgrounds[i].scenery == null
+                        ? null
+                        : ClipOval(
+                            child: CustomPaint(
+                              painter: SceneryPainter(_backgrounds[i].scenery!),
+                            ),
+                          ),
                   ),
                 ),
             ],
@@ -403,18 +451,29 @@ class _Canvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scene = bg.scenery;
+    if (scene == null) return _framed(true);
+    return CustomPaint(painter: SceneryPainter(scene), child: _framed(false));
+  }
+
+  Widget _framed(bool plain) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [bg.top, bg.bottom],
-        ),
+        gradient: plain
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [bg.top, bg.bottom],
+              )
+            : null,
       ),
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: DecoratedBox(
           decoration: BoxDecoration(
+            color: bg.scenery == null
+                ? null
+                : Colors.black.withValues(alpha: 0.38),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: bg.accent.withValues(alpha: 0.5),

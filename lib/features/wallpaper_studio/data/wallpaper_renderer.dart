@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../presentation/scenery_painter.dart';
+
 /// Draws a wallpaper straight onto a canvas, with no widgets, so it also works
 /// in a background isolate. The Quran font is loaded here under its own family
 /// name. If it cannot be loaded this throws: a wallpaper must never be made
@@ -20,6 +22,7 @@ class WallpaperSpec {
     required this.accent,
     required this.arabic,
     required this.reference,
+    this.scenery,
   });
 
   final int width;
@@ -30,6 +33,7 @@ class WallpaperSpec {
   final Color accent;
   final String arabic;
   final String reference;
+  final SceneryKind? scenery;
 }
 
 Future<void>? _fontLoad;
@@ -61,16 +65,26 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder, full);
 
-  canvas.drawRect(
-    full,
-    Paint()
-      ..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), [
-        s.top,
-        s.bottom,
-      ]),
-  );
+  if (s.scenery != null) {
+    SceneryPainter(s.scenery!).paint(canvas, Size(w, h));
+  } else {
+    canvas.drawRect(
+      full,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(0, 0), Offset(0, h), [
+          s.top,
+          s.bottom,
+        ]),
+    );
+  }
 
   final frame = Rect.fromLTRB(28 * k, 28 * k, w - 28 * k, h - 28 * k);
+  if (s.scenery != null) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(frame, Radius.circular(24 * k)),
+      Paint()..color = Colors.black.withValues(alpha: 0.38),
+    );
+  }
   canvas.drawRRect(
     RRect.fromRectAndRadius(frame, Radius.circular(24 * k)),
     Paint()
