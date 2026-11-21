@@ -18,4 +18,7 @@ claim only; X = blocked / open.
 | Device-side sync permitted without backend | none found | X | none | QF reply |
 | Mushaf 6 = IndoPak 15-line (610 pp), 7 = 16-line (548 pp) | QF page-layout guide; QUL layout list names print publishers | U for edition provenance | Not implemented; UI must say flowing text | QF confirmation + snapshot check |
 | Urdu translation source and rights | not researched | X | none | Research (M5) |
-| Bayan-ul-Quran source and rights | not researched | X | none | Research and written permission (M6) |
+| Bayan-ul-Quran source and rights | App store listings credit Markazi Anjuman Khuddam ul Quran Lahore; no public licence for third-party bundling found | U (second-hand) | None: nothing bundled | Official contact, then written permission (M6) |
+| Tanzil translation terms: non-commercial only; other use needs translator or publisher permission | Tanzil terms as quoted by the OPUS mirror (not yet read on tanzil.net) | U (second-hand) | None: no translation bundled | Read terms on tanzil.net |
+| Maududi Urdu (Tanzil): source edition | not found | X | None | Compare against a printed edition |
+| Maududi Urdu: rights holder and redistribution permission | not found | X | None | Primary-source check, then written request |
