@@ -8,6 +8,12 @@ enum TranslationLang { urdu, english }
 
 enum WallpaperFont { manrope, naskh, nastaliq }
 
+enum ContentMode { quran, hadith, mixed }
+
+enum RotationInterval { manual, every12h, daily, weekly }
+
+enum BackgroundMode { fixed, random, sequential }
+
 /// Everything the user can change about the wallpaper. The Arabic of an ayah
 /// is never part of this: it always comes from the verified Quran data.
 class WallpaperSettings {
@@ -33,6 +39,10 @@ class WallpaperSettings {
     this.backgroundId = 'gradient:0',
     this.animations = false,
     this.dailyRotation = false,
+    this.contentMode = ContentMode.quran,
+    this.showArabic = false,
+    this.rotation = RotationInterval.daily,
+    this.backgroundMode = BackgroundMode.fixed,
   });
 
   final bool showClock;
@@ -63,6 +73,14 @@ class WallpaperSettings {
   final bool animations;
   final bool dailyRotation;
 
+  /// What the daily wallpaper shows: an ayah, a hadith or either.
+  final ContentMode contentMode;
+
+  /// The Arabic is hidden by default; the translation is the main text.
+  final bool showArabic;
+  final RotationInterval rotation;
+  final BackgroundMode backgroundMode;
+
   static const minClockScale = 0.6;
   static const maxClockScale = 1.6;
   static const maxOverlay = 0.8;
@@ -89,6 +107,10 @@ class WallpaperSettings {
     String? backgroundId,
     bool? animations,
     bool? dailyRotation,
+    ContentMode? contentMode,
+    bool? showArabic,
+    RotationInterval? rotation,
+    BackgroundMode? backgroundMode,
   }) {
     return WallpaperSettings(
       showClock: showClock ?? this.showClock,
@@ -120,6 +142,10 @@ class WallpaperSettings {
       backgroundId: backgroundId ?? this.backgroundId,
       animations: animations ?? this.animations,
       dailyRotation: dailyRotation ?? this.dailyRotation,
+      contentMode: contentMode ?? this.contentMode,
+      showArabic: showArabic ?? this.showArabic,
+      rotation: rotation ?? this.rotation,
+      backgroundMode: backgroundMode ?? this.backgroundMode,
     );
   }
 
@@ -146,6 +172,10 @@ class WallpaperSettings {
     'backgroundId': backgroundId,
     'animations': animations,
     'dailyRotation': dailyRotation,
+    'contentMode': contentMode.name,
+    'showArabic': showArabic,
+    'rotation': rotation.name,
+    'backgroundMode': backgroundMode.name,
   };
 
   /// Tolerant: a missing, wrong-typed or out-of-range value falls back to the
@@ -196,6 +226,14 @@ class WallpaperSettings {
       backgroundId: bg is String && bg.isNotEmpty ? bg : d.backgroundId,
       animations: b('animations', d.animations),
       dailyRotation: b('dailyRotation', d.dailyRotation),
+      contentMode: e('contentMode', ContentMode.values, d.contentMode),
+      showArabic: b('showArabic', d.showArabic),
+      rotation: e('rotation', RotationInterval.values, d.rotation),
+      backgroundMode: e(
+        'backgroundMode',
+        BackgroundMode.values,
+        d.backgroundMode,
+      ),
     );
   }
 
