@@ -1,0 +1,113 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/core/storage/prefs.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_settings_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<ProviderContainer> _container([Map<String, Object>? initial]) async {
+  SharedPreferences.setMockInitialValues(initial ?? {});
+  final prefs = await SharedPreferences.getInstance();
+  final c = ProviderContainer(
+    overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+  );
+  addTearDown(c.dispose);
+  return c;
+}
+
+void main() {
+  test('defaults: optional extras do not break the basic wallpaper', () {
+    const s = WallpaperSettings();
+    expect(s.animations, isFalse);
+    expect(s.dailyRotation, isFalse);
+    final bare = s.copyWith(
+      showClock: false,
+      showHijri: false,
+      showGregorian: false,
+      showAyah: false,
+      showTranslation: false,
+      showPrayerTable: false,
+      showNextPrayer: false,
+    );
+    expect(bare.backgroundId, isNotEmpty);
+    expect(
+      bare.overlayOpacity,
+      inInclusiveRange(0, WallpaperSettings.maxOverlay),
+    );
+  });
+
+  test('json round trip keeps every field', () {
+    final s = const WallpaperSettings().copyWith(
+      clock24h: true,
+      clockScale: 1.3,
+      clockPlacement: ClockPlacement.bottom,
+      hijriOffset: -1,
+      translationLang: TranslationLang.english,
+      align: WallpaperAlign.end,
+      font: WallpaperFont.naskh,
+      textColor: 0xFF112233,
+      shadowStrength: 0.2,
+      overlayOpacity: 0.5,
+      backgroundId: 'file:/data/x.jpg',
+      animations: true,
+      dailyRotation: true,
+    );
+    final back = WallpaperSettings.fromJson(
+      jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>,
+    );
+    expect(back, s);
+  });
+
+  test('out-of-range and wrong-typed values are repaired', () {
+    final s = WallpaperSettings.fromJson({
+      'clockScale': 99,
+      'overlayOpacity': -4,
+      'shadowStrength': 7,
+      'hijriOffset': 5,
+      'align': 'nonsense',
+      'showClock': 'yes',
+      'backgroundId': '',
+    });
+    expect(s.clockScale, WallpaperSettings.maxClockScale);
+    expect(s.overlayOpacity, 0);
+    expect(s.shadowStrength, 1);
+    expect(s.hijriOffset, 1);
+    expect(s.align, WallpaperAlign.center);
+    expect(s.showClock, isTrue);
+    expect(s.backgroundId, 'gradient:0');
+  });
+
+  test('corrupt stored data falls back to defaults', () async {
+    final c = await _container({WallpaperSettingsStore.key: '{not json'});
+    expect(c.read(wallpaperSettingsProvider), const WallpaperSettings());
+  });
+
+  test('changes persist across app restarts', () async {
+    final c = await _container();
+    await c
+        .read(wallpaperSettingsProvider.notifier)
+        .update((s) => s.copyWith(showAyah: false, hijriOffset: 1));
+    final prefs = c.read(sharedPrefsProvider);
+    final c2 = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(c2.dispose);
+    final s = c2.read(wallpaperSettingsProvider);
+    expect(s.showAyah, isFalse);
+    expect(s.hijriOffset, 1);
+  });
+
+  test('reset restores the defaults and saves them', () async {
+    final c = await _container();
+    final n = c.read(wallpaperSettingsProvider.notifier);
+    await n.update((s) => s.copyWith(clock24h: true));
+    await n.reset();
+    expect(c.read(wallpaperSettingsProvider), const WallpaperSettings());
+    expect(
+      c.read(wallpaperSettingsStoreProvider).load(),
+      const WallpaperSettings(),
+    );
+  });
+}
