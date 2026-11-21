@@ -1,7 +1,4 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
@@ -9,6 +6,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../quran/data/quran_providers.dart';
 import '../../quran/data/surah_meta_data.dart';
 import '../../quran/presentation/quran_text_style.dart';
+import '../data/wallpaper_renderer.dart';
 import '../data/wallpaper_saver.dart';
 import '../data/wallpaper_text.dart';
 
@@ -62,17 +60,25 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
   int _bg = 0;
   bool _saving = false;
 
-  Future<void> _save() async {
+  Future<void> _save(String text, int ayah) async {
     final messenger = ScaffoldMessenger.of(context);
     final l = AppLocalizations.of(context);
     setState(() => _saving = true);
     try {
-      final boundary =
-          _canvasKey.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 3);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      await saveWallpaperPng(data!.buffer.asUint8List());
+      final bg = _backgrounds[_bg];
+      final png = await renderWallpaperPng(
+        WallpaperSpec(
+          width: 1080,
+          height: 2340,
+          top: bg.top,
+          bottom: bg.bottom,
+          text: bg.text,
+          accent: bg.accent,
+          arabic: text,
+          reference: '$_surah:$ayah',
+        ),
+      );
+      await saveWallpaperPng(png);
       messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSaved)));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSaveFailed)));
@@ -252,7 +258,9 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
           ),
           const SizedBox(height: NoorSpacing.lg),
           FilledButton.icon(
-            onPressed: (text == null || _saving) ? null : _save,
+            onPressed: (text == null || _saving)
+                ? null
+                : () => _save(text, ayah),
             icon: _saving
                 ? const SizedBox(
                     width: 18,
