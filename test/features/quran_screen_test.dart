@@ -33,12 +33,12 @@ const _two = [
 ];
 
 void main() {
-  testWidgets('lists surahs with verse counts', (tester) async {
+  testWidgets('lists surahs with names and verse counts', (tester) async {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
-    expect(find.text('Al-Fatihah'), findsOneWidget);
+    expect(find.text('Al-Faatiha · The Opening'), findsOneWidget);
     expect(find.text('7 verses'), findsOneWidget);
-    expect(find.text('Al-Baqarah'), findsOneWidget);
+    expect(find.text('Al-Baqara · The Cow'), findsOneWidget);
     expect(find.text('Continue reading'), findsNothing);
   });
 
@@ -63,7 +63,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Continue reading'), findsOneWidget);
-    expect(find.text('Al-Baqarah · Ayah 255'), findsOneWidget);
+    expect(find.text('Al-Baqara · Ayah 255'), findsOneWidget);
   });
 
   testWidgets('ignores an invalid saved position', (tester) async {
@@ -72,5 +72,42 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Continue reading'), findsNothing);
+  });
+
+  testWidgets('search narrows the list by meaning', (tester) async {
+    await tester.pumpWidget(await _host(_two));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'cow');
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqara · The Cow'), findsOneWidget);
+    expect(find.text('Al-Faatiha · The Opening'), findsNothing);
+  });
+
+  testWidgets('search with no match shows an empty state', (tester) async {
+    await tester.pumpWidget(await _host(_two));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('No surah matches your search.'), findsOneWidget);
+  });
+
+  testWidgets('Madani filter hides Makki surahs', (tester) async {
+    await tester.pumpWidget(await _host(_two));
+    await tester.pumpAndSettle();
+    // The first "Madani" text is the filter chip (it precedes the list).
+    await tester.tap(find.text('Madani').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqara · The Cow'), findsOneWidget);
+    expect(find.text('Al-Faatiha · The Opening'), findsNothing);
+  });
+
+  testWidgets('favourites filter shows an empty state before any star', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _host(_two));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.star_rounded));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No favourite surahs yet'), findsOneWidget);
   });
 }
