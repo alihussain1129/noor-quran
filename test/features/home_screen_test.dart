@@ -66,6 +66,12 @@ void main() {
     }
   });
 
+  testWidgets('shows a clock in the header', (tester) async {
+    await tester.pumpWidget(await _host(tester));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12:00:00'), findsOneWidget);
+  });
+
   testWidgets('an unbuilt shortcut says so plainly', (tester) async {
     await tester.pumpWidget(await _host(tester));
     await tester.pumpAndSettle();

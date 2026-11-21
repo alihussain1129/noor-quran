@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -66,6 +68,7 @@ class HomeScreen extends ConsumerWidget {
                 arabicTitle: 'نور',
                 subtitle: l.tagline,
                 caption: DateFormat.yMMMMEEEEd(locale).format(now),
+                clock: _LiveClock(fixed: today, palette: p),
                 trailing: IconButton(
                   tooltip: l.tabMore,
                   icon: const Icon(Icons.settings_rounded),
@@ -330,6 +333,55 @@ class _DailyAyah extends ConsumerWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _LiveClock extends StatefulWidget {
+  const _LiveClock({required this.fixed, required this.palette});
+
+  /// When set (tests), the clock shows this time and does not tick.
+  final DateTime? fixed;
+  final NoorReaderPalette palette;
+
+  @override
+  State<_LiveClock> createState() => _LiveClockState();
+}
+
+class _LiveClockState extends State<_LiveClock> {
+  late DateTime _now = widget.fixed ?? DateTime.now();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.fixed == null) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() => _now = DateTime.now());
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        DateFormat.jms(locale).format(_now),
+        style: TextStyle(
+          color: widget.palette.accent,
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
     );
   }

@@ -16,6 +16,7 @@ class NoorSkylineHeader extends StatelessWidget {
     required this.subtitle,
     this.caption,
     this.trailing,
+    this.clock,
   });
   final NoorReaderPalette palette;
   final String title;
@@ -23,6 +24,7 @@ class NoorSkylineHeader extends StatelessWidget {
   final String subtitle;
   final String? caption;
   final Widget? trailing;
+  final Widget? clock;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,7 @@ class NoorSkylineHeader extends StatelessWidget {
           ),
         ),
         child: SizedBox(
-          height: 290 + top,
+          height: 310 + top,
           child: Stack(
             children: [
               Positioned.fill(
@@ -99,6 +101,7 @@ class NoorSkylineHeader extends StatelessWidget {
                           subtitle,
                           style: TextStyle(color: p.accentText, fontSize: 13),
                         ),
+                        if (clock != null) clock!,
                         if (caption != null)
                           Text(
                             caption!,
