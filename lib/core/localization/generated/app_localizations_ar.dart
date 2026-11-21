@@ -483,4 +483,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get qiblaStaticDial =>
       'القرص أدناه ثابت لا يتحرك. الشمال في الأعلى والعلامة الذهبية تُظهر اتجاه القبلة من الشمال. استخدم بوصلة هاتف آخر أو معلمًا معروفًا لتحديد الشمال.';
+
+  @override
+  String get wallpaperSurah => 'سورة';
+
+  @override
+  String get wallpaperAyah => 'آية';
+
+  @override
+  String get wallpaperBackground => 'الخلفية';
+
+  @override
+  String get wallpaperSave => 'حفظ في المعرض';
+
+  @override
+  String get wallpaperSaved => 'تم الحفظ في المعرض.';
+
+  @override
+  String get wallpaperSaveFailed => 'تعذّر حفظ الصورة.';
+
+  @override
+  String get wallpaperNeedQuran =>
+      'نص القرآن غير مثبّت بعد، فلا يوجد ما يُعرض.';
 }

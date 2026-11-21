@@ -231,5 +231,12 @@
   "qiblaAligned": "You are facing the Qibla",
   "qiblaCalibrate": "If the dial jumps, move the phone in a figure-eight to calibrate it. Keep it away from metal and magnets.",
   "qiblaNote": "Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque.",
-  "qiblaStaticDial": "The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone's compass or a known landmark to find north."
+  "qiblaStaticDial": "The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone's compass or a known landmark to find north.",
+  "wallpaperSurah": "Surah",
+  "wallpaperAyah": "Ayah",
+  "wallpaperBackground": "Background",
+  "wallpaperSave": "Save to gallery",
+  "wallpaperSaved": "Saved to your gallery.",
+  "wallpaperSaveFailed": "Could not save the image.",
+  "wallpaperNeedQuran": "The Quran text is not installed, so there is nothing to show yet."
 }

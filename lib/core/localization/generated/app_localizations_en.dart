@@ -483,4 +483,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qiblaStaticDial =>
       'The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone\'s compass or a known landmark to find north.';
+
+  @override
+  String get wallpaperSurah => 'Surah';
+
+  @override
+  String get wallpaperAyah => 'Ayah';
+
+  @override
+  String get wallpaperBackground => 'Background';
+
+  @override
+  String get wallpaperSave => 'Save to gallery';
+
+  @override
+  String get wallpaperSaved => 'Saved to your gallery.';
+
+  @override
+  String get wallpaperSaveFailed => 'Could not save the image.';
+
+  @override
+  String get wallpaperNeedQuran =>
+      'The Quran text is not installed, so there is nothing to show yet.';
 }

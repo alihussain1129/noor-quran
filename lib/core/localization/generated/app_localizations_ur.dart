@@ -488,4 +488,26 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get qiblaStaticDial =>
       'نیچے دیا گیا ڈائل حرکت نہیں کرتا۔ شمال اوپر ہے اور سنہری نشان شمال سے قبلہ کی سمت دکھاتا ہے۔ شمال معلوم کرنے کے لیے کسی دوسرے فون کا قطب نما یا کوئی معلوم نشان استعمال کریں۔';
+
+  @override
+  String get wallpaperSurah => 'سورہ';
+
+  @override
+  String get wallpaperAyah => 'آیت';
+
+  @override
+  String get wallpaperBackground => 'پس منظر';
+
+  @override
+  String get wallpaperSave => 'گیلری میں محفوظ کریں';
+
+  @override
+  String get wallpaperSaved => 'گیلری میں محفوظ ہو گئی۔';
+
+  @override
+  String get wallpaperSaveFailed => 'تصویر محفوظ نہیں ہو سکی۔';
+
+  @override
+  String get wallpaperNeedQuran =>
+      'قرآن کا متن ابھی انسٹال نہیں ہے، اس لیے دکھانے کو کچھ نہیں۔';
 }

@@ -951,6 +951,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The dial below does not move. North is at the top and the gold marker shows the Qibla direction from north. Use another phone\'s compass or a known landmark to find north.'**
   String get qiblaStaticDial;
+
+  /// No description provided for @wallpaperSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get wallpaperSurah;
+
+  /// No description provided for @wallpaperAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah'**
+  String get wallpaperAyah;
+
+  /// No description provided for @wallpaperBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get wallpaperBackground;
+
+  /// No description provided for @wallpaperSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to gallery'**
+  String get wallpaperSave;
+
+  /// No description provided for @wallpaperSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your gallery.'**
+  String get wallpaperSaved;
+
+  /// No description provided for @wallpaperSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the image.'**
+  String get wallpaperSaveFailed;
+
+  /// No description provided for @wallpaperNeedQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran text is not installed, so there is nothing to show yet.'**
+  String get wallpaperNeedQuran;
 }
 
 class _AppLocalizationsDelegate

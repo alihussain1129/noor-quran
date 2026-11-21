@@ -1,14 +1,339 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/localization/generated/app_localizations.dart';
-import '../../../shared/widgets/coming_soon_view.dart';
+import '../../quran/data/quran_providers.dart';
+import '../../quran/data/surah_meta_data.dart';
+import '../../quran/presentation/quran_text_style.dart';
+import '../data/wallpaper_saver.dart';
+import '../data/wallpaper_text.dart';
 
-class WallpaperStudioScreen extends StatelessWidget {
+class _Bg {
+  const _Bg(this.top, this.bottom, this.text, this.accent);
+  final Color top;
+  final Color bottom;
+  final Color text;
+  final Color accent;
+}
+
+const _backgrounds = <_Bg>[
+  _Bg(
+    Color(0xFF0B3D2E),
+    Color(0xFF14614A),
+    Color(0xFFF5EBD0),
+    Color(0xFFD4AF37),
+  ),
+  _Bg(
+    Color(0xFF0B1426),
+    Color(0xFF1B2B4D),
+    Color(0xFFEAF0FF),
+    Color(0xFFC9A227),
+  ),
+  _Bg(
+    Color(0xFF121212),
+    Color(0xFF2A2A2A),
+    Color(0xFFF2F2F2),
+    Color(0xFFD4AF37),
+  ),
+  _Bg(
+    Color(0xFFFBF5E6),
+    Color(0xFFEADFC0),
+    Color(0xFF1F2A24),
+    Color(0xFF8A6D1D),
+  ),
+];
+
+class WallpaperStudioScreen extends ConsumerStatefulWidget {
   const WallpaperStudioScreen({super.key});
+
   @override
-  Widget build(BuildContext context) => ComingSoonView(
-    title: AppLocalizations.of(context).wallpaperStudio,
-    icon: Icons.wallpaper_rounded,
-    milestone: 'M6',
-  );
+  ConsumerState<WallpaperStudioScreen> createState() =>
+      _WallpaperStudioScreenState();
+}
+
+class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
+  final _canvasKey = GlobalKey();
+  int _surah = 1;
+  int _ayah = 1;
+  int _bg = 0;
+  bool _saving = false;
+
+  Future<void> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context);
+    setState(() => _saving = true);
+    try {
+      final boundary =
+          _canvasKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      await saveWallpaperPng(data!.buffer.asUint8List());
+      messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSaved)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.wallpaperSaveFailed)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Widget _stepper({
+    required String label,
+    required VoidCallback? onMinus,
+    required VoidCallback? onPlus,
+    required Key minusKey,
+    required Key plusKey,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          key: minusKey,
+          onPressed: onMinus,
+          icon: const Icon(Icons.remove_rounded),
+        ),
+        SizedBox(
+          width: 130,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        IconButton(
+          key: plusKey,
+          onPressed: onPlus,
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final ayahs = ref.watch(surahAyahsProvider(_surah));
+    final bismillah = ref
+        .watch(bismillahProvider)
+        .maybeWhen<String?>(data: (v) => v, orElse: () => null);
+    final count = surahMetaData[_surah - 1].ayahs;
+    final ayah = _ayah.clamp(1, count);
+
+    final text = ayahs.maybeWhen<String?>(
+      data: (list) {
+        for (final a in list) {
+          if (a.number == ayah) {
+            return wallpaperAyahText(
+              surah: a.surah,
+              ayah: a.number,
+              stored: a.text,
+              bismillah: bismillah,
+            );
+          }
+        }
+        return null;
+      },
+      orElse: () => null,
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          l.wallpaperStudio,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(NoorSpacing.md),
+        children: [
+          Center(
+            child: SizedBox(
+              width: 240,
+              child: AspectRatio(
+                aspectRatio: 360 / 780,
+                child: text == null
+                    ? Center(
+                        child: ayahs.isLoading
+                            ? const CircularProgressIndicator()
+                            : Text(
+                                l.wallpaperNeedQuran,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: cs.onSurfaceVariant),
+                              ),
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: FittedBox(
+                          child: SizedBox(
+                            width: 360,
+                            height: 780,
+                            child: RepaintBoundary(
+                              key: _canvasKey,
+                              child: _Canvas(
+                                bg: _backgrounds[_bg],
+                                text: text,
+                                reference: '$_surah:$ayah',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.md),
+          _stepper(
+            label: '${l.wallpaperSurah} $_surah',
+            minusKey: const Key('surah-prev'),
+            plusKey: const Key('surah-next'),
+            onMinus: _surah > 1
+                ? () => setState(() {
+                    _surah--;
+                    _ayah = 1;
+                  })
+                : null,
+            onPlus: _surah < 114
+                ? () => setState(() {
+                    _surah++;
+                    _ayah = 1;
+                  })
+                : null,
+          ),
+          _stepper(
+            label: '${l.wallpaperAyah} $ayah',
+            minusKey: const Key('ayah-prev'),
+            plusKey: const Key('ayah-next'),
+            onMinus: ayah > 1 ? () => setState(() => _ayah = ayah - 1) : null,
+            onPlus: ayah < count
+                ? () => setState(() => _ayah = ayah + 1)
+                : null,
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          Text(
+            l.wallpaperBackground,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: cs.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < _backgrounds.length; i++)
+                GestureDetector(
+                  key: Key('bg-$i'),
+                  onTap: () => setState(() => _bg = i),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [_backgrounds[i].top, _backgrounds[i].bottom],
+                      ),
+                      border: Border.all(
+                        color: i == _bg ? cs.primary : cs.outlineVariant,
+                        width: i == _bg ? 3 : 1,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: NoorSpacing.lg),
+          FilledButton.icon(
+            onPressed: (text == null || _saving) ? null : _save,
+            icon: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download_rounded),
+            label: Text(l.wallpaperSave),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Canvas extends StatelessWidget {
+  const _Canvas({
+    required this.bg,
+    required this.text,
+    required this.reference,
+  });
+  final _Bg bg;
+  final String text;
+  final String reference;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [bg.top, bg.bottom],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: bg.accent.withValues(alpha: 0.5),
+              width: 1.5,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 48),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: 248,
+                        child: Text(
+                          text,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: uthmaniQuranStyle(
+                            size: 30,
+                            height: 2.0,
+                          ).copyWith(color: bg.text),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  reference,
+                  style: TextStyle(
+                    color: bg.accent,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
