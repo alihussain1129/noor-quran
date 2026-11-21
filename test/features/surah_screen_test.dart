@@ -6,6 +6,7 @@ import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/bookmark_providers.dart';
 import 'package:noor/features/quran/data/quran_models.dart';
 import 'package:noor/features/quran/data/quran_providers.dart';
+import 'package:noor/features/quran/data/quran_structure.dart';
 import 'package:noor/features/quran/data/surah_meta_data.dart';
 import 'package:noor/features/quran/data/translation_providers.dart';
 import 'package:noor/features/quran/presentation/ayah_badge.dart';
@@ -178,6 +179,57 @@ void main() {
     await tester.tap(find.text('Play'));
     await tester.pump();
     expect(find.textContaining('Audio is not installed yet'), findsOneWidget);
+  });
+
+  testWidgets('the strip shows the juz, page and ayah of the current ayah', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _host(2, ayah: 2, ayahMode: true));
+    await tester.pumpAndSettle();
+    Finder cell(String key, String text) => find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.text(text),
+    );
+    expect(cell('strip-juz', '${juzOf(2, 2)}'), findsOneWidget);
+    expect(cell('strip-page', '${pageOf(2, 2)}'), findsOneWidget);
+    expect(cell('strip-ayah', '2'), findsOneWidget);
+  });
+
+  testWidgets('the strip follows the ayah when you move to the next one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _host(2, ayah: 1, ayahMode: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Next ayah'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('strip-ayah')),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('opening a surah at its last ayah gives a valid strip', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _host(1, ayah: 9999, ayahMode: true));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('strip-ayah')),
+        matching: find.text('${surahMetaData[0].ayahs}'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('strip-juz')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an out-of-range surah shows a not-found state', (tester) async {

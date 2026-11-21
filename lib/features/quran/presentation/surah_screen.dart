@@ -11,6 +11,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
 import '../data/quran_providers.dart';
+import '../data/quran_structure.dart';
 import '../data/reader_settings.dart';
 import '../data/reading_position.dart';
 import '../data/surah_meta_data.dart';
@@ -136,8 +137,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final marked = bookmarks.any((b) => b.surah == n && b.ayah == _ayah);
     final header = _SurahHeader(
       meta: meta,
-      palette: p,
       ayahsWord: l.versesWord,
+      ayah: _ayah,
     );
 
     return DecoratedBox(
@@ -267,38 +268,127 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 class _SurahHeader extends StatelessWidget {
   const _SurahHeader({
     required this.meta,
-    required this.palette,
     required this.ayahsWord,
+    required this.ayah,
   });
   final SurahMeta meta;
-  final NoorReaderPalette palette;
   final String ayahsWord;
+  final int ayah;
 
   @override
   Widget build(BuildContext context) {
-    final p = palette;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: NoorSpacing.md),
+    // The band stays emerald in light mode too.
+    final b = NoorReaderPalette.dark;
+    final a = ayah.clamp(1, meta.ayahs);
+    final juz = juzOf(meta.number, a);
+    final page = pageOf(meta.number, a);
+    return Container(
+      margin: const EdgeInsets.only(bottom: NoorSpacing.md),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [b.makkiBg, b.bgTop],
+        ),
+        borderRadius: BorderRadius.circular(NoorRadius.card),
+        border: Border.all(color: b.accent.withValues(alpha: 0.6)),
+        boxShadow: NoorShadows.soft(Theme.of(context).brightness),
+      ),
       child: Column(
         children: [
-          Text(
-            meta.arabic,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontFamily: uthmaniFontFamily,
-              fontFamilyFallback: const <String>[],
-              fontSize: 32,
-              height: 1.6,
-              color: p.accentText,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Column(
+              children: [
+                Text(
+                  meta.arabic,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: uthmaniFontFamily,
+                    fontFamilyFallback: const <String>[],
+                    fontSize: 32,
+                    height: 1.6,
+                    color: b.accentText,
+                  ),
+                ),
+                Text(
+                  '${meta.english} · ${meta.medinan ? 'Madani' : 'Makki'} · '
+                  '${meta.ayahs} $ayahsWord',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: b.text.withValues(alpha: 0.85),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
           ),
-          Text(
-            '${meta.english} · ${meta.medinan ? 'Madani' : 'Makki'} · '
-            '${meta.ayahs} $ayahsWord',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: p.muted, fontSize: 13),
+          Container(height: 1, color: b.line),
+          Row(
+            children: [
+              _StripCell(
+                key: const ValueKey('strip-juz'),
+                label: 'Juz',
+                value: '$juz',
+                palette: b,
+              ),
+              Container(width: 1, height: 34, color: b.line),
+              _StripCell(
+                key: const ValueKey('strip-page'),
+                label: 'Page',
+                value: '$page',
+                palette: b,
+              ),
+              Container(width: 1, height: 34, color: b.line),
+              _StripCell(
+                key: const ValueKey('strip-ayah'),
+                label: 'Ayah',
+                value: '$a',
+                palette: b,
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StripCell extends StatelessWidget {
+  const _StripCell({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.palette,
+  });
+  final String label;
+  final String value;
+  final NoorReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Semantics(
+        label: '$label $value',
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  color: palette.accentText,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(color: palette.muted, fontSize: 11)),
+            ],
+          ),
+        ),
       ),
     );
   }
