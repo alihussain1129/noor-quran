@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../data/translation_providers.dart';
+import '../data/translation_settings.dart';
 
 const urduFontFamily = 'NotoNastaliqUrdu';
 
@@ -30,6 +31,7 @@ class AyahTranslations extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final empty = whenEmpty ?? const SizedBox.shrink();
+    final hidden = ref.watch(hiddenTranslationsProvider);
     return ref
         .watch(translationPacksProvider)
         .when(
@@ -37,10 +39,12 @@ class AyahTranslations extends ConsumerWidget {
           error: (e, s) => empty,
           data: (packs) {
             if (packs.isEmpty) return empty;
+            final shown = packs.where((p) => !hidden.contains(p.id)).toList();
+            if (shown.isEmpty) return const SizedBox.shrink();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final pack in packs)
+                for (final pack in shown)
                   _PackLine(
                     pack: pack,
                     surah: surah,

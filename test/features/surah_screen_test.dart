@@ -8,6 +8,7 @@ import 'package:noor/features/quran/data/quran_models.dart';
 import 'package:noor/features/quran/data/quran_providers.dart';
 import 'package:noor/features/quran/data/quran_structure.dart';
 import 'package:noor/features/quran/data/surah_meta_data.dart';
+import 'package:noor/features/quran/data/tafseer_providers.dart';
 import 'package:noor/features/quran/data/translation_providers.dart';
 import 'package:noor/features/quran/presentation/ayah_badge.dart';
 import 'package:noor/features/quran/presentation/ayah_translations.dart';
@@ -41,6 +42,7 @@ Future<Widget> _host(
   bool ayahMode = false,
   int count = 3,
   List<TranslationPack> packs = const [],
+  List<TafseerPack> tafseer = const [],
 }) async {
   SharedPreferences.setMockInitialValues({if (ayahMode) 'reader.mode': 1});
   final p = await SharedPreferences.getInstance();
@@ -56,6 +58,14 @@ Future<Widget> _host(
       bismillahProvider.overrideWith((ref) async => _bismillah),
       bookmarksProvider.overrideWith((ref) async => const <Bookmark>[]),
       translationPacksProvider.overrideWith((ref) async => packs),
+      tafseerPacksProvider.overrideWith((ref) async => tafseer),
+      tafseerEntryProvider.overrideWith(
+        (ref, key) async => TafseerEntry(
+          ayahStart: key.ayah,
+          ayahEnd: key.ayah,
+          body: 'TEST-TAFSEER-${key.pack}-${key.surah}-${key.ayah}',
+        ),
+      ),
       translationSurahProvider.overrideWith(
         (ref, key) async => {
           for (var i = 1; i <= count; i++)
@@ -175,7 +185,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tafseer'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('No tafseer is installed yet'), findsOneWidget);
+    // The snackbar timer starts only after its slide-in finishes, so two
+    // pumps are needed: one to finish the slide-in, one to fire the timer.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Play'));
     await tester.pump();
     expect(find.textContaining('Audio is not installed yet'), findsOneWidget);
@@ -229,6 +245,70 @@ void main() {
         matching: find.text('1'),
       ),
       findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'Tafseer opens a sheet with the pack author when one is installed',
+    (tester) async {
+      const pack = TafseerPack(
+        id: 't1',
+        sourceId: 's3',
+        language: 'ur',
+        isRtl: true,
+        title: 'Test tafseer',
+        author: 'Test Tafseer Author',
+        textFormat: 'plain',
+      );
+      await tester.pumpWidget(
+        await _host(2, ayah: 2, ayahMode: true, tafseer: const [pack]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tafseer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Test Tafseer Author'), findsOneWidget);
+      expect(find.text('TEST-TAFSEER-t1-2-2'), findsOneWidget);
+      expect(find.textContaining('No tafseer is installed yet'), findsNothing);
+    },
+  );
+
+  testWidgets('a translation can be hidden from the reading settings', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await _host(2, ayah: 2, ayahMode: true, packs: const [_en, _ur]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('TEST-ur.test-2-2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reading settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(SwitchListTile, 'Test Urdu Translator'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('TEST-ur.test-2-2'), findsNothing);
+    expect(find.text('TEST-en.test-2-2'), findsOneWidget);
+  });
+
+  testWidgets('hiding every translation shows no empty-state card', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await _host(2, ayah: 2, ayahMode: true, packs: const [_en]),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Reading settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(SwitchListTile, 'Test English Translator'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('TEST-en.test-2-2'), findsNothing);
+    expect(
+      find.textContaining('No translation is installed yet'),
+      findsNothing,
     );
   });
 

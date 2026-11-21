@@ -16,9 +16,12 @@ import '../data/reader_settings.dart';
 import '../data/reading_position.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
+import '../data/tafseer_providers.dart';
 import 'ayah_badge.dart';
 import 'ayah_translations.dart';
 import 'quran_text_style.dart';
+import 'tafseer_sheet.dart';
+import 'translation_toggles.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
@@ -89,9 +92,25 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     }
   }
 
+  Future<void> _openTafseer(int surah, int ayah) async {
+    final packs = await ref.read(tafseerPacksProvider.future);
+    if (!mounted) return;
+    if (packs.isEmpty) {
+      _note(_noTafseerMessage);
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: NoorReaderPalette.of(context).bgBottom,
+      builder: (_) => TafseerSheet(surah: surah, ayah: ayah),
+    );
+  }
+
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (_) => const _SettingsSheet(),
     );
   }
@@ -247,7 +266,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               onBookmark: () => unawaited(_toggleBookmark(marked)),
               onCopy: () => unawaited(_copy(list[index - 1], meta)),
               onPlay: () => _note(_noAudioMessage),
-              onTafseer: () => _note(_noTafseerMessage),
+              onTafseer: () => unawaited(_openTafseer(n, index)),
               onPrevSurah: n > 1
                   ? () => context.pushReplacement(
                       '/quran/surah/${n - 1}?ayah=$_lastAyahSentinel',
@@ -278,7 +297,7 @@ class _SurahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The band stays emerald in light mode too.
-    final b = NoorReaderPalette.dark;
+    const b = NoorReaderPalette.dark;
     final a = ayah.clamp(1, meta.ayahs);
     final juz = juzOf(meta.number, a);
     final page = pageOf(meta.number, a);
@@ -922,6 +941,7 @@ class _SettingsSheet extends ConsumerWidget {
               max: ReaderSettings.maxLineHeight,
               onChanged: n.setLineHeight,
             ),
+            const TranslationToggles(),
           ],
         ),
       ),
