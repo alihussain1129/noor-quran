@@ -456,4 +456,32 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get nextPrayerSetup =>
       'اپنا تقریبی مقام دینے کے لیے ٹیپ کریں اور آج کے اوقات دیکھیں۔';
+
+  @override
+  String get qiblaNeedLocation =>
+      'قبلہ آپ کے محفوظ مقام سے معلوم کیا جاتا ہے۔ پہلے نماز کے صفحے میں اپنا مقام طے کریں۔';
+
+  @override
+  String get qiblaOpenPrayer => 'نماز کھولیں';
+
+  @override
+  String get qiblaDirection => 'قبلہ کی سمت';
+
+  @override
+  String get qiblaWaiting => 'قطب نما کا انتظار…';
+
+  @override
+  String get qiblaNoSensor =>
+      'اس فون میں قطب نما سینسر نہیں ہے یا جواب نہیں دے رہا۔ سمت شمال سے ڈگری میں دی گئی ہے۔';
+
+  @override
+  String get qiblaAligned => 'آپ کا رخ قبلہ کی طرف ہے';
+
+  @override
+  String get qiblaCalibrate =>
+      'اگر ڈائل اچھلے تو فون کو آٹھ کی شکل میں گھما کر کیلیبریٹ کریں۔ اسے دھات اور مقناطیس سے دور رکھیں۔';
+
+  @override
+  String get qiblaNote =>
+      'قطب نما کی درستی فون کے لحاظ سے مختلف ہوتی ہے۔ اسے کسی معلوم قبلہ سمت، جیسے مقامی مسجد، سے ملا کر دیکھیں۔';
 }

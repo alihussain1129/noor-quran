@@ -45,7 +45,7 @@ class HomeScreen extends ConsumerWidget {
     final tiles = <(IconData, String, String?)>[
       (Icons.menu_book_rounded, l.tabQuran, '/quran'),
       (Icons.access_time_rounded, l.tabPrayer, '/prayer'),
-      (Icons.explore_rounded, l.itemQibla, null),
+      (Icons.explore_rounded, l.itemQibla, '/more/qibla'),
       (Icons.blur_circular_rounded, l.itemDhikr, null),
       (Icons.volunteer_activism_rounded, l.itemDuas, null),
       (Icons.auto_stories_rounded, l.itemHadith, null),

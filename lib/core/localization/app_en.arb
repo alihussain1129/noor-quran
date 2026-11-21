@@ -222,5 +222,13 @@
   "prayerAsrHanafi": "Hanafi",
   "prayerAsrStandard": "Standard (Shafi'i, Maliki, Hanbali)",
   "prayerDisclaimer": "Times are calculated on your phone and can differ by a few minutes from your local mosque timetable.",
-  "nextPrayerSetup": "Tap to allow your approximate location and see today's times."
+  "nextPrayerSetup": "Tap to allow your approximate location and see today's times.",
+  "qiblaNeedLocation": "Qibla is worked out from your saved location. Set your location in Prayer first.",
+  "qiblaOpenPrayer": "Open Prayer",
+  "qiblaDirection": "Qibla direction",
+  "qiblaWaiting": "Waiting for the compass…",
+  "qiblaNoSensor": "This phone has no compass sensor, or it is not responding. The bearing is given in degrees from north.",
+  "qiblaAligned": "You are facing the Qibla",
+  "qiblaCalibrate": "If the dial jumps, move the phone in a figure-eight to calibrate it. Keep it away from metal and magnets.",
+  "qiblaNote": "Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque."
 }

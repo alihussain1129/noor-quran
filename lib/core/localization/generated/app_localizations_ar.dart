@@ -451,4 +451,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextPrayerSetup => 'اضغط للسماح بموقعك التقريبي وعرض أوقات اليوم.';
+
+  @override
+  String get qiblaNeedLocation =>
+      'تُحسب القبلة من موقعك المحفوظ. حدّد موقعك في الصلاة أولًا.';
+
+  @override
+  String get qiblaOpenPrayer => 'افتح الصلاة';
+
+  @override
+  String get qiblaDirection => 'اتجاه القبلة';
+
+  @override
+  String get qiblaWaiting => 'بانتظار البوصلة…';
+
+  @override
+  String get qiblaNoSensor =>
+      'لا يحتوي هذا الهاتف على مستشعر بوصلة أو أنه لا يستجيب. الاتجاه معطى بالدرجات من الشمال.';
+
+  @override
+  String get qiblaAligned => 'أنت تواجه القبلة';
+
+  @override
+  String get qiblaCalibrate =>
+      'إذا كان القرص يهتز فحرّك الهاتف على شكل رقم ثمانية لمعايرته. أبعده عن المعادن والمغناطيس.';
+
+  @override
+  String get qiblaNote =>
+      'تختلف دقة البوصلة من هاتف لآخر. قارنها باتجاه قبلة معروف، مثل مسجدك المحلي.';
 }

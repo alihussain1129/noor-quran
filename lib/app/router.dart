@@ -5,6 +5,7 @@ import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
+import '../features/qibla/presentation/qibla_screen.dart';
 import '../features/quran/presentation/bookmarks_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
 import '../features/quran/presentation/search_screen.dart';
@@ -78,6 +79,7 @@ GoRouter buildRouter() => GoRouter(
               builder: (_, _) => const MoreScreen(),
               routes: [
                 GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
+                GoRoute(path: 'qibla', builder: (_, _) => const QiblaScreen()),
                 GoRoute(
                   path: 'sources',
                   builder: (_, _) => const SourcesScreen(),

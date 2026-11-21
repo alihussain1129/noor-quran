@@ -451,4 +451,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nextPrayerSetup =>
       'Tap to allow your approximate location and see today\'s times.';
+
+  @override
+  String get qiblaNeedLocation =>
+      'Qibla is worked out from your saved location. Set your location in Prayer first.';
+
+  @override
+  String get qiblaOpenPrayer => 'Open Prayer';
+
+  @override
+  String get qiblaDirection => 'Qibla direction';
+
+  @override
+  String get qiblaWaiting => 'Waiting for the compass…';
+
+  @override
+  String get qiblaNoSensor =>
+      'This phone has no compass sensor, or it is not responding. The bearing is given in degrees from north.';
+
+  @override
+  String get qiblaAligned => 'You are facing the Qibla';
+
+  @override
+  String get qiblaCalibrate =>
+      'If the dial jumps, move the phone in a figure-eight to calibrate it. Keep it away from metal and magnets.';
+
+  @override
+  String get qiblaNote =>
+      'Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque.';
 }

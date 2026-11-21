@@ -897,6 +897,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to allow your approximate location and see today\'s times.'**
   String get nextPrayerSetup;
+
+  /// No description provided for @qiblaNeedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla is worked out from your saved location. Set your location in Prayer first.'**
+  String get qiblaNeedLocation;
+
+  /// No description provided for @qiblaOpenPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer'**
+  String get qiblaOpenPrayer;
+
+  /// No description provided for @qiblaDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla direction'**
+  String get qiblaDirection;
+
+  /// No description provided for @qiblaWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the compass…'**
+  String get qiblaWaiting;
+
+  /// No description provided for @qiblaNoSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no compass sensor, or it is not responding. The bearing is given in degrees from north.'**
+  String get qiblaNoSensor;
+
+  /// No description provided for @qiblaAligned.
+  ///
+  /// In en, this message translates to:
+  /// **'You are facing the Qibla'**
+  String get qiblaAligned;
+
+  /// No description provided for @qiblaCalibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'If the dial jumps, move the phone in a figure-eight to calibrate it. Keep it away from metal and magnets.'**
+  String get qiblaCalibrate;
+
+  /// No description provided for @qiblaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass accuracy varies by phone. Check it against a known Qibla direction, such as your local mosque.'**
+  String get qiblaNote;
 }
 
 class _AppLocalizationsDelegate
