@@ -6,6 +6,7 @@ import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
+import '../features/quran/presentation/surah_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_studio_screen.dart';
 import 'shell/main_shell.dart';
 
@@ -35,7 +36,18 @@ GoRouter buildRouter() => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/quran', builder: (_, _) => const QuranScreen()),
+            GoRoute(
+              path: '/quran',
+              builder: (_, _) => const QuranScreen(),
+              routes: [
+                GoRoute(
+                  path: 'surah/:n',
+                  builder: (_, state) => SurahScreen(
+                    number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         StatefulShellBranch(

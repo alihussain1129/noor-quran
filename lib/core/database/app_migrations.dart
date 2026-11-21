@@ -36,7 +36,7 @@ Future<void> _v1(Database db) async {
     'CREATE INDEX idx_licence_source ON content_licence(source_id)',
   );
 
-  // Installed/available copies of a resource (used from M3 onward).
+  // Installed/available copies of a resource.
   await db.execute('''
     CREATE TABLE content_version (
       id TEXT PRIMARY KEY,
@@ -54,5 +54,22 @@ Future<void> _v1(Database db) async {
   );
 }
 
+Future<void> _v2(Database db) async {
+  // The Quran text, one row per verse. Source is always a registry source.
+  await db.execute('''
+    CREATE TABLE quran_ayah (
+      surah INTEGER NOT NULL,
+      ayah INTEGER NOT NULL,
+      text TEXT NOT NULL,
+      source_id TEXT NOT NULL REFERENCES content_source(id),
+      PRIMARY KEY (surah, ayah)
+    )
+  ''');
+  await db.execute('CREATE INDEX idx_ayah_source ON quran_ayah(source_id)');
+}
+
 /// Append new Migration(n, ...) entries here. Never edit an old one.
-final List<Migration> appMigrations = [const Migration(1, _v1)];
+final List<Migration> appMigrations = [
+  const Migration(1, _v1),
+  const Migration(2, _v2),
+];

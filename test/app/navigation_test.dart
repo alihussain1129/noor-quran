@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/app/app.dart';
 import 'package:noor/core/storage/prefs.dart';
+import 'package:noor/features/quran/data/quran_models.dart';
+import 'package:noor/features/quran/data/quran_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pumpNoor(WidgetTester tester) async {
@@ -29,10 +31,24 @@ void main() {
   });
 
   testWidgets('switches tabs', (tester) async {
-    await pumpNoor(tester);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPrefsProvider.overrideWithValue(prefs),
+          surahListProvider.overrideWith(
+            (ref) async => const [SurahInfo(number: 1, ayahCount: 7)],
+          ),
+        ],
+        child: const NoorApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Quran').last);
     await tester.pumpAndSettle();
-    expect(find.text('Planned for M3'), findsOneWidget);
+    expect(find.text('Al-Fatihah'), findsOneWidget);
+    expect(find.text('7 verses'), findsOneWidget);
   });
 
   testWidgets('theme switcher changes theme mode', (tester) async {

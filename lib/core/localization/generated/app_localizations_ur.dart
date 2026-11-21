@@ -168,4 +168,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get canBundleYes => 'شامل کرنے کی منظوری ہے';
+
+  @override
+  String get quranReaderTitle => 'قرآن مجید';
+
+  @override
+  String get surahWord => 'سورہ';
+
+  @override
+  String get versesWord => 'آیات';
+
+  @override
+  String get quranNotInstalled =>
+      'قرآنی متن ابھی انسٹال نہیں ہوا۔ یہ صرف ماخذ کے لائسنس کی تصدیق کے بعد شامل کیا جاتا ہے۔';
+
+  @override
+  String get quranCredit =>
+      'قرآنی متن: تنزیل پراجیکٹ، لائسنس CC BY 3.0۔ متن میں کوئی تبدیلی نہیں کی گئی۔ ماخذ اور اپ ڈیٹس: tanzil.net';
 }

@@ -50,5 +50,10 @@
   "permissionUnknown": "نامعلوم",
   "noLicenceRecord": "لائسنس کا کوئی ریکارڈ نہیں",
   "canBundleNo": "شامل کرنے کی منظوری نہیں",
-  "canBundleYes": "شامل کرنے کی منظوری ہے"
+  "canBundleYes": "شامل کرنے کی منظوری ہے",
+  "quranReaderTitle": "قرآن مجید",
+  "surahWord": "سورہ",
+  "versesWord": "آیات",
+  "quranNotInstalled": "قرآنی متن ابھی انسٹال نہیں ہوا۔ یہ صرف ماخذ کے لائسنس کی تصدیق کے بعد شامل کیا جاتا ہے۔",
+  "quranCredit": "قرآنی متن: تنزیل پراجیکٹ، لائسنس CC BY 3.0۔ متن میں کوئی تبدیلی نہیں کی گئی۔ ماخذ اور اپ ڈیٹس: tanzil.net"
 }

@@ -22,7 +22,12 @@ void main() {
     final names = rows.map((r) => r['name']).toSet();
     expect(
       names,
-      containsAll(['content_source', 'content_licence', 'content_version']),
+      containsAll([
+        'content_source',
+        'content_licence',
+        'content_version',
+        'quran_ayah',
+      ]),
     );
     expect(await db.getVersion(), latestVersion(appMigrations));
     await db.close();
@@ -43,13 +48,13 @@ void main() {
 
     final v2 = [
       ...appMigrations,
-      Migration(2, (db) async {
+      Migration(3, (db) async {
         await db.execute('ALTER TABLE content_source ADD COLUMN extra TEXT');
       }),
     ];
     db = await AppDatabase.open(factory: factory, path: path, migrations: v2);
 
-    expect(await db.getVersion(), 2);
+    expect(await db.getVersion(), 3);
     final cols = await db.rawQuery('PRAGMA table_info(content_source)');
     expect(cols.map((c) => c['name']), contains('extra'));
     final count = await db.rawQuery('SELECT COUNT(*) AS c FROM content_source');

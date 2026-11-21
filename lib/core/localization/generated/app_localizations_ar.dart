@@ -168,4 +168,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get canBundleYes => 'مُعْتَمَدٌ لِلتَّضْمِين';
+
+  @override
+  String get quranReaderTitle => 'الْقُرْآنُ الْكَرِيم';
+
+  @override
+  String get surahWord => 'سُورَة';
+
+  @override
+  String get versesWord => 'آيَات';
+
+  @override
+  String get quranNotInstalled =>
+      'لَمْ يُثَبَّتِ النَّصُّ الْقُرْآنِيُّ بَعْد. يُضَافُ فَقَطْ بَعْدَ التَّحَقُّقِ مِنْ تَرْخِيصِ مَصْدَرِه.';
+
+  @override
+  String get quranCredit =>
+      'النَّصُّ الْقُرْآنِيُّ: مَشْرُوعُ تَنْزِيل، بِرُخْصَةِ CC BY 3.0. لَمْ يُغَيَّرِ النَّصّ. الْمَصْدَرُ وَالتَّحْدِيثَات: tanzil.net';
 }

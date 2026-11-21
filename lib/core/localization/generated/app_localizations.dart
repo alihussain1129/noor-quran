@@ -405,6 +405,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cleared for bundling'**
   String get canBundleYes;
+
+  /// No description provided for @quranReaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get quranReaderTitle;
+
+  /// No description provided for @surahWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get surahWord;
+
+  /// No description provided for @versesWord.
+  ///
+  /// In en, this message translates to:
+  /// **'verses'**
+  String get versesWord;
+
+  /// No description provided for @quranNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran text is not installed yet. It is added only after its source licence is verified.'**
+  String get quranNotInstalled;
+
+  /// No description provided for @quranCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran text: Tanzil Project, licensed CC BY 3.0. The text is unchanged. Source and updates: tanzil.net'**
+  String get quranCredit;
 }
 
 class _AppLocalizationsDelegate

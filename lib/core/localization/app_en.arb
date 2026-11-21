@@ -57,5 +57,10 @@
   "permissionUnknown": "Unknown",
   "noLicenceRecord": "No licence record",
   "canBundleNo": "Not cleared for bundling",
-  "canBundleYes": "Cleared for bundling"
+  "canBundleYes": "Cleared for bundling",
+  "quranReaderTitle": "Quran",
+  "surahWord": "Surah",
+  "versesWord": "verses",
+  "quranNotInstalled": "The Quran text is not installed yet. It is added only after its source licence is verified.",
+  "quranCredit": "Quran text: Tanzil Project, licensed CC BY 3.0. The text is unchanged. Source and updates: tanzil.net"
 }
