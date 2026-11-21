@@ -44,6 +44,7 @@ abstract final class NoorTheme {
 
   static ThemeData _build(ColorScheme cs) {
     final isLight = cs.brightness == Brightness.light;
+    final accent = isLight ? cs.primary : NoorColors.gold;
     return ThemeData(
       useMaterial3: true,
       colorScheme: cs,
@@ -69,19 +70,19 @@ abstract final class NoorTheme {
         backgroundColor: isLight
             ? NoorColors.lightSurface
             : NoorColors.deepGreen,
-        indicatorColor: cs.primary.withValues(alpha: isLight ? 0.12 : 0.22),
+        indicatorColor: accent.withValues(alpha: isLight ? 0.12 : 0.22),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? cs.primary : cs.onSurfaceVariant,
+            color: selected ? accent : cs.onSurfaceVariant,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? cs.primary : cs.onSurfaceVariant,
+            color: selected ? accent : cs.onSurfaceVariant,
             size: 26,
           );
         }),

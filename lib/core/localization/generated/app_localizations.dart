@@ -777,6 +777,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ayah {number}'**
   String bookmarksAyahN(int number);
+
+  /// No description provided for @itemDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get itemDhikr;
 }
 
 class _AppLocalizationsDelegate

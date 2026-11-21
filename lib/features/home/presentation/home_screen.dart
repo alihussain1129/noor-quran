@@ -1,84 +1,158 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../app/design_system/noor_tokens.dart';
-import '../../../app/theme/noor_colors.dart';
+import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
+import '../../../shared/widgets/noor_backdrop.dart';
+import '../../../shared/widgets/noor_panel.dart';
+import '../../../shared/widgets/noor_skyline_header.dart';
+import '../../quran/data/quran_models.dart';
+import '../../quran/data/quran_providers.dart';
+import '../../quran/data/reading_position.dart';
+import '../../quran/data/surah_meta_data.dart';
+import '../../quran/presentation/quran_text_style.dart';
+import '../data/daily_ayah.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key, this.today});
+
+  /// Overridable for tests.
+  final DateTime? today;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    const p = NoorReaderPalette.dark;
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            NoorSpacing.md,
-            NoorSpacing.md,
-            NoorSpacing.md,
-            NoorSpacing.xl,
-          ),
+    final locale = Localizations.localeOf(context).toString();
+    final now = today ?? DateTime.now();
+    final last = ref.watch(lastReadProvider);
+    final lastValid =
+        last != null && last.surah >= 1 && last.surah <= 114 && last.ayah >= 1;
+
+    void notBuilt() {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.notBuiltYet)));
+    }
+
+    final tiles = <(IconData, String, String?)>[
+      (Icons.menu_book_rounded, l.tabQuran, '/quran'),
+      (Icons.access_time_rounded, l.tabPrayer, '/prayer'),
+      (Icons.explore_rounded, l.itemQibla, null),
+      (Icons.blur_circular_rounded, l.itemDhikr, null),
+      (Icons.volunteer_activism_rounded, l.itemDuas, null),
+      (Icons.auto_stories_rounded, l.itemHadith, null),
+      (Icons.calendar_month_rounded, l.itemCalendar, null),
+      (Icons.wallpaper_rounded, l.tabWallpaper, '/wallpaper'),
+      (Icons.grid_view_rounded, l.tabMore, '/more'),
+    ];
+
+    return NoorBackdrop(
+      palette: p,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ListView(
+          padding: EdgeInsets.zero,
           children: [
-            FadeSlideIn(index: 0, child: _Header(title: l.appName)),
-            const SizedBox(height: NoorSpacing.md),
-            const FadeSlideIn(index: 1, child: _HeroCard()),
-            const SizedBox(height: NoorSpacing.md),
             FadeSlideIn(
-              index: 2,
-              child: _InfoCard(
-                icon: Icons.access_time_rounded,
-                title: l.nextPrayerTitle,
-                note: l.nextPrayerNote,
-              ),
-            ),
-            const SizedBox(height: NoorSpacing.md),
-            FadeSlideIn(
-              index: 3,
-              child: _InfoCard(
-                icon: Icons.menu_book_rounded,
-                title: l.dailyVerseTitle,
-                note: l.dailyVerseNote,
-              ),
-            ),
-            const SizedBox(height: NoorSpacing.lg),
-            FadeSlideIn(
-              index: 4,
-              child: Text(
-                l.quickAccess,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
+              index: 0,
+              child: NoorSkylineHeader(
+                palette: p,
+                title: l.appName,
+                arabicTitle: 'نور',
+                subtitle: l.tagline,
+                caption: DateFormat.yMMMMEEEEd(locale).format(now),
+                trailing: IconButton(
+                  tooltip: l.tabMore,
+                  icon: const Icon(Icons.settings_rounded),
+                  color: p.accentText,
+                  onPressed: () => context.go('/more'),
                 ),
               ),
             ),
-            const SizedBox(height: NoorSpacing.sm),
-            FadeSlideIn(
-              index: 5,
-              child: Row(
+            Padding(
+              padding: const EdgeInsets.all(NoorSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _ActionTile(
-                    icon: Icons.menu_book_rounded,
-                    label: l.tabQuran,
-                    route: '/quran',
+                  FadeSlideIn(
+                    index: 1,
+                    child: NoorPanel(
+                      palette: p,
+                      onTap: () => context.go('/prayer'),
+                      child: Row(
+                        children: [
+                          Icon(Icons.mosque_rounded, color: p.accent, size: 36),
+                          const SizedBox(width: NoorSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l.nextPrayerTitle,
+                                  style: TextStyle(
+                                    color: p.text,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l.nextPrayerNote,
+                                  style: TextStyle(
+                                    color: p.muted,
+                                    height: 1.4,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: NoorSpacing.sm),
-                  _ActionTile(
-                    icon: Icons.access_time_rounded,
-                    label: l.tabPrayer,
-                    route: '/prayer',
+                  const SizedBox(height: NoorSpacing.md),
+                  FadeSlideIn(
+                    index: 2,
+                    child: GridView.count(
+                      crossAxisCount: 3,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 1.05,
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (final t in tiles)
+                          _Tile(
+                            palette: p,
+                            icon: t.$1,
+                            label: t.$2,
+                            onTap: t.$3 == null
+                                ? notBuilt
+                                : () => context.go(t.$3!),
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: NoorSpacing.sm),
-                  _ActionTile(
-                    icon: Icons.wallpaper_rounded,
-                    label: l.tabWallpaper,
-                    route: '/wallpaper',
+                  if (lastValid) ...[
+                    const SizedBox(height: NoorSpacing.md),
+                    FadeSlideIn(
+                      index: 3,
+                      child: _ContinueReading(position: last, palette: p),
+                    ),
+                  ],
+                  const SizedBox(height: NoorSpacing.md),
+                  FadeSlideIn(
+                    index: 4,
+                    child: _DailyAyah(date: now, palette: p),
                   ),
+                  const SizedBox(height: NoorSpacing.lg),
                 ],
               ),
             ),
@@ -89,133 +163,39 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.title});
-  final String title;
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.palette,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final NoorReaderPalette palette;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            gradient: NoorColors.heroGradient,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            'ن',
-            style: TextStyle(
-              color: NoorColors.gold,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(width: NoorSpacing.sm + 4),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: cs.onSurface,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HeroCard extends StatefulWidget {
-  const _HeroCard();
-
-  @override
-  State<_HeroCard> createState() => _HeroCardState();
-}
-
-class _HeroCardState extends State<_HeroCard> {
-  late DateTime _now = DateTime.now();
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
-    final greeting = _now.hour < 12
-        ? l.greetingMorning
-        : _now.hour < 17
-        ? l.greetingAfternoon
-        : l.greetingEvening;
-    final date = DateFormat.yMMMMEEEEd(locale).format(_now);
-    final time = DateFormat.jm(locale).format(_now);
-
-    return Container(
-      padding: const EdgeInsets.all(NoorSpacing.lg),
-      decoration: BoxDecoration(
-        gradient: NoorColors.heroGradient,
-        borderRadius: BorderRadius.circular(NoorRadius.card),
-        boxShadow: NoorShadows.glow(),
-      ),
+    final p = palette;
+    return NoorPanel(
+      palette: p,
+      onTap: onTap,
+      padding: const EdgeInsets.all(8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          Icon(icon, color: p.accent, size: 28),
+          const SizedBox(height: 6),
           Text(
-            l.salam,
-            style: const TextStyle(
-              color: NoorColors.gold,
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: p.text,
               fontWeight: FontWeight.w700,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            greeting,
-            style: const TextStyle(
-              color: NoorColors.ivory,
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: NoorSpacing.md),
-          Text(
-            time,
-            style: const TextStyle(
-              color: NoorColors.aqua,
-              fontSize: 40,
-              fontWeight: FontWeight.w300,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            date,
-            style: TextStyle(
-              color: NoorColors.ivory.withValues(alpha: 0.85),
-              fontSize: 15,
-            ),
-          ),
-          const SizedBox(height: NoorSpacing.md),
-          Text(
-            l.tagline,
-            style: TextStyle(
-              color: NoorColors.gold.withValues(alpha: 0.95),
-              fontWeight: FontWeight.w600,
+              fontSize: 12.5,
             ),
           ),
         ],
@@ -224,102 +204,132 @@ class _HeroCardState extends State<_HeroCard> {
   }
 }
 
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({
-    required this.icon,
-    required this.title,
-    required this.note,
-  });
-  final IconData icon;
-  final String title;
-  final String note;
+class _ContinueReading extends StatelessWidget {
+  const _ContinueReading({required this.position, required this.palette});
+  final ReadingPosition position;
+  final NoorReaderPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(NoorSpacing.md),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(NoorRadius.card),
-        boxShadow: NoorShadows.soft(Theme.of(context).brightness),
-      ),
+    final p = palette;
+    final l = AppLocalizations.of(context);
+    final meta = surahMetaData[position.surah - 1];
+    final progress = (position.ayah / meta.ayahs).clamp(0.0, 1.0);
+    return NoorPanel(
+      palette: p,
+      onTap: () =>
+          context.push('/quran/surah/${position.surah}?ayah=${position.ayah}'),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(NoorRadius.chip),
-            ),
-            child: Icon(icon, color: cs.primary),
-          ),
+          Icon(Icons.menu_book_rounded, color: p.accent, size: 36),
           const SizedBox(width: NoorSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: const TextStyle(
+                  l.quranContinueReading,
+                  style: TextStyle(
+                    color: p.text,
                     fontWeight: FontWeight.w800,
-                    fontSize: 17,
+                    fontSize: 16,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Text(
-                  note,
-                  style: TextStyle(color: cs.onSurfaceVariant, height: 1.45),
+                  l.quranContinueSubtitle(meta.transliteration, position.ayah),
+                  style: TextStyle(color: p.muted),
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 4,
+                  color: p.accent,
+                  backgroundColor: p.line,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ],
             ),
           ),
+          Icon(Icons.chevron_right_rounded, color: p.accentText),
         ],
       ),
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
-    required this.route,
-  });
-  final IconData icon;
-  final String label;
-  final String route;
+class _DailyAyah extends ConsumerWidget {
+  const _DailyAyah({required this.date, required this.palette});
+  final DateTime date;
+  final NoorReaderPalette palette;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Material(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: BorderRadius.circular(NoorRadius.card),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(NoorRadius.card),
-          onTap: () => context.go(route),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: NoorSpacing.md),
-            child: Column(
-              children: [
-                Icon(icon, color: cs.primary, size: 28),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = palette;
+    final l = AppLocalizations.of(context);
+    final pick = dailyAyahFor(date);
+    final ayah = ref
+        .watch(surahAyahsProvider(pick.surah))
+        .maybeWhen<Ayah?>(
+          data: (list) {
+            for (final a in list) {
+              if (a.number == pick.ayah) return a;
+            }
+            return null;
+          },
+          orElse: () => null,
+        );
+    final name = surahMetaData[pick.surah - 1].transliteration;
+
+    return NoorPanel(
+      palette: p,
+      onTap: ayah == null
+          ? null
+          : () => context.push('/quran/surah/${pick.surah}?ayah=${pick.ayah}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, color: p.accent, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                l.dailyVerseTitle,
+                style: TextStyle(
+                  color: p.text,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
+          const SizedBox(height: NoorSpacing.sm),
+          if (ayah == null)
+            Text(
+              l.dailyVerseNote,
+              style: TextStyle(color: p.muted, height: 1.45),
+            )
+          else ...[
+            Text(
+              ayah.text,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: uthmaniQuranStyle(
+                size: 24,
+                height: 2.0,
+              ).copyWith(color: p.text),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '$name ${pick.surah}:${pick.ayah}',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: p.accentText,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

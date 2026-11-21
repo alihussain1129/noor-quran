@@ -385,4 +385,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String bookmarksAyahN(int number) {
     return 'الآية $number';
   }
+
+  @override
+  String get itemDhikr => 'الذِّكْر';
 }

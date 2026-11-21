@@ -112,5 +112,6 @@
   "searchNoResults": "لا توجد آيات مطابقة.",
   "searchShowingFirst": "تُعرض أول {count} نتيجة. أضف كلمات أخرى لتضييق نطاق البحث.",
   "bookmarksEmpty": "لا توجد إشارات مرجعية بعد. اضغط على أيقونة الإشارة المرجعية أثناء القراءة.",
-  "bookmarksAyahN": "الآية {number}"
+  "bookmarksAyahN": "الآية {number}",
+  "itemDhikr": "الذِّكْر"
 }

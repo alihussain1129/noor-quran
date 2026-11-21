@@ -202,5 +202,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "itemDhikr": "Dhikr"
 }

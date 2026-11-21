@@ -112,5 +112,6 @@
   "searchNoResults": "کوئی مطابقت رکھنے والی آیت نہیں ملی۔",
   "searchShowingFirst": "پہلے {count} نتائج دکھائے جا رہے ہیں۔ تلاش محدود کرنے کے لیے مزید الفاظ شامل کریں۔",
   "bookmarksEmpty": "ابھی کوئی بک مارک نہیں۔ مطالعے کے دوران بک مارک کے نشان پر ٹیپ کریں۔",
-  "bookmarksAyahN": "آیت {number}"
+  "bookmarksAyahN": "آیت {number}",
+  "itemDhikr": "ذکر"
 }
