@@ -14,11 +14,12 @@ void main() {
   });
 
   test('age boundaries: 6 days is due, 7 days is overdue', () {
-    expect(at(const Duration(days: 5, hours: 23)).freshness,
-        SyncFreshness.fresh);
+    expect(
+      at(const Duration(days: 5, hours: 23)).freshness,
+      SyncFreshness.fresh,
+    );
     expect(at(const Duration(days: 6)).freshness, SyncFreshness.due);
-    expect(at(const Duration(days: 6, hours: 23)).freshness,
-        SyncFreshness.due);
+    expect(at(const Duration(days: 6, hours: 23)).freshness, SyncFreshness.due);
     expect(at(const Duration(days: 7)).freshness, SyncFreshness.overdue);
   });
 
@@ -30,7 +31,9 @@ void main() {
 
   test('a clock set backwards asks for a sync', () {
     final s = evaluateSync(
-        lastSuccess: now.add(const Duration(days: 1)), now: now);
+      lastSuccess: now.add(const Duration(days: 1)),
+      now: now,
+    );
     expect(s.freshness, SyncFreshness.due);
   });
 
@@ -41,8 +44,11 @@ void main() {
     expect(shouldAttemptSync(due, online: true), isTrue);
     expect(shouldAttemptSync(due, online: false), isFalse);
     expect(
-        shouldAttemptSync(evaluateSync(lastSuccess: null, now: now),
-            online: true),
-        isTrue);
+      shouldAttemptSync(
+        evaluateSync(lastSuccess: null, now: now),
+        online: true,
+      ),
+      isTrue,
+    );
   });
 }

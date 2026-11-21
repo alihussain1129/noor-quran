@@ -17,10 +17,12 @@ Future<void> seedScriptEditions(Database db) async {
     'numbering': 'hafs_6236',
   }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
-  final n = (await db.rawQuery(
-    'SELECT COUNT(*) AS c FROM quran_ayah WHERE source_id = ?',
-    [tanzilSourceId],
-  )).first['c']! as int;
+  final n =
+      (await db.rawQuery(
+            'SELECT COUNT(*) AS c FROM quran_ayah WHERE source_id = ?',
+            [tanzilSourceId],
+          )).first['c']!
+          as int;
   await db.update(
     'script_edition',
     {'installed': n == tanzilExpectedVerses ? 1 : 0},

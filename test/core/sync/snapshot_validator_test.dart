@@ -43,14 +43,18 @@ void main() {
     s.add({'record_type': 'juz', 'id': 1});
     final v = validateQuranCoreRecords(s);
     expect(v.errors.any((e) => e.contains('duplicate')), isTrue);
-    expect(v.errors.any((e) => e.contains('without text_indopak_nastaleeq')),
-        isTrue);
+    expect(
+      v.errors.any((e) => e.contains('without text_indopak_nastaleeq')),
+      isTrue,
+    );
     expect(v.errors.any((e) => e.startsWith('juz:')), isTrue);
   });
 
   test('records without a type are reported', () {
     final s = goodSnapshot()..add({'id': 1});
-    expect(validateQuranCoreRecords(s).errors,
-        contains('record without a record_type'));
+    expect(
+      validateQuranCoreRecords(s).errors,
+      contains('record without a record_type'),
+    );
   });
 }

@@ -11,7 +11,9 @@ void main() {
 
   Future<SyncStateRepository> open() async {
     final db = await AppDatabase.open(
-        factory: databaseFactoryFfi, path: inMemoryDatabasePath);
+      factory: databaseFactoryFfi,
+      path: inMemoryDatabasePath,
+    );
     addTearDown(db.close);
     return SyncStateRepository(db);
   }
@@ -47,9 +49,12 @@ void main() {
     final repo = await open();
     await repo.recordSuccess(SyncEnvironment.production, filter, 'tok1', t1);
     expect(
-        await repo.usableToken(
-            SyncEnvironment.production, 'quran_core:1;mushafs:7'),
-        isNull);
+      await repo.usableToken(
+        SyncEnvironment.production,
+        'quran_core:1;mushafs:7',
+      ),
+      isNull,
+    );
   });
 
   test('prelive and production state never mix', () async {

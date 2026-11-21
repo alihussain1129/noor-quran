@@ -3,7 +3,8 @@ import 'package:sqflite/sqflite.dart';
 const qfIndopakFontSourceId = 'qf_indopak_font';
 const qfIndopakFontVersionId = 'qf_indopak_nastaleeq_waqf_lazim_v4_2_1';
 const qfIndopakFontFamily = 'IndoPakNastaleeq';
-const qfIndopakFontAsset = 'assets/fonts/indopak-nastaleeq-waqf-lazim-v4.2.1.ttf';
+const qfIndopakFontAsset =
+    'assets/fonts/indopak-nastaleeq-waqf-lazim-v4.2.1.ttf';
 const qfIndopakFontSha256 =
     '4c8f002e7538ef6351ac676eb0f2c1708ecd17f6f8a5fc4a19dbc8eaf4dddff5';
 const qfFontCredit = 'Quran fonts provided by Quran Foundation.';
@@ -18,8 +19,7 @@ Future<void> seedFontRegistry(Database db) async {
     'id': qfIndopakFontSourceId,
     'name': 'Quran Foundation IndoPak Nastaleeq font (waqf-lazim v4.2.1)',
     'owner': 'Quran Foundation',
-    'url':
-        'https://api-docs.quran.foundation/docs/tutorials/fonts/font-rendering/',
+    'url': 'https://api-docs.quran.foundation/docs/tutorials/fonts/font-rendering/',
     'category': 'font',
     'notes':
         'Required companion font for text_indopak_nastaleeq. Bundling is '

@@ -17,8 +17,9 @@ void main() {
     await seedContentRegistry(db);
     await seedFontRegistry(db);
     final entries = await ContentRegistryRepository(db).entries();
-    final font =
-        entries.firstWhere((e) => e.source.id == qfIndopakFontSourceId);
+    final font = entries.firstWhere(
+      (e) => e.source.id == qfIndopakFontSourceId,
+    );
 
     expect(entries.length, 4);
     expect(font.licence?.status, VerificationStatus.licencePending);
@@ -39,13 +40,19 @@ void main() {
     );
     await seedFontRegistry(db);
 
-    final rows = await db.query('content_licence',
-        where: 'id = ?', whereArgs: ['lic_$qfIndopakFontSourceId']);
+    final rows = await db.query(
+      'content_licence',
+      where: 'id = ?',
+      whereArgs: ['lic_$qfIndopakFontSourceId'],
+    );
     expect(rows, hasLength(1));
     expect(rows.first['verification_status'], 'verified');
 
-    final ver = await db.query('content_version',
-        where: 'id = ?', whereArgs: [qfIndopakFontVersionId]);
+    final ver = await db.query(
+      'content_version',
+      where: 'id = ?',
+      whereArgs: [qfIndopakFontVersionId],
+    );
     expect(ver.first['checksum_sha256'], qfIndopakFontSha256);
     expect(ver.first['installed'], 0);
     await db.close();

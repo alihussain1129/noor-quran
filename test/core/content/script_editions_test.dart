@@ -10,28 +10,32 @@ void main() {
 
   Future<Database> open() async {
     final db = await AppDatabase.open(
-        factory: databaseFactoryFfi, path: inMemoryDatabasePath);
+      factory: databaseFactoryFfi,
+      path: inMemoryDatabasePath,
+    );
     addTearDown(db.close);
     await seedContentRegistry(db);
     return db;
   }
 
   Future<Map<String, Object?>> edition(Database db) async => (await db.query(
-          'script_edition',
-          where: 'id = ?',
-          whereArgs: [tanzilEditionId]))
-      .single;
+    'script_edition',
+    where: 'id = ?',
+    whereArgs: [tanzilEditionId],
+  )).single;
 
-  test('registers Tanzil as an Uthmani edition, not installed without text',
-      () async {
-    final db = await open();
-    await seedScriptEditions(db);
-    final e = await edition(db);
-    expect(e['script'], 'uthmani');
-    expect(e['source_id'], tanzilSourceId);
-    expect(e['installed'], 0);
-    expect(e['verification_status'], 'unverified');
-  });
+  test(
+    'registers Tanzil as an Uthmani edition, not installed without text',
+    () async {
+      final db = await open();
+      await seedScriptEditions(db);
+      final e = await edition(db);
+      expect(e['script'], 'uthmani');
+      expect(e['source_id'], tanzilSourceId);
+      expect(e['installed'], 0);
+      expect(e['verification_status'], 'unverified');
+    },
+  );
 
   test('marked installed only when all ayat are present', () async {
     final db = await open();
@@ -52,8 +56,12 @@ void main() {
   test('re-running is safe and keeps a later verification status', () async {
     final db = await open();
     await seedScriptEditions(db);
-    await db.update('script_edition', {'verification_status': 'verified'},
-        where: 'id = ?', whereArgs: [tanzilEditionId]);
+    await db.update(
+      'script_edition',
+      {'verification_status': 'verified'},
+      where: 'id = ?',
+      whereArgs: [tanzilEditionId],
+    );
     await seedScriptEditions(db);
     expect((await edition(db))['verification_status'], 'verified');
     expect(await db.query('script_edition'), hasLength(1));

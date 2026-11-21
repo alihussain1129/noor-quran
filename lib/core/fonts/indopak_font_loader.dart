@@ -1,4 +1,3 @@
-
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -49,8 +48,7 @@ Future<void> loadIndopakFont({
     );
   }
 
-  final bytes =
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   final got = sha256.convert(bytes).toString();
   if (got != want) {
     throw IndopakFontException(

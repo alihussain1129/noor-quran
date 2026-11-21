@@ -21,14 +21,20 @@ void main() {
       options: OpenDatabaseOptions(
         version: 2,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-        onCreate: (db, v) =>
-            applyMigrations(db, appMigrations, from: 0, to: 2),
+        onCreate: (db, v) => applyMigrations(db, appMigrations, from: 0, to: 2),
       ),
     );
-    await v2.insert('content_source',
-        {'id': 'tanzil', 'name': 'Tanzil', 'category': 'quran_text'});
-    await v2.insert('quran_ayah',
-        {'surah': 1, 'ayah': 1, 'text': 'x', 'source_id': 'tanzil'});
+    await v2.insert('content_source', {
+      'id': 'tanzil',
+      'name': 'Tanzil',
+      'category': 'quran_text',
+    });
+    await v2.insert('quran_ayah', {
+      'surah': 1,
+      'ayah': 1,
+      'text': 'x',
+      'source_id': 'tanzil',
+    });
     await v2.close();
 
     // Reopen with the real migration list: upgrades 2 -> 3.
@@ -40,31 +46,39 @@ void main() {
     expect(ayah.first['text'], 'x');
 
     final tables = (await db.rawQuery(
-            "SELECT name FROM sqlite_master WHERE type='table'"))
-        .map((r) => r['name'])
-        .toSet();
+      "SELECT name FROM sqlite_master WHERE type='table'",
+    )).map((r) => r['name']).toSet();
     expect(
-        tables,
-        containsAll(
-            ['script_edition', 'quran_word', 'sync_state', 'sync_resource']));
+      tables,
+      containsAll([
+        'script_edition',
+        'quran_word',
+        'sync_state',
+        'sync_resource',
+      ]),
+    );
     expect(latestVersion(appMigrations), 3);
   });
 
-  test('quran_word rejects an unknown edition (foreign keys enforced)',
-      () async {
-    final db = await AppDatabase.open(
-        factory: databaseFactoryFfi, path: inMemoryDatabasePath);
-    addTearDown(db.close);
-    expect(
-      () => db.insert('quran_word', {
-        'edition_id': 'missing',
-        'surah': 1,
-        'ayah': 1,
-        'position': 1,
-        'text': 'x',
-        'char_type': 'word',
-      }),
-      throwsA(isA<DatabaseException>()),
-    );
-  });
+  test(
+    'quran_word rejects an unknown edition (foreign keys enforced)',
+    () async {
+      final db = await AppDatabase.open(
+        factory: databaseFactoryFfi,
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      expect(
+        () => db.insert('quran_word', {
+          'edition_id': 'missing',
+          'surah': 1,
+          'ayah': 1,
+          'position': 1,
+          'text': 'x',
+          'char_type': 'word',
+        }),
+        throwsA(isA<DatabaseException>()),
+      );
+    },
+  );
 }

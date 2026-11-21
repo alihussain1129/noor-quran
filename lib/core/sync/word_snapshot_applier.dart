@@ -72,7 +72,9 @@ Future<void> applyWordSnapshot(
     reasons.add('$empty words with empty text');
   }
   if (badNumbers > 0) {
-    reasons.add('$badNumbers words with a non-positive surah, ayah or position');
+    reasons.add(
+      '$badNumbers words with a non-positive surah, ayah or position',
+    );
   }
   if (reasons.isNotEmpty) {
     throw SnapshotRejected(reasons);
