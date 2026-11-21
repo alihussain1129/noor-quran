@@ -46,6 +46,7 @@ void main() {
       final db = await AppDatabase.open(
         factory: databaseFactoryFfi,
         path: path,
+        migrations: appMigrations.where((m) => m.version <= 5).toList(),
       );
       addTearDown(db.close);
 
