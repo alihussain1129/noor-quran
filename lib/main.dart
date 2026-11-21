@@ -8,6 +8,7 @@ import 'core/content/content_providers.dart';
 import 'core/content/quran_installer.dart';
 import 'core/content/registry_reviews.dart';
 import 'core/content/registry_seed.dart';
+import 'core/content/script_editions.dart';
 import 'core/content/font_registry.dart';
 import 'core/content/tanzil_constants.dart';
 import 'core/database/app_database.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
   await seedContentRegistry(db);
   await seedFontRegistry(db);
   await applyRegistryReviews(db);
+  await seedScriptEditions(db);
 
   // The installer refuses unless the registry clears the source.
   try {
