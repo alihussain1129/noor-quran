@@ -15,6 +15,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// Ayah count per surah in the Hafs (6,236-verse) numbering, index 0 = surah 1.
 /// Written independently of the Tanzil file so the file can be checked
 /// against it. If one surah fails, check that surah against a second source.
+// dart format off
 const surahAyahCounts = <int>[
   7, 286, 200, 176, 120, 165, 206, 75, 129, 109,
   123, 111, 43, 52, 99, 128, 111, 110, 98, 135,
@@ -29,6 +30,7 @@ const surahAyahCounts = <int>[
   11, 8, 3, 9, 5, 4, 7, 3, 6, 3,
   5, 4, 5, 6,
 ];
+// dart format on
 
 void main() {
   sqfliteFfiInit();
@@ -66,8 +68,11 @@ void main() {
       final ok = r.surah == p.surah
           ? r.ayah == p.ayah + 1
           : (r.surah == p.surah + 1 && r.ayah == 1);
-      expect(ok, isTrue,
-          reason: 'bad order: ${p.surah}:${p.ayah} -> ${r.surah}:${r.ayah}');
+      expect(
+        ok,
+        isTrue,
+        reason: 'bad order: ${p.surah}:${p.ayah} -> ${r.surah}:${r.ayah}',
+      );
     }
   });
 
@@ -75,16 +80,84 @@ void main() {
     expect(rows.where((r) => r.text.trim().isEmpty), isEmpty);
   });
 
-  test('Tanzil licence is recorded as verified and cleared for bundling',
-      () async {
+  test(
+    'Tanzil licence is recorded as verified and cleared for bundling',
+    () async {
+      final db = await AppDatabase.open(
+        factory: databaseFactoryFfi,
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      await seedContentRegistry(db);
+      await applyRegistryReviews(db);
+      final tanzil = (await ContentRegistryRepository(
+        db,
+      ).entries()).firstWhere((e) => e.source.id == tanzilSourceId);
+      expect(tanzil.licence?.status, VerificationStatus.verified);
+      expect(tanzil.canBundle, isTrue);
+      expect(tanzil.source.notes, contains('Arabic Quran text only'));
+      expect(
+        tanzil.licence?.updatePolicy,
+        contains('does not cover translations'),
+      );
+      expect(
+        tanzil.licence?.notes,
+        contains('does not cover any translations'),
+      );
+    },
+  );
+
+  test('legacy verified Tanzil record gets scope clarification only', () async {
     final db = await AppDatabase.open(
-        factory: databaseFactoryFfi, path: inMemoryDatabasePath);
+      factory: databaseFactoryFfi,
+      path: inMemoryDatabasePath,
+    );
     addTearDown(db.close);
+
     await seedContentRegistry(db);
     await applyRegistryReviews(db);
-    final tanzil = (await ContentRegistryRepository(db).entries())
-        .firstWhere((e) => e.source.id == tanzilSourceId);
+
+    // Recreate the wording stored by the earlier version of the app.
+    // Keep the record verified and its permissions enabled.
+    await db.update(
+      'content_source',
+      {
+        'notes':
+            'Spec: recommended Arabic text source. Confirm exact licence '
+            'terms and required attribution before bundling.',
+      },
+      where: 'id = ?',
+      whereArgs: ['tanzil'],
+    );
+    await db.update(
+      'content_licence',
+      {
+        'update_policy':
+            'Text must stay verbatim. Credit the Tanzil Project, link to '
+            'tanzil.net, keep the copyright notice.',
+        'notes':
+            'Reviewed by the project owner from the terms inside the '
+            'downloaded file (sha256 bf4f57b9...12c8) and tanzil.net.',
+      },
+      where: 'id = ?',
+      whereArgs: ['lic_tanzil'],
+    );
+
+    await applyRegistryReviews(db);
+
+    final tanzil = (await ContentRegistryRepository(
+      db,
+    ).entries()).firstWhere((e) => e.source.id == tanzilSourceId);
+
     expect(tanzil.licence?.status, VerificationStatus.verified);
+    expect(tanzil.licence?.redistributionAllowed, isTrue);
+    expect(tanzil.licence?.offlineStorageAllowed, isTrue);
     expect(tanzil.canBundle, isTrue);
+    expect(tanzil.source.notes, contains('Arabic Quran text only'));
+    expect(
+      tanzil.licence?.updatePolicy,
+      contains('does not cover translations'),
+    );
+    expect(tanzil.licence?.notes, contains('does not cover any translations'));
   });
 }

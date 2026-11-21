@@ -12,8 +12,9 @@ Future<void> seedContentRegistry(Database db) async {
       'url': 'https://tanzil.net/',
       'category': 'quran_text',
       'notes':
-          'Spec: recommended Arabic text source. Confirm exact licence '
-          'terms and required attribution before bundling.',
+          'Coverage: Arabic Quran text only (CC BY 3.0), verbatim, with '
+          'required attribution. Tanzil translations have separate terms '
+          'and are not covered by this clearance.',
     },
     {
       'id': 'quran_foundation',
