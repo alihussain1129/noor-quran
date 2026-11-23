@@ -87,10 +87,14 @@ void main() {
 
     test('percent and underscore in the query are literal', () async {
       final r = await _repo();
-      final pct = await r.search('%');
-      expect(pct.hits.single.ayahStart, 4);
-      final us = await r.search('_');
-      expect(us.hits.single.surah, 2);
+      // A single character is below tafseerSearchMinChars, so use 2+ chars.
+      // Literal matches: only the bodies containing "0%" and "_s".
+      expect((await r.search('0%')).hits.single.ayahStart, 4);
+      expect((await r.search('_s')).hits.single.surah, 2);
+      // As SQL wildcards these would match many bodies; literally, none.
+      expect((await r.search('%e')).hits, isEmpty);
+      expect((await r.search('%_')).hits, isEmpty);
+      expect((await r.search('t_s')).hits, isEmpty);
     });
 
     test(

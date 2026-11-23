@@ -75,6 +75,9 @@ Future<void> _host(
   addTearDown(t.view.resetDevicePixelRatio);
   await t.pumpWidget(
     ProviderScope(
+      // Fresh container per _host call so a second call in one test does not
+      // reuse provider state from the first.
+      key: UniqueKey(),
       overrides: [
         sharedPrefsProvider.overrideWithValue(sp),
         tafseerPacksProvider.overrideWith((ref) async => packs),
