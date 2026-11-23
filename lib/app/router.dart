@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/calendar_screen.dart';
+import '../features/more/presentation/ramadan_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
@@ -95,6 +96,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'calendar',
                   builder: (_, _) => const CalendarScreen(),
+                ),
+                GoRoute(
+                  path: 'ramadan',
+                  builder: (_, _) => const RamadanScreen(),
                 ),
                 GoRoute(
                   path: 'sources',

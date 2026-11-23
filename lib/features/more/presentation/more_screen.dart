@@ -30,6 +30,7 @@ class MoreScreen extends ConsumerWidget {
     VoidCallback? tapFor(String title) {
       if (title == l.itemHadith) return () => context.push('/more/hadith');
       if (title == l.itemCalendar) return () => context.push('/more/calendar');
+      if (title == l.itemRamadan) return () => context.push('/more/ramadan');
       return null;
     }
 
