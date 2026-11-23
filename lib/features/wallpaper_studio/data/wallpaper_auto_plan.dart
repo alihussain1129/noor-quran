@@ -1,0 +1,246 @@
+import 'dart:math';
+
+import '../../prayer/data/prayer_calc.dart';
+import '../../prayer/data/prayer_settings.dart';
+import 'wallpaper_backgrounds.dart';
+import 'wallpaper_planner.dart';
+import 'wallpaper_settings.dart';
+
+/// The five prayers in order. Sunrise is not a prayer.
+const autoPrayers = <PrayerKind>[
+  PrayerKind.fajr,
+  PrayerKind.dhuhr,
+  PrayerKind.asr,
+  PrayerKind.maghrib,
+  PrayerKind.isha,
+];
+
+/// The scene each prayer prefers. It is used only if the scene stays readable
+/// with the chosen text colour; otherwise another readable scene is used.
+const prayerSceneIds = <PrayerKind, String>{
+  PrayerKind.fajr: 'gradient:14',
+  PrayerKind.dhuhr: 'gradient:13',
+  PrayerKind.asr: 'gradient:21',
+  PrayerKind.maghrib: 'gradient:29',
+  PrayerKind.isha: 'gradient:19',
+};
+
+/// One wallpaper to show. It starts at [start] and lasts until the next one.
+class AutoGeneration {
+  const AutoGeneration({
+    required this.start,
+    required this.content,
+    required this.background,
+  });
+
+  final DateTime start;
+  final ContentRef content;
+  final String background;
+}
+
+class AutoPlan {
+  const AutoPlan({
+    required this.generations,
+    required this.coversUntil,
+    required this.rotation,
+    this.note,
+  });
+
+  final List<AutoGeneration> generations;
+  final DateTime coversUntil;
+  final RotationInterval rotation;
+
+  /// Something the person should know, for example a missing location.
+  final String? note;
+}
+
+class _Slot {
+  const _Slot(this.start, this.counter, this.prayer);
+
+  final DateTime start;
+  final int counter;
+  final PrayerKind? prayer;
+}
+
+int _dayNumber(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2000)).inDays;
+
+/// Builds the wallpapers for the next [days] days. Pure: no files, no clock.
+/// The same slot always gets the same content and scene, so planning again
+/// later never changes a wallpaper that is already planned.
+///
+/// Every local midnight also gets an entry that keeps the same content, so
+/// the date and prayer times on the wallpaper are always the right day's.
+AutoPlan planAutoGenerations({
+  required DateTime now,
+  required WallpaperSettings settings,
+  required PrayerSettings prayer,
+  required List<ContentRef> ayahPool,
+  required List<ContentRef> hadithPool,
+  required List<String> backgroundCandidates,
+  bool prayerScenes = true,
+  int days = 3,
+}) {
+  var rotation = settings.rotation;
+  String? note;
+  if (rotation == RotationInterval.byPrayer && !prayer.hasLocation) {
+    rotation = RotationInterval.every12h;
+    note =
+        'No location is saved, so the wallpaper changes every 12 hours. '
+        'Set your location in the Prayer tab.';
+  }
+  final end = DateTime(now.year, now.month, now.day + days);
+  if (rotation == RotationInterval.manual) {
+    return AutoPlan(
+      generations: const [],
+      coversUntil: end,
+      rotation: rotation,
+    );
+  }
+
+  final slots = <_Slot>[];
+  switch (rotation) {
+    case RotationInterval.byPrayer:
+      for (var d = -1; d < days; d++) {
+        final day = DateTime(now.year, now.month, now.day + d);
+        final dn = _dayNumber(day);
+        for (final t in prayerTimesFor(prayer, day)) {
+          final i = autoPrayers.indexOf(t.kind);
+          if (i < 0) {
+            continue;
+          }
+          slots.add(_Slot(t.time, dn * 5 + i, t.kind));
+        }
+      }
+    case RotationInterval.every12h:
+      for (final s in slotStarts(now, days * 2 + 1, rotation)) {
+        slots.add(_Slot(s, _dayNumber(s) * 2 + (s.hour >= 12 ? 1 : 0), null));
+      }
+    case RotationInterval.daily:
+      for (final s in slotStarts(now, days, rotation)) {
+        slots.add(_Slot(s, _dayNumber(s), null));
+      }
+    case RotationInterval.weekly:
+      for (final s in slotStarts(now, 2, rotation)) {
+        slots.add(_Slot(s, _dayNumber(s) ~/ 7, null));
+      }
+    case RotationInterval.manual:
+      break;
+  }
+
+  slots.sort((a, b) => a.start.compareTo(b.start));
+  var first = 0;
+  for (var i = 0; i < slots.length; i++) {
+    if (!slots[i].start.isAfter(now)) {
+      first = i;
+    }
+  }
+  final content = slots
+      .sublist(first)
+      .where((s) => s.start.isBefore(end))
+      .toList();
+  if (content.isEmpty) {
+    return AutoPlan(
+      generations: const [],
+      coversUntil: end,
+      rotation: rotation,
+      note: note,
+    );
+  }
+
+  final plan = buildPlan(
+    from: now,
+    slots: content.length,
+    rotation: rotation,
+    mode: settings.contentMode,
+    ayahPool: ayahPool,
+    hadithPool: hadithPool,
+    recentContent: const [],
+    backgrounds: const [],
+    backgroundMode: BackgroundMode.fixed,
+    seed: 0,
+    recentWindow: 0,
+    startsOverride: [for (final s in content) s.start],
+  );
+  if (plan.length != content.length) {
+    return AutoPlan(
+      generations: const [],
+      coversUntil: end,
+      rotation: rotation,
+      note:
+          note ??
+          (settings.contentMode == ContentMode.quran
+              ? 'No Quran text is available.'
+              : 'No licensed hadith is installed yet, so there is nothing '
+                    'to show for this content setting.'),
+    );
+  }
+
+  final fixedId = backgroundIndexFor(settings.backgroundId) != null
+      ? settings.backgroundId
+      : 'gradient:0';
+  final n = backgroundCandidates.length;
+
+  String bgFor(_Slot s) {
+    if (rotation == RotationInterval.byPrayer &&
+        prayerScenes &&
+        s.prayer != null) {
+      final preferred = prayerSceneIds[s.prayer];
+      if (preferred != null && backgroundCandidates.contains(preferred)) {
+        return preferred;
+      }
+      return n == 0 ? fixedId : backgroundCandidates[s.counter % n];
+    }
+    switch (settings.backgroundMode) {
+      case BackgroundMode.fixed:
+        return fixedId;
+      case BackgroundMode.sequential:
+        return n == 0 ? fixedId : backgroundCandidates[s.counter % n];
+      case BackgroundMode.random:
+        return n == 0
+            ? fixedId
+            : backgroundCandidates[Random(s.counter * 7919 + 13).nextInt(n)];
+    }
+  }
+
+  final gens = <AutoGeneration>[
+    for (var i = 0; i < content.length; i++)
+      AutoGeneration(
+        start: content[i].start,
+        content: plan[i].content,
+        background: bgFor(content[i]),
+      ),
+  ];
+
+  final contentCount = gens.length;
+  for (var d = 0; d < days; d++) {
+    final mid = DateTime(now.year, now.month, now.day + d);
+    var idx = -1;
+    for (var i = 0; i < contentCount; i++) {
+      if (!gens[i].start.isAfter(mid)) {
+        idx = i;
+      }
+    }
+    if (idx < 0) {
+      continue;
+    }
+    if (gens.any((g) => g.start == mid)) {
+      continue;
+    }
+    gens.add(
+      AutoGeneration(
+        start: mid,
+        content: gens[idx].content,
+        background: gens[idx].background,
+      ),
+    );
+  }
+  gens.sort((a, b) => a.start.compareTo(b.start));
+
+  return AutoPlan(
+    generations: gens,
+    coversUntil: end,
+    rotation: rotation,
+    note: note,
+  );
+}

@@ -1,8 +1,7 @@
 /// The Bismillah used at the opening of surahs 95 and 97 in Tanzil Uthmani.
 /// The shaddah on the ba is intentional: Tanzil records idgham with the final
 /// sakin ba of the preceding surah. Do not replace it with Al-Fatihah's form.
-const tanzilIdghamBismillah =
-    'بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+const tanzilIdghamBismillah = 'بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
 /// Returns the exact Bismillah prefix embedded in a Tanzil first-ayah row.
 /// Surah 1 keeps it as numbered ayah 1; surah 9 has no opening Bismillah.

@@ -116,7 +116,11 @@ void main() {
       final exactPrefix = prefix!;
       final body = tanzilAyahBodyForDisplay(first.text, exactPrefix);
       expect(body, isNot(startsWith(exactPrefix)), reason: 'surah $surah');
-      expect('$exactPrefix $body', first.text, reason: 'surah $surah round-trip');
+      expect(
+        '$exactPrefix $body',
+        first.text,
+        reason: 'surah $surah round-trip',
+      );
       if (surah == 95 || surah == 97) {
         expect(
           exactPrefix,

@@ -1,0 +1,420 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../app/design_system/noor_tokens.dart';
+import '../../../core/storage/prefs.dart';
+import '../../prayer/data/prayer_settings.dart';
+import '../data/hadith_library.dart';
+import '../data/hadith_source.dart';
+import '../data/live_wallpaper_channel.dart';
+import '../data/wallpaper_auto_engine.dart';
+import '../data/wallpaper_auto_worker.dart';
+import '../data/wallpaper_settings.dart';
+import '../data/wallpaper_settings_store.dart';
+import 'wallpaper_studio_screen.dart';
+
+String _rotationLabel(RotationInterval r) => switch (r) {
+  RotationInterval.manual => 'Manual (never changes)',
+  RotationInterval.every12h => 'Every 12 hours',
+  RotationInterval.daily => 'Daily',
+  RotationInterval.weekly => 'Weekly',
+  RotationInterval.byPrayer => 'At each prayer time',
+};
+
+/// The Wallpaper tab with a strip on top that opens the Auto change settings.
+class WallpaperStudioWithAuto extends ConsumerStatefulWidget {
+  const WallpaperStudioWithAuto({super.key});
+
+  @override
+  ConsumerState<WallpaperStudioWithAuto> createState() =>
+      _WallpaperStudioWithAutoState();
+}
+
+class _WallpaperStudioWithAutoState
+    extends ConsumerState<WallpaperStudioWithAuto> {
+  @override
+  Widget build(BuildContext context) {
+    final prefs = ref.watch(sharedPrefsProvider);
+    final enabled = prefs.getBool(kAutoEnabledKey) ?? false;
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Material(
+          color: cs.secondaryContainer,
+          child: SafeArea(
+            bottom: false,
+            child: InkWell(
+              onTap: () async {
+                await context.push('/wallpaper/auto');
+                if (mounted) {
+                  setState(() {});
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: NoorSpacing.md,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.autorenew_rounded,
+                      color: cs.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        enabled
+                            ? 'Auto change is on. The scene and text follow the Auto settings.'
+                            : 'Auto change is off. Tap to set it up.',
+                        style: TextStyle(
+                          color: cs.onSecondaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: cs.onSecondaryContainer,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: const WallpaperStudioScreen(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class WallpaperAutoScreen extends ConsumerStatefulWidget {
+  const WallpaperAutoScreen({super.key});
+
+  @override
+  ConsumerState<WallpaperAutoScreen> createState() =>
+      _WallpaperAutoScreenState();
+}
+
+class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
+  bool _busy = false;
+  bool _failed = false;
+  String? _message;
+  late final Future<bool> _active = isLiveWallpaperActive();
+
+  ({int width, int height}) _screenSize() {
+    final screen = View.of(context).physicalSize;
+    final scale = screen.width > 1080 ? 1080 / screen.width : 1.0;
+    return (
+      width: (screen.width * scale).round(),
+      height: (screen.height * scale).round(),
+    );
+  }
+
+  Future<void> _toggle(bool on) async {
+    final container = ProviderScope.containerOf(context);
+    final prefs = ref.read(sharedPrefsProvider);
+    final size = _screenSize();
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    String text;
+    try {
+      if (on) {
+        final r = await enableAutoWallpaper(
+          container,
+          width: size.width,
+          height: size.height,
+        ).timeout(const Duration(minutes: 6));
+        text = r.message;
+      } else {
+        await disableAutoWallpaper(prefs);
+        text =
+            'Auto change is off. The wallpaper you set in Wallpaper Studio '
+            'is shown again.';
+      }
+    } catch (e) {
+      text = 'Something went wrong: $e';
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _message = text;
+    });
+  }
+
+  Future<void> _updateNow() async {
+    if (_busy) {
+      return;
+    }
+    final container = ProviderScope.containerOf(context);
+    final prefs = ref.read(sharedPrefsProvider);
+    final size = _screenSize();
+    setState(() {
+      _busy = true;
+      _failed = false;
+      _message = null;
+    });
+    String text;
+    var failed = false;
+    try {
+      await prefs.setInt(kAutoWidthKey, size.width);
+      await prefs.setInt(kAutoHeightKey, size.height);
+      final r = await runAutoWallpaper(container, force: true, advance: true);
+      text = r.message;
+      failed = !r.ok;
+    } catch (e) {
+      text = 'Something went wrong: $e';
+      failed = true;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _failed = failed;
+      _message = text;
+    });
+  }
+
+  Future<void> _set(WallpaperSettings Function(WallpaperSettings) change) =>
+      ref.read(wallpaperSettingsProvider.notifier).update(change);
+
+  String? _statusText(SharedPreferences prefs) {
+    final raw = prefs.getString(kAutoStatusKey);
+    if (raw == null) {
+      return null;
+    }
+    try {
+      final d = jsonDecode(raw);
+      if (d is Map<String, dynamic>) {
+        final at = d['at'];
+        final msg = d['message'];
+        if (at is int && msg is String) {
+          final time = TimeOfDay.fromDateTime(
+            DateTime.fromMillisecondsSinceEpoch(at),
+          ).format(context);
+          return 'Last update $time: $msg';
+        }
+      }
+    } catch (_) {
+      // Unreadable status: show nothing.
+    }
+    return null;
+  }
+
+  Widget _heading(String text) => Padding(
+    padding: const EdgeInsets.only(top: NoorSpacing.lg, bottom: NoorSpacing.sm),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
+  String _hadithStatus(AsyncValue<HadithLibrary?> a) {
+    return a.when(
+      data: (lib) {
+        if (lib == null) {
+          return 'Hadith: no hadith file is installed yet.';
+        }
+        if (!lib.termsChecked) {
+          return 'Hadith: a file is installed, but its terms are not '
+              'confirmed, so no hadith is shown.';
+        }
+        return 'Hadith: ${lib.items.length} ready.';
+      },
+      loading: () => 'Hadith: checking...',
+      error: (_, _) => 'Hadith: could not read the hadith file.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = ref.watch(sharedPrefsProvider);
+    final settings = ref.watch(wallpaperSettingsProvider);
+    final prayer = ref.watch(prayerSettingsProvider);
+    final hadith = ref.watch(hadithLibraryProvider);
+    final enabled = prefs.getBool(kAutoEnabledKey) ?? false;
+    final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;
+    final status = _statusText(prefs);
+    final byPrayer = settings.rotation == RotationInterval.byPrayer;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Auto change',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(NoorSpacing.md),
+        children: [
+          if (_busy) const LinearProgressIndicator(),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Change the wallpaper automatically'),
+            subtitle: const Text(
+              'Works with the app closed and after a restart. '
+              'Noor must be your live wallpaper.',
+            ),
+            value: enabled,
+            onChanged: _busy ? null : _toggle,
+          ),
+          FutureBuilder<bool>(
+            future: _active,
+            builder: (context, snapshot) {
+              if (snapshot.data != false) {
+                return const SizedBox.shrink();
+              }
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: openLivePicker,
+                  icon: const Icon(Icons.wallpaper_rounded),
+                  label: const Text('Make Noor the live wallpaper'),
+                ),
+              );
+            },
+          ),
+          _heading('What to show'),
+          SegmentedButton<ContentMode>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: ContentMode.quran, label: Text('Quran')),
+              ButtonSegment(value: ContentMode.hadith, label: Text('Hadith')),
+              ButtonSegment(value: ContentMode.mixed, label: Text('Mixed')),
+            ],
+            selected: {settings.contentMode},
+            onSelectionChanged: (s) =>
+                _set((x) => x.copyWith(contentMode: s.first)),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          Text(_hadithStatus(hadith)),
+          _heading('Translation'),
+          SegmentedButton<TranslationLang>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: TranslationLang.urdu, label: Text('Urdu')),
+              ButtonSegment(
+                value: TranslationLang.english,
+                label: Text('English'),
+              ),
+            ],
+            selected: {settings.translationLang},
+            onSelectionChanged: (s) =>
+                _set((x) => x.copyWith(translationLang: s.first)),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Show the Arabic'),
+            subtitle: const Text(
+              'Off by default. If no translation is installed, the Arabic '
+              'is shown anyway.',
+            ),
+            value: settings.showArabic,
+            onChanged: (v) => _set((x) => x.copyWith(showArabic: v)),
+          ),
+          _heading('When to change'),
+          Wrap(
+            spacing: NoorSpacing.sm,
+            runSpacing: NoorSpacing.sm,
+            children: [
+              for (final r in RotationInterval.values)
+                ChoiceChip(
+                  label: Text(_rotationLabel(r)),
+                  selected: settings.rotation == r,
+                  onSelected: (_) => _set((x) => x.copyWith(rotation: r)),
+                ),
+            ],
+          ),
+          if (byPrayer && !prayer.hasLocation)
+            const Padding(
+              padding: EdgeInsets.only(top: NoorSpacing.sm),
+              child: Text(
+                'No location is saved yet, so it will change every 12 hours. '
+                'Set your location in the Prayer tab.',
+              ),
+            ),
+          _heading('Scene'),
+          Wrap(
+            spacing: NoorSpacing.sm,
+            runSpacing: NoorSpacing.sm,
+            children: [
+              for (final m in BackgroundMode.values)
+                ChoiceChip(
+                  label: Text(switch (m) {
+                    BackgroundMode.fixed => 'Fixed',
+                    BackgroundMode.random => 'Random',
+                    BackgroundMode.sequential => 'One after another',
+                  }),
+                  selected: settings.backgroundMode == m,
+                  onSelected: (_) => _set((x) => x.copyWith(backgroundMode: m)),
+                ),
+            ],
+          ),
+          if (byPrayer)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Scene follows the prayer'),
+              subtitle: const Text(
+                'Dawn at Fajr, day at Dhuhr and Asr, dusk at Maghrib, '
+                'night at Isha.',
+              ),
+              value: prayerScenes,
+              onChanged: (v) async {
+                await prefs.setBool(kAutoPrayerScenesKey, v);
+                if (mounted) {
+                  setState(() {});
+                }
+              },
+            ),
+          const SizedBox(height: NoorSpacing.lg),
+          FilledButton.icon(
+            onPressed: (_busy || !enabled) ? null : _updateNow,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Update now'),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          const Text('After you change a setting above, press Update now.'),
+          if (_message != null) ...[
+            const SizedBox(height: NoorSpacing.md),
+            Text(
+              _message!,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (_failed)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _busy ? null : _updateNow,
+                  icon: const Icon(Icons.replay_rounded),
+                  label: const Text('Retry'),
+                ),
+              ),
+          ],
+          if (status != null) ...[
+            const SizedBox(height: NoorSpacing.md),
+            Text(status),
+          ],
+        ],
+      ),
+    );
+  }
+}

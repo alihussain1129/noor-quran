@@ -48,6 +48,7 @@ dependencies:
   flutter_compass: ^0.8.1
   gal: ^3.0.1
   async_wallpaper: ^3.7.0
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +70,7 @@ flutter:
   assets:
     - assets/quran/quran-uthmani.txt
     - assets/content/translations/
+    - assets/hadith/
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

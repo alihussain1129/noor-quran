@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,9 @@ import 'core/content/font_registry.dart';
 import 'core/content/tanzil_constants.dart';
 import 'core/database/app_database.dart';
 import 'core/storage/prefs.dart';
+import 'features/wallpaper_studio/data/wallpaper_auto_worker.dart';
+import 'features/prayer/data/prayer_settings.dart';
+import 'features/prayer/data/prayer_alarm_scheduler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +37,20 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Quran install skipped: $e');
   }
+
+  unawaited(autoWallpaperOnAppStart(prefs, db));
+
+  // Android's boot receiver restores the last saved alarm schedule. Refresh
+  // the rolling schedule at every app start so prayer settings/time changes
+  // are reflected without requiring the user to toggle alarms off and on.
+  final prayerContainer = ProviderContainer(
+    overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+  );
+  unawaited(
+    restorePrayerAlarms(prayerContainer.read(prayerSettingsProvider)).whenComplete(
+      prayerContainer.dispose,
+    ),
+  );
 
   runApp(
     ProviderScope(

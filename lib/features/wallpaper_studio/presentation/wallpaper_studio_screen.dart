@@ -1,4 +1,5 @@
 import 'package:async_wallpaper/async_wallpaper.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,7 +9,10 @@ import '../../quran/data/quran_providers.dart';
 import '../../quran/data/surah_meta_data.dart';
 import '../../quran/presentation/quran_text_style.dart';
 import '../data/wallpaper_renderer.dart';
+import '../data/wallpaper_backgrounds.dart';
 import '../data/live_wallpaper_channel.dart';
+import '../data/hadith_wallpaper_snapshot.dart';
+import '../data/debug_hadith_fixture.dart';
 import '../data/live_wallpaper_publisher.dart';
 import '../data/wallpaper_content.dart';
 import '../data/wallpaper_saver.dart';
@@ -16,76 +20,9 @@ import '../data/wallpaper_setter.dart';
 import '../data/wallpaper_text.dart';
 import 'scenery_painter.dart';
 
-class _Bg {
-  const _Bg(this.top, this.bottom, this.text, this.accent, [this.scenery]);
-  final Color top;
-  final Color bottom;
-  final Color text;
-  final Color accent;
-  final SceneryKind? scenery;
-}
+typedef _Bg = WallpaperBackground;
 
-const _backgrounds = <_Bg>[
-  _Bg(
-    Color(0xFF0B3D2E),
-    Color(0xFF14614A),
-    Color(0xFFF5EBD0),
-    Color(0xFFD4AF37),
-  ),
-  _Bg(
-    Color(0xFF0B1426),
-    Color(0xFF1B2B4D),
-    Color(0xFFEAF0FF),
-    Color(0xFFC9A227),
-  ),
-  _Bg(
-    Color(0xFF121212),
-    Color(0xFF2A2A2A),
-    Color(0xFFF2F2F2),
-    Color(0xFFD4AF37),
-  ),
-  _Bg(
-    Color(0xFFFBF5E6),
-    Color(0xFFEADFC0),
-    Color(0xFF1F2A24),
-    Color(0xFF8A6D1D),
-  ),
-  _Bg(
-    Color(0xFF2B1B4D),
-    Color(0xFFE8704A),
-    Color(0xFFF5EBD0),
-    Color(0xFFFFD98A),
-    SceneryKind.sunset,
-  ),
-  _Bg(
-    Color(0xFF050B1F),
-    Color(0xFF173A66),
-    Color(0xFFEAF0FF),
-    Color(0xFFE9C88A),
-    SceneryKind.night,
-  ),
-  _Bg(
-    Color(0xFF1E3C72),
-    Color(0xFFCFE3F2),
-    Color(0xFFF5F8FF),
-    Color(0xFFFFE9A8),
-    SceneryKind.mountains,
-  ),
-  _Bg(
-    Color(0xFF14325C),
-    Color(0xFF071F36),
-    Color(0xFFFFF4DC),
-    Color(0xFFFFD99A),
-    SceneryKind.sea,
-  ),
-  _Bg(
-    Color(0xFF071A2E),
-    Color(0xFF1F7A7A),
-    Color(0xFFF5EBD0),
-    Color(0xFFE9C88A),
-    SceneryKind.mosque,
-  ),
-];
+const _backgrounds = wallpaperBackgrounds;
 
 class WallpaperStudioScreen extends ConsumerStatefulWidget {
   const WallpaperStudioScreen({super.key});
@@ -139,14 +76,15 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.home_rounded),
-              title: Text(l.wallpaperHome),
-              onTap: () => Navigator.pop(ctx, WallpaperTarget.home),
-            ),
-            ListTile(
+              selected: true,
               leading: const Icon(Icons.lock_rounded),
               title: Text(l.wallpaperLock),
               onTap: () => Navigator.pop(ctx, WallpaperTarget.lock),
+            ),
+            ListTile(
+              leading: const Icon(Icons.home_rounded),
+              title: Text(l.wallpaperHome),
+              onTap: () => Navigator.pop(ctx, WallpaperTarget.home),
             ),
             ListTile(
               leading: const Icon(Icons.smartphone_rounded),
@@ -195,6 +133,41 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Debug builds only. Publishes one clearly synthetic hadith so the
+  /// Android layer path can be checked on a device. Not real content.
+  Future<void> _debugPublishHadith() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final screen = View.of(context).physicalSize;
+    final scale = screen.width > 1080 ? 1080 / screen.width : 1.0;
+    final width = (screen.width * scale).round();
+    final height = (screen.height * scale).round();
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    setState(() => _saving = true);
+    var ok = false;
+    try {
+      final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
+      final content = debugHadithFixture();
+      ok = await publishLiveContent(
+        snapshot: withHadithContent(snapshot, content),
+        width: width,
+        height: height,
+      );
+      if (ok && !await isLiveWallpaperActive()) await openLivePicker();
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? 'Debug hadith published.' : 'Debug hadith publish FAILED.',
+        ),
+      ),
+    );
   }
 
   Future<void> _applyLive() async {
@@ -438,6 +411,14 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
             icon: const Icon(Icons.auto_awesome_rounded),
             label: Text(l.wallpaperLive),
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: NoorSpacing.sm),
+            TextButton.icon(
+              onPressed: _saving ? null : _debugPublishHadith,
+              icon: const Icon(Icons.bug_report_rounded),
+              label: const Text('DEBUG: publish test hadith'),
+            ),
+          ],
         ],
       ),
     );

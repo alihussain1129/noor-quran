@@ -49,3 +49,5 @@ app.*.map.json
 backups/
 tool/data/candidates/
 assets/content/translations/*.txt
+*.bak
+*.bak.*

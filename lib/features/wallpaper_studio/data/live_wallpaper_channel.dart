@@ -46,3 +46,12 @@ Future<bool> isLiveWallpaperActive() async {
     return false;
   }
 }
+
+/// The folder where the Android wallpaper looks for generations.
+Future<String?> liveWallpaperGenerationRoot() async {
+  try {
+    return await _channel.invokeMethod<String>('generationRoot');
+  } catch (_) {
+    return null;
+  }
+}

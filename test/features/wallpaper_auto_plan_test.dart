@@ -1,0 +1,97 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/features/prayer/data/prayer_settings.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_plan.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_planner.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
+
+const _lahore = PrayerSettings(latitude: 31.5497, longitude: 74.3436);
+
+const _scenes = [
+  'gradient:0',
+  'gradient:1',
+  'gradient:2',
+  'gradient:14',
+  'gradient:13',
+  'gradient:21',
+  'gradient:29',
+  'gradient:19',
+];
+
+List<ContentRef> _ayat() => [
+  for (var i = 1; i <= 286; i++) ContentRef(ContentKind.ayah, '2:$i'),
+];
+
+AutoPlan _plan(
+  DateTime now, {
+  RotationInterval rotation = RotationInterval.byPrayer,
+  PrayerSettings prayer = _lahore,
+  ContentMode mode = ContentMode.quran,
+}) => planAutoGenerations(
+  now: now,
+  settings: WallpaperSettings(rotation: rotation, contentMode: mode),
+  prayer: prayer,
+  ayahPool: _ayat(),
+  hadithPool: const [],
+  backgroundCandidates: _scenes,
+);
+
+void main() {
+  final morning = DateTime(2026, 11, 22, 10, 30);
+
+  test('prayer times: one wallpaper is showing now and the rest follow', () {
+    final plan = _plan(morning);
+    final g = plan.generations;
+    expect(g.length, greaterThanOrEqualTo(10));
+    expect(g.first.start.isAfter(morning), isFalse);
+    expect(g[1].start.isAfter(morning), isTrue);
+    for (var i = 1; i < g.length; i++) {
+      expect(g[i].start.isAfter(g[i - 1].start), isTrue, reason: 'order $i');
+    }
+  });
+
+  test('planning again later gives the same wallpaper for the same slot', () {
+    final a = _plan(morning).generations;
+    final b = _plan(DateTime(2026, 11, 22, 13, 45)).generations;
+    var common = 0;
+    for (final y in b) {
+      for (final x in a) {
+        if (x.start == y.start) {
+          common++;
+          expect(x.content.key, y.content.key);
+          expect(x.background, y.background);
+        }
+      }
+    }
+    expect(common, greaterThanOrEqualTo(3));
+  });
+
+  test('each prayer uses its own scene', () {
+    final used = _plan(morning).generations.map((g) => g.background).toSet();
+    expect(used, containsAll(prayerSceneIds.values));
+  });
+
+  test('without a location it falls back to every 12 hours and says so', () {
+    final plan = _plan(morning, prayer: const PrayerSettings());
+    expect(plan.rotation, RotationInterval.every12h);
+    expect(plan.note, isNotNull);
+    expect(plan.generations, isNotEmpty);
+  });
+
+  test('manual rotation schedules nothing', () {
+    expect(
+      _plan(morning, rotation: RotationInterval.manual).generations,
+      isEmpty,
+    );
+  });
+
+  test('hadith only with no hadith gives an empty plan and a reason', () {
+    final plan = _plan(morning, mode: ContentMode.hadith);
+    expect(plan.generations, isEmpty);
+    expect(plan.note, isNotNull);
+  });
+
+  test('daily rotation gives one wallpaper per day', () {
+    final plan = _plan(morning, rotation: RotationInterval.daily);
+    expect(plan.generations, hasLength(3));
+  });
+}

@@ -1,0 +1,78 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/core/storage/prefs.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_generation_store.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_engine.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final Uint8List _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
+Map<String, List<int>> _snapshot(Directory root) {
+  final out = <String, List<int>>{};
+  if (!root.existsSync()) return out;
+  for (final e in root.listSync(recursive: true)) {
+    if (e is File && !e.path.toLowerCase().contains('lock')) {
+      out[e.path.substring(root.path.length)] = e.readAsBytesSync();
+    }
+  }
+  return out;
+}
+
+void main() {
+  late Directory base;
+  late Directory root;
+
+  setUp(() {
+    base = Directory.systemTemp.createTempSync('noor_fail_');
+    root = Directory('${base.path}/noor_wallpaper');
+  });
+  tearDown(() {
+    if (base.existsSync()) base.deleteSync(recursive: true);
+  });
+
+  test(
+    'when every build fails, files and pointer stay byte-identical',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'wallpaper.auto.enabled': true,
+        'wallpaper.auto.root': root.path,
+      });
+      final store = WallpaperGenerationStore(root);
+      final id = await store.publish(
+        snapshotJson: '{"v":1,"dateKey":"2026-11-23","tag":"seed"}',
+        layer: _png,
+        background: _png,
+      );
+      expect(id, isNotNull);
+
+      File('${root.path}/schedule.json').writeAsStringSync(
+        '{"v":1,"fp":"seed","createdAt":0,"coversUntil":0,"slots":[]}',
+      );
+      final before = _snapshot(root);
+      final pointerBefore = await store.readPointer();
+
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(
+        overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(c.dispose);
+      // databaseProvider is NOT overridden, so every build must fail.
+      final result = await runAutoWallpaper(c, force: true);
+
+      expect((result as dynamic).ok, isFalse);
+      expect(await store.readPointer(), pointerBefore);
+      final after = _snapshot(root);
+      expect(after.containsKey('/schedule.json'), isTrue);
+      expect(after.keys.toSet(), before.keys.toSet());
+      for (final k in before.keys) {
+        expect(after[k], before[k], reason: 'changed: $k');
+      }
+    },
+  );
+}

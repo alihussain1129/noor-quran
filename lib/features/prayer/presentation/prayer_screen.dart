@@ -15,6 +15,7 @@ import '../data/prayer_settings.dart';
 import 'next_prayer_line.dart';
 import 'now_ticker.dart';
 import 'prayer_labels.dart';
+import 'prayer_alarm_panel.dart';
 
 class PrayerScreen extends ConsumerStatefulWidget {
   const PrayerScreen({super.key, this.now});
@@ -255,6 +256,47 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: NoorSpacing.md),
+              NoorPanel(
+                palette: p,
+                child: SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: s.alarmsEnabled,
+                  title: Text(
+                    'Prayer time notifications',
+                    style: TextStyle(
+                      color: p.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Notify at Fajr, Dhuhr, Asr, Maghrib and Isha. '
+                    'Works after closing Noor and after a device restart.',
+                    style: TextStyle(color: p.muted, height: 1.4),
+                  ),
+                  onChanged: (enabled) async {
+                    final result = await ref
+                        .read(prayerSettingsProvider.notifier)
+                        .setAlarmsEnabled(enabled);
+                    if (!context.mounted) return;
+                    final message = switch (result) {
+                      null => 'Prayer notifications turned off.',
+                      'scheduled' => 'Prayer notifications scheduled.',
+                      'scheduled_inexact' =>
+                        'Notifications scheduled. Android may deliver them '
+                            'a little late; allow exact alarms for better timing.',
+                      'notification_permission_required' => 'Allow Noor to send notifications, then enable this again.',
+                      'location_required' => 'Set your location before enabling prayer notifications.',
+                      'no_future_prayers' => 'No future prayer times could be calculated. Check your location.',
+                      _ => 'Prayer notifications could not be scheduled.',
+                    };
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(message)));
+                  },
+                ),
+              ),
+              const SizedBox(height: NoorSpacing.md),
+              const PrayerAlarmPanel(),
               const SizedBox(height: NoorSpacing.md),
               Text(
                 l.prayerDisclaimer,

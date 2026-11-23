@@ -82,6 +82,32 @@ void main() {
     expect(lib.pool(TranslationLang.urdu), isEmpty);
   });
 
+  test(
+    'source text, grade, attribution and reference are preserved exactly',
+    () {
+      final lib = HadithLibrary.parse(
+        _json([
+          {
+            'id': '  source-id  ',
+            'reference': '  Original reference  ',
+            'ur': {
+              'text': '  Original Urdu text\\n',
+              'grade': '  صحيح  ',
+              'attribution': '  Original attribution  ',
+            },
+          },
+        ]),
+      )!;
+
+      final item = lib.items.single;
+      expect(item.id, '  source-id  ');
+      expect(item.reference, '  Original reference  ');
+      expect(item.ur!.text, '  Original Urdu text\\n');
+      expect(item.ur!.grade, '  صحيح  ');
+      expect(item.ur!.attribution, '  Original attribution  ');
+    },
+  );
+
   test('an invalid file gives null', () {
     expect(HadithLibrary.parse('not json'), isNull);
     expect(HadithLibrary.parse(_json([_item('1')], v: 2)), isNull);

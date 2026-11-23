@@ -10,7 +10,7 @@ enum WallpaperFont { manrope, naskh, nastaliq }
 
 enum ContentMode { quran, hadith, mixed }
 
-enum RotationInterval { manual, every12h, daily, weekly }
+enum RotationInterval { manual, every12h, daily, weekly, byPrayer }
 
 enum BackgroundMode { fixed, random, sequential }
 

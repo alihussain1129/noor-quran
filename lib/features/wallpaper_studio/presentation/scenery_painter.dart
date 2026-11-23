@@ -4,8 +4,475 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'scenery_theme.dart';
+
 /// Background scenes drawn fully in code. No images, no licences, works offline.
-enum SceneryKind { sunset, night, mountains, sea, mosque }
+enum SceneryKind {
+  sunset,
+  night,
+  mountains,
+  sea,
+  mosque,
+  emeraldHills(
+    SceneTheme(
+      'Emerald hills',
+      Color(0xFF0B3D2E),
+      Color(0xFF14614A),
+      Color(0xFFD4AF37),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.78,
+      bodyY: 0.2,
+      light: false,
+    ),
+  ),
+  navyNight(
+    SceneTheme(
+      'Navy night',
+      Color(0xFF0B1426),
+      Color(0xFF1B2B4D),
+      Color(0xFFC9A227),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.74,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  charcoalRidge(
+    SceneTheme(
+      'Charcoal ridge',
+      Color(0xFF121212),
+      Color(0xFF2A2A2A),
+      Color(0xFFD4AF37),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.26,
+      bodyY: 0.16,
+      light: false,
+    ),
+  ),
+  ivoryDunes(
+    SceneTheme(
+      'Ivory dunes',
+      Color(0xFFFBF5E6),
+      Color(0xFFEADFC0),
+      Color(0xFF8A6D1D),
+      SceneStyle.dunes,
+      SceneBody.sun,
+      bodyX: 0.72,
+      bodyY: 0.36,
+      light: true,
+    ),
+  ),
+  deepTealHills(
+    SceneTheme(
+      'Deep teal hills',
+      Color(0xFF06302F),
+      Color(0xFF0F6B63),
+      Color(0xFFE0C068),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.7,
+      bodyY: 0.2,
+      light: false,
+    ),
+  ),
+  plumNight(
+    SceneTheme(
+      'Midnight plum',
+      Color(0xFF1B1030),
+      Color(0xFF3C2466),
+      Color(0xFFE8C27A),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.28,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  desertDunes(
+    SceneTheme(
+      'Desert dunes',
+      Color(0xFF4A3220),
+      Color(0xFFA9744A),
+      Color(0xFFFFD98A),
+      SceneStyle.dunes,
+      SceneBody.sun,
+      bodyX: 0.7,
+      bodyY: 0.34,
+      light: false,
+    ),
+  ),
+  forestPines(
+    SceneTheme(
+      'Forest pines',
+      Color(0xFF0F2A1A),
+      Color(0xFF2F6B3F),
+      Color(0xFFD9C16A),
+      SceneStyle.pines,
+      SceneBody.moon,
+      bodyX: 0.76,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  oceanWaves(
+    SceneTheme(
+      'Ocean waves',
+      Color(0xFF062B4F),
+      Color(0xFF0E7C9A),
+      Color(0xFFFFE29A),
+      SceneStyle.waves,
+      SceneBody.sun,
+      bodyX: 0.3,
+      bodyY: 0.42,
+      light: false,
+    ),
+  ),
+  roseDusk(
+    SceneTheme(
+      'Rose dusk',
+      Color(0xFF3A1730),
+      Color(0xFFB5546B),
+      Color(0xFFFFD6A5),
+      SceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.5,
+      bodyY: 0.46,
+      light: false,
+    ),
+  ),
+  slateRidge(
+    SceneTheme(
+      'Slate ridge',
+      Color(0xFF1D2733),
+      Color(0xFF3E5266),
+      Color(0xFFD8B65A),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.8,
+      bodyY: 0.22,
+      light: false,
+    ),
+  ),
+  goldDunes(
+    SceneTheme(
+      'Charcoal gold dunes',
+      Color(0xFF0D0D0D),
+      Color(0xFF1F1A10),
+      Color(0xFFC9A227),
+      SceneStyle.dunes,
+      SceneBody.moon,
+      bodyX: 0.3,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  burgundyDusk(
+    SceneTheme(
+      'Burgundy dusk',
+      Color(0xFF3B0D1A),
+      Color(0xFF7A1F3A),
+      Color(0xFFE5C07B),
+      SceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.7,
+      bodyY: 0.48,
+      light: false,
+    ),
+  ),
+  emeraldPines(
+    SceneTheme(
+      'Emerald pines',
+      Color(0xFF021F1A),
+      Color(0xFF0A5A47),
+      Color(0xFFE3C565),
+      SceneStyle.pines,
+      SceneBody.moon,
+      bodyX: 0.74,
+      bodyY: 0.2,
+      light: false,
+    ),
+  ),
+  indigoNight(
+    SceneTheme(
+      'Indigo night',
+      Color(0xFF14143A),
+      Color(0xFF3A3F9A),
+      Color(0xFFF1D48A),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.8,
+      bodyY: 0.16,
+      light: false,
+    ),
+  ),
+  oliveDunes(
+    SceneTheme(
+      'Olive dunes',
+      Color(0xFF2B2E12),
+      Color(0xFF646B2A),
+      Color(0xFFE6CF72),
+      SceneStyle.dunes,
+      SceneBody.sun,
+      bodyX: 0.28,
+      bodyY: 0.4,
+      light: false,
+    ),
+  ),
+  copperDunes(
+    SceneTheme(
+      'Copper dunes',
+      Color(0xFF3A1A0E),
+      Color(0xFF9C4F2A),
+      Color(0xFFFFD08A),
+      SceneStyle.dunes,
+      SceneBody.sun,
+      bodyX: 0.68,
+      bodyY: 0.44,
+      light: false,
+    ),
+  ),
+  ivoryGreenHills(
+    SceneTheme(
+      'Ivory green hills',
+      Color(0xFFF3F6EC),
+      Color(0xFFD5E3C8),
+      Color(0xFF6E7F2A),
+      SceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.74,
+      bodyY: 0.3,
+      light: true,
+    ),
+  ),
+  pearlWaves(
+    SceneTheme(
+      'Pearl blue waves',
+      Color(0xFFEFF5FB),
+      Color(0xFFC9DBEC),
+      Color(0xFF8A6D1D),
+      SceneStyle.waves,
+      SceneBody.sun,
+      bodyX: 0.7,
+      bodyY: 0.34,
+      light: true,
+    ),
+  ),
+  blushHills(
+    SceneTheme(
+      'Blush hills',
+      Color(0xFFFBEFEF),
+      Color(0xFFEBCFCF),
+      Color(0xFF8A5A1D),
+      SceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.3,
+      bodyY: 0.32,
+      light: true,
+    ),
+  ),
+  mintPines(
+    SceneTheme(
+      'Mint pines',
+      Color(0xFFEAF7F1),
+      Color(0xFFBFE3D2),
+      Color(0xFF8A6D1D),
+      SceneStyle.pines,
+      SceneBody.sun,
+      bodyX: 0.72,
+      bodyY: 0.3,
+      light: true,
+    ),
+  ),
+  lavenderMoon(
+    SceneTheme(
+      'Lavender moon',
+      Color(0xFFF3EFFB),
+      Color(0xFFD8CCEE),
+      Color(0xFF7A5C14),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.76,
+      bodyY: 0.24,
+      light: true,
+    ),
+  ),
+  steelWaves(
+    SceneTheme(
+      'Steel blue waves',
+      Color(0xFF0E2236),
+      Color(0xFF2C5C86),
+      Color(0xFFF0D58A),
+      SceneStyle.waves,
+      SceneBody.moon,
+      bodyX: 0.74,
+      bodyY: 0.2,
+      light: false,
+    ),
+  ),
+  pineNight(
+    SceneTheme(
+      'Pine night',
+      Color(0xFF0A2420),
+      Color(0xFF1E5B4B),
+      Color(0xFFD6B85A),
+      SceneStyle.pines,
+      SceneBody.moon,
+      bodyX: 0.3,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  duskOrange(
+    SceneTheme(
+      'Dusk orange',
+      Color(0xFF2A1230),
+      Color(0xFFC9622E),
+      Color(0xFFFFE08F),
+      SceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.5,
+      bodyY: 0.5,
+      light: false,
+    ),
+  ),
+  cocoaDunes(
+    SceneTheme(
+      'Cocoa dunes',
+      Color(0xFF2A1A14),
+      Color(0xFF5C3A2A),
+      Color(0xFFE0B86A),
+      SceneStyle.dunes,
+      SceneBody.moon,
+      bodyX: 0.72,
+      bodyY: 0.2,
+      light: false,
+    ),
+  ),
+  tealSandDunes(
+    SceneTheme(
+      'Teal sand dunes',
+      Color(0xFF0F3B3A),
+      Color(0xFF4C8C84),
+      Color(0xFFF0D58A),
+      SceneStyle.dunes,
+      SceneBody.sun,
+      bodyX: 0.3,
+      bodyY: 0.4,
+      light: false,
+    ),
+  ),
+  navyGoldHills(
+    SceneTheme(
+      'Navy gold hills',
+      Color(0xFF0A1530),
+      Color(0xFF22386B),
+      Color(0xFFD9B54A),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.78,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  wineNight(
+    SceneTheme(
+      'Wine night',
+      Color(0xFF2B0A22),
+      Color(0xFF6A1E55),
+      Color(0xFFF0CF88),
+      SceneStyle.hills,
+      SceneBody.moon,
+      bodyX: 0.26,
+      bodyY: 0.2,
+      light: false,
+    ),
+  ),
+  graphiteWaves(
+    SceneTheme(
+      'Graphite waves',
+      Color(0xFF171B24),
+      Color(0xFF2B3A55),
+      Color(0xFFD4B25C),
+      SceneStyle.waves,
+      SceneBody.moon,
+      bodyX: 0.7,
+      bodyY: 0.22,
+      light: false,
+    ),
+  ),
+  jadePines(
+    SceneTheme(
+      'Jade pines',
+      Color(0xFF0A2E26),
+      Color(0xFF2E8B6E),
+      Color(0xFFF3D77E),
+      SceneStyle.pines,
+      SceneBody.moon,
+      bodyX: 0.76,
+      bodyY: 0.22,
+      light: false,
+    ),
+  ),
+  sandDunes(
+    SceneTheme(
+      'Light sand dunes',
+      Color(0xFFF7EBD3),
+      Color(0xFFDCC28E),
+      Color(0xFF7A5A10),
+      SceneStyle.dunes,
+      SceneBody.sun,
+      bodyX: 0.7,
+      bodyY: 0.34,
+      light: true,
+    ),
+  ),
+  skyHills(
+    SceneTheme(
+      'Light sky hills',
+      Color(0xFFEAF4FF),
+      Color(0xFF9FC8EE),
+      Color(0xFF7A5A10),
+      SceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.3,
+      bodyY: 0.28,
+      light: true,
+    ),
+  ),
+  mossPines(
+    SceneTheme(
+      'Moss pines',
+      Color(0xFF0F1F0F),
+      Color(0xFF2E4A2A),
+      Color(0xFFDDC066),
+      SceneStyle.pines,
+      SceneBody.moon,
+      bodyX: 0.72,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  royalWaves(
+    SceneTheme(
+      'Royal blue waves',
+      Color(0xFF0B1F4D),
+      Color(0xFF2457A6),
+      Color(0xFFFFD98A),
+      SceneStyle.waves,
+      SceneBody.moon,
+      bodyX: 0.76,
+      bodyY: 0.2,
+      light: false,
+    ),
+  );
+
+  const SceneryKind([this.theme]);
+
+  final SceneTheme? theme;
+}
 
 extension SceneryKindLabel on SceneryKind {
   String get label => switch (this) {
@@ -14,6 +481,7 @@ extension SceneryKindLabel on SceneryKind {
     SceneryKind.mountains => 'Mountains',
     SceneryKind.sea => 'Sea',
     SceneryKind.mosque => 'Mosque',
+    _ => theme?.label ?? '',
   };
 }
 
@@ -24,6 +492,11 @@ class SceneryPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final theme = kind.theme;
+    if (theme != null) {
+      paintSceneTheme(canvas, size, theme);
+      return;
+    }
     switch (kind) {
       case SceneryKind.sunset:
         _sunset(canvas, size);
@@ -35,6 +508,8 @@ class SceneryPainter extends CustomPainter {
         _sea(canvas, size);
       case SceneryKind.mosque:
         _mosque(canvas, size);
+      default:
+        break;
     }
   }
 

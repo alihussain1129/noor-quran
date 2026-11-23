@@ -96,7 +96,7 @@ void main() {
   testWidgets('an unbuilt shortcut says so plainly', (tester) async {
     await tester.pumpWidget(await _host(tester));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hadith'));
+    await tester.tap(find.text('Dhikr'));
     await tester.pump();
     expect(find.text('Not built yet'), findsOneWidget);
   });

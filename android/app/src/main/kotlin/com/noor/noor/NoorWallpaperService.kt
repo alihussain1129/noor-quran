@@ -16,6 +16,7 @@ import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import org.json.JSONObject
 import java.io.File
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -25,6 +26,135 @@ object NoorWallpaperStore {
     const val KEY = "snapshot"
     fun layerFile(context: Context): File = File(context.filesDir, "noor_ayah_layer.png")
     fun backgroundFile(context: Context): File = File(context.filesDir, "noor_background.png")
+    fun generationRoot(context: Context): File = File(context.filesDir, "noor_wallpaper")
+}
+
+/** One validated wallpaper generation, fully loaded into memory. */
+internal class NoorGeneration(
+    val id: String,
+    val snapshot: JSONObject,
+    val layer: Bitmap?,
+    val background: Bitmap?,
+) {
+    fun recycle() {
+        layer?.recycle()
+        background?.recycle()
+    }
+}
+
+/**
+ * Reads the generations written by Flutter (wallpaper_generation_store.dart).
+ * A generation is used only if its manifest, file sizes and SHA-256 all match,
+ * so a half-written or damaged one is never shown.
+ */
+internal object NoorGenerations {
+    private const val SCHEMA = 1
+    private const val POINTER = "active.json"
+    private const val SCHEDULE = "schedule.json"
+    private val ID = Regex("^g-[0-9a-z]+-[0-9a-f]+$")
+    private val ALLOWED = setOf("snapshot.json", "layer.png", "background.png")
+
+    /** Changes whenever active.json is replaced; -1 when it does not exist. */
+    fun pointerStamp(root: File): Long {
+        val f = File(root, POINTER)
+        return if (f.exists()) f.lastModified() xor f.length() else -1L
+    }
+
+    /** active, then previous, then the newest folders on disk. */
+    fun candidateIds(root: File, preferred: String? = null): List<String> {
+        val out = ArrayList<String>()
+        if (preferred != null && ID.matches(preferred)) out.add(preferred)
+        try {
+            val ptr = JSONObject(File(root, POINTER).readText())
+            for (key in listOf("active", "previous")) {
+                val v = ptr.optString(key, "")
+                if (ID.matches(v) && !out.contains(v)) out.add(v)
+            }
+        } catch (e: Exception) {
+            // Missing or corrupt pointer: fall through to the folder scan.
+        }
+        val scanned = root.listFiles()
+            ?.filter { it.isDirectory && ID.matches(it.name) && !out.contains(it.name) }
+            ?.sortedByDescending { it.lastModified() }
+            ?.take(5)
+            ?.map { it.name }
+        if (scanned != null) out.addAll(scanned)
+        return out
+    }
+
+    /** The generation planned for [now] in schedule.json: the last slot that has started. */
+    fun scheduledId(root: File, now: Long): String? {
+        return try {
+            val j = JSONObject(File(root, SCHEDULE).readText())
+            if (j.optInt("v", -1) != 1) return null
+            val slots = j.optJSONArray("slots") ?: return null
+            var best: String? = null
+            var bestStart = Long.MIN_VALUE
+            for (i in 0 until slots.length()) {
+                val s = slots.optJSONObject(i) ?: continue
+                val start = s.optLong("s", Long.MAX_VALUE)
+                val id = s.optString("id", "")
+                if (start <= now && start >= bestStart && ID.matches(id)) {
+                    best = id
+                    bestStart = start
+                }
+            }
+            best
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Changes whenever schedule.json is replaced; -1 when it does not exist. */
+    fun scheduleStamp(root: File): Long {
+        val f = File(root, SCHEDULE)
+        return if (f.exists()) f.lastModified() xor f.length() else -1L
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    fun load(root: File, id: String): NoorGeneration? {
+        if (!ID.matches(id)) return null
+        val dir = File(root, id)
+        var layer: Bitmap? = null
+        var background: Bitmap? = null
+        var ok = false
+        try {
+            val manifest = JSONObject(File(dir, "manifest.json").readText())
+            if (manifest.optInt("v", -1) != SCHEMA || manifest.optString("id", "") != id) return null
+            val files = manifest.optJSONObject("files") ?: return null
+            if (!files.has("snapshot.json")) return null
+            var snapshot: JSONObject? = null
+            val names = files.keys()
+            while (names.hasNext()) {
+                val name = names.next()
+                if (!ALLOWED.contains(name)) return null
+                val spec = files.optJSONObject(name) ?: return null
+                val f = File(dir, name)
+                if (!f.isFile || f.length() != spec.optLong("size", -1L)) return null
+                val bytes = f.readBytes()
+                if (sha256(bytes) != spec.optString("sha256", "")) return null
+                when (name) {
+                    "snapshot.json" -> snapshot = JSONObject(String(bytes, Charsets.UTF_8))
+                    "layer.png" -> layer = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+                    "background.png" -> background = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+                }
+            }
+            val snap = snapshot ?: return null
+            ok = true
+            return NoorGeneration(id, snap, layer, background)
+        } catch (e: Exception) {
+            return null
+        } catch (e: OutOfMemoryError) {
+            return null
+        } finally {
+            if (!ok) {
+                layer?.recycle()
+                background?.recycle()
+            }
+        }
+    }
 }
 
 /**
@@ -43,6 +173,9 @@ class NoorWallpaperService : WallpaperService() {
         private var background: Bitmap? = null
         private var backgroundStamp = -1L
         private var baseTypeface: Typeface? = null
+        private var gen: NoorGeneration? = null
+        private var genStamp = -2L
+        private val badGenerations = HashMap<String, Long>()
 
         private val tick = object : Runnable {
             override fun run() {
@@ -79,6 +212,8 @@ class NoorWallpaperService : WallpaperService() {
             layer = null
             background?.recycle()
             background = null
+            gen?.recycle()
+            gen = null
             super.onDestroy()
         }
 
@@ -181,13 +316,50 @@ class NoorWallpaperService : WallpaperService() {
             return background
         }
 
+        /**
+         * The generation to draw, or null to use the legacy files. Reloads only
+         * when active.json changed. If nothing valid can be loaded, whatever is
+         * already on screen keeps being drawn.
+         */
+        private fun currentGeneration(): NoorGeneration? {
+            val root = NoorWallpaperStore.generationRoot(this@NoorWallpaperService)
+            val sched = NoorGenerations.scheduledId(root, System.currentTimeMillis())
+            val stamp = NoorGenerations.pointerStamp(root) xor NoorGenerations.scheduleStamp(root) xor (sched?.hashCode()?.toLong() ?: 0L)
+            if (stamp == genStamp) return gen
+            val now = System.currentTimeMillis()
+            var found: NoorGeneration? = null
+            for (attempt in 0..1) {
+                for (id in NoorGenerations.candidateIds(root, sched)) {
+                    val failedAt = badGenerations[id]
+                    if (failedAt != null && now - failedAt < 600_000L) continue
+                    val g = NoorGenerations.load(root, id)
+                    if (g != null) {
+                        found = g
+                        break
+                    }
+                    badGenerations[id] = now
+                }
+                if (found != null) break
+            }
+            if (found != null) {
+                val old = gen
+                gen = found
+                genStamp = stamp
+                if (old != null && old !== found) old.recycle()
+            } else {
+                genStamp = -2L
+            }
+            return gen
+        }
+
         private fun render(canvas: Canvas) {
             val w = canvas.width.toFloat()
             val h = canvas.height.toFloat()
             val k = minOf(w, h) / 360f
             val now = System.currentTimeMillis()
             val date = Date(now)
-            val snap = readSnapshot()
+            val g = currentGeneration()
+            val snap = g?.snapshot ?: readSnapshot()
             val st = snap?.optJSONObject("settings")
 
             fun flag(key: String, def: Boolean): Boolean = st?.optBoolean(key, def) ?: def
@@ -222,7 +394,7 @@ class NoorWallpaperService : WallpaperService() {
             )
             canvas.drawRect(0f, 0f, w, h, bg)
             if (h >= w) {
-                val scene = loadBackground()
+                val scene = if (g != null) g.background else loadBackground()
                 if (scene != null) {
                     canvas.drawBitmap(scene, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
                 }
@@ -234,8 +406,10 @@ class NoorWallpaperService : WallpaperService() {
             }
 
             // The ayah layer made by Flutter (only when the snapshot carries one).
-            if (h >= w && snap != null && !snap.isNull("ayah")) {
-                val bmp = loadLayer()
+            val hasContent = snap != null &&
+                (!snap.isNull("ayah") || snap.optJSONObject("content") != null)
+            if (h >= w && hasContent) {
+                val bmp = if (g != null) g.layer else loadLayer()
                 if (bmp != null) {
                     canvas.drawBitmap(bmp, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
                 }

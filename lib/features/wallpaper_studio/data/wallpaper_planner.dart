@@ -41,6 +41,7 @@ class PlanSlot {
 List<DateTime> slotStarts(DateTime from, int count, RotationInterval r) {
   switch (r) {
     case RotationInterval.manual:
+    case RotationInterval.byPrayer:
       return [DateTime(from.year, from.month, from.day)];
     case RotationInterval.every12h:
       final j0 = from.hour >= 12 ? 1 : 0;
@@ -84,8 +85,9 @@ List<PlanSlot> buildPlan({
   String? lastBackground,
   int seed = 0,
   int recentWindow = 200,
+  List<DateTime>? startsOverride,
 }) {
-  final starts = slotStarts(from, slots, rotation);
+  final starts = startsOverride ?? slotStarts(from, slots, rotation);
   final recent = [...recentContent];
   final out = <PlanSlot>[];
   var prevBg = lastBackground;

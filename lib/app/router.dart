@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/home/presentation/home_screen.dart';
 import '../features/more/presentation/about_screen.dart';
+import '../features/more/presentation/calendar_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
@@ -11,7 +12,8 @@ import '../features/quran/presentation/quran_screen.dart';
 import '../features/quran/presentation/search_screen.dart';
 import '../features/quran/presentation/surah_screen.dart';
 import '../features/quran/presentation/tafseer_screen.dart';
-import '../features/wallpaper_studio/presentation/wallpaper_studio_screen.dart';
+import '../features/hadith/presentation/hadith_screen.dart';
+import '../features/wallpaper_studio/presentation/wallpaper_auto_screen.dart';
 import 'shell/main_shell.dart';
 
 GoRouter buildRouter() => GoRouter(
@@ -34,7 +36,13 @@ GoRouter buildRouter() => GoRouter(
           routes: [
             GoRoute(
               path: '/wallpaper',
-              builder: (_, _) => const WallpaperStudioScreen(),
+              builder: (_, _) => const WallpaperStudioWithAuto(),
+              routes: [
+                GoRoute(
+                  path: 'auto',
+                  builder: (_, _) => const WallpaperAutoScreen(),
+                ),
+              ],
             ),
           ],
         ),
@@ -80,6 +88,14 @@ GoRouter buildRouter() => GoRouter(
               routes: [
                 GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
                 GoRoute(path: 'qibla', builder: (_, _) => const QiblaScreen()),
+                GoRoute(
+                  path: 'hadith',
+                  builder: (_, _) => const HadithScreen(),
+                ),
+                GoRoute(
+                  path: 'calendar',
+                  builder: (_, _) => const CalendarScreen(),
+                ),
                 GoRoute(
                   path: 'sources',
                   builder: (_, _) => const SourcesScreen(),

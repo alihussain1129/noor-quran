@@ -27,6 +27,12 @@ class MoreScreen extends ConsumerWidget {
       (Icons.family_restroom_rounded, l.itemFamily, 'M12'),
     ];
 
+    VoidCallback? tapFor(String title) {
+      if (title == l.itemHadith) return () => context.push('/more/hadith');
+      if (title == l.itemCalendar) return () => context.push('/more/calendar');
+      return null;
+    }
+
     Widget label(String t) => Text(
       t,
       style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w700),
@@ -92,10 +98,13 @@ class MoreScreen extends ConsumerWidget {
                   ListTile(
                     leading: Icon(item.$1, color: cs.primary),
                     title: Text(item.$2),
-                    trailing: Text(
-                      item.$3 ?? '',
-                      style: TextStyle(color: cs.onSurfaceVariant),
-                    ),
+                    onTap: tapFor(item.$2),
+                    trailing: tapFor(item.$2) != null
+                        ? const Icon(Icons.chevron_right_rounded)
+                        : Text(
+                            item.$3 ?? '',
+                            style: TextStyle(color: cs.onSurfaceVariant),
+                          ),
                   ),
                 ListTile(
                   leading: Icon(Icons.explore_rounded, color: cs.primary),

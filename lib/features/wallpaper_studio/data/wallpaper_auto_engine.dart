@@ -1,0 +1,782 @@
+import 'package:flutter/foundation.dart';
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' show Random;
+import 'dart:ui' show Color;
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart' show getDatabasesPath;
+
+import '../../../core/storage/prefs.dart';
+import '../../prayer/data/prayer_settings.dart';
+import '../../quran/data/quran_models.dart';
+import '../../quran/data/quran_providers.dart';
+import '../../quran/data/surah_meta_data.dart';
+import '../../quran/data/translation_providers.dart';
+import '../presentation/scenery_painter.dart';
+import 'content_layer.dart';
+import 'hadith_layer.dart';
+import 'hadith_library.dart';
+import 'hadith_source.dart';
+import 'hadith_wallpaper_snapshot.dart';
+import 'wallpaper_auto_plan.dart';
+import 'wallpaper_backgrounds.dart';
+import 'wallpaper_generation_store.dart';
+import 'wallpaper_planner.dart';
+import 'wallpaper_settings.dart';
+import 'wallpaper_settings_store.dart';
+import 'wallpaper_snapshot.dart';
+import 'wallpaper_text.dart';
+
+const kAutoEnabledKey = 'wallpaper.auto.enabled';
+const kAutoPrayerScenesKey = 'wallpaper.auto.prayerScenes';
+const kAutoWidthKey = 'wallpaper.auto.width';
+const kAutoHeightKey = 'wallpaper.auto.height';
+const kAutoRootKey = 'wallpaper.auto.root';
+const kAutoStatusKey = 'wallpaper.auto.status';
+
+const autoHorizonDays = 3;
+
+void _log(String m) => debugPrint('NoorAuto: $m');
+const _refreshWhenBelow = Duration(hours: 36);
+
+class AutoRunResult {
+  const AutoRunResult(
+    this.ok,
+    this.message, {
+    this.created = false,
+    this.activated = false,
+  });
+
+  final bool ok;
+  final String message;
+
+  /// A new generation was built and written to disk.
+  final bool created;
+
+  /// active.json was read back and points at the new generation.
+  final bool activated;
+}
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final hi = la > lb ? la : lb;
+  final lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/// Built-in backgrounds on which the chosen text colour stays readable.
+List<String> autoBackgroundCandidates(int textColor) {
+  final text = Color(textColor);
+  final out = <String>[];
+  for (var i = 0; i < wallpaperBackgrounds.length; i++) {
+    final b = wallpaperBackgrounds[i];
+    if (_contrast(text, b.top) >= 3.0 && _contrast(text, b.bottom) >= 3.0) {
+      out.add(backgroundIdFor(i));
+    }
+  }
+  return out;
+}
+
+/// The folder the Android wallpaper reads. The app asks Android once and
+/// remembers it; the background job then uses the saved path.
+Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
+  final saved = prefs.getString(kAutoRootKey);
+  if (saved != null && saved.isNotEmpty) {
+    return Directory(saved);
+  }
+  final dbDir = await getDatabasesPath();
+  return Directory(p.join(p.dirname(dbDir), 'files', 'noor_wallpaper'));
+}
+
+List<ContentRef> _ayahPool() => [
+  for (final s in surahMetaData)
+    for (var a = 1; a <= s.ayahs; a++)
+      ContentRef(ContentKind.ayah, '${s.number}:$a'),
+];
+
+/// Plans and prepares the next days of wallpapers and writes schedule.json.
+/// Safe to call often: it does nothing when the schedule is still fresh.
+/// It never touches the wallpaper that is showing if anything goes wrong.
+Future<AutoRunResult> runAutoWallpaper(
+  ProviderContainer container, {
+  DateTime? now,
+  bool force = false,
+  bool advance = false,
+}) async {
+  final prefs = container.read(sharedPrefsProvider);
+  AutoRunResult result;
+  try {
+    _log('run start force=$force advance=$advance');
+    result = await _run(
+      container,
+      prefs,
+      now ?? DateTime.now(),
+      force,
+      advance,
+    ).timeout(const Duration(minutes: 5));
+    _log('run end ok=${result.ok} msg=${result.message}');
+  } catch (e) {
+    _log('run failed: $e');
+    result = AutoRunResult(false, 'Auto change failed: $e');
+  }
+  try {
+    await prefs.setString(
+      kAutoStatusKey,
+      jsonEncode({
+        'at': DateTime.now().millisecondsSinceEpoch,
+        'ok': result.ok,
+        'message': result.message,
+      }),
+    );
+  } catch (_) {
+    // The status line is only informational.
+  }
+  return result;
+}
+
+Future<AutoRunResult> _run(
+  ProviderContainer container,
+  SharedPreferences prefs,
+  DateTime now,
+  bool force,
+  bool advance,
+) async {
+  if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
+    return const AutoRunResult(true, 'Auto change is off.');
+  }
+  final settings = container.read(wallpaperSettingsProvider);
+  final prayer = container.read(prayerSettingsProvider);
+  if (settings.rotation == RotationInterval.manual) {
+    return const AutoRunResult(
+      true,
+      'Rotation is set to manual, so nothing is scheduled.',
+    );
+  }
+  final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;
+  final width = prefs.getInt(kAutoWidthKey) ?? 1080;
+  final height = prefs.getInt(kAutoHeightKey) ?? 2340;
+
+  final HadithLibrary? hadith = settings.contentMode == ContentMode.quran
+      ? null
+      : await loadHadithLibrary();
+  final hadithPool =
+      hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
+  final candidates = autoBackgroundCandidates(settings.textColor);
+
+  final plan = planAutoGenerations(
+    now: now,
+    settings: settings,
+    prayer: prayer,
+    ayahPool: _ayahPool(),
+    hadithPool: hadithPool,
+    backgroundCandidates: candidates,
+    prayerScenes: prayerScenes,
+    days: autoHorizonDays,
+  );
+  if (plan.generations.isEmpty) {
+    return AutoRunResult(
+      false,
+      plan.note ?? 'There is nothing to schedule for these settings.',
+    );
+  }
+
+  final fingerprint = sha256
+      .convert(
+        utf8.encode(
+          jsonEncode({
+            's': settings.toJson(),
+            'p': [
+              prayer.method.name,
+              prayer.hanafi,
+              prayer.latitude,
+              prayer.longitude,
+            ],
+            'ps': prayerScenes,
+            'w': width,
+            'h': height,
+            'hp': hadithPool.length,
+            'bc': candidates.length,
+          }),
+        ),
+      )
+      .toString();
+
+  final root = await resolveGenerationRoot(prefs);
+  await root.create(recursive: true);
+  final lock = await _takeEngineLock(root);
+  if (lock == null) {
+    _log('lock held by another run, skipping');
+    return const AutoRunResult(true, 'Another update is already running.');
+  }
+  try {
+    return await _publishPlan(
+      container: container,
+      root: root,
+      plan: plan,
+      settings: settings,
+      prayer: prayer,
+      hadith: hadith,
+      width: width,
+      height: height,
+      fingerprint: fingerprint,
+      now: now,
+      force: force,
+      advance: advance,
+      hadithPool: hadithPool,
+      candidates: candidates,
+      prayerScenes: prayerScenes,
+    );
+  } finally {
+    try {
+      lock.deleteSync();
+    } catch (_) {
+      // Already gone.
+    }
+  }
+}
+
+Future<File?> _takeEngineLock(Directory root) async {
+  final f = File('${root.path}/auto.lock');
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      f.createSync(exclusive: true);
+      f.writeAsStringSync('${DateTime.now().millisecondsSinceEpoch}');
+      return f;
+    } on FileSystemException {
+      try {
+        final age = DateTime.now().difference(f.lastModifiedSync());
+        if (age > const Duration(minutes: 10)) {
+          f.deleteSync();
+          continue;
+        }
+      } catch (_) {
+        // Could not inspect the lock: treat it as held.
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+Future<AutoRunResult> _publishPlan({
+  required ProviderContainer container,
+  required Directory root,
+  required AutoPlan plan,
+  required WallpaperSettings settings,
+  required PrayerSettings prayer,
+  required HadithLibrary? hadith,
+  required int width,
+  required int height,
+  required String fingerprint,
+  required DateTime now,
+  required bool force,
+  required bool advance,
+  required List<ContentRef> hadithPool,
+  required List<String> candidates,
+  required bool prayerScenes,
+}) async {
+  final schedFile = File('${root.path}/schedule.json');
+  Map<String, dynamic>? old;
+  try {
+    final d = jsonDecode(schedFile.readAsStringSync());
+    if (d is Map<String, dynamic> && d['v'] == 1) {
+      old = d;
+    }
+  } catch (_) {
+    // No usable schedule yet.
+  }
+  final o = old;
+  final reusable = (o != null && o['fp'] == fingerprint) ? o : null;
+  if (!force && reusable != null) {
+    final until = reusable['coversUntil'];
+    if (until is int &&
+        DateTime.fromMillisecondsSinceEpoch(until).difference(now) >=
+            _refreshWhenBelow) {
+      return const AutoRunResult(true, 'Already up to date.');
+    }
+  }
+  final oldSlots = <int, Map<String, dynamic>>{};
+  final rawSlots = reusable?['slots'];
+  if (rawSlots is List) {
+    for (final e in rawSlots) {
+      if (e is Map<String, dynamic>) {
+        final s = e['s'];
+        if (s is int) {
+          if (e['m'] != true) {
+            oldSlots[s] = e;
+          }
+        }
+      }
+    }
+  }
+
+  final gens = plan.generations;
+  var currentIndex = 0;
+  for (var i = 0; i < gens.length; i++) {
+    if (!gens[i].start.isAfter(now)) {
+      currentIndex = i;
+    }
+  }
+  // The wallpaper showing now is prepared last, so the pointer ends on it.
+  final order = <int>[
+    for (var i = 0; i < gens.length; i++)
+      if (i != currentIndex) i,
+    currentIndex,
+  ];
+
+  final store = WallpaperGenerationStore(root);
+  final scenes = <String, Uint8List>{};
+  final ids = <int, String>{};
+  var built = 0;
+  var failed = 0;
+  for (final i in order) {
+    final g = gens[i];
+    final prev = oldSlots[g.start.millisecondsSinceEpoch];
+    final prevId = prev?['id'];
+    if (prev != null &&
+        prevId is String &&
+        prev['c'] == g.content.key &&
+        prev['b'] == g.background &&
+        File('${root.path}/$prevId/manifest.json').existsSync()) {
+      ids[i] = prevId;
+      continue;
+    }
+    _log('building generation $i');
+    final id =
+        await _buildGeneration(
+          container: container,
+          store: store,
+          scenes: scenes,
+          settings: settings,
+          prayer: prayer,
+          hadith: hadith,
+          g: g,
+          width: width,
+          height: height,
+        ).timeout(
+          const Duration(seconds: 60),
+          onTimeout: () {
+            _log('generation $i timed out');
+            return null;
+          },
+        );
+    _log('generation $i of ${gens.length} -> ${id ?? "null"}');
+    if (id == null) {
+      failed++;
+    } else {
+      ids[i] = id;
+      built++;
+    }
+  }
+  if (ids.isEmpty) {
+    return const AutoRunResult(
+      false,
+      'Nothing could be prepared. The wallpaper was not changed.',
+    );
+  }
+
+  final slotsJson = <Map<String, Object?>>[
+    for (var i = 0; i < gens.length; i++)
+      if (ids.containsKey(i))
+        {
+          's': gens[i].start.millisecondsSinceEpoch,
+          'id': ids[i],
+          'c': gens[i].content.key,
+          'b': gens[i].background,
+        },
+  ];
+
+  // Manual "Update Now": one extra generation that starts now.
+  String? advId;
+  String? advContent;
+  String? advFailure;
+  if (advance) {
+    final adv = await _advanceNow(
+      container: container,
+      store: store,
+      scenes: scenes,
+      old: o,
+      plan: plan,
+      fallback: gens[currentIndex],
+      settings: settings,
+      prayer: prayer,
+      hadith: hadith,
+      hadithPool: hadithPool,
+      candidates: candidates,
+      prayerScenes: prayerScenes,
+      width: width,
+      height: height,
+      now: now,
+    );
+    advFailure = adv.failure;
+    advId = adv.id;
+    advContent = adv.content;
+    if (adv.slot != null) {
+      slotsJson.add(adv.slot!);
+    }
+  }
+  if (advId == null) {
+    // Keep an earlier manual slot until a planned slot supersedes it.
+    final rs = reusable?['slots'];
+    if (rs is List) {
+      for (final e in rs) {
+        if (e is Map<String, dynamic> && e['m'] == true) {
+          final ms = e['s'];
+          final mid = e['id'];
+          if (ms is int &&
+              mid is String &&
+              ms <= now.millisecondsSinceEpoch &&
+              File('${root.path}/$mid/manifest.json').existsSync() &&
+              !gens.any(
+                (g) =>
+                    g.start.millisecondsSinceEpoch > ms &&
+                    !g.start.isAfter(now),
+              )) {
+            slotsJson.add(Map<String, Object?>.from(e));
+          }
+        }
+      }
+    }
+  }
+  final tmp = File('${root.path}/schedule.json.tmp');
+  await tmp.writeAsString(
+    jsonEncode({
+      'v': 1,
+      'fp': fingerprint,
+      'createdAt': now.millisecondsSinceEpoch,
+      'coversUntil': plan.coversUntil.millisecondsSinceEpoch,
+      'slots': slotsJson,
+    }),
+    flush: true,
+  );
+  await tmp.rename(schedFile.path);
+
+  await _cleanup(root, store, {...ids.values});
+
+  if (advance) {
+    if (advFailure != null) {
+      _log('advance failed: $advFailure');
+      return AutoRunResult(false, advFailure);
+    }
+    final ptr = await store.readPointer();
+    final activated = advId != null && ptr?['active'] == advId;
+    _log(
+      'advance: generation created=$advId persisted=true '
+      'activated=$activated content=$advContent',
+    );
+    if (!activated) {
+      return const AutoRunResult(
+        false,
+        'The new wallpaper was prepared but could not be activated. '
+        'The previous one is still showing.',
+        created: true,
+      );
+    }
+    final key = advContent ?? '';
+    final label = key.startsWith('ayah:')
+        ? 'Ayah ${key.substring(5)}'
+        : 'a hadith';
+    return AutoRunResult(
+      true,
+      'New wallpaper ready: $label is now active. It appears the next '
+      'time the wallpaper is drawn, for example when you open the home '
+      'screen.',
+      created: true,
+      activated: true,
+    );
+  }
+
+  final kept = ids.length - built;
+  final skipped = failed > 0 ? ' $failed skipped.' : '';
+  final extra = plan.note == null ? '' : ' ${plan.note}';
+  return AutoRunResult(
+    true,
+    'Ready: ${ids.length} wallpaper changes planned '
+    '($built new, $kept kept).$skipped$extra',
+  );
+}
+
+class _Advance {
+  const _Advance({this.slot, this.id, this.content, this.failure});
+
+  final Map<String, Object?>? slot;
+  final String? id;
+  final String? content;
+  final String? failure;
+}
+
+/// Builds one new generation that starts now, with content and background
+/// different from what is showing. Never touches planned slots.
+Future<_Advance> _advanceNow({
+  required ProviderContainer container,
+  required WallpaperGenerationStore store,
+  required Map<String, Uint8List> scenes,
+  required Map<String, dynamic>? old,
+  required AutoPlan plan,
+  required AutoGeneration fallback,
+  required WallpaperSettings settings,
+  required PrayerSettings prayer,
+  required HadithLibrary? hadith,
+  required List<ContentRef> hadithPool,
+  required List<String> candidates,
+  required bool prayerScenes,
+  required int width,
+  required int height,
+  required DateTime now,
+}) async {
+  final nowMs = now.millisecondsSinceEpoch;
+  var curKey = fallback.content.key;
+  var curBg = fallback.background;
+  final raw = old?['slots'];
+  if (raw is List) {
+    int? bestStart;
+    for (final e in raw) {
+      if (e is Map<String, dynamic>) {
+        final s = e['s'];
+        final c = e['c'];
+        final b = e['b'];
+        if (s is int &&
+            c is String &&
+            b is String &&
+            s <= nowMs &&
+            (bestStart == null || s >= bestStart)) {
+          bestStart = s;
+          curKey = c;
+          curBg = b;
+        }
+      }
+    }
+  }
+  _log('advance: current=$curKey bg=$curBg');
+
+  final picked = buildPlan(
+    from: now,
+    slots: 1,
+    rotation: plan.rotation,
+    mode: settings.contentMode,
+    ayahPool: _ayahPool(),
+    hadithPool: hadithPool,
+    recentContent: [curKey],
+    backgrounds: const [],
+    backgroundMode: BackgroundMode.fixed,
+    seed: (nowMs ~/ 1000) & 0x7fffffff,
+    recentWindow: 1,
+    startsOverride: [now],
+  );
+  if (picked.isEmpty) {
+    return _Advance(
+      failure: plan.note ?? 'No other content is available for these settings.',
+    );
+  }
+  final chosen = picked.first.content;
+
+  final fixedId = backgroundIndexFor(settings.backgroundId) != null
+      ? settings.backgroundId
+      : 'gradient:0';
+  final String bg;
+  if (settings.backgroundMode == BackgroundMode.fixed) {
+    bg = fixedId;
+  } else if (plan.rotation == RotationInterval.byPrayer && prayerScenes) {
+    bg = curBg;
+  } else {
+    final others = candidates.where((b) => b != curBg).toList();
+    bg = others.isEmpty ? curBg : others[Random(nowMs).nextInt(others.length)];
+  }
+  if (chosen.key == curKey && bg == curBg) {
+    return const _Advance(
+      failure:
+          'No other eligible content is available for these settings, so '
+          'the wallpaper was not changed.',
+    );
+  }
+  _log('advance: selected=${chosen.key} bg=$bg');
+
+  final id = await _buildGeneration(
+    container: container,
+    store: store,
+    scenes: scenes,
+    settings: settings,
+    prayer: prayer,
+    hadith: hadith,
+    g: AutoGeneration(start: now, content: chosen, background: bg),
+    width: width,
+    height: height,
+  ).timeout(const Duration(seconds: 60), onTimeout: () => null);
+  if (id == null) {
+    return const _Advance(
+      failure:
+          'Could not prepare a new wallpaper. The current one was not '
+          'changed.',
+    );
+  }
+  return _Advance(
+    slot: {'s': nowMs, 'id': id, 'c': chosen.key, 'b': bg, 'm': true},
+    id: id,
+    content: chosen.key,
+  );
+}
+
+Future<String?> _buildGeneration({
+  required ProviderContainer container,
+  required WallpaperGenerationStore store,
+  required Map<String, Uint8List> scenes,
+  required WallpaperSettings settings,
+  required PrayerSettings prayer,
+  required HadithLibrary? hadith,
+  required AutoGeneration g,
+  required int width,
+  required int height,
+}) async {
+  try {
+    final slotDay = DateTime(g.start.year, g.start.month, g.start.day);
+    final slotSettings = settings.copyWith(backgroundId: g.background);
+    final color = Color(settings.textColor);
+    final urdu = settings.translationLang == TranslationLang.urdu;
+    final Map<String, Object?> snapshot;
+    Uint8List? layer;
+
+    if (g.content.kind == ContentKind.ayah) {
+      final parts = g.content.id.split(':');
+      final surah = parts.length == 2 ? int.tryParse(parts[0]) : null;
+      final number = parts.length == 2 ? int.tryParse(parts[1]) : null;
+      if (surah == null || number == null) {
+        return null;
+      }
+      final ayahs = await container.read(surahAyahsProvider(surah).future);
+      final bismillah = await container.read(bismillahProvider.future);
+      Ayah? found;
+      for (final a in ayahs) {
+        if (a.number == number) {
+          found = a;
+          break;
+        }
+      }
+      if (found == null) {
+        return null;
+      }
+      String? translation;
+      if (settings.showTranslation) {
+        final code = urdu ? 'ur' : 'en';
+        final packs = await container.read(translationPacksProvider.future);
+        for (final pack in packs) {
+          if (pack.language == code) {
+            final texts = await container.read(
+              translationSurahProvider((pack: pack.id, surah: surah)).future,
+            );
+            translation = texts[number];
+            break;
+          }
+        }
+      }
+      final arabic = wallpaperAyahText(
+        surah: found.surah,
+        ayah: found.number,
+        stored: found.text,
+        bismillah: bismillah,
+      );
+      final content = AyahContent(
+        surah: found.surah,
+        ayah: found.number,
+        arabic: arabic,
+        translation: translation,
+      );
+      if (!content.isValid) {
+        return null;
+      }
+      snapshot = buildWallpaperSnapshot(
+        settings: slotSettings,
+        prayer: prayer,
+        now: slotDay,
+        ayah: content,
+      );
+      if (settings.showAyah) {
+        final tr = settings.showTranslation ? translation?.trim() : null;
+        final hasTr = tr != null && tr.isNotEmpty;
+        // If no translation is installed, the Arabic is shown instead of
+        // leaving the wallpaper without text.
+        layer = await renderContentLayerPng(
+          width: width,
+          height: height,
+          arabic: (settings.showArabic || !hasTr) ? arabic : null,
+          translation: hasTr ? tr : null,
+          urdu: urdu,
+          reference: '$surah:$number',
+          color: color,
+          shadow: settings.shadow,
+          shadowStrength: settings.shadowStrength,
+        );
+      }
+    } else {
+      final lib = hadith;
+      if (lib == null) {
+        return null;
+      }
+      final content = hadithContentFromLibrary(
+        library: lib,
+        id: g.content.id,
+        lang: settings.translationLang,
+        showArabic: settings.showArabic,
+        showTranslation: settings.showTranslation,
+        arabicFallback: lib.arabicOnlyFor(settings.translationLang),
+      );
+      if (content == null) {
+        return null;
+      }
+      final base = buildWallpaperSnapshot(
+        settings: slotSettings,
+        prayer: prayer,
+        now: slotDay,
+      );
+      snapshot = withHadithContent(base, content);
+      layer = await renderHadithLayerPng(
+        width: width,
+        height: height,
+        arabic: content['arabic'] as String?,
+        translation: content['translation'] as String?,
+        urdu: content['translationLang'] == 'urdu',
+        reference: content['reference']! as String,
+        grade: content['grade']! as String,
+        attribution: content['attribution']! as String,
+        color: color,
+        shadow: settings.shadow,
+        shadowStrength: settings.shadowStrength,
+      );
+    }
+
+    Uint8List? background;
+    final index = backgroundIndexFor(g.background);
+    final scene = index == null ? null : wallpaperBackgrounds[index].scenery;
+    if (scene != null) {
+      background = scenes[g.background] ??= await renderSceneryPng(
+        scene,
+        width: width,
+        height: height,
+      );
+    }
+    return await store.publish(
+      snapshotJson: jsonEncode(snapshot),
+      layer: layer,
+      background: background,
+    );
+  } catch (e, st) {
+    _log('generation failed: $e\n$st');
+    return null;
+  }
+}
+
+/// Removes generations that are no longer planned, but never the active or
+/// previous one, and never anything younger than 30 minutes.
+Future<void> _cleanup(
+  Directory root,
+  WallpaperGenerationStore store,
+  Set<String> keep,
+) async {
+  // Intentionally disabled: preserve all generated wallpapers and temporary
+  // files. A later, reader-aware retention policy can be added safely.
+}
