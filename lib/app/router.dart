@@ -4,6 +4,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/calendar_screen.dart';
 import '../features/more/presentation/ramadan_screen.dart';
+import '../features/more/presentation/tafseer_packs_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
@@ -100,6 +101,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'ramadan',
                   builder: (_, _) => const RamadanScreen(),
+                ),
+                GoRoute(
+                  path: 'tafseer-packs',
+                  builder: (_, _) => const TafseerPacksScreen(),
                 ),
                 GoRoute(
                   path: 'sources',
