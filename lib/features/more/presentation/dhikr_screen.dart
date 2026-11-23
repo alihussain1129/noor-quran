@@ -22,6 +22,7 @@ const dhikrStrings = <String, Map<String, String>>{
     'delete': 'Delete',
     'reset': 'Reset',
     'edit': 'Edit',
+    'corrupt': 'Saved counters could not be read. They were kept aside and not deleted.',
     'resetQ': 'Reset this counter to zero? Your history is kept.',
     'deleteQ': 'Delete this counter and its history?',
     'empty': 'No counters yet. Create one and type its name yourself.',
@@ -48,6 +49,7 @@ const dhikrStrings = <String, Map<String, String>>{
     'delete': 'حذف کریں',
     'reset': 'ری سیٹ',
     'edit': 'ترمیم',
+    'corrupt': 'محفوظ شدہ کاؤنٹرز پڑھے نہیں جا سکے۔ انہیں الگ محفوظ رکھا گیا ہے، حذف نہیں کیا گیا۔',
     'resetQ': 'یہ کاؤنٹر صفر کریں؟ آپ کی تاریخ محفوظ رہے گی۔',
     'deleteQ': 'یہ کاؤنٹر اور اس کی تاریخ حذف کریں؟',
     'empty': 'ابھی کوئی کاؤنٹر نہیں۔ نیا بنائیں اور نام خود لکھیں۔',
@@ -74,6 +76,7 @@ const dhikrStrings = <String, Map<String, String>>{
     'delete': 'حذف',
     'reset': 'إعادة تعيين',
     'edit': 'تعديل',
+    'corrupt': 'تعذّرت قراءة العدّادات المحفوظة. حُفظت جانبًا ولم تُحذف.',
     'resetQ': 'إعادة هذا العدّاد إلى الصفر؟ يبقى السجل محفوظًا.',
     'deleteQ': 'حذف هذا العدّاد وسجلّه؟',
     'empty': 'لا توجد عدّادات بعد. أنشئ واحدًا واكتب اسمه بنفسك.',
@@ -257,6 +260,21 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
         ),
       ),
+      bottomNavigationBar: store.corruptDataKept
+          ? SafeArea(
+              child: Material(
+                key: const Key('dhikr-corrupt-note'),
+                color: cs.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  child: Text(
+                    _t(context, 'corrupt'),
+                    style: TextStyle(color: cs.onErrorContainer, height: 1.4),
+                  ),
+                ),
+              ),
+            )
+          : null,
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('dhikr-add'),
         onPressed: _add,
