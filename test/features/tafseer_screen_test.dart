@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
+import 'package:noor/features/quran/data/tafseer_position.dart';
 import 'package:noor/features/quran/data/tafseer_providers.dart';
 import 'package:noor/features/quran/presentation/tafseer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,5 +63,40 @@ void main() {
     await tester.tap(find.byIcon(Icons.chevron_right_rounded));
     await tester.pumpAndSettle();
     expect(find.text('TEST-BODY-2'), findsOneWidget);
+  });
+
+  testWidgets('opening and stepping saves the reading position', (
+    tester,
+  ) async {
+    final prefs = await _prefs();
+    await tester.pumpWidget(_host(packs: const [_pack], prefs: prefs));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(TafseerScreen)),
+    );
+    expect(
+      c.read(tafseerLastReadProvider),
+      const TafseerPosition('test-pack', 1, 1),
+    );
+    expect(prefs.getString('tafseer.lastread.pack'), 'test-pack');
+    expect(prefs.getInt('tafseer.lastread.ayah'), 1);
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.pumpAndSettle();
+    expect(
+      c.read(tafseerLastReadProvider),
+      const TafseerPosition('test-pack', 1, 2),
+    );
+    expect(prefs.getInt('tafseer.lastread.ayah'), 2);
+  });
+
+  testWidgets('with no pack installed nothing is saved', (tester) async {
+    final prefs = await _prefs();
+    await tester.pumpWidget(_host(packs: const [], prefs: prefs));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(TafseerScreen)),
+    );
+    expect(c.read(tafseerLastReadProvider), isNull);
+    expect(prefs.getString('tafseer.lastread.pack'), isNull);
   });
 }
