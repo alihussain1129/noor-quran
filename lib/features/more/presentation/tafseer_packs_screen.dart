@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/content/content_models.dart';
@@ -131,6 +132,14 @@ class _TafseerPacksScreenState extends ConsumerState<TafseerPacksScreen> {
             'licence is verified in the registry. In release builds a pack '
             'installs only when its licence is verified.',
             style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/more/tafseer-search'),
+              icon: const Icon(Icons.search_rounded),
+              label: const Text('Search tafseer'),
+            ),
           ),
           const SizedBox(height: NoorSpacing.md),
           if (packs.isEmpty)

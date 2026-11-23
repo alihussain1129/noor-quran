@@ -7,6 +7,7 @@ import '../features/more/presentation/ramadan_screen.dart';
 import '../features/more/presentation/tafseer_packs_screen.dart';
 import '../features/more/presentation/all_bookmarks_screen.dart';
 import '../features/more/presentation/dhikr_screen.dart';
+import '../features/quran/presentation/tafseer_search_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
@@ -113,6 +114,10 @@ GoRouter buildRouter() => GoRouter(
                   builder: (_, _) => const AllBookmarksScreen(),
                 ),
                 GoRoute(path: 'dhikr', builder: (_, _) => const DhikrScreen()),
+                GoRoute(
+                  path: 'tafseer-search',
+                  builder: (_, _) => const TafseerSearchScreen(),
+                ),
                 GoRoute(
                   path: 'sources',
                   builder: (_, _) => const SourcesScreen(),

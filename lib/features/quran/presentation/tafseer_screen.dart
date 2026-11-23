@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../../../shared/widgets/noor_panel.dart';
 import '../data/surah_meta_data.dart';
+import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_translations.dart' show urduFontFamily;
 import 'quran_text_style.dart' show uthmaniFontFamily;
@@ -18,9 +21,17 @@ String _plain(String body, String format) =>
 /// Full-screen tafseer reader: pick a source, step through ayahs.
 /// Shows only text from installed packs, exactly as stored.
 class TafseerScreen extends ConsumerStatefulWidget {
-  const TafseerScreen({super.key, required this.surah, required this.ayah});
+  const TafseerScreen({
+    super.key,
+    required this.surah,
+    required this.ayah,
+    this.packId,
+  });
   final int surah;
   final int ayah;
+
+  /// Open this pack first when it is installed. Null means the first pack.
+  final String? packId;
 
   @override
   ConsumerState<TafseerScreen> createState() => _TafseerScreenState();
@@ -28,7 +39,7 @@ class TafseerScreen extends ConsumerStatefulWidget {
 
 class _TafseerScreenState extends ConsumerState<TafseerScreen> {
   late int _ayah = widget.ayah < 1 ? 1 : widget.ayah;
-  String? _packId;
+  late String? _packId = widget.packId;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +74,20 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
       if (pk.id == _packId) selected = pk;
     }
     selected ??= packs.isEmpty ? null : packs.first;
+    final shown = selected;
+    if (shown != null) {
+      final shownId = shown.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        try {
+          unawaited(
+            ref.read(tafseerLastReadProvider.notifier).save(shownId, n, ayah),
+          );
+        } catch (_) {
+          // Saving the position is best effort and never blocks reading.
+        }
+      });
+    }
 
     return NoorBackdrop(
       palette: p,
