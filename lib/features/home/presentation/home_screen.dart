@@ -47,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
       (Icons.access_time_rounded, l.tabPrayer, '/prayer'),
       (Icons.explore_rounded, l.itemQibla, '/more/qibla'),
       (Icons.blur_circular_rounded, l.itemDhikr, '/more/dhikr'),
-      (Icons.volunteer_activism_rounded, l.itemDuas, null),
+      (Icons.volunteer_activism_rounded, l.itemDuas, '/more/duas'),
       (Icons.auto_stories_rounded, l.itemHadith, '/more/hadith'),
       (Icons.calendar_month_rounded, l.itemCalendar, '/more/calendar'),
       (Icons.wallpaper_rounded, l.tabWallpaper, '/wallpaper'),

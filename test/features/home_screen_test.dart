@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/home/data/daily_ayah.dart';
@@ -17,6 +18,7 @@ Future<Widget> _host(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   bool quranInstalled = true,
+  GoRouter? router,
 }) async {
   tester.view.physicalSize = const Size(800, 3200);
   tester.view.devicePixelRatio = 1;
@@ -35,11 +37,17 @@ Future<Widget> _host(
         ];
       }),
     ],
-    child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: HomeScreen(today: _day),
-    ),
+    child: router == null
+        ? MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HomeScreen(today: _day),
+          )
+        : MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
   );
 }
 
@@ -93,12 +101,25 @@ void main() {
     expect(find.textContaining('Tap to allow'), findsNothing);
   });
 
-  testWidgets('an unbuilt shortcut says so plainly', (tester) async {
-    await tester.pumpWidget(await _host(tester));
+  testWidgets('the Duas shortcut opens the Duas route', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => HomeScreen(today: _day),
+        ),
+        GoRoute(
+          path: '/more/duas',
+          builder: (_, _) => const Scaffold(body: Text('DUAS ROUTE')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(await _host(tester, router: router));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Duas & Adhkar'));
-    await tester.pump();
-    expect(find.text('Not built yet'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('DUAS ROUTE'), findsOneWidget);
   });
 
   testWidgets('continue reading follows the saved position', (tester) async {
