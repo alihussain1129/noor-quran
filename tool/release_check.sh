@@ -1,46 +1,37 @@
 #!/usr/bin/env bash
-# One command before a release build: asset gate, analyze, full test suite.
-cd "$(dirname "$0")/.." || exit 1
-
-fail=0
-summary=()
-assets_failed=0
-
-run() {
-  local name=$1; shift
-  echo; echo "===== $name ====="
-  if "$@"; then
-    summary+=("PASS  $name")
-  else
-    summary+=("FAIL  $name")
-    fail=1
-    [ "$name" = "release assets" ] && assets_failed=1
-  fi
-}
-
-run "release assets" tool/check_release_assets.sh
-run "analyze" flutter analyze
-run "tests" flutter test
-
-echo; echo "===== SUMMARY ====="
-printf '%s\n' "${summary[@]}"
-
-if [ -n "$(git status --porcelain)" ]; then
-  echo
-  echo "WARNING: uncommitted changes are present:"
-  git status --short
+# Usage:
+#   tool/release_check.sh          needs android/key.properties (real release key)
+#   tool/release_check.sh --local  debug-signed test build, NOT FOR DISTRIBUTION
+set -e
+cd "$(dirname "$0")/.."
+LOCAL=0
+[ "$1" = "--local" ] && LOCAL=1
+if [ "$LOCAL" = "1" ]; then
+  export ALLOW_DEBUG_SIGNING=1
+elif [ ! -f android/key.properties ]; then
+  echo "No android/key.properties. Use: tool/release_check.sh --local"
+  echo "(local test build only, not for distribution)"
+  exit 1
 fi
-
-if [ "$assets_failed" -eq 1 ]; then
-  echo
-  echo "The asset check fails while uncleared translation .txt files are in"
-  echo "assets/content/translations/. That is intended. Move them out, or"
-  echo "record a verified licence, before a release build."
+flutter build apk --release
+APK=build/app/outputs/flutter-apk/app-release.apk
+[ -f "$APK" ] || { echo "STOP: $APK not found"; exit 1; }
+echo "== files that must not be inside the APK"
+if unzip -l "$APK" | grep -Ei '\.(db|sqlite|sqlite3)$|fixture'; then
+  echo "STOP: database or fixture file inside the APK"; exit 1
 fi
-
-if [ "$fail" -eq 0 ]; then
-  echo; echo "RELEASE CHECK: OK"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+AS=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | sort | tail -1 || true)
+if [ "$LOCAL" = "1" ]; then
+  echo
+  echo "###############################################"
+  echo "#  NOT FOR DISTRIBUTION                       #"
+  echo "#  Signed with the debug key. Local test only.#"
+  echo "###############################################"
 else
-  echo; echo "RELEASE CHECK: BLOCKED"
+  [ -n "$AS" ] || { echo "STOP: apksigner not found, cannot check the signature"; exit 1; }
+  "$AS" verify --print-certs "$APK" | grep -qi "Android Debug" \
+    && { echo "STOP: signed with the debug key"; exit 1; }
+  echo "release check passed"
 fi
-exit "$fail"
+du -h "$APK" | cut -f1

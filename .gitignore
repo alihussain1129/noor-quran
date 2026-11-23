@@ -51,3 +51,6 @@ tool/data/candidates/
 assets/content/translations/*.txt
 *.bak
 *.bak.*
+android/key.properties
+*.jks
+*.keystore
