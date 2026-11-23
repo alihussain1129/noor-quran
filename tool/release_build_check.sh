@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage:
-#   tool/release_check.sh          needs android/key.properties (real release key)
-#   tool/release_check.sh --local  debug-signed test build, NOT FOR DISTRIBUTION
+#   tool/release_build_check.sh          needs android/key.properties (real release key)
+#   tool/release_build_check.sh --local  debug-signed test build, NOT FOR DISTRIBUTION
 set -e
 cd "$(dirname "$0")/.."
 LOCAL=0
@@ -9,7 +9,7 @@ LOCAL=0
 if [ "$LOCAL" = "1" ]; then
   export ALLOW_DEBUG_SIGNING=1
 elif [ ! -f android/key.properties ]; then
-  echo "No android/key.properties. Use: tool/release_check.sh --local"
+  echo "No android/key.properties. Use: tool/release_build_check.sh --local"
   echo "(local test build only, not for distribution)"
   exit 1
 fi
