@@ -9,7 +9,9 @@ import 'package:noor/features/more/presentation/more_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('the Bookmarks row opens the Quran bookmarks route', (t) async {
+  testWidgets('the Bookmarks row opens the combined bookmarks route', (
+    t,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     t.view.physicalSize = const Size(800, 3200);
@@ -21,7 +23,7 @@ void main() {
       routes: [
         GoRoute(path: '/', builder: (_, _) => const MoreScreen()),
         GoRoute(
-          path: '/quran/bookmarks',
+          path: '/more/bookmarks',
           builder: (_, _) => const Scaffold(body: Text('BOOKMARKS-ROUTE')),
         ),
       ],

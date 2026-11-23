@@ -33,7 +33,7 @@ class MoreScreen extends ConsumerWidget {
       if (title == l.itemCalendar) return () => context.push('/more/calendar');
       if (title == l.itemRamadan) return () => context.push('/more/ramadan');
       if (title == l.itemBookmarks) {
-        return () => context.push('/quran/bookmarks');
+        return () => context.push('/more/bookmarks');
       }
       if (title == 'Tafseer packs') {
         return () => context.push('/more/tafseer-packs');
