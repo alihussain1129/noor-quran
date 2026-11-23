@@ -102,13 +102,7 @@ void main() {
       await t.tap(find.byKey(const Key('dhikr-tap')));
       await t.pump();
     }
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('dhikr-count')),
-        matching: find.text('3'),
-      ),
-      findsOneWidget,
-    );
+    expect(t.widget<Text>(find.byKey(const Key('dhikr-count'))).data, '3');
     expect(find.text('Target reached'), findsOneWidget);
     await t.tap(find.byTooltip('Decrease by one'));
     await t.pump();
@@ -171,7 +165,7 @@ void main() {
 
   testWidgets('the count button has a spoken label', (t) async {
     final handle = t.ensureSemantics();
-    addTearDown(handle.dispose);
+
     await _host(t, await _prefs(t, counters: 1));
     await t.tap(find.text('Counter 1'));
     await t.pumpAndSettle();
@@ -179,6 +173,7 @@ void main() {
       find.bySemanticsLabel(RegExp('Tap to count: Counter 1')),
       findsOneWidget,
     );
+    handle.dispose();
   });
 
   testWidgets('large text does not overflow the counter screen', (t) async {
