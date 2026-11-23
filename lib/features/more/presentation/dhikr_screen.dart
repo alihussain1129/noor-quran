@@ -212,6 +212,42 @@ Future<bool> _confirm(
   return r == true;
 }
 
+/// Rebuilds a screen when the local date changes: one timer for the next
+/// midnight (re-armed each time) and a refresh when the app resumes.
+class _MidnightWatcher with WidgetsBindingObserver {
+  _MidnightWatcher(this._clock, this._onChange) {
+    WidgetsBinding.instance.addObserver(this);
+    _arm();
+  }
+
+  final DateTime Function() _clock;
+  final VoidCallback _onChange;
+  Timer? _timer;
+
+  void _arm() {
+    _timer?.cancel();
+    final now = _clock();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _timer = Timer(next.difference(now), () {
+      _onChange();
+      _arm();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _onChange();
+      _arm();
+    }
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+  }
+}
+
 class DhikrScreen extends ConsumerStatefulWidget {
   const DhikrScreen({super.key});
 
@@ -220,6 +256,22 @@ class DhikrScreen extends ConsumerStatefulWidget {
 }
 
 class _DhikrScreenState extends ConsumerState<DhikrScreen> {
+  late final _MidnightWatcher _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    _midnight = _MidnightWatcher(ref.read(dhikrClockProvider), () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _midnight.dispose();
+    super.dispose();
+  }
+
   void _snack(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -344,6 +396,22 @@ class DhikrCounterScreen extends ConsumerStatefulWidget {
 }
 
 class _DhikrCounterState extends ConsumerState<DhikrCounterScreen> {
+  late final _MidnightWatcher _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    _midnight = _MidnightWatcher(ref.read(dhikrClockProvider), () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _midnight.dispose();
+    super.dispose();
+  }
+
   DhikrStore get _store => ref.read(dhikrStoreProvider);
 
   void _snack(String text) {

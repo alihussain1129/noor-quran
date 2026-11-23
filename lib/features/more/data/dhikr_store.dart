@@ -306,6 +306,12 @@ class DhikrStore {
   }
 }
 
+/// The time source for Dhikr. Tests override it to cross midnight.
+final dhikrClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 final dhikrStoreProvider = Provider<DhikrStore>(
-  (ref) => DhikrStore(ref.watch(sharedPrefsProvider)),
+  (ref) => DhikrStore(
+    ref.watch(sharedPrefsProvider),
+    clock: ref.watch(dhikrClockProvider),
+  ),
 );
