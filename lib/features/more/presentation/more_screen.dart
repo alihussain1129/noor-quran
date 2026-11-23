@@ -20,7 +20,7 @@ class MoreScreen extends ConsumerWidget {
     final items = <(IconData, String, String?)>[
       (Icons.auto_stories_rounded, l.itemHadith, 'M10'),
       (Icons.blur_circular_rounded, l.itemDhikr, null),
-      (Icons.favorite_border_rounded, l.itemDuas, 'M10'),
+      (Icons.favorite_border_rounded, l.itemDuas, null),
       (Icons.calendar_month_rounded, l.itemCalendar, 'M11'),
       (Icons.nightlight_round, l.itemRamadan, 'M11'),
       (Icons.headphones_rounded, l.itemAudio, 'M3'),
@@ -38,6 +38,9 @@ class MoreScreen extends ConsumerWidget {
       }
       if (title == l.itemDhikr) {
         return () => context.push('/more/dhikr');
+      }
+      if (title == l.itemDuas) {
+        return () => context.push('/more/duas');
       }
       if (title == 'Tafseer packs') {
         return () => context.push('/more/tafseer-packs');
