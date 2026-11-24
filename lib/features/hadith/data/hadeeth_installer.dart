@@ -139,7 +139,7 @@ abstract final class HadeethInstaller {
           l['redistribution_allowed'] == 1 &&
           l['offline_storage_allowed'] == 1;
       if (!cleared && !allowUncleared) {
-        throw LicenceNotCleared(hadeethSourceId);
+        throw const LicenceNotCleared(hadeethSourceId);
       }
     });
 
