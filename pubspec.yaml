@@ -49,6 +49,7 @@ dependencies:
   gal: ^3.0.1
   async_wallpaper: ^3.7.0
   workmanager: ^0.10.10
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

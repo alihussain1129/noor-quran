@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
@@ -226,7 +227,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
     } catch (_) {}
   }
 
-  Future<void> _copy(HadeethRecord r) async {
+  Future<void> _copy(HadeethRecord r, {bool share = false}) async {
     final l = _l;
     final b = StringBuffer();
     final arText = r.ar?.hadeeth;
@@ -246,7 +247,12 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
     b.writeln('${l['recordId']}: ${r.id}');
     b.writeln('${l['number']}: ${l['numberNA']}');
     b.writeln(l['credit']);
-    await Clipboard.setData(ClipboardData(text: b.toString()));
+    final text = b.toString();
+    if (share) {
+      await SharePlus.instance.share(ShareParams(text: text));
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Copied with its source')));
@@ -554,6 +560,13 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
                 ? null
                 : () => unawaited(_setScale(_scale + 0.1)),
             icon: const Icon(Icons.text_increase_rounded),
+          ),
+          IconButton(
+            tooltip: 'Share with its source',
+            onPressed: r == null
+                ? null
+                : () => unawaited(_copy(r, share: true)),
+            icon: const Icon(Icons.share_rounded),
           ),
           IconButton(
             tooltip: 'Copy with its source',
