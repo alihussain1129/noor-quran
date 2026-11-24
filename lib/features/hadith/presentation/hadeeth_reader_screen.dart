@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -132,6 +133,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
   bool _error = false;
   String? _prev;
   String? _next;
+  List<_Related> _related = const [];
 
   Map<String, String> get _l => _labels[_lang] ?? _labels['en']!;
   bool get _mismatch => _knownMismatch[_rec?.id]?.contains(_lang) ?? false;
@@ -180,6 +182,12 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
         id,
         categoryId: widget.categoryId,
       );
+      List<_Related> rel = const [];
+      try {
+        rel = await widget.store.relatedSahih(id);
+      } catch (_) {
+        // Related hadith are optional; reading still works.
+      }
       try {
         await _user?.setLastRead(id);
       } catch (_) {}
@@ -188,6 +196,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
         _rec = r;
         _prev = adj.prev;
         _next = adj.next;
+        _related = rel;
         _bookmarked = _user?.isBookmarked(id) ?? false;
         _busy = false;
       });
@@ -645,6 +654,86 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
     ];
   }
 
+  /// Thin gold border and corner curls, painted in code (no assets).
+  Widget _ornamented(Widget child) {
+    final cs = Theme.of(context).colorScheme;
+    return CustomPaint(
+      foregroundPainter: _OrnamentPainter(
+        color: cs.secondary,
+        top: NoorSpacing.md,
+      ),
+      child: child,
+    );
+  }
+
+  /// Only hadith whose Arabic grade is exactly Sahih in the source data and
+  /// that carry a source attribution. Shares a HadeethEnc section with the
+  /// current hadith, which is a real but coarse topic signal.
+  Widget _relatedCard() {
+    final cs = Theme.of(context).colorScheme;
+    return _card(
+      icon: Icons.verified_outlined,
+      title: 'Related Authentic Hadiths (متعلقہ صحیح احادیث)',
+      children: [
+        if (_related.isEmpty)
+          _text('No verified Sahih related Hadiths available.')
+        else
+          for (final x in _related)
+            Padding(
+              padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(NoorRadius.chip),
+                  onTap: () => unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => HadeethReaderScreen(
+                          store: widget.store,
+                          id: x.id,
+                          lang: _lang,
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(NoorSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          x.ar,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.rtl,
+                          style: _arabic(18, height: 1.8),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Grade as given by HadeethEnc: صحيح',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: cs.primary,
+                          ),
+                        ),
+                        Text(
+                          'Attribution: ${x.attribution}',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
   Widget _content(HadeethRecord r) {
     final cs = Theme.of(context).colorScheme;
     final t = _mismatch ? null : r.text(_lang);
@@ -668,7 +757,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
             selected: {_lang},
             onSelectionChanged: (s) => unawaited(_setLang(s.first)),
           ),
-          _arabicCard(r.ar),
+          _ornamented(_arabicCard(r.ar)),
           if (_lang != 'ar' && _mismatch)
             _card(
               icon: Icons.translate_rounded,
@@ -679,6 +768,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
             _translationCard(t),
           _referencesCard(r, t),
           ..._extraCards(t),
+          _relatedCard(),
           const SizedBox(height: NoorSpacing.md),
         ],
       ),
@@ -808,4 +898,65 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
       ),
     );
   }
+}
+
+typedef _Related = ({String id, String ar, String attribution});
+
+class _OrnamentPainter extends CustomPainter {
+  const _OrnamentPainter({required this.color, required this.top});
+  final Color color;
+  final double top;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inset = 5.0;
+    final rect = Rect.fromLTRB(
+      inset,
+      top + inset,
+      size.width - inset,
+      size.height - inset,
+    );
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = color.withValues(alpha: 0.85);
+    final dot = Paint()
+      ..style = PaintingStyle.fill
+      ..color = color;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(14)),
+      line,
+    );
+    void corner(Offset o, double sx, double sy) {
+      canvas
+        ..save()
+        ..translate(o.dx, o.dy)
+        ..scale(sx, sy)
+        ..drawArc(
+          const Rect.fromLTWH(5, 5, 22, 22),
+          math.pi,
+          math.pi / 2,
+          false,
+          line,
+        )
+        ..drawArc(
+          const Rect.fromLTWH(5, 5, 34, 34),
+          math.pi,
+          math.pi / 2,
+          false,
+          line,
+        )
+        ..drawCircle(const Offset(16, 16), 1.6, dot)
+        ..restore();
+    }
+
+    corner(rect.topLeft, 1, 1);
+    corner(rect.topRight, -1, 1);
+    corner(rect.bottomLeft, 1, -1);
+    corner(rect.bottomRight, -1, -1);
+  }
+
+  @override
+  bool shouldRepaint(_OrnamentPainter old) =>
+      old.color != color || old.top != top;
 }
