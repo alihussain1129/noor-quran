@@ -9,6 +9,7 @@ export '../../../core/content/tafseer_blocks_pack_file.dart'
 class TafseerBlocksPackInfo {
   const TafseerBlocksPackInfo({
     required this.id,
+    required this.sourceId,
     required this.title,
     required this.author,
     required this.language,
@@ -22,6 +23,7 @@ class TafseerBlocksPackInfo {
   });
 
   final String id;
+  final String sourceId;
   final String title;
   final String author;
   final String? translator;
@@ -65,6 +67,7 @@ class TafseerBlocksRepository {
       for (final m in r)
         TafseerBlocksPackInfo(
           id: m['id']! as String,
+          sourceId: m['source_id']! as String,
           title: m['title']! as String,
           author: m['author']! as String,
           translator: m['translator'] as String?,
