@@ -17,6 +17,12 @@ const _scalePrefKey = 'hadith.fontScale.hadeethenc';
 
 bool _has(String? s) => s != null && s.trim().isNotEmpty;
 
+/// Records whose translation in the source data belongs to a different
+/// hadith. That translation is not shown; the stored data is not changed.
+const _knownMismatch = <String, Set<String>>{
+  '64696': {'ur'},
+};
+
 const _labels = <String, Map<String, String>>{
   'en': {
     'translation': 'Translation',
@@ -40,6 +46,7 @@ const _labels = <String, Map<String, String>>{
     'bibNote': 'This list does not give a hadith number in any collection.',
     'credit': 'Source: HadeethEnc.com. The text is shown as published, without changes.',
     'missing': 'No English translation is available for this hadith.',
+    'mismatch': 'In the source data, the Urdu text attached to this hadith belongs to a different hadith, so it is not shown. See the English translation.',
   },
   'ur': {
     'translation': 'ترجمہ',
@@ -63,6 +70,7 @@ const _labels = <String, Map<String, String>>{
     'bibNote': 'اس فہرست سے کسی مجموعے میں حدیث نمبر معلوم نہیں ہوتا۔',
     'credit': 'ماخذ: HadeethEnc.com۔ متن جیسا شائع ہوا ویسا ہی دکھایا گیا ہے۔',
     'missing': 'اس حدیث کا اردو ترجمہ دستیاب نہیں۔',
+    'mismatch': 'اس حدیث کے ساتھ ماخذ کے ڈیٹا میں کسی دوسری حدیث کا اردو متن لگا ہوا ہے، اس لیے اسے نہیں دکھایا گیا۔ انگریزی ترجمہ دیکھیں۔',
   },
   'ar': {
     'translation': 'الترجمة',
@@ -86,6 +94,7 @@ const _labels = <String, Map<String, String>>{
     'bibNote': 'هذه القائمة لا تحدد رقم الحديث في أي مجموعة.',
     'credit': 'المصدر: HadeethEnc.com. النص معروض كما نُشر دون تعديل.',
     'missing': 'لا توجد ترجمة لهذا الحديث.',
+    'mismatch': 'النص الأردي المرتبط بهذا الحديث في بيانات المصدر يخص حديثًا آخر، لذلك لم يُعرض. راجع الترجمة الإنجليزية.',
   },
 };
 
@@ -123,6 +132,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
   String? _next;
 
   Map<String, String> get _l => _labels[_lang] ?? _labels['en']!;
+  bool get _mismatch => _knownMismatch[_rec?.id]?.contains(_lang) ?? false;
   TextDirection get _dir =>
       _lang == 'en' ? TextDirection.ltr : TextDirection.rtl;
 
@@ -223,7 +233,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
     if (_has(arText)) b.writeln(arText);
     final arGrade = r.ar?.grade;
     if (_has(arGrade)) b.writeln('${l['grade']}: $arGrade');
-    final t = r.text(_lang);
+    final t = _mismatch ? null : r.text(_lang);
     if (_lang != 'ar') {
       b.writeln();
       final tr = t?.hadeeth;
@@ -484,7 +494,7 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
   }
 
   Widget _content(HadeethRecord r) {
-    final t = r.text(_lang);
+    final t = _mismatch ? null : r.text(_lang);
     return SingleChildScrollView(
       controller: _scroll,
       padding: const EdgeInsets.all(NoorSpacing.lg),
@@ -503,7 +513,11 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
             selected: {_lang},
             onSelectionChanged: (s) => unawaited(_setLang(s.first)),
           ),
-          if (_lang != 'ar') ..._translationSection(t),
+          if (_lang != 'ar' && _mismatch) ...[
+            _heading(_l['translation']!),
+            _text(_l['mismatch']!),
+          ] else if (_lang != 'ar')
+            ..._translationSection(t),
           ..._references(r, t),
           ..._extras(t),
           const SizedBox(height: NoorSpacing.lg),

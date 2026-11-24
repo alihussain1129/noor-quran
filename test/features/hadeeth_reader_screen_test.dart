@@ -11,6 +11,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 const _arA = '\u0623\u064E\u0628\u064F\u0648 \u0625\u0650\u0644\u064E\u0649';
 const _urA = '\u0627\u0631\u062F\u0648 \u0679\u06CC\u0633\u0679';
 const _enA = 'English test text A';
+const _urWrong = 'wrong urdu stand-in';
+const _urNotice =
+    'اس حدیث کے ساتھ ماخذ کے ڈیٹا میں کسی دوسری حدیث کا اردو متن لگا ہوا ہے، اس لیے اسے نہیں دکھایا گیا۔ انگریزی ترجمہ دیکھیں۔';
 const _urMissing = 'اس حدیث کا اردو ترجمہ دستیاب نہیں۔';
 
 const _ddl = <String>[
@@ -65,6 +68,14 @@ Future<HadeethStore> _open(Directory dir) async {
   await row('1', 'en', _enA, 'test grade en');
   await row('2', 'ar', _arA, 'test grade ar');
   await row('2', 'en', _enA, 'test grade en');
+  await db.insert('hadith', {
+    'id': '64696',
+    'sort': 3,
+    'reference': 'test reference',
+  });
+  await row('64696', 'ar', _arA, 'test grade ar');
+  await row('64696', 'ur', _urWrong, 'test grade ur');
+  await row('64696', 'en', _enA, 'test grade en');
   await db.close();
   final store = await HadeethStore.open(path, factory: databaseFactoryFfi);
   return store!;
@@ -142,5 +153,18 @@ void main() {
     expect(find.text(_arA), findsOneWidget);
     expect(find.text(_urA), findsNothing);
     expect(find.text(_enA), findsNothing);
+  });
+
+  testWidgets('a known mismatched Urdu text is not shown', (tester) async {
+    await _show(tester, dir, '64696', 'ur');
+    expect(find.text(_arA), findsOneWidget);
+    expect(find.text(_urWrong), findsNothing);
+    expect(find.text(_urNotice), findsOneWidget);
+  });
+
+  testWidgets('the same record still shows its English text', (tester) async {
+    await _show(tester, dir, '64696', 'en');
+    expect(find.text(_enA), findsOneWidget);
+    expect(find.text(_urNotice), findsNothing);
   });
 }
