@@ -56,7 +56,9 @@ class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
           Text(text, textAlign: TextAlign.center),
           if (retry)
             TextButton.icon(
-              onPressed: () => setState(() => _data = _load()),
+              onPressed: () => setState(() {
+                _data = _load();
+              }),
               icon: const Icon(Icons.replay_rounded),
               label: const Text('Retry'),
             ),

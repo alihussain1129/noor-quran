@@ -203,10 +203,13 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
     if (hadeeth != null) {
       return HadeethHomeScreen(store: hadeeth);
     }
+    if (ref.watch(hadeethStoreProvider).isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final store = ref
         .watch(hadithStoreProvider)
         .when(data: (s) => s, loading: () => null, error: (_, _) => null);
-    if (store != null) {
+    if (store != null && store.termsConfirmed) {
       return HadithHomeScreen(store: store);
     }
 
