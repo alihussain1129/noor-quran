@@ -25,6 +25,7 @@ class MoreScreen extends ConsumerWidget {
       (Icons.nightlight_round, l.itemRamadan, 'M11'),
       (Icons.headphones_rounded, l.itemAudio, 'M3'),
       (Icons.bookmark_border_rounded, l.itemBookmarks, null),
+      (Icons.menu_book_rounded, 'Tafseer', null),
       (Icons.menu_book_outlined, 'Tafseer packs', 'M6'),
       (Icons.family_restroom_rounded, l.itemFamily, 'M12'),
     ];
@@ -42,6 +43,7 @@ class MoreScreen extends ConsumerWidget {
       if (title == l.itemDuas) {
         return () => context.push('/more/duas');
       }
+      if (title == 'Tafseer') return () => context.push('/more/tafseer');
       if (title == 'Tafseer packs') {
         return () => context.push('/more/tafseer-packs');
       }

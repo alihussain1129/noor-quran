@@ -18,6 +18,7 @@ import '../features/quran/presentation/quran_screen.dart';
 import '../features/quran/presentation/search_screen.dart';
 import '../features/quran/presentation/surah_screen.dart';
 import '../features/quran/presentation/tafseer_screen.dart';
+import '../features/quran/presentation/tafseer_home_screen.dart';
 import '../features/hadith/presentation/hadith_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_auto_screen.dart';
 import 'shell/main_shell.dart';
@@ -67,6 +68,7 @@ GoRouter buildRouter() => GoRouter(
                   builder: (_, state) => TafseerScreen(
                     surah: int.tryParse(state.pathParameters['s'] ?? '') ?? 1,
                     ayah: int.tryParse(state.pathParameters['a'] ?? '') ?? 1,
+                    packId: state.uri.queryParameters['pack'],
                   ),
                 ),
                 GoRoute(
@@ -105,6 +107,10 @@ GoRouter buildRouter() => GoRouter(
                 GoRoute(
                   path: 'ramadan',
                   builder: (_, _) => const RamadanScreen(),
+                ),
+                GoRoute(
+                  path: 'tafseer',
+                  builder: (_, _) => const TafseerHomeScreen(),
                 ),
                 GoRoute(
                   path: 'tafseer-packs',
