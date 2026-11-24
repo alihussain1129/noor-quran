@@ -200,12 +200,15 @@ String _like(String t) =>
 const _noNeighbours = (prev: null as String?, next: null as String?);
 
 class HadeethStore {
-  HadeethStore._(this._db, this.meta);
+  HadeethStore._(this._db, this.meta, this._cleared);
 
   final Database _db;
   final Map<String, String> meta;
 
-  bool get termsConfirmed => meta['termsConfirmed'] == 'true';
+  /// When set, the registry's decision replaces the flag inside the file.
+  final bool? _cleared;
+
+  bool get termsConfirmed => _cleared ?? meta['termsConfirmed'] == 'true';
   String get collection => meta['collection'] ?? '';
   String get source => meta['source'] ?? '';
   String get sourceUrl => meta['sourceUrl'] ?? '';
@@ -219,6 +222,7 @@ class HadeethStore {
   static Future<HadeethStore?> open(
     String path, {
     DatabaseFactory? factory,
+    bool? cleared,
   }) async {
     final f = factory ?? databaseFactory;
     Database? db;
@@ -241,7 +245,7 @@ class HadeethStore {
       await db.rawQuery('SELECT hadith_id FROM hadith_text LIMIT 1');
       await db.rawQuery('SELECT id FROM category LIMIT 1');
       await db.rawQuery('SELECT hadith_id FROM hadith_category LIMIT 1');
-      return HadeethStore._(db, meta);
+      return HadeethStore._(db, meta, cleared);
     } catch (_) {
       await db?.close();
       return null;

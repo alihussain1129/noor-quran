@@ -8,6 +8,9 @@ import '../../wallpaper_studio/data/hadith_layer.dart'
 import '../../wallpaper_studio/data/hadith_library.dart';
 import '../../wallpaper_studio/data/hadith_source.dart';
 import '../data/hadith_providers.dart';
+import '../data/hadeeth_providers.dart';
+import 'hadeeth_home_screen.dart';
+import 'hadeeth_install_panel.dart';
 import 'hadith_home_screen.dart';
 import '../../wallpaper_studio/data/wallpaper_settings.dart'
     show TranslationLang;
@@ -101,10 +104,16 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
   bool _showArabic = true;
   String _query = '';
 
-  Widget _note(String text) => Center(
+  Widget _note(String text, {bool install = false}) => Center(
     child: Padding(
       padding: const EdgeInsets.all(NoorSpacing.lg),
-      child: Text(text, textAlign: TextAlign.center),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(text, textAlign: TextAlign.center),
+          if (install) const HadeethInstallPanel(),
+        ],
+      ),
     ),
   );
 
@@ -188,6 +197,12 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         _lang ??
         (code == 'ur' ? TranslationLang.urdu : TranslationLang.english);
     final library = ref.watch(hadithLibraryProvider);
+    final hadeeth = ref
+        .watch(hadeethStoreProvider)
+        .when(data: (v) => v, loading: () => null, error: (_, _) => null);
+    if (hadeeth != null) {
+      return HadeethHomeScreen(store: hadeeth);
+    }
     final store = ref
         .watch(hadithStoreProvider)
         .when(data: (s) => s, loading: () => null, error: (_, _) => null);
@@ -204,10 +219,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
       ),
       body: library.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => _note(t.empty),
+        error: (_, _) => _note(t.empty, install: true),
         data: (lib) {
           if (lib == null) {
-            return _note(t.empty);
+            return _note(t.empty, install: true);
           }
           if (!lib.termsChecked) {
             return _note(t.unconfirmed);
