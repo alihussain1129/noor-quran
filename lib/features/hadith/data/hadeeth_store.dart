@@ -429,3 +429,43 @@ class HadeethStore {
     ];
   }
 }
+
+/// Grade words exactly as the source writes them, for the home filter chips.
+/// Qualified grades (for example a grade with a scholar's name) match none of
+/// these and appear under "All" only.
+const hadeethGradeBuckets = <String, String>{
+  'sahih': 'صحيح',
+  'hasan': 'حسن',
+  'daif': 'ضعيف',
+};
+
+extension HadeethGradeQueries on HadeethStore {
+  Future<int> countByGrade(String grade) async {
+    if (!termsConfirmed) return 0;
+    final r = await _db.rawQuery(
+      "SELECT COUNT(*) AS c FROM hadith_text WHERE lang = 'ar' AND TRIM(grade) = ?",
+      [grade],
+    );
+    return (r.first['c'] as int?) ?? 0;
+  }
+
+  Future<List<HadeethListItem>> pageByGrade(
+    String grade, {
+    String lang = 'ur',
+    int limit = 30,
+    int offset = 0,
+  }) async {
+    if (!termsConfirmed) return const [];
+    final r = await _db.rawQuery(
+      'SELECT h.id AS id, COALESCE(t.title, a.title) AS title FROM hadith h '
+      "JOIN hadith_text a ON a.hadith_id = h.id AND a.lang = 'ar' "
+      'LEFT JOIN hadith_text t ON t.hadith_id = h.id AND t.lang = ? '
+      'WHERE TRIM(a.grade) = ? ORDER BY h.sort LIMIT ? OFFSET ?',
+      [lang, grade, limit, offset],
+    );
+    return [
+      for (final m in r)
+        HadeethListItem(id: m['id']! as String, title: m['title'] as String?),
+    ];
+  }
+}
