@@ -13,6 +13,7 @@ import '../data/surah_meta_data.dart';
 import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
+import 'ayah_source_panel.dart';
 import 'ayah_translations.dart' show urduFontFamily;
 import 'quran_text_style.dart' show uthmaniFontFamily;
 import 'tafseer_blocks_view.dart';
@@ -169,14 +170,30 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(NoorSpacing.md),
-                      child: shown != null
-                          ? _Body(pack: shown, surah: n, ayah: ayah, palette: p)
-                          : TafseerBlocksBody(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AyahSourcePanel(
+                            surah: n,
+                            ayah: ayah,
+                            palette: p,
+                            arabicStyle: TextStyle(
+                              fontFamily: uthmaniFontFamily,
+                              fontSize: 28,
+                              height: 2.0,
+                            ),
+                          ),
+                          if (shown != null)
+                            _Body(pack: shown, surah: n, ayah: ayah, palette: p)
+                          else
+                            TafseerBlocksBody(
                               pack: shownBlocks!,
                               surah: n,
                               ayah: ayah,
                               palette: p,
                             ),
+                        ],
+                      ),
                     ),
                   ),
                   SafeArea(
