@@ -9,6 +9,7 @@ import 'package:noor/features/quran/data/quran_models.dart';
 import 'package:noor/features/quran/data/quran_providers.dart';
 import 'package:noor/features/quran/data/quran_structure.dart';
 import 'package:noor/features/quran/data/surah_meta_data.dart';
+import 'package:noor/features/quran/data/tafseer_blocks_providers.dart';
 import 'package:noor/features/quran/data/tafseer_providers.dart';
 import 'package:noor/features/quran/data/translation_providers.dart';
 import 'package:noor/features/quran/presentation/ayah_badge.dart';
@@ -67,6 +68,7 @@ Future<Widget> _host(
       bookmarksProvider.overrideWith((ref) async => const <Bookmark>[]),
       translationPacksProvider.overrideWith((ref) async => packs),
       tafseerPacksProvider.overrideWith((ref) async => tafseer),
+      tafseerBlocksPacksProvider.overrideWith((ref) async => []),
       tafseerEntryProvider.overrideWith(
         (ref, key) async => TafseerEntry(
           ayahStart: key.ayah,
