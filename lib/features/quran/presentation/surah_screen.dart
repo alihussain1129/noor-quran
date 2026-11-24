@@ -612,7 +612,12 @@ class _AyahTile extends StatelessWidget {
             ),
           ),
           AyahTranslations(surah: ayah.surah, ayah: ayah.number, palette: p),
-          AyahTafseer(surah: ayah.surah, ayah: ayah.number, palette: p),
+          AyahTafseer(
+            surah: ayah.surah,
+            ayah: ayah.number,
+            palette: p,
+            card: false,
+          ),
         ],
       ),
     );
