@@ -54,3 +54,4 @@ assets/content/translations/*.txt
 android/key.properties
 *.jks
 *.keystore
+*.bak-*
