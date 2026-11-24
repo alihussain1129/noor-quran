@@ -719,6 +719,7 @@ class _AyahView extends StatelessWidget {
                   card: true,
                   whenEmpty: _TranslationSlot(palette: p),
                 ),
+                AyahTafseer(surah: surah, ayah: ayah.number, palette: p),
               ],
             ),
           ),
