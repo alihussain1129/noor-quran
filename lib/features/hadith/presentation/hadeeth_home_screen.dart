@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../data/hadeeth_providers.dart' show hadeethCollectionKey;
 import '../data/hadeeth_store.dart';
+import '../data/hadith_user_state.dart';
+import 'hadeeth_bookmarks_screen.dart';
 import 'hadeeth_list_screen.dart';
 import 'hadeeth_reader_screen.dart';
 
@@ -16,10 +22,12 @@ const _sourceKeys = <(String, String)>[
 ];
 
 class _Data {
-  const _Data(this.count, this.categories, this.daily);
+  const _Data(this.count, this.categories, this.daily, this.last, this.marks);
   final int count;
   final List<HadeethCategory> categories;
   final HadeethRecord? daily;
+  final HadeethRecord? last;
+  final int marks;
 }
 
 class HadeethHomeScreen extends StatefulWidget {
@@ -34,18 +42,66 @@ class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
   String _lang = 'ur';
   late Future<_Data> _data = _load();
 
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_restoreLang());
+  }
+
+  Future<void> _restoreLang() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final l = p.getString(hadeethLangPrefKey);
+      if (l != null && (l == 'ar' || l == 'ur' || l == 'en') && mounted) {
+        setState(() => _lang = l);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _setLang(String l) async {
+    setState(() => _lang = l);
+    try {
+      await (await SharedPreferences.getInstance()).setString(
+        hadeethLangPrefKey,
+        l,
+      );
+    } catch (_) {}
+  }
+
   Future<_Data> _load() async {
     final s = widget.store;
     final id = await s.dailyId(DateTime.now());
+    HadeethRecord? last;
+    var marks = 0;
+    try {
+      final u = await HadithUserState.open(hadeethCollectionKey);
+      marks = u.bookmarks.length;
+      final lid = u.lastRead;
+      if (lid != null) last = await s.byId(lid);
+    } catch (_) {
+      // Continue reading and bookmarks are optional.
+    }
     return _Data(
       await s.count(),
       await s.categories(),
       id == null ? null : await s.byId(id),
+      last,
+      marks,
     );
   }
 
-  void _push(Widget w) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
+  void _push(Widget w) {
+    unawaited(
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => w))
+          .then((_) {
+            if (!mounted) return;
+            setState(() {
+              _data = _load();
+            });
+          }),
+    );
+  }
 
   Widget _note(String text, {bool retry = false}) => Center(
     child: Padding(
@@ -72,6 +128,7 @@ class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
     final cs = Theme.of(context).colorScheme;
     final dir = dirFor(_lang);
     final daily = d.daily;
+    final last = d.last;
     return ListView(
       padding: const EdgeInsets.all(NoorSpacing.md),
       children: [
@@ -100,19 +157,47 @@ class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
                 SegmentedButton<String>(
                   showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(value: 'ur', label: Text('Urdu')),
+                    ButtonSegment(value: 'ar', label: Text('Arabic')),
+                    ButtonSegment(value: 'ur', label: Text('اردو')),
                     ButtonSegment(value: 'en', label: Text('English')),
                   ],
                   selected: {_lang},
-                  onSelectionChanged: (v) => setState(() => _lang = v.first),
+                  onSelectionChanged: (v) => unawaited(_setLang(v.first)),
                 ),
               ],
             ),
           ),
         ),
+        if (last != null)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.play_circle_outline_rounded),
+              title: const Text('Continue reading'),
+              subtitle: Text(
+                last.text(_lang)?.title ??
+                    last.ar?.title ??
+                    'Hadith ${last.id}',
+                textDirection: dir,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: () => _push(
+                HadeethReaderScreen(store: s, id: last.id, lang: _lang),
+              ),
+            ),
+          ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.bookmark_outline_rounded),
+            title: const Text('Bookmarks'),
+            trailing: Text('${d.marks}'),
+            onTap: () => _push(HadeethBookmarksScreen(store: s, lang: _lang)),
+          ),
+        ),
         if (daily != null)
           Card(
             child: ListTile(
+              leading: const Icon(Icons.wb_sunny_outlined),
               title: const Text('Hadith of the day'),
               subtitle: Text(
                 daily.text(_lang)?.title ??
