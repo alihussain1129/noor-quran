@@ -18,6 +18,7 @@ import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_badge.dart';
+import 'ayah_tafseer.dart';
 import 'ayah_translations.dart';
 import 'quran_ayah_presentation.dart';
 import 'quran_text_style.dart';
@@ -611,6 +612,7 @@ class _AyahTile extends StatelessWidget {
             ),
           ),
           AyahTranslations(surah: ayah.surah, ayah: ayah.number, palette: p),
+          AyahTafseer(surah: ayah.surah, ayah: ayah.number, palette: p),
         ],
       ),
     );
@@ -981,6 +983,7 @@ class _SettingsSheet extends ConsumerWidget {
               onChanged: n.setLineHeight,
             ),
             const TranslationToggles(),
+            const TafseerToggles(),
           ],
         ),
       ),

@@ -121,4 +121,25 @@ class TafseerBlocksRepository {
         if ((m['text']! as String).trim().isNotEmpty) _block(m),
     ];
   }
+
+  /// Blocks with text for one surah, grouped under their first ayah, in
+  /// source order. Sura-level blocks (ayah 0) are left out.
+  Future<Map<int, List<TafseerBlock>>> byAyahStart(
+    String packId,
+    int surah,
+  ) async {
+    final r = await _db.query(
+      'tafseer_block',
+      where: 'pack_id = ? AND surah = ? AND ayah_start >= 1',
+      whereArgs: [packId, surah],
+      orderBy: 'pos',
+    );
+    final out = <int, List<TafseerBlock>>{};
+    for (final m in r) {
+      if ((m['text']! as String).trim().isEmpty) continue;
+      final b = _block(m);
+      (out[b.ayahStart] ??= []).add(b);
+    }
+    return out;
+  }
 }
