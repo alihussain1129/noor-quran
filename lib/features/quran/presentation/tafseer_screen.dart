@@ -15,7 +15,7 @@ import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_source_panel.dart';
 import 'ayah_translations.dart' show urduFontFamily;
-import 'quran_text_style.dart' show uthmaniFontFamily;
+import 'quran_text_style.dart' show uthmaniFontFamily, uthmaniQuranStyle;
 import 'tafseer_blocks_view.dart';
 
 String _plain(String body, String format) =>
@@ -177,9 +177,8 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
                             surah: n,
                             ayah: ayah,
                             palette: p,
-                            arabicStyle: TextStyle(
-                              fontFamily: uthmaniFontFamily,
-                              fontSize: 28,
+                            arabicStyle: uthmaniQuranStyle(
+                              size: 28,
                               height: 2.0,
                             ),
                           ),
