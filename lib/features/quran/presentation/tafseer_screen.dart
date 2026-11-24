@@ -10,10 +10,12 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../../../shared/widgets/noor_panel.dart';
 import '../data/surah_meta_data.dart';
+import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_translations.dart' show urduFontFamily;
 import 'quran_text_style.dart' show uthmaniFontFamily;
+import 'tafseer_blocks_view.dart';
 
 String _plain(String body, String format) =>
     format == 'html' ? body.replaceAll(RegExp(r'<[^>]*>'), '') : body;
@@ -73,8 +75,37 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
     for (final pk in packs) {
       if (pk.id == _packId) selected = pk;
     }
-    selected ??= packs.isEmpty ? null : packs.first;
+    final blockPacks = ref
+        .watch(tafseerBlocksPacksProvider)
+        .maybeWhen(
+          data: (v) => v,
+          orElse: () => const <TafseerBlocksPackInfo>[],
+        );
+    TafseerBlocksPackInfo? selectedBlocks;
+    for (final bp in blockPacks) {
+      if (bp.id == _packId) selectedBlocks = bp;
+    }
+    if (selectedBlocks == null) {
+      selected ??= packs.isEmpty ? null : packs.first;
+      if (selected == null && blockPacks.isNotEmpty) {
+        selectedBlocks = blockPacks.first;
+      }
+    }
     final shown = selected;
+    final shownBlocks = selectedBlocks;
+    if (shownBlocks != null) {
+      final blocksId = shownBlocks.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        try {
+          unawaited(
+            ref.read(tafseerLastReadProvider.notifier).save(blocksId, n, ayah),
+          );
+        } catch (_) {
+          // Saving the position is best effort and never blocks reading.
+        }
+      });
+    }
     if (shown != null) {
       final shownId = shown.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -100,7 +131,7 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
           ),
         ),
-        body: selected == null
+        body: shown == null && shownBlocks == null
             ? _Empty(palette: p)
             : Column(
                 children: [
@@ -112,12 +143,22 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
                         horizontal: NoorSpacing.md,
                       ),
                       children: [
+                        for (final bp in blockPacks)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(bp.title),
+                              selected: bp.id == shownBlocks?.id,
+                              onSelected: (_) =>
+                                  setState(() => _packId = bp.id),
+                            ),
+                          ),
                         for (final pk in packs)
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
                               label: Text(pk.author),
-                              selected: pk.id == selected.id,
+                              selected: pk.id == shown?.id,
                               onSelected: (_) =>
                                   setState(() => _packId = pk.id),
                             ),
@@ -128,12 +169,14 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(NoorSpacing.md),
-                      child: _Body(
-                        pack: selected,
-                        surah: n,
-                        ayah: ayah,
-                        palette: p,
-                      ),
+                      child: shown != null
+                          ? _Body(pack: shown, surah: n, ayah: ayah, palette: p)
+                          : TafseerBlocksBody(
+                              pack: shownBlocks!,
+                              surah: n,
+                              ayah: ayah,
+                              palette: p,
+                            ),
                     ),
                   ),
                   SafeArea(
