@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../app/theme/noor_colors.dart';
 import '../../wallpaper_studio/data/hadith_layer.dart'
     show hadithArabicFont, hadithEnglishFont, hadithUrduFont;
 import '../data/hadeeth_providers.dart' show hadeethCollectionKey;
@@ -278,42 +279,54 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
     ),
   };
 
-  Widget _heading(String s) {
+  Widget _card({
+    IconData? icon,
+    String? title,
+    required List<Widget> children,
+    bool tint = true,
+  }) {
     final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: NoorSpacing.lg,
-        bottom: NoorSpacing.xs,
+    return Container(
+      margin: const EdgeInsets.only(top: NoorSpacing.md),
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      decoration: BoxDecoration(
+        color: tint
+            ? cs.primary.withValues(alpha: 0.06)
+            : (Theme.of(context).cardTheme.color ?? cs.surface),
+        borderRadius: BorderRadius.circular(NoorRadius.card - 8),
+        border: Border.all(color: cs.outline.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            s,
-            textDirection: _dir,
-            style: TextStyle(
-              color: cs.primary,
-              fontWeight: FontWeight.w800,
-              fontSize: 17,
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, color: cs.primary),
+                    const SizedBox(width: NoorSpacing.sm),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title,
+                      textDirection: _dir,
+                      style: TextStyle(
+                        color: cs.primary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 8),
+          ...children,
         ],
       ),
     );
   }
-
-  Widget _label(String s) => Padding(
-    padding: const EdgeInsets.only(top: NoorSpacing.md, bottom: 4),
-    child: Text(
-      s,
-      textDirection: _dir,
-      style: TextStyle(
-        color: Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-  );
 
   Widget _text(String s, {TextStyle? style}) =>
       SelectableText(s, textDirection: _dir, style: style ?? _body(_lang));
@@ -356,142 +369,275 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
     );
   }
 
-  List<Widget> _arabicBlock(HadeethText? ar) {
-    if (ar == null) return const [];
-    final intro = ar.intro;
-    final text = ar.hadeeth;
-    final grade = ar.grade;
-    return [
-      if (_has(intro))
-        SelectableText(
-          intro!,
-          textDirection: TextDirection.rtl,
-          style: _arabic(22),
-        ),
-      if (_has(text))
-        SelectableText(
-          text!,
-          textDirection: TextDirection.rtl,
-          style: _arabic(25),
-        ),
-      if (_has(grade)) ...[
-        const SizedBox(height: NoorSpacing.sm),
-        _fact(
-          _l['grade']!,
-          grade!,
-          dir: TextDirection.rtl,
-          style: _arabic(17, height: 1.8),
-        ),
-      ],
-    ];
+  /// The source's own grade, word for word. Colour only marks the two exact
+  /// words صحيح and حسن; any other wording keeps a neutral pill.
+  Widget _gradeLine(String grade) {
+    final cs = Theme.of(context).colorScheme;
+    final t = grade.trim();
+    if (t.length > 24 || t.contains('\n')) {
+      return _fact(
+        _l['grade']!,
+        grade,
+        dir: TextDirection.rtl,
+        style: _arabic(17, height: 1.8),
+      );
+    }
+    final tone = t == 'صحيح'
+        ? cs.primary.withValues(alpha: 0.18)
+        : t == 'حسن'
+        ? cs.secondary.withValues(alpha: 0.22)
+        : cs.outline.withValues(alpha: 0.15);
+    return Padding(
+      padding: const EdgeInsets.only(top: NoorSpacing.sm),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: NoorSpacing.sm,
+        runSpacing: NoorSpacing.xs,
+        children: [
+          Text(
+            _l['grade']!,
+            textDirection: _dir,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            decoration: BoxDecoration(
+              color: tone,
+              borderRadius: BorderRadius.circular(NoorRadius.chip + 6),
+            ),
+            child: SelectableText(
+              t,
+              textDirection: TextDirection.rtl,
+              style: _arabic(15, height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  List<Widget> _translationSection(HadeethText? t) {
+  Widget _arabicCard(HadeethText? ar) {
+    final cs = Theme.of(context).colorScheme;
+    final intro = ar?.intro;
+    final text = ar?.hadeeth;
+    final grade = ar?.grade;
+    return _card(
+      tint: false,
+      children: [
+        if (_has(intro))
+          SelectableText(
+            intro!,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: _arabic(21).copyWith(color: cs.primary),
+          ),
+        if (_has(text))
+          SelectableText(
+            text!,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: _arabic(25),
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+          child: Row(
+            children: [
+              Expanded(child: Divider(color: cs.secondary)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
+                child: Icon(
+                  Icons.local_florist_outlined,
+                  size: 18,
+                  color: cs.secondary,
+                ),
+              ),
+              Expanded(child: Divider(color: cs.secondary)),
+            ],
+          ),
+        ),
+        if (_has(grade)) _gradeLine(grade!),
+      ],
+    );
+  }
+
+  Widget _translationCard(HadeethText? t) {
     final l = _l;
     final title = t?.title;
     final intro = t?.intro;
     final text = t?.hadeeth;
     final grade = t?.grade;
-    return [
-      _heading(l['translation']!),
-      if (_has(title))
-        _text(
-          title!,
-          style: _body(_lang).copyWith(fontWeight: FontWeight.w800),
-        ),
-      if (_has(intro)) _text(intro!),
-      if (_has(text)) _text(text!) else _text(l['missing']!),
-      if (_has(grade)) _fact(l['grade']!, grade!),
-    ];
+    return _card(
+      icon: Icons.translate_rounded,
+      title: l['translation'],
+      tint: false,
+      children: [
+        if (_has(title))
+          _text(
+            title!,
+            style: _body(_lang).copyWith(fontWeight: FontWeight.w800),
+          ),
+        if (_has(intro)) _text(intro!),
+        if (_has(text)) _text(text!) else _text(l['missing']!),
+        if (_has(grade)) ...[
+          const SizedBox(height: NoorSpacing.sm),
+          _fact(l['grade']!, grade!),
+        ],
+      ],
+    );
   }
 
-  List<Widget> _references(HadeethRecord r, HadeethText? t) {
+  Widget _referencesCard(HadeethRecord r, HadeethText? t) {
     final l = _l;
+    final cs = Theme.of(context).colorScheme;
     final source = widget.store.source;
     final attribution = t?.attribution;
     final lines = (r.reference ?? '')
         .split('\n')
         .where((x) => x.trim().isNotEmpty)
         .toList();
-    return [
-      _heading(l['refs']!),
-      if (source.isNotEmpty) _fact(l['collection']!, source),
-      if (_has(attribution)) _fact(l['attribution']!, attribution!),
-      _fact(l['number']!, l['numberNA']!, muted: true),
-      _fact(l['narrator']!, l['narratorNA']!, muted: true),
-      _fact(l['grader']!, l['graderNA']!, muted: true),
-      _fact(l['recordId']!, r.id),
-      if (lines.isNotEmpty)
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: EdgeInsets.zero,
-          title: Text(
-            l['bib']!,
-            textDirection: _dir,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-          ),
-          subtitle: Text(l['bibNote']!, textDirection: _dir),
+    return _card(
+      icon: Icons.menu_book_rounded,
+      title: l['refs'],
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final line in lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: SelectableText(
-                    line,
-                    textDirection: TextDirection.rtl,
-                    style: _arabic(15, height: 1.8),
-                  ),
+            const CircleAvatar(
+              radius: 12,
+              backgroundColor: NoorColors.deepGreen,
+              child: Text(
+                '1',
+                style: TextStyle(
+                  color: NoorColors.ivory,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
+            ),
+            const SizedBox(width: NoorSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (source.isNotEmpty) _fact(l['collection']!, source),
+                  if (_has(attribution)) _fact(l['attribution']!, attribution!),
+                  _fact(l['number']!, l['numberNA']!, muted: true),
+                  _fact(l['narrator']!, l['narratorNA']!, muted: true),
+                  _fact(l['grader']!, l['graderNA']!, muted: true),
+                  _fact(l['recordId']!, r.id),
+                ],
+              ),
+            ),
           ],
         ),
-    ];
+        if (lines.isNotEmpty) ...[
+          Divider(color: cs.outline.withValues(alpha: 0.6)),
+          Material(
+            type: MaterialType.transparency,
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
+              title: Text(
+                l['bib']!,
+                textDirection: _dir,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              subtitle: Text(l['bibNote']!, textDirection: _dir),
+              children: [
+                for (final line in lines)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: SelectableText(
+                        line,
+                        textDirection: TextDirection.rtl,
+                        style: _arabic(15, height: 1.8),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
-  List<Widget> _extras(HadeethText? t) {
+  List<Widget> _extraCards(HadeethText? t) {
     if (t == null) return const [];
+    final l = _l;
+    final cs = Theme.of(context).colorScheme;
     final hints = t.hints ?? const <String>[];
     final words = t.wordMeanings ?? const <HadeethWord>[];
     final variant = t.arabicVariant;
     final explanation = t.explanation;
-    if (!_has(explanation) &&
-        hints.isEmpty &&
-        words.isEmpty &&
-        !_has(variant)) {
-      return const [];
-    }
-    final l = _l;
     return [
-      _heading(l['extra']!),
-      if (_has(explanation)) ...[
-        _label(l['explanation']!),
-        _text(explanation!),
-      ],
-      if (hints.isNotEmpty) ...[
-        _label(l['lessons']!),
-        for (final h in hints)
-          Padding(padding: const EdgeInsets.only(bottom: 6), child: _text(h)),
-      ],
-      if (words.isNotEmpty) ...[
-        _label(l['words']!),
-        for (final w in words)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: _text('${w.word}: ${w.meaning}'),
-          ),
-      ],
-      if (_has(variant))
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(l['variant']!, textDirection: _dir),
+      if (_has(explanation))
+        _card(
+          icon: Icons.auto_stories_rounded,
+          title: l['explanation'],
+          children: [_text(explanation!)],
+        ),
+      if (hints.isNotEmpty)
+        _card(
+          icon: Icons.star_rounded,
+          title: l['lessons'],
           children: [
-            SizedBox(
-              width: double.infinity,
-              child: SelectableText(
-                variant!,
-                textDirection: TextDirection.rtl,
-                style: _arabic(22),
+            for (final h in hints)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10, right: 10),
+                      child: Icon(Icons.circle, size: 7, color: cs.primary),
+                    ),
+                    Expanded(child: _text(h)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      if (words.isNotEmpty)
+        _card(
+          icon: Icons.spellcheck_rounded,
+          title: l['words'],
+          children: [
+            for (final w in words)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: _text('${w.word}: ${w.meaning}'),
+              ),
+          ],
+        ),
+      if (_has(variant))
+        _card(
+          tint: false,
+          children: [
+            Material(
+              type: MaterialType.transparency,
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(l['variant']!, textDirection: _dir),
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: SelectableText(
+                      variant!,
+                      textDirection: TextDirection.rtl,
+                      style: _arabic(22),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -500,17 +646,20 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
   }
 
   Widget _content(HadeethRecord r) {
+    final cs = Theme.of(context).colorScheme;
     final t = _mismatch ? null : r.text(_lang);
     return SingleChildScrollView(
       controller: _scroll,
-      padding: const EdgeInsets.all(NoorSpacing.lg),
+      padding: const EdgeInsets.all(NoorSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ..._arabicBlock(r.ar),
-          const SizedBox(height: NoorSpacing.md),
           SegmentedButton<String>(
             showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              selectedBackgroundColor: cs.primary,
+              selectedForegroundColor: cs.onPrimary,
+            ),
             segments: const [
               ButtonSegment(value: 'ar', label: Text('Arabic')),
               ButtonSegment(value: 'ur', label: Text('اردو')),
@@ -519,22 +668,18 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
             selected: {_lang},
             onSelectionChanged: (s) => unawaited(_setLang(s.first)),
           ),
-          if (_lang != 'ar' && _mismatch) ...[
-            _heading(_l['translation']!),
-            _text(_l['mismatch']!),
-          ] else if (_lang != 'ar')
-            ..._translationSection(t),
-          ..._references(r, t),
-          ..._extras(t),
-          const SizedBox(height: NoorSpacing.lg),
-          Text(
-            _l['credit']!,
-            textDirection: _dir,
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
+          _arabicCard(r.ar),
+          if (_lang != 'ar' && _mismatch)
+            _card(
+              icon: Icons.translate_rounded,
+              title: _l['translation'],
+              children: [_text(_l['mismatch']!)],
+            )
+          else if (_lang != 'ar')
+            _translationCard(t),
+          _referencesCard(r, t),
+          ..._extraCards(t),
+          const SizedBox(height: NoorSpacing.md),
         ],
       ),
     );
@@ -543,8 +688,11 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final r = _rec;
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: NoorColors.deepGreen,
+        foregroundColor: NoorColors.ivory,
         title: const Text('Hadith'),
         actions: [
           IconButton(
@@ -573,17 +721,6 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
             onPressed: r == null ? null : () => unawaited(_copy(r)),
             icon: const Icon(Icons.copy_rounded),
           ),
-          IconButton(
-            tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
-            onPressed: _user == null || r == null
-                ? null
-                : () => unawaited(_toggle()),
-            icon: Icon(
-              _bookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_outline_rounded,
-            ),
-          ),
         ],
       ),
       body: _error
@@ -598,24 +735,75 @@ class _HadeethReaderScreenState extends State<HadeethReaderScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _content(r),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TextButton.icon(
-                onPressed: _prev == null || _busy ? null : () => _load(_prev!),
-                icon: const Icon(Icons.chevron_left_rounded),
-                label: const Text('Previous'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NoorSpacing.md,
+                NoorSpacing.sm,
+                NoorSpacing.md,
+                NoorSpacing.xs,
               ),
-              TextButton.icon(
-                onPressed: _next == null || _busy ? null : () => _load(_next!),
-                icon: const Icon(Icons.chevron_right_rounded),
-                label: const Text('Next'),
-                iconAlignment: IconAlignment.end,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: _prev == null || _busy
+                          ? null
+                          : () => _load(_prev!),
+                      icon: const Icon(Icons.chevron_left_rounded),
+                      label: const Text('Previous'),
+                    ),
+                  ),
+                  const SizedBox(width: NoorSpacing.sm),
+                  Expanded(
+                    child: Tooltip(
+                      message: _bookmarked ? 'Remove bookmark' : 'Bookmark',
+                      child: FilledButton.icon(
+                        onPressed: _user == null || r == null
+                            ? null
+                            : () => unawaited(_toggle()),
+                        icon: Icon(
+                          _bookmarked
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_outline_rounded,
+                        ),
+                        label: Text(_bookmarked ? 'Saved' : 'Bookmark'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: NoorSpacing.sm),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: _next == null || _busy
+                          ? null
+                          : () => _load(_next!),
+                      icon: const Icon(Icons.chevron_right_rounded),
+                      label: const Text('Next'),
+                      iconAlignment: IconAlignment.end,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NoorSpacing.md,
+                0,
+                NoorSpacing.md,
+                NoorSpacing.xs,
+              ),
+              child: Text(
+                _l['credit']!,
+                textAlign: TextAlign.center,
+                textDirection: _dir,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+              ),
+            ),
+          ],
         ),
       ),
     );
