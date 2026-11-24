@@ -329,6 +329,40 @@ class HadeethStore {
     );
   }
 
+  /// Hadith related to [id]: same HadeethEnc section, Arabic grade exactly
+  /// "Sahih" (no qualified grades), and a non-empty source attribution.
+  /// Sharing a section is a real but coarse topic signal. The grade is the
+  /// source's own text, not a verdict made here. More shared sections rank
+  /// first. Empty when nothing qualifies or terms are not confirmed.
+  Future<List<({String id, String ar, String attribution})>> relatedSahih(
+    String id, {
+    int limit = 5,
+  }) async {
+    if (!termsConfirmed) return const [];
+    final rows = await _db.rawQuery(
+      'SELECT h.id AS id, a.hadeeth AS ar, a.attribution AS attribution, '
+      'COUNT(*) AS shared '
+      'FROM hadith_category hc '
+      'JOIN hadith_category mine ON mine.category_id = hc.category_id '
+      'AND mine.hadith_id = ? '
+      'JOIN hadith h ON h.id = hc.hadith_id '
+      "JOIN hadith_text a ON a.hadith_id = h.id AND a.lang = 'ar' "
+      'WHERE hc.hadith_id <> ? AND TRIM(a.grade) = ? '
+      "AND a.attribution IS NOT NULL AND TRIM(a.attribution) <> '' "
+      'AND a.hadeeth IS NOT NULL AND TRIM(a.hadeeth) <> \'\' '
+      'GROUP BY h.id ORDER BY shared DESC, h.sort LIMIT ?',
+      [id, id, '\u0635\u062D\u064A\u062D', limit],
+    );
+    return [
+      for (final r in rows)
+        (
+          id: r['id']! as String,
+          ar: r['ar']! as String,
+          attribution: (r['attribution']! as String).trim(),
+        ),
+    ];
+  }
+
   /// Previous and next hadith inside [categoryId], or in the whole
   /// collection when it is null.
   Future<({String? prev, String? next})> adjacent(
