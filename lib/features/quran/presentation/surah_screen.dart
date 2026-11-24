@@ -16,6 +16,7 @@ import '../data/reader_settings.dart';
 import '../data/reading_position.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
+import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_badge.dart';
 import 'ayah_tafseer.dart';
@@ -97,8 +98,9 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 
   Future<void> _openTafseer(int surah, int ayah) async {
     final packs = await ref.read(tafseerPacksProvider.future);
+    final blockPacks = await ref.read(tafseerBlocksPacksProvider.future);
     if (!mounted) return;
-    if (packs.isEmpty) {
+    if (packs.isEmpty && blockPacks.isEmpty) {
       _note(AppLocalizations.of(context).readerNoTafseer);
       return;
     }
