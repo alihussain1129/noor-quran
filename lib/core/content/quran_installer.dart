@@ -63,6 +63,29 @@ List<QuranAyahRow> parseTanzilText(String raw) {
 }
 
 abstract final class QuranInstaller {
+  /// Fast check used at app start: the version row is right and the verse
+  /// count is exact. The full checksum check ([isInstalled]) runs afterwards.
+  static Future<bool> isInstalledQuick(Database db) async {
+    final versionRows = await db.query(
+      'content_version',
+      columns: ['source_id', 'checksum_sha256', 'installed'],
+      where: 'id = ?',
+      whereArgs: [tanzilVersionId],
+      limit: 1,
+    );
+    if (versionRows.length != 1) return false;
+    final version = versionRows.single;
+    if (version['source_id'] != tanzilSourceId ||
+        version['checksum_sha256'] != tanzilUthmaniSha256 ||
+        version['installed'] != 1) {
+      return false;
+    }
+    final count = Sqflite.firstIntValue(
+      await db.rawQuery('SELECT COUNT(*) FROM quran_ayah'),
+    );
+    return count == tanzilExpectedVerses;
+  }
+
   static Future<bool> isInstalled(Database db) async {
     final versionRows = await db.query(
       'content_version',

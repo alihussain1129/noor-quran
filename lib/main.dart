@@ -39,7 +39,7 @@ Future<void> main() async {
 
   // The installer refuses unless the registry clears the source.
   try {
-    await QuranInstaller.ensureInstalled(
+    await _quickEnsureInstalled(
       db,
       () => rootBundle.loadString(tanzilAssetPath),
     );
@@ -66,6 +66,16 @@ Future<void> main() async {
 /// the app is visible so the first screen appears sooner.
 void _deferredStartup(SharedPreferences prefs, Database db) {
   Future<void>.delayed(const Duration(seconds: 2), () {
+    // Full integrity check of the stored Quran text, now that the first
+    // screen is already showing. A failure reinstalls from the bundled file.
+    unawaited(
+      QuranInstaller.ensureInstalled(
+        db,
+        () => rootBundle.loadString(tanzilAssetPath),
+      ).catchError((Object e) {
+        debugPrint('Quran verification failed: $e');
+      }),
+    );
     unawaited(autoWallpaperOnAppStart(prefs, db));
 
     // Android's boot receiver restores the last saved alarm schedule. Refresh
@@ -81,4 +91,16 @@ void _deferredStartup(SharedPreferences prefs, Database db) {
       ).whenComplete(prayerContainer.dispose),
     );
   });
+}
+
+/// Skips the slow full check when the quick check already passes. The full
+/// check still runs shortly after the first screen (see _deferredStartup).
+Future<void> _quickEnsureInstalled(
+  Database db,
+  Future<String> Function() loadText,
+) async {
+  if (await QuranInstaller.isInstalledQuick(db)) {
+    return;
+  }
+  await QuranInstaller.ensureInstalled(db, loadText);
 }
