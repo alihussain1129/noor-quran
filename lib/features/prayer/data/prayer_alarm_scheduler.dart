@@ -191,3 +191,6 @@ Future<void> _open(String method) async {
 
 /// Rings the Suhoor and Iftar alarm right now, so you can hear it.
 Future<void> testRamadanAlarm() => _open('testRing');
+
+/// Opens the phone's alarm sound picker for the Ramadan alarms.
+Future<void> pickRamadanTone() => _open('pickTone');

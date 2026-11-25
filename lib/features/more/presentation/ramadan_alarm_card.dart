@@ -115,6 +115,11 @@ class RamadanAlarmCard extends ConsumerWidget {
                   icon: const Icon(Icons.battery_saver_rounded),
                   label: const Text('Battery settings'),
                 ),
+                TextButton.icon(
+                  onPressed: () => unawaited(pickRamadanTone()),
+                  icon: const Icon(Icons.music_note_rounded),
+                  label: const Text('Choose alarm tone'),
+                ),
               ],
             ),
           ),

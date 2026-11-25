@@ -169,6 +169,14 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     }
+                    "pickTone" -> {
+                        try {
+                            startActivity(android.content.Intent(this, RingtonePickActivity::class.java))
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "cancel" -> {
                         PrayerAlarmScheduler.cancel(this)
                         result.success(true)

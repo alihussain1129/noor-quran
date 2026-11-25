@@ -57,7 +57,8 @@ class RamadanAlarmService : Service() {
     private fun startSound() {
         try {
             player?.release()
-            val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+            val uri = RamadanAlarm.chosenTone(this)
+                ?: RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
                 ?: RamadanAlarm.alarmUri()
             val mp = MediaPlayer()
             mp.setAudioAttributes(RamadanAlarm.alarmAttributes())

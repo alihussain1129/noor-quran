@@ -18,6 +18,12 @@ internal object RamadanAlarm {
     const val ACTION_STOP = "com.noor.noor.STOP_RAMADAN_ALARM"
     const val NOTIFICATION_ID = 4120
 
+    /** The tone the person picked, or null to use the phone's default alarm. */
+    fun chosenTone(context: Context): Uri? =
+        context.getSharedPreferences("noor_alarm", Context.MODE_PRIVATE)
+            .getString("tone", null)
+            ?.let { Uri.parse(it) }
+
     fun alarmUri(): Uri =
         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
