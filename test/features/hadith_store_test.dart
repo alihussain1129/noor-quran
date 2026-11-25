@@ -61,10 +61,7 @@ void main() {
     test('removes marks and folds hamza forms', () {
       expect(normalizeArabicForSearch(_abu), '\u0627\u0628\u0648');
       expect(normalizeArabicForSearch(_ila), '\u0627\u0644\u064A');
-      expect(
-        normalizeArabicForSearch(_hamd),
-        '\u0627\u0644\u062D\u0645\u062F',
-      );
+      expect(normalizeArabicForSearch(_hamd), '\u0627\u0644\u062D\u0645\u062F');
     });
 
     test('removes tatweel and direction marks, collapses spaces', () {
@@ -100,10 +97,7 @@ void main() {
       final db = await databaseFactoryFfi.openDatabase(path);
       await db.execute('CREATE TABLE x(a INTEGER)');
       await db.close();
-      expect(
-        await HadithStore.open(path, factory: databaseFactoryFfi),
-        isNull,
-      );
+      expect(await HadithStore.open(path, factory: databaseFactoryFfi), isNull);
     });
   });
 
@@ -159,10 +153,11 @@ void main() {
     });
 
     test('paging, book filter and unplaced', () async {
-      expect(
-        (await s.page(limit: 3, offset: 2)).map((r) => r.id),
-        ['3', '299', '402.2'],
-      );
+      expect((await s.page(limit: 3, offset: 2)).map((r) => r.id), [
+        '3',
+        '299',
+        '402.2',
+      ]);
       expect((await s.page(book: 1)).map((r) => r.id), ['1', '2']);
       expect((await s.page(unplaced: true)).map((r) => r.id), ['521']);
     });
@@ -190,11 +185,10 @@ void main() {
         '299',
       ]);
       expect((await s.search(_abu)).map((r) => r.id), ['1', '299']);
-      expect((await s.search('\u0627\u0644\u062D\u0645\u062F')).map((r) => r.id), [
-        '3',
-        '402.2',
-        '1000',
-      ]);
+      expect(
+        (await s.search('\u0627\u0644\u062D\u0645\u062F')).map((r) => r.id),
+        ['3', '402.2', '1000'],
+      );
     });
 
     test('empty and wildcard queries match nothing', () async {
@@ -208,24 +202,20 @@ void main() {
   // Developer check against the real generated database. Skipped unless
   // HADITH_DB points at it. Confirms the Dart rules equal the importer's.
   final real = Platform.environment['HADITH_DB'];
-  test(
-    'Dart normalization equals the importer for every real row',
-    () async {
-      final db = await databaseFactoryFfi.openDatabase(
-        real!,
-        options: OpenDatabaseOptions(readOnly: true),
-      );
-      final rows = await db.rawQuery('SELECT id, ar, ar_search FROM hadith');
-      final bad = <String>[];
-      for (final r in rows) {
-        if (normalizeArabicForSearch(r['ar'] as String) != r['ar_search']) {
-          bad.add(r['id'] as String);
-        }
+  test('Dart normalization equals the importer for every real row', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      real!,
+      options: OpenDatabaseOptions(readOnly: true),
+    );
+    final rows = await db.rawQuery('SELECT id, ar, ar_search FROM hadith');
+    final bad = <String>[];
+    for (final r in rows) {
+      if (normalizeArabicForSearch(r['ar'] as String) != r['ar_search']) {
+        bad.add(r['id'] as String);
       }
-      await db.close();
-      expect(rows, isNotEmpty);
-      expect(bad, isEmpty, reason: 'first differing ids: ${bad.take(10)}');
-    },
-    skip: real == null ? 'set HADITH_DB to run' : false,
-  );
+    }
+    await db.close();
+    expect(rows, isNotEmpty);
+    expect(bad, isEmpty, reason: 'first differing ids: ${bad.take(10)}');
+  }, skip: real == null ? 'set HADITH_DB to run' : false);
 }

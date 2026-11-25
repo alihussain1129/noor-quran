@@ -225,13 +225,15 @@ void main() {
       expect(g!.id, a);
     });
 
-    test('an invalid snapshot publishes nothing and keeps the active one',
-        () async {
-      final s = store();
-      final a = await pub(s, 'first');
-      final bad = await s.publish(snapshotJson: 'nope', layer: _png);
-      expect(bad, isNull);
-      expect((await s.readPointer())?['active'], a);
-    });
+    test(
+      'an invalid snapshot publishes nothing and keeps the active one',
+      () async {
+        final s = store();
+        final a = await pub(s, 'first');
+        final bad = await s.publish(snapshotJson: 'nope', layer: _png);
+        expect(bad, isNull);
+        expect((await s.readPointer())?['active'], a);
+      },
+    );
   });
 }

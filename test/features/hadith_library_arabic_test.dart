@@ -32,9 +32,7 @@ void main() {
   });
 
   test('Arabic with empty text is dropped', () {
-    final lib = HadithLibrary.parse(
-      _json([_ar('1', text: '  '), _ar('2')]),
-    )!;
+    final lib = HadithLibrary.parse(_json([_ar('1', text: '  '), _ar('2')]))!;
     expect(lib.items.map((i) => i.id), ['2']);
   });
 

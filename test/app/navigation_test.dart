@@ -8,7 +8,7 @@ import 'package:noor/features/quran/data/quran_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pumpNoor(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'onboarding.completed': true});
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
@@ -31,7 +31,7 @@ void main() {
   });
 
   testWidgets('switches tabs', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarding.completed': true});
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
