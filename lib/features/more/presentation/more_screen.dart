@@ -6,6 +6,9 @@ import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/locale_controller.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../wallpaper_studio/data/hijri.dart';
+import '../data/islamic_calendar.dart';
+import '../data/ramadan.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -46,6 +49,28 @@ class MoreScreen extends ConsumerWidget {
       if (title == 'Tafseer') return () => context.push('/more/tafseer');
       if (title == 'Tafseer packs') {
         return () => context.push('/more/tafseer-packs');
+      }
+      return null;
+    }
+
+    final offset = ref.watch(hijriOffsetProvider);
+    final clock = DateTime.now();
+    final today = DateTime(clock.year, clock.month, clock.day);
+    final hijri = hijriFromGregorian(today, offsetDays: offset);
+    final ramadan = ramadanInfo(clock, offsetDays: offset);
+
+    Widget? subtitleFor(String title) {
+      if (title == l.itemCalendar) {
+        return Text('${hijri.day} ${hijri.monthName} ${hijri.year} AH');
+      }
+      if (title == l.itemRamadan) {
+        if (ramadan.isRamadan) {
+          return Text('Day ${ramadan.dayNumber} of Ramadan');
+        }
+        final n = ramadan.daysUntilStart;
+        return Text(
+          n == 1 ? 'Ramadan starts tomorrow' : 'Ramadan starts in $n days',
+        );
       }
       return null;
     }
@@ -115,6 +140,7 @@ class MoreScreen extends ConsumerWidget {
                   ListTile(
                     leading: Icon(item.$1, color: cs.primary),
                     title: Text(item.$2),
+                    subtitle: subtitleFor(item.$2),
                     onTap: tapFor(item.$2),
                     trailing: tapFor(item.$2) != null
                         ? const Icon(Icons.chevron_right_rounded)
