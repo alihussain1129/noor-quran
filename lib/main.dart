@@ -18,6 +18,7 @@ import 'core/storage/prefs.dart';
 import 'features/wallpaper_studio/data/wallpaper_auto_worker.dart';
 import 'features/prayer/data/prayer_settings.dart';
 import 'features/prayer/data/prayer_alarm_scheduler.dart';
+import 'features/more/data/islamic_calendar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,9 +48,10 @@ Future<void> main() async {
     overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
   );
   unawaited(
-    restorePrayerAlarms(prayerContainer.read(prayerSettingsProvider)).whenComplete(
-      prayerContainer.dispose,
-    ),
+    restorePrayerAlarms(
+      prayerContainer.read(prayerSettingsProvider),
+      hijriOffset: prayerContainer.read(hijriOffsetProvider),
+    ).whenComplete(prayerContainer.dispose),
   );
 
   runApp(
