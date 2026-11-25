@@ -156,6 +156,19 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     }
+                    "testRing" -> {
+                        try {
+                            RamadanAlarm.start(
+                                this,
+                                "test",
+                                "Noor \u2022 Test alarm",
+                                "This is how the Suhoor and Iftar alarms will ring.",
+                            )
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "cancel" -> {
                         PrayerAlarmScheduler.cancel(this)
                         result.success(true)

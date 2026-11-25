@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
+import '../../more/data/islamic_calendar.dart';
 import 'prayer_alarm_scheduler.dart';
 
 enum PrayerMethod {
@@ -30,6 +31,7 @@ class PrayerSettings {
     this.hanafi = true,
     this.alarmsEnabled = false,
     this.disabledPrayers = const <String>{},
+    this.suhoorLeadMinutes = 30,
     this.latitude,
     this.longitude,
   });
@@ -43,6 +45,9 @@ class PrayerSettings {
   final double? latitude;
   final double? longitude;
 
+  /// Minutes before Fajr that the Suhoor alarm rings.
+  final int suhoorLeadMinutes;
+
   bool get hasLocation => latitude != null && longitude != null;
 
   PrayerSettings copyWith({
@@ -52,6 +57,7 @@ class PrayerSettings {
     Set<String>? disabledPrayers,
     double? latitude,
     double? longitude,
+    int? suhoorLeadMinutes,
   }) => PrayerSettings(
     method: method ?? this.method,
     hanafi: hanafi ?? this.hanafi,
@@ -59,6 +65,7 @@ class PrayerSettings {
     disabledPrayers: disabledPrayers ?? this.disabledPrayers,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
+    suhoorLeadMinutes: suhoorLeadMinutes ?? this.suhoorLeadMinutes,
   );
 }
 
@@ -68,6 +75,7 @@ const _kAlarmsEnabled = 'prayer.alarms.enabled';
 const _kDisabledPrayers = 'prayer.alarms.disabled';
 const _kLat = 'prayer.lat';
 const _kLon = 'prayer.lon';
+const _kSuhoorLead = 'prayer.alarms.suhoor_lead';
 
 /// Stored on this device only. Nothing here is ever sent anywhere.
 class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
@@ -96,6 +104,7 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
           .toSet(),
       latitude: valid ? lat : null,
       longitude: valid ? lon : null,
+      suhoorLeadMinutes: (p.getInt(_kSuhoorLead) ?? 30).clamp(5, 120).toInt(),
     );
   }
 
@@ -126,7 +135,10 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
       await cancelPrayerAlarms();
       return null;
     }
-    final result = await schedulePrayerAlarms(state);
+    final result = await schedulePrayerAlarms(
+      state,
+      hijriOffset: ref.read(hijriOffsetProvider),
+    );
     if (result == 'scheduled' || result == 'scheduled_inexact') return result;
     state = state.copyWith(alarmsEnabled: false);
     await ref.read(sharedPrefsProvider).setBool(_kAlarmsEnabled, false);
@@ -147,9 +159,23 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
     await _refreshAlarmsIfEnabled();
   }
 
+  Future<void> setSuhoorLead(int minutes) async {
+    final v = minutes.clamp(5, 120).toInt();
+    state = state.copyWith(suhoorLeadMinutes: v);
+    await ref.read(sharedPrefsProvider).setInt(_kSuhoorLead, v);
+    await _refreshAlarmsIfEnabled();
+  }
+
+  /// Rebuild the alarm schedule, for example after the moon-sighting
+  /// adjustment changes.
+  Future<void> refreshAlarms() => _refreshAlarmsIfEnabled();
+
   Future<void> _refreshAlarmsIfEnabled() async {
     if (state.alarmsEnabled && state.hasLocation) {
-      await schedulePrayerAlarms(state);
+      await schedulePrayerAlarms(
+        state,
+        hijriOffset: ref.read(hijriOffsetProvider),
+      );
     }
   }
 }

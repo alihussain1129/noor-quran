@@ -72,6 +72,7 @@ internal object PrayerAlarmScheduler {
             putExtra("id", next.optString("id", "prayer"))
             putExtra("title", next.optString("title", "Prayer time"))
             putExtra("body", next.optString("body", "It is time for prayer."))
+            putExtra("ring", next.optBoolean("ring", false))
         }
         val operation = PendingIntent.getBroadcast(
             context,

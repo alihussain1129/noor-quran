@@ -9,7 +9,11 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val id = intent.getStringExtra("id") ?: "prayer"
         val title = intent.getStringExtra("title") ?: "Prayer time"
         val body = intent.getStringExtra("body") ?: "It is time for prayer."
-        PrayerAlarmScheduler.showNotification(context, id, title, body)
+        if (intent.getBooleanExtra("ring", false)) {
+            RamadanAlarm.start(context, id, title, body)
+        } else {
+            PrayerAlarmScheduler.showNotification(context, id, title, body)
+        }
         PrayerAlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 60_000L)
     }
 }

@@ -27,11 +27,30 @@ void main() {
     const s = PrayerSettings(
       latitude: 31.5204,
       longitude: 74.3587,
-      disabledPrayers: {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'},
+      disabledPrayers: {
+        'fajr',
+        'dhuhr',
+        'asr',
+        'maghrib',
+        'isha',
+        'suhoor',
+        'iftar',
+      },
     );
     final r = await schedulePrayerAlarms(s, now: DateTime(2026, 11, 23));
     expect(r, 'no_future_prayers');
     expect(calls, ['cancel']);
+  });
+
+  test('prayers off but Ramadan alarms on still sends a schedule', () async {
+    const s = PrayerSettings(
+      latitude: 31.5204,
+      longitude: 74.3587,
+      disabledPrayers: {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'},
+    );
+    final r = await schedulePrayerAlarms(s, now: DateTime(2026, 11, 23));
+    expect(r, isNot('no_future_prayers'));
+    expect(calls, ['schedule']);
   });
 
   test('without a location nothing is scheduled or cancelled', () async {

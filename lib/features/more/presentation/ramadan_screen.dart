@@ -12,6 +12,7 @@ import '../data/islamic_calendar.dart';
 import '../data/ramadan.dart';
 import '../data/ramadan_times.dart';
 import 'hijri_widgets.dart';
+import 'ramadan_alarm_card.dart';
 
 class RamadanScreen extends ConsumerWidget {
   const RamadanScreen({super.key, this.now});
@@ -322,7 +323,9 @@ class RamadanScreen extends ConsumerWidget {
                   Reveal(index: 1, child: _progressCard(info, cs)),
                 ],
                 const SizedBox(height: NoorSpacing.lg),
-                Reveal(index: 2, child: _eidCard(info, greg)),
+                const Reveal(index: 2, child: RamadanAlarmCard()),
+                const SizedBox(height: NoorSpacing.lg),
+                Reveal(index: 3, child: _eidCard(info, greg)),
                 const SizedBox(height: NoorSpacing.lg),
                 Container(
                   padding: const EdgeInsets.all(14),
