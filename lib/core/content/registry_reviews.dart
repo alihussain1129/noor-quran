@@ -76,3 +76,45 @@ Future<void> applyRegistryReviews(Database db) async {
     ],
   );
 }
+
+const quranEncReviewDate = '2026-11-25';
+
+const _quranEncConditions =
+    'QuranEnc.com terms for translations: the content may be downloaded and '
+    're-published if (1) nothing is modified, added or deleted, footnotes '
+    'included; (2) the publisher and QuranEnc.com are clearly named; (3) the '
+    'version number is shown; (4) the transcript information stays inside '
+    'the document; (5) notes on the translation are reported to QuranEnc.com; '
+    '(6) the latest version from QuranEnc.com is used; (7) no inappropriate '
+    'advertisements are shown with it.';
+
+const _quranEncReviewNote =
+    'Terms read from the saved QuranEnc page for this translation '
+    '(~/noor_data/quranenc/terms_<key>.html, downloaded 2026-11-25) by the '
+    'assistant, at the project owner\'s request. The owner has not read them '
+    'personally. Scope: free, non-commercial sharing inside the app, text '
+    'and footnotes unmodified. The terms do not mention commercial use, and '
+    'this review does not cover it. Open duties for the owner: report notes '
+    'to QuranEnc (5) and refresh to the latest version (6).';
+
+/// Review of the QuranEnc translations. Applies only to records that are still
+/// pending, so a later decision by the owner is never overwritten.
+Future<void> applyQuranEncReviews(DatabaseExecutor db) async {
+  for (final key in const ['urdu_junagarhi', 'english_saheeh']) {
+    await db.update(
+      'content_licence',
+      {
+        'licence_name': 'QuranEnc.com terms for translations',
+        'licence_url': 'https://quranenc.com/en/browse/$key',
+        'redistribution_allowed': 1,
+        'offline_storage_allowed': 1,
+        'update_policy': _quranEncConditions,
+        'verification_status': 'verified',
+        'verified_on': quranEncReviewDate,
+        'notes': _quranEncReviewNote,
+      },
+      where: 'id = ? AND verification_status = ?',
+      whereArgs: ['lic_quranenc_$key', 'licence_pending'],
+    );
+  }
+}

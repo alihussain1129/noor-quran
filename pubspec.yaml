@@ -71,6 +71,7 @@ flutter:
   assets:
     - assets/quran/quran-uthmani.txt
     - assets/content/translations/
+    - assets/content/quranenc/
     - assets/hadith/
 
   # The following line ensures that the Material Icons font is

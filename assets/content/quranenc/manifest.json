@@ -1,0 +1,14 @@
+{
+ "packs": [
+  {
+   "id": "quranenc.urdu_junagarhi",
+   "file": "urdu_junagarhi.json",
+   "sha256": "f68f375b797653331e242436d39130e1cff38a5a445a58191cd0e20cc7d3ce1f"
+  },
+  {
+   "id": "quranenc.english_saheeh",
+   "file": "english_saheeh.json",
+   "sha256": "4412103f7355171840a53ca1fd5a8c8ddb745084099398f441be7f9143ceb334"
+  }
+ ]
+}

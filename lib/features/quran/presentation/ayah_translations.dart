@@ -81,6 +81,21 @@ class _PackLine extends ConsumerWidget {
         .maybeWhen(data: (m) => m[ayah], orElse: () => null);
     if (text == null) return const SizedBox.shrink();
 
+    // QuranEnc packs carry footnotes and ask for a visible credit line.
+    final fromQuranEnc = pack.id.startsWith('quranenc.');
+    final notes = !fromQuranEnc
+        ? null
+        : ref
+              .watch(
+                translationFootnotesProvider((pack: pack.id, surah: surah)),
+              )
+              .maybeWhen(data: (m) => m[ayah], orElse: () => null);
+    final credit = !fromQuranEnc
+        ? null
+        : ref
+              .watch(translationCreditProvider(pack.id))
+              .maybeWhen(data: (v) => v, orElse: () => null);
+
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
     final urdu = pack.language == 'ur';
@@ -112,6 +127,20 @@ class _PackLine extends ConsumerWidget {
             height: urdu ? 2.1 : 1.55,
           ),
         ),
+        if (notes != null)
+          _Footnotes(text: notes, dir: dir, color: labelColor, urdu: urdu),
+        if (credit != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              credit,
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                color: labelColor.withValues(alpha: 0.8),
+                fontSize: 10.5,
+              ),
+            ),
+          ),
       ],
     );
 
@@ -130,6 +159,78 @@ class _PackLine extends ConsumerWidget {
         border: Border.all(color: p.line),
       ),
       child: body,
+    );
+  }
+}
+
+/// Collapsed by default. The footnotes are part of the translation and are
+/// never dropped; this only folds them away until the reader asks for them.
+class _Footnotes extends StatefulWidget {
+  const _Footnotes({
+    required this.text,
+    required this.dir,
+    required this.color,
+    required this.urdu,
+  });
+
+  final String text;
+  final TextDirection dir;
+  final Color color;
+  final bool urdu;
+
+  @override
+  State<_Footnotes> createState() => _FootnotesState();
+}
+
+class _FootnotesState extends State<_Footnotes> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InkWell(
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Footnotes',
+                    style: TextStyle(
+                      color: widget.color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Icon(
+                    _open
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 18,
+                    color: widget.color,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_open)
+          Text(
+            widget.text,
+            textDirection: widget.dir,
+            style: TextStyle(
+              color: widget.color,
+              fontFamily: widget.urdu ? urduFontFamily : null,
+              fontSize: widget.urdu ? 17 : 13,
+              height: widget.urdu ? 2.0 : 1.5,
+            ),
+          ),
+      ],
     );
   }
 }
