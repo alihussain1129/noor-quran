@@ -88,6 +88,23 @@ class HadithStore {
   final Map<String, String> meta;
 
   bool get termsConfirmed => meta['termsConfirmed'] == 'true';
+
+  /// True only when this file carries a translation AND says it may be shown.
+  bool get hasUrdu => termsConfirmed && meta['ur_enabled'] == 'true';
+
+  /// Urdu translation for [id], or null when none is stored or shown.
+  Future<String?> urduFor(String id) async {
+    if (!hasUrdu) return null;
+    try {
+      final r = await _db.rawQuery('SELECT ur FROM hadith WHERE id = ?', [id]);
+      if (r.isEmpty) return null;
+      final v = (r.first['ur'] as String?)?.trim();
+      return v == null || v.isEmpty ? null : v;
+    } catch (_) {
+      return null;
+    }
+  }
+
   String get collection => meta['collection'] ?? '';
   int? get importedCount => int.tryParse(meta['imported'] ?? '');
 

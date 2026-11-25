@@ -79,66 +79,211 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
     );
   }
 
+  void _search() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => HadithSearchScreen(store: widget.store),
+    ),
+  );
+
+  Widget _header(_Data d, HadithStore s, ColorScheme cs) {
+    final isBukhari = s.collection == 'Sahih al-Bukhari';
+    final note = s.meta['authenticityNote'] ?? '';
+    return Container(
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            cs.primary,
+            Color.alphaBlend(Colors.black.withValues(alpha: 0.28), cs.primary),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: cs.secondary.withValues(alpha: 0.85),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            s.collection,
+            style: TextStyle(
+              color: cs.onPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 20,
+            ),
+          ),
+          if (isBukhari) ...[
+            const SizedBox(height: NoorSpacing.xs),
+            Text(
+              '\u0635\u062D\u064A\u062D \u0627\u0644\u0628\u062E\u0627\u0631\u064A',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(color: cs.secondary, fontSize: 30, height: 1.5),
+            ),
+            Text(
+              "Compiled by Imam Muhammad ibn Isma'il al-Bukhari",
+              style: TextStyle(color: cs.onPrimary.withValues(alpha: 0.88)),
+            ),
+          ],
+          const SizedBox(height: NoorSpacing.sm),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(NoorRadius.chip),
+              border: Border.all(color: cs.secondary),
+            ),
+            child: Text(
+              '${d.count} hadith · ${d.books.length} books',
+              style: TextStyle(
+                color: cs.secondary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          if (note.isNotEmpty) ...[
+            const SizedBox(height: NoorSpacing.xs),
+            Text(
+              note,
+              style: TextStyle(
+                color: cs.onPrimary.withValues(alpha: 0.75),
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _searchBar(ColorScheme cs) => Material(
+    color: cs.surfaceContainerHighest,
+    borderRadius: BorderRadius.circular(NoorRadius.chip),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(NoorRadius.chip),
+      onTap: _search,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: NoorSpacing.md,
+          vertical: 14,
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.manage_search_rounded, color: cs.onSurfaceVariant),
+            const SizedBox(width: 10),
+            Text(
+              'Search the Arabic text',
+              style: TextStyle(color: cs.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _tile(
+    ColorScheme cs, {
+    required String title,
+    String? subtitle,
+    required int count,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) => Card(
+    margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: NoorSpacing.md,
+          vertical: 12,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: cs.primary.withValues(alpha: 0.10),
+                border: Border.all(color: cs.secondary.withValues(alpha: 0.7)),
+              ),
+              child: Icon(icon, color: cs.primary, size: 22),
+            ),
+            const SizedBox(width: NoorSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Text(
+              '$count',
+              style: TextStyle(color: cs.primary, fontWeight: FontWeight.w800),
+            ),
+            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+          ],
+        ),
+      ),
+    ),
+  );
+
   Widget _body(_Data d) {
     final s = widget.store;
     final cs = Theme.of(context).colorScheme;
-    final isBukhari = s.collection == 'Sahih al-Bukhari';
     return ListView(
       padding: const EdgeInsets.all(NoorSpacing.md),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(NoorSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.collection,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
-                  ),
-                ),
-                if (isBukhari) ...[
-                  const SizedBox(height: NoorSpacing.xs),
-                  const Text(
-                    '\u0635\u062D\u064A\u062D \u0627\u0644\u0628\u062E\u0627\u0631\u064A',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(fontSize: 22),
-                  ),
-                  const Text(
-                    "Compiled by Imam Muhammad ibn Isma'il al-Bukhari",
-                  ),
-                ],
-                const SizedBox(height: NoorSpacing.sm),
-                Text(
-                  '${d.count} hadith · ${d.books.length} books',
-                  style: TextStyle(
-                    color: cs.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: NoorSpacing.xs),
-                Text(
-                  s.meta['authenticityNote'] ?? '',
-                  style: TextStyle(color: cs.onSurfaceVariant),
-                ),
-              ],
+        _header(d, s, cs),
+        const SizedBox(height: NoorSpacing.md),
+        _searchBar(cs),
+        const SizedBox(height: NoorSpacing.sm),
+        HadithShortcuts(store: s),
+        const SizedBox(height: NoorSpacing.sm),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, NoorSpacing.sm, 4, 8),
+          child: Text(
+            'Books',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+              color: cs.primary,
             ),
           ),
         ),
-        const SizedBox(height: NoorSpacing.md),
-        HadithShortcuts(store: s),
         for (final b in d.books)
-          ListTile(
-            title: Text('Book ${b.book}'),
-            trailing: Text('${b.count}'),
+          _tile(
+            cs,
+            title: 'Book ${b.book}',
+            subtitle: bookNameFor(s, b.book),
+            count: b.count,
+            icon: Icons.menu_book_rounded,
             onTap: () => _open('Book ${b.book}', book: b.book),
           ),
         if (d.unplaced > 0)
-          ListTile(
-            title: const Text('Not placed in a book'),
-            trailing: Text('${d.unplaced}'),
+          _tile(
+            cs,
+            title: 'Not placed in a book',
+            count: d.unplaced,
+            icon: Icons.folder_open_rounded,
             onTap: () => _open('Not placed in a book', unplaced: true),
           ),
         const SizedBox(height: NoorSpacing.md),
@@ -191,11 +336,7 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             IconButton(
               tooltip: 'Search',
               icon: const Icon(Icons.search_rounded),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => HadithSearchScreen(store: widget.store),
-                ),
-              ),
+              onPressed: _search,
             ),
         ],
       ),

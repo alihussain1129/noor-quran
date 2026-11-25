@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../wallpaper_studio/data/hadith_layer.dart' show hadithArabicFont;
 import '../data/hadith_store.dart';
+import '../data/hadith_user_state.dart';
 import 'hadith_reader_screen.dart';
 
 String placementLabel(HadithRow r) {
@@ -12,6 +15,21 @@ String placementLabel(HadithRow r) {
     return "$b (derived from the source's book ranges)";
   }
   return r.hno == null ? b : '$b, no. ${r.hno}';
+}
+
+/// English book name from the source file's own section list, or null.
+String? bookNameFor(HadithStore s, int? book) {
+  if (book == null) return null;
+  try {
+    final raw = s.meta['books_json'];
+    if (raw == null || raw.isEmpty) return null;
+    final m = jsonDecode(raw) as Map<String, dynamic>;
+    final v = m['$book'];
+    final t = v == null ? '' : '$v'.trim();
+    return t.isEmpty ? null : t;
+  } catch (_) {
+    return null;
+  }
 }
 
 class HadithListScreen extends StatefulWidget {
@@ -36,6 +54,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
   static const _pageSize = 40;
   final _rows = <HadithRow>[];
   final _scroll = ScrollController();
+  HadithUserState? _user;
   bool _loading = false;
   bool _done = false;
   Object? _error;
@@ -49,12 +68,23 @@ class _HadithListScreenState extends State<HadithListScreen> {
       }
     });
     _more();
+    _loadUser();
   }
 
   @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadUser() async {
+    try {
+      final u = await HadithUserState.open(widget.store.collection);
+      if (!mounted) return;
+      setState(() => _user = u);
+    } catch (_) {
+      // Bookmark marks are optional; the list works without them.
+    }
   }
 
   Future<void> _more() async {
@@ -109,6 +139,115 @@ class _HadithListScreenState extends State<HadithListScreen> {
     ),
   );
 
+  Widget? _header(ColorScheme cs) {
+    final name = bookNameFor(widget.store, widget.book);
+    if (name == null) return null;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        NoorSpacing.md,
+        NoorSpacing.sm,
+        NoorSpacing.md,
+        NoorSpacing.xs,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: NoorSpacing.md,
+        vertical: NoorSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: cs.primary,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cs.secondary.withValues(alpha: 0.85)),
+      ),
+      child: Text(
+        name,
+        style: TextStyle(
+          color: cs.onPrimary,
+          fontWeight: FontWeight.w800,
+          fontSize: 17,
+        ),
+      ),
+    );
+  }
+
+  Widget _item(HadithRow r, ColorScheme cs) {
+    final saved = _user?.isBookmarked(r.id) ?? false;
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: NoorSpacing.md,
+        vertical: 5,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => HadithReaderScreen(
+                row: r,
+                collection: widget.store.collection,
+                store: widget.store,
+              ),
+            ),
+          );
+          if (mounted) await _loadUser();
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(NoorRadius.chip),
+                      border: Border.all(
+                        color: cs.secondary.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    child: Text(
+                      '#${r.id}',
+                      style: TextStyle(
+                        color: cs.primary,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (saved)
+                    Icon(Icons.bookmark_rounded, color: cs.secondary, size: 20),
+                ],
+              ),
+              const SizedBox(height: NoorSpacing.xs),
+              Text(
+                r.ar,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  fontFamily: hadithArabicFont,
+                  fontSize: 19,
+                  height: 1.9,
+                ),
+              ),
+              const SizedBox(height: NoorSpacing.xs),
+              Text(
+                'Hadith ${r.id} · ${placementLabel(r)}',
+                style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -120,49 +259,29 @@ class _HadithListScreenState extends State<HadithListScreen> {
     } else if (_rows.isEmpty) {
       body = _note('No hadith in this section.');
     } else {
-      body = ListView.builder(
-        controller: _scroll,
-        itemCount: _rows.length + ((_loading || _error != null) ? 1 : 0),
-        itemBuilder: (context, i) {
-          if (i >= _rows.length) {
-            return _error != null
-                ? _note('Could not load more.', retry: true)
-                : const Padding(
-                    padding: EdgeInsets.all(NoorSpacing.md),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-          }
-          final r = _rows[i];
-          return ListTile(
-            title: SizedBox(
-              width: double.infinity,
-              child: Text(
-                r.ar,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontFamily: hadithArabicFont,
-                  fontSize: 18,
-                  height: 1.8,
-                ),
-              ),
+      final header = _header(cs);
+      body = Column(
+        children: [
+          ?header,
+          Expanded(
+            child: ListView.builder(
+              controller: _scroll,
+              padding: const EdgeInsets.only(bottom: NoorSpacing.md),
+              itemCount: _rows.length + ((_loading || _error != null) ? 1 : 0),
+              itemBuilder: (context, i) {
+                if (i >= _rows.length) {
+                  return _error != null
+                      ? _note('Could not load more.', retry: true)
+                      : const Padding(
+                          padding: EdgeInsets.all(NoorSpacing.md),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                }
+                return _item(_rows[i], cs);
+              },
             ),
-            subtitle: Text(
-              'Hadith ${r.id} · ${placementLabel(r)}',
-              style: TextStyle(color: cs.onSurfaceVariant),
-            ),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => HadithReaderScreen(
-                  row: r,
-                  collection: widget.store.collection,
-                  store: widget.store,
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ],
       );
     }
     return Scaffold(

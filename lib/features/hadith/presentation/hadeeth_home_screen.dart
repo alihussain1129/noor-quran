@@ -8,10 +8,12 @@ import '../../../app/theme/noor_colors.dart';
 import '../../wallpaper_studio/data/hadith_layer.dart' show hadithArabicFont;
 import '../data/hadeeth_providers.dart' show hadeethCollectionKey;
 import '../data/hadeeth_store.dart';
+import '../data/hadith_store.dart';
 import '../data/hadith_user_state.dart';
 import 'hadeeth_bookmarks_screen.dart';
 import 'hadeeth_list_screen.dart';
 import 'hadeeth_reader_screen.dart';
+import 'hadith_home_screen.dart';
 
 const _sourceKeys = <(String, String)>[
   ('Collection', 'collection'),
@@ -53,14 +55,24 @@ class _Data {
 }
 
 class HadeethHomeScreen extends StatefulWidget {
-  const HadeethHomeScreen({super.key, required this.store});
+  const HadeethHomeScreen({super.key, required this.store, this.bukhari});
   final HadeethStore store;
+
+  /// Sahih al-Bukhari database, or null when it is not installed.
+  final HadithStore? bukhari;
 
   @override
   State<HadeethHomeScreen> createState() => _HadeethHomeScreenState();
 }
 
 class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
+  /// Bukhari counts as installed only when its file is valid and its terms
+  /// are confirmed in the file itself. Nothing is assumed here.
+  bool _bukhariReady(String english) =>
+      english == 'Sahih al-Bukhari' &&
+      widget.bukhari != null &&
+      widget.bukhari!.termsConfirmed;
+
   String _lang = 'ur';
   String? _filter;
   List<HadeethListItem> _items = const [];
@@ -404,7 +416,7 @@ class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
             ),
           ),
           Text(
-            '1 of ${_desired.length + 1} installed',
+            '${_bukhariReady('Sahih al-Bukhari') ? 2 : 1} of ${_desired.length + 1} installed',
             style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700),
           ),
         ],
@@ -423,7 +435,13 @@ class _HadeethHomeScreenState extends State<HadeethHomeScreen> {
         _CollectionCard(
           english: en,
           arabic: ar,
-          blurb: 'Collection data not installed',
+          blurb: _bukhariReady(en)
+              ? 'Arabic text'
+              : 'Collection data not installed',
+          count: _bukhariReady(en) ? widget.bukhari!.importedCount : null,
+          onTap: _bukhariReady(en)
+              ? () => _push(HadithHomeScreen(store: widget.bukhari!))
+              : null,
         ),
       const SizedBox(height: NoorSpacing.sm),
       ExpansionTile(

@@ -201,7 +201,10 @@ class _HadithScreenState extends ConsumerState<HadithScreen> {
         .watch(hadeethStoreProvider)
         .when(data: (v) => v, loading: () => null, error: (_, _) => null);
     if (hadeeth != null) {
-      return HadeethHomeScreen(store: hadeeth);
+      final bukhari = ref
+          .watch(hadithStoreProvider)
+          .when(data: (s) => s, loading: () => null, error: (_, _) => null);
+      return HadeethHomeScreen(store: hadeeth, bukhari: bukhari);
     }
     if (ref.watch(hadeethStoreProvider).isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
