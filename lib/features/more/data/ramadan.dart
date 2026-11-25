@@ -47,6 +47,10 @@ class RamadanInfo {
   int get daysUntilEid => _daysBetween(today, eid);
 
   int? get daysLeft => isRamadan ? length - dayNumber! : null;
+
+  /// The day suhoor and iftar times belong to: today while Ramadan is running,
+  /// otherwise the first day of Ramadan.
+  DateTime get timesDay => isRamadan ? today : start;
 }
 
 RamadanInfo ramadanInfo(DateTime today, {int offsetDays = 0}) {
