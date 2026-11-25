@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart' show Database;
 
 import 'app/app.dart';
 import 'core/content/content_providers.dart';
@@ -22,12 +23,19 @@ import 'features/more/data/islamic_calendar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final sw = Stopwatch()..start();
   final prefs = await SharedPreferences.getInstance();
+  debugPrint('NoorStartup prefs ${sw.elapsedMilliseconds}ms');
   final db = await AppDatabase.open();
+  debugPrint('NoorStartup db open ${sw.elapsedMilliseconds}ms');
   await seedContentRegistry(db);
+  debugPrint('NoorStartup seed content ${sw.elapsedMilliseconds}ms');
   await seedFontRegistry(db);
+  debugPrint('NoorStartup seed fonts ${sw.elapsedMilliseconds}ms');
   await seedScriptEditions(db);
+  debugPrint('NoorStartup seed scripts ${sw.elapsedMilliseconds}ms');
   await applyRegistryReviews(db);
+  debugPrint('NoorStartup reviews ${sw.elapsedMilliseconds}ms');
 
   // The installer refuses unless the registry clears the source.
   try {
@@ -39,21 +47,10 @@ Future<void> main() async {
     debugPrint('Quran install skipped: $e');
   }
 
-  unawaited(autoWallpaperOnAppStart(prefs, db));
+  debugPrint('NoorStartup quran install done ${sw.elapsedMilliseconds}ms');
+  _deferredStartup(prefs, db);
 
-  // Android's boot receiver restores the last saved alarm schedule. Refresh
-  // the rolling schedule at every app start so prayer settings/time changes
-  // are reflected without requiring the user to toggle alarms off and on.
-  final prayerContainer = ProviderContainer(
-    overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
-  );
-  unawaited(
-    restorePrayerAlarms(
-      prayerContainer.read(prayerSettingsProvider),
-      hijriOffset: prayerContainer.read(hijriOffsetProvider),
-    ).whenComplete(prayerContainer.dispose),
-  );
-
+  debugPrint('NoorStartup before runApp ${sw.elapsedMilliseconds}ms');
   runApp(
     ProviderScope(
       overrides: [
@@ -63,4 +60,25 @@ Future<void> main() async {
       child: const NoorApp(),
     ),
   );
+}
+
+/// Work that is not needed to draw the first screen. It runs shortly after
+/// the app is visible so the first screen appears sooner.
+void _deferredStartup(SharedPreferences prefs, Database db) {
+  Future<void>.delayed(const Duration(seconds: 2), () {
+    unawaited(autoWallpaperOnAppStart(prefs, db));
+
+    // Android's boot receiver restores the last saved alarm schedule. Refresh
+    // the rolling schedule at every app start so prayer settings/time changes
+    // are reflected without toggling alarms off and on.
+    final prayerContainer = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    unawaited(
+      restorePrayerAlarms(
+        prayerContainer.read(prayerSettingsProvider),
+        hijriOffset: prayerContainer.read(hijriOffsetProvider),
+      ).whenComplete(prayerContainer.dispose),
+    );
+  });
 }
