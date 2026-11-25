@@ -23,19 +23,12 @@ import 'features/more/data/islamic_calendar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final sw = Stopwatch()..start();
   final prefs = await SharedPreferences.getInstance();
-  debugPrint('NoorStartup prefs ${sw.elapsedMilliseconds}ms');
   final db = await AppDatabase.open();
-  debugPrint('NoorStartup db open ${sw.elapsedMilliseconds}ms');
   await seedContentRegistry(db);
-  debugPrint('NoorStartup seed content ${sw.elapsedMilliseconds}ms');
   await seedFontRegistry(db);
-  debugPrint('NoorStartup seed fonts ${sw.elapsedMilliseconds}ms');
   await seedScriptEditions(db);
-  debugPrint('NoorStartup seed scripts ${sw.elapsedMilliseconds}ms');
   await applyRegistryReviews(db);
-  debugPrint('NoorStartup reviews ${sw.elapsedMilliseconds}ms');
 
   // The installer refuses unless the registry clears the source.
   try {
@@ -47,10 +40,8 @@ Future<void> main() async {
     debugPrint('Quran install skipped: $e');
   }
 
-  debugPrint('NoorStartup quran install done ${sw.elapsedMilliseconds}ms');
   _deferredStartup(prefs, db);
 
-  debugPrint('NoorStartup before runApp ${sw.elapsedMilliseconds}ms');
   runApp(
     ProviderScope(
       overrides: [
