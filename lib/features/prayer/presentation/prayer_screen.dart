@@ -16,6 +16,7 @@ import 'next_prayer_line.dart';
 import 'now_ticker.dart';
 import 'prayer_labels.dart';
 import 'prayer_alarm_panel.dart';
+import '../../more/presentation/prayer_ring_card.dart';
 
 class PrayerScreen extends ConsumerStatefulWidget {
   const PrayerScreen({super.key, this.now});
@@ -297,6 +298,8 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               ),
               const SizedBox(height: NoorSpacing.md),
               const PrayerAlarmPanel(),
+              const SizedBox(height: NoorSpacing.md),
+              const PrayerRingCard(),
               const SizedBox(height: NoorSpacing.md),
               Text(
                 l.prayerDisclaimer,
