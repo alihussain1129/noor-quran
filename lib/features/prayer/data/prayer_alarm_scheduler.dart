@@ -82,6 +82,7 @@ List<Map<String, Object>> buildPrayerAlarmSchedule(
         'timestamp': prayer.time.millisecondsSinceEpoch,
         'title': 'Noor • $name',
         'body': 'It is time for $name prayer.',
+        if (settings.ringPrayers) 'ring': true,
       });
     }
   }
@@ -194,3 +195,9 @@ Future<void> testRamadanAlarm() => _open('testRing');
 
 /// Opens the phone's alarm sound picker for the Ramadan alarms.
 Future<void> pickRamadanTone() => _open('pickTone');
+
+/// Opens the phone's alarm sound picker for the five prayers.
+Future<void> pickPrayerTone() => _open('pickPrayerTone');
+
+/// Rings a prayer alarm right now, so you can hear it.
+Future<void> testPrayerRing() => _open('testPrayerRing');

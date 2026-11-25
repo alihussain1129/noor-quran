@@ -16,6 +16,7 @@ import android.os.Vibrator
 /** Plays the alarm sound in a loop until Stop is pressed or 2 minutes pass. */
 class RamadanAlarmService : Service() {
     private var player: MediaPlayer? = null
+    private var toneKey = "tone"
     private var vibrator: Vibrator? = null
     private val handler = Handler(Looper.getMainLooper())
     private val autoStop = Runnable { RamadanAlarm.stop(this) }
@@ -30,6 +31,12 @@ class RamadanAlarmService : Service() {
         }
         val title = intent?.getStringExtra("title") ?: "Noor"
         val body = intent?.getStringExtra("body") ?: ""
+        val rid = intent?.getStringExtra("id") ?: ""
+        toneKey = if (rid.startsWith("suhoor_") || rid.startsWith("iftar_") || rid == "test") {
+            "tone"
+        } else {
+            "tone_prayer"
+        }
         RamadanAlarm.ensureChannels(this)
         val notification = RamadanAlarm.buildNotification(this, RamadanAlarm.CHANNEL_ID, title, body)
         try {
@@ -57,7 +64,7 @@ class RamadanAlarmService : Service() {
     private fun startSound() {
         try {
             player?.release()
-            val uri = RamadanAlarm.chosenTone(this)
+            val uri = RamadanAlarm.chosenTone(this, toneKey)
                 ?: RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
                 ?: RamadanAlarm.alarmUri()
             val mp = MediaPlayer()

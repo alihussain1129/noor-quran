@@ -169,6 +169,30 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     }
+                    "pickPrayerTone" -> {
+                        try {
+                            startActivity(
+                                android.content.Intent(this, RingtonePickActivity::class.java)
+                                    .putExtra("kind", "prayer"),
+                            )
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
+                    "testPrayerRing" -> {
+                        try {
+                            RamadanAlarm.start(
+                                this,
+                                "test_prayer",
+                                "Noor \u2022 Test prayer alarm",
+                                "This is how the prayer alarm will ring.",
+                            )
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "pickTone" -> {
                         try {
                             startActivity(android.content.Intent(this, RingtonePickActivity::class.java))

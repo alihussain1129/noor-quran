@@ -19,9 +19,9 @@ internal object RamadanAlarm {
     const val NOTIFICATION_ID = 4120
 
     /** The tone the person picked, or null to use the phone's default alarm. */
-    fun chosenTone(context: Context): Uri? =
+    fun chosenTone(context: Context, key: String = "tone"): Uri? =
         context.getSharedPreferences("noor_alarm", Context.MODE_PRIVATE)
-            .getString("tone", null)
+            .getString(key, null)
             ?.let { Uri.parse(it) }
 
     fun alarmUri(): Uri =

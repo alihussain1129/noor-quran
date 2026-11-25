@@ -32,6 +32,7 @@ class PrayerSettings {
     this.alarmsEnabled = false,
     this.disabledPrayers = const <String>{},
     this.suhoorLeadMinutes = 30,
+    this.ringPrayers = false,
     this.latitude,
     this.longitude,
   });
@@ -48,6 +49,9 @@ class PrayerSettings {
   /// Minutes before Fajr that the Suhoor alarm rings.
   final int suhoorLeadMinutes;
 
+  /// When true the five prayers ring like an alarm clock.
+  final bool ringPrayers;
+
   bool get hasLocation => latitude != null && longitude != null;
 
   PrayerSettings copyWith({
@@ -58,6 +62,7 @@ class PrayerSettings {
     double? latitude,
     double? longitude,
     int? suhoorLeadMinutes,
+    bool? ringPrayers,
   }) => PrayerSettings(
     method: method ?? this.method,
     hanafi: hanafi ?? this.hanafi,
@@ -66,6 +71,7 @@ class PrayerSettings {
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     suhoorLeadMinutes: suhoorLeadMinutes ?? this.suhoorLeadMinutes,
+    ringPrayers: ringPrayers ?? this.ringPrayers,
   );
 }
 
@@ -76,6 +82,7 @@ const _kDisabledPrayers = 'prayer.alarms.disabled';
 const _kLat = 'prayer.lat';
 const _kLon = 'prayer.lon';
 const _kSuhoorLead = 'prayer.alarms.suhoor_lead';
+const _kRingPrayers = 'prayer.alarms.ring';
 
 /// Stored on this device only. Nothing here is ever sent anywhere.
 class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
@@ -104,6 +111,7 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
           .toSet(),
       latitude: valid ? lat : null,
       longitude: valid ? lon : null,
+      ringPrayers: p.getBool(_kRingPrayers) ?? false,
       suhoorLeadMinutes: (p.getInt(_kSuhoorLead) ?? 30).clamp(5, 120).toInt(),
     );
   }
@@ -156,6 +164,12 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
     await ref
         .read(sharedPrefsProvider)
         .setStringList(_kDisabledPrayers, (next.toList()..sort()));
+    await _refreshAlarmsIfEnabled();
+  }
+
+  Future<void> setRingPrayers(bool value) async {
+    state = state.copyWith(ringPrayers: value);
+    await ref.read(sharedPrefsProvider).setBool(_kRingPrayers, value);
     await _refreshAlarmsIfEnabled();
   }
 
