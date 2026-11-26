@@ -40,6 +40,8 @@ String normalizeArabicForSearch(String text) {
       .join(' ');
 }
 
+int? _positiveOrNull(Object? v) => v is int && v > 0 ? v : null;
+
 class HadithRow {
   const HadithRow({
     required this.id,
@@ -47,6 +49,13 @@ class HadithRow {
     required this.hno,
     required this.bookSource,
     required this.ar,
+    this.ur,
+    this.en,
+    this.chapterTitle,
+    this.narrator,
+    this.grade,
+    this.gradeSource,
+    this.canonicalUrl,
   });
 
   /// The source edition's own number, exactly as written (e.g. "402.2").
@@ -61,13 +70,36 @@ class HadithRow {
 
   /// Arabic exactly as imported.
   final String ar;
+  final String? ur;
+  final String? en;
+
+  /// Source-supplied chapter title, if the edition provides one.
+  final String? chapterTitle;
+
+  /// Separately identified narrator, only when the source supplies it.
+  final String? narrator;
+
+  /// Source-supported collection grade or grading observation.
+  final String? grade;
+  final String? gradeSource;
+
+  /// Canonical source URL, only when supplied by the source.
+  final String? canonicalUrl;
 
   factory HadithRow.fromMap(Map<String, Object?> m) => HadithRow(
     id: m['id'] as String,
-    book: m['book'] as int?,
-    hno: m['hno'] as int?,
+    // The source uses 0 for "no book / no number"; show that as not placed.
+    book: _positiveOrNull(m['book']),
+    hno: _positiveOrNull(m['hno']),
     bookSource: m['book_source'] as String?,
     ar: m['ar'] as String,
+    ur: m['ur'] as String?,
+    en: m['en'] as String?,
+    chapterTitle: m['chapter_title'] as String?,
+    narrator: m['narrator'] as String?,
+    grade: m['grade'] as String?,
+    gradeSource: m['grade_source'] as String?,
+    canonicalUrl: m['canonical_url'] as String?,
   );
 }
 
@@ -77,20 +109,27 @@ class BookSummary {
   final int count;
 }
 
-const _cols = 'id, book, hno, book_source, ar';
+const _baseCols = 'id, book, hno, book_source, ar';
 
-/// Read-only access to the bundled Hadith database. While the manifest says
+/// Read-only access to the installed Hadith database. While the manifest says
 /// termsConfirmed is not "true", nothing is returned.
 class HadithStore {
-  HadithStore._(this._db, this.meta);
+  HadithStore._(this._db, this.meta, this._columns);
 
   final Database _db;
   final Map<String, String> meta;
+  final Set<String> _columns;
+  bool _closed = false;
 
   bool get termsConfirmed => meta['termsConfirmed'] == 'true';
 
   /// True only when this file carries a translation AND says it may be shown.
-  bool get hasUrdu => termsConfirmed && meta['ur_enabled'] == 'true';
+  bool get hasUrdu =>
+      termsConfirmed && meta['ur_enabled'] == 'true' && _columns.contains('ur');
+
+  /// True only when the database explicitly enables an English translation.
+  bool get hasEnglish =>
+      termsConfirmed && meta['en_enabled'] == 'true' && _columns.contains('en');
 
   /// Urdu translation for [id], or null when none is stored or shown.
   Future<String?> urduFor(String id) async {
@@ -98,8 +137,22 @@ class HadithStore {
     try {
       final r = await _db.rawQuery('SELECT ur FROM hadith WHERE id = ?', [id]);
       if (r.isEmpty) return null;
-      final v = (r.first['ur'] as String?)?.trim();
-      return v == null || v.isEmpty ? null : v;
+      final v = r.first['ur'] as String?;
+      return v == null || v.trim().isEmpty ? null : v;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// English translation for [id]. It remains unavailable unless the source
+  /// manifest explicitly enables it and the database contains the column.
+  Future<String?> englishFor(String id) async {
+    if (!hasEnglish) return null;
+    try {
+      final r = await _db.rawQuery('SELECT en FROM hadith WHERE id = ?', [id]);
+      if (r.isEmpty) return null;
+      final v = r.first['en'] as String?;
+      return v == null || v.trim().isEmpty ? null : v;
     } catch (_) {
       return null;
     }
@@ -119,10 +172,22 @@ class HadithStore {
   bool get isProductionEligible =>
       termsConfirmed && kind == 'verified' && !isFixture;
 
+  String get _rowColumns => [
+    _baseCols,
+    if (hasUrdu) 'ur',
+    if (hasEnglish) 'en',
+    if (_columns.contains('chapter_title')) 'chapter_title',
+    if (_columns.contains('narrator')) 'narrator',
+    if (_columns.contains('grade')) 'grade',
+    if (_columns.contains('grade_source')) 'grade_source',
+    if (_columns.contains('canonical_url')) 'canonical_url',
+  ].join(', ');
+
   /// Null if the file is missing or is not a valid Hadith database.
   static Future<HadithStore?> open(
     String path, {
     DatabaseFactory? factory,
+    bool singleInstance = true,
   }) async {
     final f = factory ?? databaseFactory;
     Database? db;
@@ -130,13 +195,18 @@ class HadithStore {
       if (!await f.databaseExists(path)) return null;
       db = await f.openDatabase(
         path,
-        options: OpenDatabaseOptions(readOnly: true),
+        options: OpenDatabaseOptions(
+          readOnly: true,
+          singleInstance: singleInstance,
+        ),
       );
       final rows = await db.rawQuery('SELECT key, value FROM meta');
       await db.rawQuery('SELECT id FROM hadith LIMIT 1');
+      final columnRows = await db.rawQuery('PRAGMA table_info(hadith)');
+      final columns = {for (final r in columnRows) r['name'] as String};
       return HadithStore._(db, {
         for (final r in rows) r['key'] as String: r['value'] as String,
-      });
+      }, columns);
     } catch (_) {
       await db?.close();
       return null;
@@ -152,7 +222,7 @@ class HadithStore {
   Future<List<BookSummary>> books() async {
     if (!termsConfirmed) return const [];
     final r = await _db.rawQuery(
-      'SELECT book, COUNT(*) AS c FROM hadith WHERE book IS NOT NULL '
+      'SELECT book, COUNT(*) AS c FROM hadith WHERE book IS NOT NULL AND book > 0 '
       'GROUP BY book ORDER BY book',
     );
     return [for (final m in r) BookSummary(m['book'] as int, m['c'] as int)];
@@ -161,7 +231,7 @@ class HadithStore {
   Future<int> unplacedCount() async {
     if (!termsConfirmed) return 0;
     final r = await _db.rawQuery(
-      'SELECT COUNT(*) AS c FROM hadith WHERE book IS NULL',
+      'SELECT COUNT(*) AS c FROM hadith WHERE book IS NULL OR book <= 0',
     );
     return (r.first['c'] as int?) ?? 0;
   }
@@ -176,7 +246,7 @@ class HadithStore {
     final String where;
     final args = <Object?>[];
     if (unplaced) {
-      where = 'book IS NULL';
+      where = '(book IS NULL OR book <= 0)';
     } else if (book != null) {
       where = 'book = ?';
       args.add(book);
@@ -184,7 +254,7 @@ class HadithStore {
       where = '1';
     }
     final r = await _db.rawQuery(
-      'SELECT $_cols FROM hadith WHERE $where ORDER BY sort LIMIT ? OFFSET ?',
+      'SELECT $_rowColumns FROM hadith WHERE $where ORDER BY sort LIMIT ? OFFSET ?',
       [...args, limit, offset],
     );
     return [for (final m in r) HadithRow.fromMap(m)];
@@ -192,13 +262,17 @@ class HadithStore {
 
   Future<HadithRow?> byId(String id) async {
     if (!termsConfirmed) return null;
-    final r = await _db.rawQuery('SELECT $_cols FROM hadith WHERE id = ?', [
-      id,
-    ]);
+    final r = await _db.rawQuery(
+      'SELECT $_rowColumns FROM hadith WHERE id = ?',
+      [id],
+    );
     return r.isEmpty ? null : HadithRow.fromMap(r.first);
   }
 
-  /// Every word of [query] must appear (diacritics and hamza forms ignored).
+  /// Every query word must appear in at least one enabled language column.
+  /// Arabic search uses the importer's normalized index; Urdu and English
+  /// search their original text and are available only when source flags and
+  /// columns are both present.
   Future<List<HadithRow>> search(
     String query, {
     int limit = 50,
@@ -210,15 +284,29 @@ class HadithStore {
         .where((t) => t.isNotEmpty)
         .toList();
     if (terms.isEmpty) return const [];
-    final where = terms
-        .map((_) => "ar_search LIKE ? ESCAPE '\\'")
-        .join(' AND ');
-    final args = <Object?>[
-      for (final t in terms)
-        '%${t.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_')}%',
-    ];
+    final columns = <String>['ar_search'];
+    if (hasUrdu) columns.add('ur');
+    if (hasEnglish) columns.add('en');
+    // Match the query as a literal substring, but do not accept a match
+    // that ends in the middle of an ASCII word or number.
+    final columnClause = columns
+        .map(
+          (c) =>
+              "(instr(lower($c), lower(?)) > 0 AND "
+              "(substr(lower($c), instr(lower($c), lower(?)) + length(?), 1) = '' "
+              "OR substr(lower($c), instr(lower($c), lower(?)) + length(?), 1) "
+              "NOT GLOB '[a-z0-9]'))",
+        )
+        .join(' OR ');
+    final where = terms.map((_) => '($columnClause)').join(' AND ');
+    final args = <Object?>[];
+    for (final t in terms) {
+      for (final _ in columns) {
+        args.addAll([t, t, t, t, t]);
+      }
+    }
     final r = await _db.rawQuery(
-      'SELECT $_cols FROM hadith WHERE $where ORDER BY sort LIMIT ? OFFSET ?',
+      'SELECT $_rowColumns FROM hadith WHERE $where ORDER BY sort LIMIT ? OFFSET ?',
       [...args, limit, offset],
     );
     return [for (final m in r) HadithRow.fromMap(m)];
@@ -235,7 +323,9 @@ class HadithStore {
   /// All rows, only when this database is production-eligible.
   Future<List<HadithRow>> eligibleRows() async {
     if (!isProductionEligible) return const [];
-    final r = await _db.rawQuery('SELECT $_cols FROM hadith ORDER BY sort');
+    final r = await _db.rawQuery(
+      'SELECT $_rowColumns FROM hadith ORDER BY sort',
+    );
     return [for (final m in r) HadithRow.fromMap(m)];
   }
 
@@ -264,11 +354,15 @@ class HadithStore {
       day.day,
     ).difference(DateTime.utc(1970)).inDays;
     final r = await _db.rawQuery(
-      'SELECT $_cols FROM hadith ORDER BY sort LIMIT 1 OFFSET ?',
+      'SELECT $_rowColumns FROM hadith ORDER BY sort LIMIT 1 OFFSET ?',
       [days % n],
     );
     return r.isEmpty ? null : HadithRow.fromMap(r.first);
   }
 
-  Future<void> close() => _db.close();
+  Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
+    await _db.close();
+  }
 }

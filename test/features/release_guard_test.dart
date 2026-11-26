@@ -32,6 +32,10 @@ void main() {
     final dir = Directory('assets');
     if (dir.existsSync()) {
       for (final f in dir.listSync(recursive: true).whereType<File>()) {
+        // The one owner-confirmed Hadith database is meant to ship.
+        if (f.path.replaceAll('\\', '/') == 'assets/hadith/hadith.db') {
+          continue;
+        }
         final name = f.path.toLowerCase();
         if (RegExp(r'\.(db|sqlite|sqlite3|zip)$').hasMatch(name) ||
             name.contains('fixture')) {

@@ -90,6 +90,17 @@ class MoreScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
+          Text(
+            'Settings',
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: NoorSpacing.xs),
+          Text(
+            'Personalize Noor and access your Islamic tools.',
+            style: TextStyle(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: NoorSpacing.lg),
           label(l.appearance),
           const SizedBox(height: NoorSpacing.sm),
           SegmentedButton<ThemeMode>(
@@ -134,6 +145,18 @@ class MoreScreen extends ConsumerWidget {
           label(l.sections),
           const SizedBox(height: NoorSpacing.sm),
           Card(
+            child: ListTile(
+              leading: Icon(Icons.search_rounded, color: cs.primary),
+              title: const Text('Search all content'),
+              subtitle: const Text(
+                'Quran, translations, Tafseer, Hadith and Duas',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/more/search'),
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          Card(
             child: Column(
               children: [
                 for (final item in items)
@@ -160,6 +183,15 @@ class MoreScreen extends ConsumerWidget {
                   title: Text(l.itemSources),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push('/more/sources'),
+                ),
+                ListTile(
+                  leading: Icon(Icons.backup_rounded, color: cs.primary),
+                  title: const Text('Backup & restore'),
+                  subtitle: const Text(
+                    'Protect Noor data before changing or reinstalling your phone',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/more/backup'),
                 ),
                 ListTile(
                   leading: Icon(Icons.info_outline_rounded, color: cs.primary),

@@ -73,6 +73,8 @@ flutter:
     - assets/content/translations/
     - assets/content/quranenc/
     - assets/hadith/
+    - assets/content/tafseer/
+    - assets/content/reviews/
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

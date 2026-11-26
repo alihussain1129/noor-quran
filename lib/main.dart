@@ -12,9 +12,11 @@ import 'core/content/quran_installer.dart';
 import 'core/content/registry_reviews.dart';
 import 'core/content/registry_seed.dart';
 import 'core/content/script_editions.dart';
+import 'core/content/bundled_content.dart';
 import 'core/content/font_registry.dart';
 import 'core/content/tanzil_constants.dart';
 import 'core/database/app_database.dart';
+import 'core/backup/noor_backup_service.dart';
 import 'core/storage/prefs.dart';
 import 'features/wallpaper_studio/data/wallpaper_auto_worker.dart';
 import 'features/prayer/data/prayer_settings.dart';
@@ -24,6 +26,19 @@ import 'features/more/data/islamic_calendar.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  try {
+    await NoorBackupService.cleanupStaleTemporaryFiles();
+  } catch (e) {
+    debugPrint('Noor temporary backup cleanup skipped: $e');
+  }
+  try {
+    await NoorBackupService.recoverInterruptedRestore(prefs);
+  } catch (e) {
+    // Never open a potentially half-restored database. The marker and safety
+    // snapshot remain available for the next recovery attempt.
+    debugPrint('Noor restore recovery needs attention: $e');
+    rethrow;
+  }
   final db = await AppDatabase.open();
   await seedContentRegistry(db);
   await seedFontRegistry(db);
@@ -48,7 +63,9 @@ Future<void> main() async {
         sharedPrefsProvider.overrideWithValue(prefs),
         databaseProvider.overrideWithValue(db),
       ],
-      child: const NoorApp(),
+      child: NoorApp(
+        showWelcome: !(prefs.getBool('noor_welcome_completed_v1') ?? false),
+      ),
     ),
   );
 }
@@ -67,6 +84,8 @@ void _deferredStartup(SharedPreferences prefs, Database db) {
         debugPrint('Quran verification failed: $e');
       }),
     );
+    // Tafseer packs bundled in the APK install here, once, after first paint.
+    unawaited(installBundledContent(db));
     unawaited(autoWallpaperOnAppStart(prefs, db));
 
     // Android's boot receiver restores the last saved alarm schedule. Refresh

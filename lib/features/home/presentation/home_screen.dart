@@ -70,11 +70,22 @@ class HomeScreen extends ConsumerWidget {
                 subtitle: l.tagline,
                 caption: DateFormat.yMMMMEEEEd(locale).format(now),
                 clock: _LiveClock(fixed: today, palette: p),
-                trailing: IconButton(
-                  tooltip: l.tabMore,
-                  icon: const Icon(Icons.settings_rounded),
-                  color: p.accentText,
-                  onPressed: () => context.go('/more'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Search all content',
+                      icon: const Icon(Icons.search_rounded),
+                      color: p.accentText,
+                      onPressed: () => context.push('/more/search'),
+                    ),
+                    IconButton(
+                      tooltip: l.tabMore,
+                      icon: const Icon(Icons.settings_rounded),
+                      color: p.accentText,
+                      onPressed: () => context.go('/more/settings'),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -89,24 +89,17 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  testWidgets('Urdu tab shows the translation and its warning note', (
-    tester,
-  ) async {
+  testWidgets('Urdu card shows when Urdu is enabled', (tester) async {
     await _show(tester, dir, urdu: true);
-    expect(find.text('urdu-test-1', findRichText: true), findsNothing);
-    await tester.tap(find.text('اردو'));
-    await _settle(tester);
+    expect(find.text('اردو ترجمہ'), findsOneWidget);
     expect(find.text('urdu-test-1', findRichText: true), findsOneWidget);
-    expect(find.text('test note: not cleared'), findsOneWidget);
-    await tester.tap(find.text('Arabic'));
-    await _settle(tester);
-    expect(find.text('urdu-test-1', findRichText: true), findsNothing);
+    expect(find.text('arabic-test-1', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('without the flag the Urdu tab does nothing', (tester) async {
+  testWidgets('without the flag no Urdu card is shown', (tester) async {
     await _show(tester, dir, urdu: false);
-    await tester.tap(find.text('اردو'));
-    await _settle(tester);
+    expect(find.text('اردو ترجمہ'), findsNothing);
     expect(find.text('urdu-test-1', findRichText: true), findsNothing);
+    expect(find.text('arabic-test-1', findRichText: true), findsOneWidget);
   });
 }

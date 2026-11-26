@@ -13,6 +13,7 @@ abstract final class AppDatabase {
     DatabaseFactory? factory,
     String? path,
     List<Migration>? migrations,
+    bool singleInstance = true,
   }) async {
     final f = factory ?? databaseFactory;
     final steps = migrations ?? appMigrations;
@@ -21,6 +22,7 @@ abstract final class AppDatabase {
     return f.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
+        singleInstance: singleInstance,
         version: latestVersion(steps),
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');

@@ -9,14 +9,16 @@ import 'theme/noor_typography.dart';
 import 'theme/theme_controller.dart';
 
 class NoorApp extends ConsumerStatefulWidget {
-  const NoorApp({super.key});
+  const NoorApp({super.key, this.showWelcome = false});
+
+  final bool showWelcome;
 
   @override
   ConsumerState<NoorApp> createState() => _NoorAppState();
 }
 
 class _NoorAppState extends ConsumerState<NoorApp> {
-  late final _router = buildRouter();
+  late final _router = buildRouter(showWelcome: widget.showWelcome);
 
   @override
   Widget build(BuildContext context) {

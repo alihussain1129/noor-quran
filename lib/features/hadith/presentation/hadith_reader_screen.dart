@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
-import '../../wallpaper_studio/data/hadith_layer.dart' show hadithArabicFont;
+import '../../wallpaper_studio/data/hadith_layer.dart'
+    show hadithArabicFont, hadithEnglishFont;
 import '../data/hadith_store.dart';
 import '../data/hadith_user_state.dart';
 
@@ -32,8 +33,8 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
   String? _prevId;
   String? _nextId;
   String? _message;
-  bool _showUrdu = false;
   String? _urText;
+  String? _enText;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
 
   Future<void> _neighbours() async {
     await _loadUrdu();
+    await _loadEnglish();
     try {
       final p = await widget.store.adjacentId(_row.id, next: false);
       final n = await widget.store.adjacentId(_row.id, next: true);
@@ -105,35 +107,130 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
     setState(() => _urText = t);
   }
 
-  Widget _urduCard(ColorScheme cs) {
-    if (!_showUrdu) return const SizedBox.shrink();
-    final t = _urText;
+  Future<void> _loadEnglish() async {
+    if (!widget.store.hasEnglish) return;
+    final t = await widget.store.englishFor(_row.id);
+    if (!mounted) return;
+    setState(() => _enText = t);
+  }
+
+  Widget _translationCard(
+    ColorScheme cs, {
+    required String label,
+    required String? text,
+    required bool rtl,
+    required String? note,
+    required TextStyle style,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: NoorSpacing.md),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(NoorSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (t == null)
-                const Text('No Urdu translation for this hadith.')
-              else
-                SelectableText(
-                  t,
-                  textDirection: TextDirection.rtl,
-                  style: const TextStyle(fontSize: 20, height: 2.0),
+      child: Container(
+        padding: const EdgeInsets.all(NoorSpacing.md),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: cs.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.translate_rounded, size: 18, color: cs.secondary),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: cs.primary,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                  ),
                 ),
-              const SizedBox(height: 8),
+              ],
+            ),
+            const SizedBox(height: NoorSpacing.sm),
+            if (text == null)
               Text(
-                widget.store.meta['ur_note'] ?? '',
-                style: TextStyle(fontSize: 12, color: cs.error),
+                'No translation for this hadith.',
+                style: TextStyle(color: cs.onSurfaceVariant),
+              )
+            else
+              SelectableText(
+                text,
+                textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                style: style,
+              ),
+            if ((note ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: NoorSpacing.sm),
+              Text(
+                note!,
+                style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _translations(ColorScheme cs) {
+    final store = widget.store;
+    if (!store.hasUrdu && !store.hasEnglish) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: NoorSpacing.md),
+        child: Container(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: cs.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.translate_rounded, color: cs.onSurfaceVariant),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Urdu and English translations are not installed yet. '
+                  'The Arabic text above is complete.',
+                  style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
+                ),
               ),
             ],
           ),
         ),
-      ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (store.hasUrdu)
+          _translationCard(
+            cs,
+            label: 'اردو ترجمہ',
+            text: _urText,
+            rtl: true,
+            note: store.meta['ur_attribution'],
+            style: const TextStyle(
+              fontFamily: 'NotoNastaliqUrdu',
+              fontSize: 20,
+              height: 2.1,
+            ),
+          ),
+        if (store.hasEnglish)
+          _translationCard(
+            cs,
+            label: 'English translation',
+            text: _enText,
+            rtl: false,
+            note: store.meta['en_attribution'],
+            style: const TextStyle(
+              fontFamily: hadithEnglishFont,
+              fontSize: 17,
+              height: 1.65,
+            ),
+          ),
+      ],
     );
   }
 
@@ -170,66 +267,6 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
     } catch (_) {
       return null;
     }
-  }
-
-  Widget _tabs(ColorScheme cs) {
-    Widget tab(
-      String label, {
-      required bool on,
-      required bool enabled,
-      VoidCallback? onTap,
-    }) => Expanded(
-      child: Tooltip(
-        message: enabled ? '' : 'Translation not yet available',
-        child: InkWell(
-          borderRadius: BorderRadius.circular(NoorRadius.chip),
-          onTap: enabled ? onTap : null,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              color: on ? cs.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(NoorRadius.chip),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: on
-                    ? cs.onPrimary
-                    : enabled
-                    ? cs.onSurface
-                    : cs.onSurfaceVariant.withValues(alpha: 0.55),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(NoorRadius.chip),
-      ),
-      child: Row(
-        children: [
-          tab(
-            'Arabic',
-            on: !_showUrdu,
-            enabled: true,
-            onTap: () => setState(() => _showUrdu = false),
-          ),
-          tab(
-            'اردو',
-            on: _showUrdu,
-            enabled: widget.store.hasUrdu,
-            onTap: () => setState(() => _showUrdu = true),
-          ),
-          tab('English', on: false, enabled: false),
-        ],
-      ),
-    );
   }
 
   Widget _numberPill(ColorScheme cs) => Row(
@@ -312,7 +349,22 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
                     ? 'Book No.: $b | Number in book: ${_row.hno}'
                     : 'Book No.: $b',
               ),
+            if ((_row.chapterTitle ?? '').trim().isNotEmpty)
+              Text('Chapter: ${_row.chapterTitle}'),
+            if ((_row.narrator ?? '').trim().isNotEmpty)
+              Text('Narrator: ${_row.narrator}'),
+            if ((_row.grade ?? '').trim().isNotEmpty) ...[
+              Text('Authenticity: ${_row.grade}'),
+              if ((_row.gradeSource ?? '').trim().isNotEmpty)
+                Text('Grade source: ${_row.gradeSource}'),
+            ],
             Text('Hadith No.: ${_row.id}'),
+            if ((_row.canonicalUrl ?? '').trim().isNotEmpty)
+              SelectableText(_row.canonicalUrl!),
+            if ((widget.store.meta['sourceRepo'] ?? '').trim().isNotEmpty)
+              Text('Arabic source: ${widget.store.meta['sourceRepo']}'),
+            if ((widget.store.meta['licenceNote'] ?? '').trim().isNotEmpty)
+              Text('Source notice: ${widget.store.meta['licenceNote']}'),
           ],
         ),
       ),
@@ -365,13 +417,11 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _tabs(cs),
-            const SizedBox(height: NoorSpacing.md),
             _numberPill(cs),
             const SizedBox(height: NoorSpacing.sm),
             _arabicCard(cs),
             const SizedBox(height: NoorSpacing.md),
-            _urduCard(cs),
+            _translations(cs),
             _referencesCard(cs),
             if (_message != null) ...[
               const SizedBox(height: NoorSpacing.md),

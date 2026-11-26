@@ -170,6 +170,20 @@ class _HadithListScreenState extends State<HadithListScreen> {
     );
   }
 
+  bool _previewIsUrdu(HadithRow r) =>
+      !(widget.store.hasEnglish && (r.en ?? '').trim().isNotEmpty);
+
+  /// English first, then Urdu; null when no translation is installed.
+  String? _previewTranslation(HadithRow r) {
+    if (widget.store.hasEnglish && (r.en ?? '').trim().isNotEmpty) {
+      return r.en!.trim();
+    }
+    if (widget.store.hasUrdu && (r.ur ?? '').trim().isNotEmpty) {
+      return r.ur!.trim();
+    }
+    return null;
+  }
+
   Widget _item(HadithRow r, ColorScheme cs) {
     final saved = _user?.isBookmarked(r.id) ?? false;
     return Card(
@@ -236,11 +250,32 @@ class _HadithListScreenState extends State<HadithListScreen> {
                   height: 1.9,
                 ),
               ),
+              if (_previewTranslation(r) != null) ...[
+                const Divider(height: NoorSpacing.md),
+                Text(
+                  _previewTranslation(r)!,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: _previewIsUrdu(r)
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  style: TextStyle(
+                    fontSize: _previewIsUrdu(r) ? 16 : 14.5,
+                    height: _previewIsUrdu(r) ? 2.0 : 1.5,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
               const SizedBox(height: NoorSpacing.xs),
               Text(
-                'Hadith ${r.id} · ${placementLabel(r)}',
+                placementLabel(r),
                 style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
               ),
+              if ((r.chapterTitle ?? '').trim().isNotEmpty)
+                Text(
+                  r.chapterTitle!,
+                  style: TextStyle(color: cs.primary, fontSize: 12.5),
+                ),
             ],
           ),
         ),

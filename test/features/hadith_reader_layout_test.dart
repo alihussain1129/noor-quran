@@ -103,15 +103,17 @@ void main() {
     expect(find.text('arabic-test-2', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('translation tabs are visible but not selectable', (
-    tester,
-  ) async {
+  testWidgets('without a translation one calm note is shown', (tester) async {
     await _show(tester, dir, '1');
-    expect(find.text('Arabic'), findsOneWidget);
-    expect(find.text('اردو'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
-    await tester.tap(find.text('اردو'));
-    await _settle(tester);
+    expect(
+      find.text(
+        'Urdu and English translations are not installed yet. '
+        'The Arabic text above is complete.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('اردو ترجمہ'), findsNothing);
+    expect(find.text('English translation'), findsNothing);
     expect(find.text('arabic-test-1', findRichText: true), findsOneWidget);
   });
 

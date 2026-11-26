@@ -17,6 +17,8 @@ import android.os.Vibrator
 class RamadanAlarmService : Service() {
     private var player: MediaPlayer? = null
     private var toneKey = "tone"
+    private var lastTitle = "Noor"
+    private var lastBody = ""
     private var vibrator: Vibrator? = null
     private val handler = Handler(Looper.getMainLooper())
     private val autoStop = Runnable { RamadanAlarm.stop(this) }
@@ -32,6 +34,8 @@ class RamadanAlarmService : Service() {
         val title = intent?.getStringExtra("title") ?: "Noor"
         val body = intent?.getStringExtra("body") ?: ""
         val rid = intent?.getStringExtra("id") ?: ""
+        lastTitle = title
+        lastBody = body
         toneKey = if (rid.startsWith("suhoor_") || rid.startsWith("iftar_") || rid == "test") {
             "tone"
         } else {
@@ -61,21 +65,49 @@ class RamadanAlarmService : Service() {
         return START_NOT_STICKY
     }
 
+    /** Tries the chosen tone, then the phone's default alarm, then any default sound. */
     private fun startSound() {
-        try {
-            player?.release()
-            val uri = RamadanAlarm.chosenTone(this, toneKey)
-                ?: RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-                ?: RamadanAlarm.alarmUri()
-            val mp = MediaPlayer()
+        player?.release()
+        player = null
+        val candidates = listOfNotNull(
+            RamadanAlarm.chosenTone(this, toneKey),
+            try {
+                RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+            } catch (_: Exception) {
+                null
+            },
+            try {
+                RamadanAlarm.alarmUri()
+            } catch (_: Exception) {
+                null
+            },
+        )
+        for (uri in candidates) {
+            val mp = tryPlay(uri)
+            if (mp != null) {
+                player = mp
+                return
+            }
+        }
+        // Nothing could play: let Android ring the backup channel instead of staying silent.
+        RamadanAlarm.postFallback(this, lastTitle, lastBody)
+    }
+
+    private fun tryPlay(uri: android.net.Uri): MediaPlayer? {
+        val mp = MediaPlayer()
+        return try {
             mp.setAudioAttributes(RamadanAlarm.alarmAttributes())
             mp.setDataSource(this, uri)
             mp.isLooping = true
             mp.prepare()
             mp.start()
-            player = mp
+            mp
         } catch (_: Exception) {
-            player = null
+            try {
+                mp.release()
+            } catch (_: Exception) {
+            }
+            null
         }
     }
 

@@ -91,9 +91,9 @@ void main() {
     expect(find.text('Belief'), findsOneWidget);
     await tester.tap(find.text('Book 1'));
     await _settle(tester);
-    expect(find.text('Hadith 1 · Book 1, no. 1'), findsOneWidget);
+    expect(find.text('Book 1, no. 1'), findsOneWidget);
     expect(find.text('#1'), findsOneWidget);
-    expect(find.text('Hadith 3 · Book 2, no. 1'), findsNothing);
+    expect(find.text('Book 2, no. 1'), findsNothing);
   });
 
   testWidgets('list shows the book name header and each hadith card', (
@@ -105,7 +105,7 @@ void main() {
       (s) => HadithListScreen(store: s, title: 'Book 2', book: 2),
     );
     expect(find.text('Belief'), findsOneWidget);
-    expect(find.text('Hadith 3 · Book 2, no. 1'), findsOneWidget);
+    expect(find.text('Book 2, no. 1'), findsOneWidget);
     expect(find.text('arabic-test-3'), findsOneWidget);
   });
 }

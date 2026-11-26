@@ -29,7 +29,8 @@ void noorBackgroundDispatcher() {
       if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
         return true;
       }
-      final db = await AppDatabase.open();
+      // Its own connection: closing it must never close the app's database.
+      final db = await AppDatabase.open(singleInstance: false);
       try {
         final container = ProviderContainer(
           overrides: [

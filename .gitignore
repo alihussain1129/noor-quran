@@ -55,3 +55,6 @@ android/key.properties
 *.jks
 *.keystore
 *.bak-*
+
+# Downloaded third-party source staging; never auto-bundled
+/content-staging/

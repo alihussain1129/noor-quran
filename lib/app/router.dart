@@ -2,6 +2,9 @@ import 'package:go_router/go_router.dart';
 
 import '../features/home/presentation/home_screen.dart';
 import '../features/more/presentation/about_screen.dart';
+import '../features/more/presentation/backup_restore_screen.dart';
+import '../features/more/presentation/global_search_screen.dart';
+import '../features/more/presentation/welcome_screen.dart';
 import '../features/more/presentation/calendar_screen.dart';
 import '../features/more/presentation/ramadan_screen.dart';
 import '../features/more/presentation/tafseer_packs_screen.dart';
@@ -23,9 +26,11 @@ import '../features/hadith/presentation/hadith_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_auto_screen.dart';
 import 'shell/main_shell.dart';
 
-GoRouter buildRouter() => GoRouter(
-  initialLocation: '/home',
+GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
+  initialLocation: showWelcome ? '/welcome' : '/home',
   routes: [
+    GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+    GoRoute(path: '/backup', builder: (_, _) => const BackupRestoreScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => MainShell(navigationShell: shell),
       branches: [
@@ -95,6 +100,18 @@ GoRouter buildRouter() => GoRouter(
               builder: (_, _) => const MoreScreen(),
               routes: [
                 GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
+                GoRoute(
+                  path: 'backup',
+                  builder: (_, _) => const BackupRestoreScreen(),
+                ),
+                GoRoute(
+                  path: 'search',
+                  builder: (_, _) => const GlobalSearchScreen(),
+                ),
+                GoRoute(
+                  path: 'settings',
+                  builder: (_, _) => const MoreScreen(),
+                ),
                 GoRoute(path: 'qibla', builder: (_, _) => const QiblaScreen()),
                 GoRoute(
                   path: 'hadith',

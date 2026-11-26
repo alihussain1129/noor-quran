@@ -9,12 +9,18 @@ const _abu = '\u0623\u064E\u0628\u064F\u0648'; // with hamza and marks
 const _ila = '\u0625\u0650\u0644\u064E\u0649';
 const _hamd = '\u0671\u0644\u0652\u062D\u064E\u0645\u0652\u062F\u064F';
 
-Future<String> _build(Directory dir, {required bool confirmed}) async {
-  final path = '${dir.path}/h_${confirmed ? 'on' : 'off'}.db';
+Future<String> _build(
+  Directory dir, {
+  required bool confirmed,
+  bool englishEnabled = false,
+}) async {
+  final path =
+      '${dir.path}/h_${confirmed ? 'on' : 'off'}_${englishEnabled ? 'en' : 'noen'}.db';
   final db = await databaseFactoryFfi.openDatabase(path);
   await db.execute(
     'CREATE TABLE hadith(id TEXT PRIMARY KEY, sort REAL NOT NULL, book INTEGER, '
-    'hno INTEGER, book_source TEXT, ar TEXT NOT NULL, ar_search TEXT NOT NULL)',
+    'hno INTEGER, book_source TEXT, ar TEXT NOT NULL, ar_search TEXT NOT NULL, ur TEXT, en TEXT, '
+    'chapter_title TEXT, narrator TEXT, grade TEXT, grade_source TEXT, canonical_url TEXT)',
   );
   await db.execute(
     'CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
@@ -37,14 +43,29 @@ Future<String> _build(Directory dir, {required bool confirmed}) async {
       'book_source': r[4],
       'ar': r[5],
       'ar_search': normalizeArabicForSearch(r[5] as String),
+      'en': 'english-test-${r[0]}',
     });
   }
+  await db.execute(
+    'UPDATE hadith SET chapter_title=?, narrator=?, grade=?, grade_source=?, canonical_url=? WHERE id=?',
+    [
+      'Synthetic chapter',
+      'Synthetic narrator',
+      'Sahih',
+      'Synthetic source',
+      'https://example.invalid/hadith/1',
+      '1',
+    ],
+  );
   await db.insert('meta', {'key': 'collection', 'value': 'Test collection'});
   await db.insert('meta', {'key': 'imported', 'value': '${rows.length}'});
   await db.insert('meta', {
     'key': 'termsConfirmed',
     'value': confirmed ? 'true' : 'false',
   });
+  if (englishEnabled) {
+    await db.insert('meta', {'key': 'en_enabled', 'value': 'true'});
+  }
   await db.close();
   return path;
 }
@@ -129,6 +150,48 @@ void main() {
     });
     tearDown(() => s.close());
 
+    test(
+      'English is returned only when the source manifest enables it',
+      () async {
+        expect(s.hasEnglish, isFalse);
+        expect(await s.englishFor('1'), isNull);
+        final enabled = (await HadithStore.open(
+          await _build(dir, confirmed: true, englishEnabled: true),
+          factory: databaseFactoryFfi,
+        ))!;
+        expect(enabled.hasEnglish, isTrue);
+        expect(await enabled.englishFor('1'), 'english-test-1');
+        expect((await enabled.search('english-test-1')).map((r) => r.id), [
+          '1',
+        ]);
+        await enabled.close();
+        final missingColumnPath = '${dir.path}/missing-en-column.db';
+        final missingDb = await databaseFactoryFfi.openDatabase(
+          missingColumnPath,
+        );
+        await missingDb.execute(
+          'CREATE TABLE hadith(id TEXT PRIMARY KEY, sort REAL NOT NULL, book INTEGER, '
+          'hno INTEGER, book_source TEXT, ar TEXT NOT NULL, ar_search TEXT NOT NULL)',
+        );
+        await missingDb.execute(
+          'CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+        );
+        await missingDb.insert('meta', {
+          'key': 'termsConfirmed',
+          'value': 'true',
+        });
+        await missingDb.insert('meta', {'key': 'en_enabled', 'value': 'true'});
+        await missingDb.close();
+        final missingColumn = (await HadithStore.open(
+          missingColumnPath,
+          factory: databaseFactoryFfi,
+        ))!;
+        expect(missingColumn.hasEnglish, isFalse);
+        expect(await missingColumn.englishFor('1'), isNull);
+        await missingColumn.close();
+      },
+    );
+
     test('counts and books', () async {
       expect(s.termsConfirmed, isTrue);
       expect(s.importedCount, 7);
@@ -172,6 +235,18 @@ void main() {
       expect(r521.bookSource, isNull);
       expect((await s.byId('402.2'))!.hno, 54);
     });
+
+    test(
+      'source-supplied chapter, narrator, grade and link are retained',
+      () async {
+        final row = (await s.byId('1'))!;
+        expect(row.chapterTitle, 'Synthetic chapter');
+        expect(row.narrator, 'Synthetic narrator');
+        expect(row.grade, 'Sahih');
+        expect(row.gradeSource, 'Synthetic source');
+        expect(row.canonicalUrl, 'https://example.invalid/hadith/1');
+      },
+    );
 
     test('the stored Arabic is returned exactly as stored', () async {
       expect((await s.byId('1'))!.ar, _abu);

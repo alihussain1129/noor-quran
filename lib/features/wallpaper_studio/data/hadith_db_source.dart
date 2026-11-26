@@ -45,7 +45,8 @@ Future<HadithLibrary?> loadProductionHadithFromDb({HadithStore? store}) async {
     var s = store;
     if (s == null) {
       final path = p.join(await getDatabasesPath(), hadithDbFileName);
-      s = opened = await HadithStore.open(path);
+      // Own connection, so closing it cannot close the Hadith tab's database.
+      s = opened = await HadithStore.open(path, singleInstance: false);
     }
     if (s == null) return null;
     return await libraryFromStore(s);
