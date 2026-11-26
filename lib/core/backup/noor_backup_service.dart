@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 
 import 'backup_archive.dart';
+import 'prebuilt_file_rule.dart';
 import '../database/app_migrations.dart';
 import '../database/migration.dart';
 
@@ -47,7 +48,7 @@ class NoorBackupService {
       await for (final entity in databaseDir.list(followLinks: false)) {
         if (entity is! File || p.extension(entity.path) != '.db') continue;
         // Prebuilt packs are re-copied and re-verified at app start.
-        if (p.basename(entity.path).startsWith('prebuilt_')) continue;
+        if (isPrebuiltDbFileName(p.basename(entity.path))) continue;
         final name = p.basename(entity.path);
         if (name == 'noor.db') continue;
         final length = await entity.length();
@@ -157,6 +158,11 @@ class NoorBackupService {
   }
 
   static Future<void> validatePayload(NoorBackupPayload payload) async {
+    for (final name in payload.databases.keys) {
+      if (isPrebuiltDbFileName(name)) {
+        throw NoorBackupException('Backup contains a reserved database: $name');
+      }
+    }
     final temp = await Directory.systemTemp.createTemp('noor-validate-');
     try {
       for (final entry in payload.databases.entries) {
@@ -241,7 +247,7 @@ class NoorBackupService {
     await for (final entity in dbDir.list(followLinks: false)) {
       if (entity is! File || p.extension(entity.path) != '.db') continue;
       // Prebuilt packs are re-copied and re-verified at app start.
-      if (p.basename(entity.path).startsWith('prebuilt_')) continue;
+      if (isPrebuiltDbFileName(p.basename(entity.path))) continue;
       final name = p.basename(entity.path);
       oldDatabaseNames.add(name);
       if (name == 'noor.db') continue;
@@ -282,7 +288,7 @@ class NoorBackupService {
         if (entity is! File) continue;
         final name = p.basename(entity.path);
         // Prebuilt packs are managed by the loader, not by backup or restore.
-        if (name.startsWith('prebuilt_')) continue;
+        if (isPrebuiltDbFileName(name)) continue;
         if (name.endsWith('.db') ||
             name.endsWith('.db-wal') ||
             name.endsWith('.db-shm') ||
@@ -509,7 +515,7 @@ class NoorBackupService {
       if (entity is! File) continue;
       final name = p.basename(entity.path);
       // Prebuilt packs are managed by the loader, not by backup or restore.
-      if (name.startsWith('prebuilt_')) continue;
+      if (isPrebuiltDbFileName(name)) continue;
       if (name.endsWith('.db') ||
           name.endsWith('.db-wal') ||
           name.endsWith('.db-shm') ||
