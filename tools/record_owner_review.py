@@ -1,62 +1,118 @@
 #!/usr/bin/env python3
-"""Record YOUR licence review for a tafseer source, so Noor may bundle it.
+"""Create an owner-attested Tafseer licence review.
 
-Run this only after you have read the provider's terms yourself. It writes
-assets/content/reviews/<source-id>.json, which the app reads at first run.
-Without that file, a bundled tafseer pack is skipped (not installed).
-
-Example (use the exact source id inside your pack file):
-  python3 tools/record_owner_review.py \
-    --source-id quranenc_urdu_saadi \
-    --source-name "QuranEnc - Urdu Tafsir al-Sa'di" \
-    --licence-name "QuranEnc conditional republication terms" \
-    --licence-url https://quranenc.com/ \
-    --attribution "Exactly the attribution the rights holder requires" \
-    --update-policy "Keep content unchanged; keep current with the latest edition" \
-    --accept-terms
+This tool does not determine whether a licence grants permission. The owner
+must read the provider's actual terms and explicitly attest to each condition.
+Existing review files are never overwritten unless --replace-existing is used;
+replacement creates a timestamped backup first.
 """
 from __future__ import annotations
-import argparse, json, re
-from datetime import date
+
+import argparse
+import json
+import re
+import shutil
+from datetime import date, datetime
 from pathlib import Path
 
 OUT_DIR = Path("assets/content/reviews")
+FORBIDDEN = ("your own words", "todo", "tbd", "placeholder", "pending review")
 
 
-def write_review(source_id, source_name, licence_name, licence_url, attribution,
-                 update_policy, accepted, out_dir: Path = OUT_DIR, note=""):
-    if not accepted:
-        raise SystemExit("Refusing: pass --accept-terms only after you have read the provider's terms.")
+def write_review(
+    source_id, source_name, licence_name, licence_url, attribution,
+    update_policy, accepted, out_dir: Path = OUT_DIR, note="",
+    owner_personally_reviewed=False, redistribution_allowed=False,
+    offline_storage_allowed=False, replace_existing=False,
+):
+    if not accepted or not owner_personally_reviewed:
+        raise SystemExit(
+            "Refusing: personally read the provider terms and explicitly "
+            "confirm --accept-terms and --owner-personally-reviewed."
+        )
+    if not redistribution_allowed or not offline_storage_allowed:
+        raise SystemExit(
+            "Refusing approval: both redistribution and offline-storage "
+            "permissions must be explicitly confirmed."
+        )
     if not re.fullmatch(r"[a-z0-9_]{3,60}", source_id or ""):
-        raise SystemExit("Refusing: --source-id must be 3-60 chars of a-z, 0-9, underscore.")
-    for name, value in (("--licence-name", licence_name), ("--attribution", attribution)):
+        raise SystemExit("Refusing: invalid --source-id.")
+    for name, value in (
+        ("--licence-name", licence_name),
+        ("--licence-url", licence_url),
+        ("--attribution", attribution),
+        ("--update-policy", update_policy),
+    ):
         if not (value or "").strip():
             raise SystemExit(f"Refusing: {name} is required.")
+    if not licence_url.strip().startswith("https://"):
+        raise SystemExit("Refusing: --licence-url must use HTTPS.")
+    combined = " ".join(
+        [licence_name, attribution, update_policy, note]
+    ).lower()
+    if any(term in combined for term in FORBIDDEN):
+        raise SystemExit("Refusing: placeholder or pending wording detected.")
+
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{source_id}.json"
-    path.write_text(json.dumps({
-        "format": "noor-owner-review", "v": 1, "category": "tafseer",
-        "sourceId": source_id, "sourceName": source_name.strip() or source_id,
-        "licenceName": licence_name.strip(), "licenceUrl": licence_url.strip(),
-        "attribution": attribution.strip(), "updatePolicy": update_policy.strip(),
-        "redistributionAllowed": True, "offlineStorageAllowed": True,
+    if path.exists():
+        if not replace_existing:
+            raise SystemExit(
+                f"Refusing to overwrite {path}; pass --replace-existing "
+                "to create a timestamped backup first."
+            )
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        backup = path.with_name(path.name + f".backup-{stamp}")
+        shutil.copy2(path, backup)
+
+    payload = {
+        "format": "noor-owner-review",
+        "v": 1,
+        "category": "tafseer",
+        "sourceId": source_id,
+        "sourceName": (source_name or source_id).strip(),
+        "licenceName": licence_name.strip(),
+        "licenceUrl": licence_url.strip(),
+        "attribution": attribution.strip(),
+        "updatePolicy": update_policy.strip(),
+        "ownerPersonallyReviewed": True,
+        "acceptTerms": True,
+        "redistributionAllowed": True,
+        "offlineStorageAllowed": True,
         "verifiedOn": date.today().isoformat(),
-        "note": note.strip() or "Reviewed and accepted by the project owner.",
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        "note": note.strip() or "Personally reviewed and attested by the project owner.",
+    }
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     return path
 
 
-def main() -> int:
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for k in ("source-id", "source-name", "licence-name", "licence-url", "attribution", "update-policy", "note"):
-        a.add_argument(f"--{k}", default="")
-    a.add_argument("--accept-terms", action="store_true")
-    n = a.parse_args()
-    p = write_review(n.source_id, n.source_name, n.licence_name, n.licence_url,
-                     n.attribution, n.update_policy, n.accept_terms, note=n.note)
-    print(f"Wrote {p}")
-    return 0
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in (
+        "source-id", "source-name", "licence-name", "licence-url",
+        "attribution", "update-policy", "note",
+    ):
+        parser.add_argument(f"--{key}", default="")
+    parser.add_argument("--accept-terms", action="store_true")
+    parser.add_argument("--owner-personally-reviewed", action="store_true")
+    parser.add_argument("--redistribution-allowed", action="store_true")
+    parser.add_argument("--offline-storage-allowed", action="store_true")
+    parser.add_argument("--replace-existing", action="store_true")
+    args = parser.parse_args()
+    result = write_review(
+        args.source_id, args.source_name, args.licence_name, args.licence_url,
+        args.attribution, args.update_policy, args.accept_terms,
+        note=args.note,
+        owner_personally_reviewed=args.owner_personally_reviewed,
+        redistribution_allowed=args.redistribution_allowed,
+        offline_storage_allowed=args.offline_storage_allowed,
+        replace_existing=args.replace_existing,
+    )
+    print(f"Wrote owner-attested review: {result}")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

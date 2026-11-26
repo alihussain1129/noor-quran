@@ -39,17 +39,54 @@ Future<bool> applyOwnerReviewJson(Database db, String raw) async {
 
   final sourceId = text('sourceId');
   final licenceName = text('licenceName');
+  final licenceUrl = text('licenceUrl');
   final attribution = text('attribution');
+  final updatePolicy = text('updatePolicy');
   final verifiedOn = text('verifiedOn');
+
+  // These are explicit owner attestations, not permissions inferred from a
+  // source name, URL, pack metadata, or a generated template.
   if (sourceId == null ||
       licenceName == null ||
+      licenceUrl == null ||
+      !licenceUrl.startsWith('https://') ||
       attribution == null ||
+      updatePolicy == null ||
       verifiedOn == null ||
+      !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(verifiedOn) ||
+      review['ownerPersonallyReviewed'] != true ||
+      review['acceptTerms'] != true ||
       review['redistributionAllowed'] != true ||
       review['offlineStorageAllowed'] != true) {
     return false;
   }
   if (review['category'] != 'tafseer') return false;
+
+  final reviewText = [
+    licenceName,
+    attribution,
+    updatePolicy,
+    text('note') ?? '',
+  ].join(' ').toLowerCase();
+  const forbiddenPhrases = [
+    'your own words',
+    'todo',
+    'tbd',
+    'placeholder',
+    'pending review',
+    'not yet reviewed',
+  ];
+  if (forbiddenPhrases.any(reviewText.contains)) return false;
+
+  // Reject impossible calendar dates rather than accepting a date-shaped
+  // string such as 2026-99-99.
+  final dateParts = verifiedOn.split('-').map(int.parse).toList();
+  final parsedDate = DateTime.utc(dateParts[0], dateParts[1], dateParts[2]);
+  if (parsedDate.year != dateParts[0] ||
+      parsedDate.month != dateParts[1] ||
+      parsedDate.day != dateParts[2]) {
+    return false;
+  }
 
   return db.transaction((txn) async {
     final src = await txn.query(
@@ -64,7 +101,7 @@ Future<bool> applyOwnerReviewJson(Database db, String raw) async {
       await txn.insert('content_source', {
         'id': sourceId,
         'name': text('sourceName') ?? sourceId,
-        'url': text('licenceUrl'),
+        'url': licenceUrl,
         'category': 'tafseer',
         'notes': 'Added from the owner licence review bundled with the app.',
       }, conflictAlgorithm: ConflictAlgorithm.ignore);

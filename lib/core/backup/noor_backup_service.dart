@@ -46,6 +46,8 @@ class NoorBackupService {
 
       await for (final entity in databaseDir.list(followLinks: false)) {
         if (entity is! File || p.extension(entity.path) != '.db') continue;
+        // Prebuilt packs are re-copied and re-verified at app start.
+        if (p.basename(entity.path).startsWith('prebuilt_')) continue;
         final name = p.basename(entity.path);
         if (name == 'noor.db') continue;
         final length = await entity.length();
@@ -238,6 +240,8 @@ class NoorBackupService {
     final oldDatabaseNames = <String>[];
     await for (final entity in dbDir.list(followLinks: false)) {
       if (entity is! File || p.extension(entity.path) != '.db') continue;
+      // Prebuilt packs are re-copied and re-verified at app start.
+      if (p.basename(entity.path).startsWith('prebuilt_')) continue;
       final name = p.basename(entity.path);
       oldDatabaseNames.add(name);
       if (name == 'noor.db') continue;

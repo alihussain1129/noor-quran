@@ -7,7 +7,6 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../features/quran/data/surah_meta_data.dart';
 import 'quran_installer.dart';
-import 'registry_reviews.dart';
 
 const quranEncAssetDir = 'assets/content/quranenc/';
 const quranEncManifestAsset = '${quranEncAssetDir}manifest.json';
@@ -138,8 +137,6 @@ Future<void> _ensureRegistry(DatabaseExecutor db, QuranEncPack p) async {
     'verification_status': 'licence_pending',
     'notes': 'Awaiting review.',
   }, conflictAlgorithm: ConflictAlgorithm.ignore);
-  // Applies the recorded review only to a record that is still pending.
-  await applyQuranEncReviews(db);
 }
 
 abstract final class QuranEncInstaller {

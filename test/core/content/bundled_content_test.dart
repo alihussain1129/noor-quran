@@ -13,7 +13,11 @@ String _review({Map<String, Object?> extra = const {}}) => jsonEncode({
   'sourceId': 'test_src',
   'sourceName': 'Test source',
   'licenceName': 'Test licence',
+  'licenceUrl': 'https://example.org/terms',
   'attribution': 'Test attribution',
+  'updatePolicy': 'Preserve the text and required attribution.',
+  'ownerPersonallyReviewed': true,
+  'acceptTerms': true,
   'redistributionAllowed': true,
   'offlineStorageAllowed': true,
   'verifiedOn': '2026-11-26',
@@ -52,6 +56,39 @@ void main() {
       await applyOwnerReviewJson(
         db,
         _review(extra: {'redistributionAllowed': false}),
+      ),
+      isFalse,
+    );
+    expect(await status(), isNull);
+  });
+
+  test('a review without personal owner attestation is rejected', () async {
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(extra: {'ownerPersonallyReviewed': false}),
+      ),
+      isFalse,
+    );
+    expect(await status(), isNull);
+  });
+
+  test('placeholder licence wording is rejected', () async {
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(extra: {'licenceName': 'YOUR OWN WORDS FROM THE TERMS'}),
+      ),
+      isFalse,
+    );
+    expect(await status(), isNull);
+  });
+
+  test('unknown offline-storage permission is rejected', () async {
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(extra: {'offlineStorageAllowed': false}),
       ),
       isFalse,
     );

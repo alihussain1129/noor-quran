@@ -1,0 +1,17 @@
+{
+  "format": "noor-owner-review",
+  "v": 1,
+  "category": "tafseer",
+  "sourceId": "quranenc_urdu_saadi_ur",
+  "sourceName": "QuranEnc.com Urdu Tafsir al-Sa'di",
+  "licenceName": "Pending manual review",
+  "licenceUrl": "https://quranenc.com/en/home/api",
+  "attribution": "أردو. Author: Abd al-Rahman ibn Nasir al-Sa'di. Publisher/source: QuranEnc.com (QuranEnc.com). Language: ur. Version: 1.0.0. Source: https://quranenc.com/en/browse/urdu_saadi",
+  "updatePolicy": "",
+  "redistributionAllowed": false,
+  "offlineStorageAllowed": false,
+  "verifiedOn": null,
+  "note": "Pending manual review. Not approved for redistribution, offline storage, or bundling.",
+  "ownerPersonallyReviewed": false,
+  "acceptTerms": false
+}

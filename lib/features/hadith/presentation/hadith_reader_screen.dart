@@ -173,6 +173,19 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
     );
   }
 
+  static const _placeholderMeta = {
+    'TRANSLATOR AND PUBLISHER NAME',
+    'WHY THIS MAY BE REDISTRIBUTED',
+  };
+
+  String? _urduNote(String? raw) {
+    final t = (raw ?? '').trim();
+    if (t.isEmpty || _placeholderMeta.contains(t)) {
+      return 'Urdu translation: source not yet verified.';
+    }
+    return t;
+  }
+
   Widget _translations(ColorScheme cs) {
     final store = widget.store;
     if (!store.hasUrdu && !store.hasEnglish) {
@@ -210,7 +223,7 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
             label: 'اردو ترجمہ',
             text: _urText,
             rtl: true,
-            note: store.meta['ur_attribution'],
+            note: _urduNote(store.meta['ur_attribution']),
             style: const TextStyle(
               fontFamily: 'NotoNastaliqUrdu',
               fontSize: 20,

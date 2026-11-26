@@ -39,8 +39,24 @@ class TafseerBlocksPackInfo {
 }
 
 class TafseerBlocksRepository {
-  TafseerBlocksRepository(this._db);
+  TafseerBlocksRepository(
+    this._db, {
+    this._prebuilt,
+    this._prebuiltPackIds = const {},
+  });
+
   final Database _db;
+
+  /// Optional read-only database of prebuilt packs. A pack id listed in
+  /// [_prebuiltPackIds] is always read from it, and hides a same-id pack in
+  /// the main database. Everything else uses the main database as before.
+  final Database? _prebuilt;
+  final Set<String> _prebuiltPackIds;
+
+  Database _dbFor(String packId) {
+    final pre = _prebuilt;
+    return pre != null && _prebuiltPackIds.contains(packId) ? pre : _db;
+  }
 
   /// Replaces any earlier copy of the same pack, all or nothing.
   Future<void> install(TafseerBlocksPack p) =>
@@ -62,7 +78,23 @@ class TafseerBlocksRepository {
   }
 
   Future<List<TafseerBlocksPackInfo>> packs() async {
-    final r = await _db.query('tafseer_block_pack', orderBy: 'title');
+    final main = await _packsFrom(_db);
+    final pre = _prebuilt;
+    if (pre == null || _prebuiltPackIds.isEmpty) return main;
+    final extra = [
+      for (final p in await _packsFrom(pre))
+        if (_prebuiltPackIds.contains(p.id)) p,
+    ];
+    final all = [
+      for (final p in main)
+        if (!_prebuiltPackIds.contains(p.id)) p,
+      ...extra,
+    ]..sort((a, b) => a.title.compareTo(b.title));
+    return all;
+  }
+
+  Future<List<TafseerBlocksPackInfo>> _packsFrom(Database db) async {
+    final r = await db.query('tafseer_block_pack', orderBy: 'title');
     return [
       for (final m in r)
         TafseerBlocksPackInfo(
@@ -94,7 +126,7 @@ class TafseerBlocksRepository {
   /// Every block with text whose range contains [ayah], in source order.
   /// A passage block for ayat 1-5 and the per-ayah commentary both appear.
   Future<List<TafseerBlock>> forAyah(String packId, int surah, int ayah) async {
-    final r = await _db.query(
+    final r = await _dbFor(packId).query(
       'tafseer_block',
       where:
           'pack_id = ? AND surah = ? AND ayah_start <= ? AND ayah_end >= ? '
@@ -110,7 +142,7 @@ class TafseerBlocksRepository {
 
   /// Sura-level blocks (introductions, benefits, notes) that have text.
   Future<List<TafseerBlock>> forSurah(String packId, int surah) async {
-    final r = await _db.query(
+    final r = await _dbFor(packId).query(
       'tafseer_block',
       where: 'pack_id = ? AND surah = ? AND ayah_start = 0 AND ayah_end = 0',
       whereArgs: [packId, surah],
@@ -128,7 +160,7 @@ class TafseerBlocksRepository {
     String packId,
     int surah,
   ) async {
-    final r = await _db.query(
+    final r = await _dbFor(packId).query(
       'tafseer_block',
       where: 'pack_id = ? AND surah = ? AND ayah_start >= 1',
       whereArgs: [packId, surah],
