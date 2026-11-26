@@ -17,7 +17,8 @@ void main() {
 
   Future<void> make(List<String> names) async {
     for (final n in names) {
-      await Directory(p.join(root.path, n, 'databases')).create(recursive: true);
+      await Directory(p.join(root.path, n, 'databases'))
+          .create(recursive: true);
     }
   }
 
@@ -25,7 +26,12 @@ void main() {
       root.listSync().map((e) => p.basename(e.path)).toList()..sort();
 
   test('keeps the newest two', () async {
-    await make(['2026-01-01T00-00-00Z', '2026-02-01T00-00-00Z', '2026-03-01T00-00-00Z', '2026-04-01T00-00-00Z']);
+    await make([
+      '2026-01-01T00-00-00Z',
+      '2026-02-01T00-00-00Z',
+      '2026-03-01T00-00-00Z',
+      '2026-04-01T00-00-00Z',
+    ]);
     final removed = await NoorBackupService.pruneRecoverySnapshots(root);
     expect(removed, 2);
     expect(left(), ['2026-03-01T00-00-00Z', '2026-04-01T00-00-00Z']);
@@ -45,7 +51,11 @@ void main() {
   test('never deletes the protected snapshot', () async {
     await make(['a', 'b', 'c']);
     final protect = p.join(root.path, 'a');
-    await NoorBackupService.pruneRecoverySnapshots(root, keep: 1, protectPath: protect);
+    await NoorBackupService.pruneRecoverySnapshots(
+      root,
+      keep: 1,
+      protectPath: protect,
+    );
     expect(left(), contains('a'));
     expect(left(), contains('c'));
   });
