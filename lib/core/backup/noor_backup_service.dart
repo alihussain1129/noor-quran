@@ -281,6 +281,8 @@ class NoorBackupService {
       await for (final entity in dbDir.list(followLinks: false)) {
         if (entity is! File) continue;
         final name = p.basename(entity.path);
+        // Prebuilt packs are managed by the loader, not by backup or restore.
+        if (name.startsWith('prebuilt_')) continue;
         if (name.endsWith('.db') ||
             name.endsWith('.db-wal') ||
             name.endsWith('.db-shm') ||
@@ -506,6 +508,8 @@ class NoorBackupService {
     await for (final entity in dbDir.list(followLinks: false)) {
       if (entity is! File) continue;
       final name = p.basename(entity.path);
+      // Prebuilt packs are managed by the loader, not by backup or restore.
+      if (name.startsWith('prebuilt_')) continue;
       if (name.endsWith('.db') ||
           name.endsWith('.db-wal') ||
           name.endsWith('.db-shm') ||
