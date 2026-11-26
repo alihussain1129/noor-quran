@@ -46,8 +46,12 @@ Future<Widget> _host(
   int count = 3,
   List<TranslationPack> packs = const [],
   List<TafseerPack> tafseer = const [],
+  bool english = false,
 }) async {
-  SharedPreferences.setMockInitialValues({if (ayahMode) 'reader.mode': 1});
+  SharedPreferences.setMockInitialValues({
+    if (ayahMode) 'reader.mode': 1,
+    if (english) 'reader.show_english': true,
+  });
   final p = await SharedPreferences.getInstance();
   return ProviderScope(
     overrides: [
@@ -161,7 +165,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      await _host(2, ayah: 2, ayahMode: true, packs: const [_en, _ur]),
+      await _host(
+        2,
+        ayah: 2,
+        ayahMode: true,
+        packs: const [_en, _ur],
+        english: true,
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('TEST-ur.test-2-2'), findsOneWidget);
@@ -178,7 +188,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      await _host(2, ayah: 2, ayahMode: true, packs: const [_en, _ur]),
+      await _host(
+        2,
+        ayah: 2,
+        ayahMode: true,
+        packs: const [_en, _ur],
+        english: true,
+      ),
     );
     await tester.pumpAndSettle();
     final ur = tester.widget<Text>(find.text('TEST-ur.test-2-2'));
@@ -192,7 +208,9 @@ void main() {
   testWidgets(
     'continuous mode puts translations and a badge under every ayah',
     (tester) async {
-      await tester.pumpWidget(await _host(2, packs: const [_en, _ur]));
+      await tester.pumpWidget(
+        await _host(2, packs: const [_en, _ur], english: true),
+      );
       await tester.pumpAndSettle();
       for (var i = 1; i <= 3; i++) {
         expect(find.text('TEST-AYAH-2-$i'), findsOneWidget);
@@ -302,7 +320,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      await _host(2, ayah: 2, ayahMode: true, packs: const [_en, _ur]),
+      await _host(
+        2,
+        ayah: 2,
+        ayahMode: true,
+        packs: const [_en, _ur],
+        english: true,
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('TEST-ur.test-2-2'), findsOneWidget);
@@ -322,7 +346,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      await _host(2, ayah: 2, ayahMode: true, packs: const [_en]),
+      await _host(
+        2,
+        ayah: 2,
+        ayahMode: true,
+        packs: const [_en],
+        english: true,
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Reading settings'));

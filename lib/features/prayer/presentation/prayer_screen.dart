@@ -10,6 +10,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../../../shared/widgets/noor_panel.dart';
 import '../data/location_service.dart';
+import 'manual_location_dialog.dart';
 import '../data/prayer_calc.dart';
 import '../data/prayer_settings.dart';
 import 'next_prayer_line.dart';
@@ -114,6 +115,19 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                             )
                           : const Icon(Icons.my_location_rounded),
                       label: Text(l.prayerUseLocation),
+                    ),
+                    TextButton.icon(
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              final r = await showManualLocationDialog(context);
+                              if (r == null || !mounted) return;
+                              await ref
+                                  .read(prayerSettingsProvider.notifier)
+                                  .setLocation(r.$1, r.$2);
+                            },
+                      icon: const Icon(Icons.edit_location_alt_outlined),
+                      label: const Text('Enter location manually'),
                     ),
                   ],
                 ),

@@ -32,6 +32,7 @@ class AyahTranslations extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final empty = whenEmpty ?? const SizedBox.shrink();
     final hidden = ref.watch(hiddenTranslationsProvider);
+    final showEnglish = ref.watch(showEnglishProvider);
     return ref
         .watch(translationPacksProvider)
         .when(
@@ -39,7 +40,13 @@ class AyahTranslations extends ConsumerWidget {
           error: (e, s) => empty,
           data: (packs) {
             if (packs.isEmpty) return empty;
-            final shown = packs.where((p) => !hidden.contains(p.id)).toList();
+            final shown = orderedTranslations(
+              packs.where(
+                (p) =>
+                    !hidden.contains(p.id) &&
+                    (showEnglish || !isEnglishPack(p)),
+              ),
+            );
             if (shown.isEmpty) return const SizedBox.shrink();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

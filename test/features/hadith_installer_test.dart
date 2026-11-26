@@ -20,7 +20,10 @@ void main() {
     );
     expect(r.outcome, HadithInstallOutcome.installed);
     expect(File(p.join(dir.path, 'hadith.db')).readAsBytesSync(), [1, 2, 3]);
-    expect(File(p.join(dir.path, 'hadith.db.installing')).existsSync(), isFalse);
+    expect(
+      File(p.join(dir.path, 'hadith.db.installing')).existsSync(),
+      isFalse,
+    );
   });
 
   test('never replaces an existing database', () async {
@@ -59,6 +62,9 @@ void main() {
       databasesPath: dir.path,
       loadAsset: (_) async => null,
     );
-    expect(File(p.join(dir.path, 'hadith.db.installing')).existsSync(), isFalse);
+    expect(
+      File(p.join(dir.path, 'hadith.db.installing')).existsSync(),
+      isFalse,
+    );
   });
 }

@@ -47,7 +47,22 @@ class GeolocatorLocationService implements LocationService {
           pos = await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
               accuracy: LocationAccuracy.low,
-              timeLimit: Duration(seconds: 30),
+              timeLimit: Duration(seconds: 20),
+            ),
+          );
+        } catch (_) {
+          pos = null;
+        }
+      }
+      if (pos == null) {
+        // Second try through Android's own location manager, for phones
+        // where the Google fused provider gives no fix.
+        try {
+          pos = await Geolocator.getCurrentPosition(
+            locationSettings: AndroidSettings(
+              accuracy: LocationAccuracy.low,
+              forceLocationManager: true,
+              timeLimit: const Duration(seconds: 20),
             ),
           );
         } catch (_) {

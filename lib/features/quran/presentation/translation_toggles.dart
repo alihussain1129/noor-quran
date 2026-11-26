@@ -7,7 +7,8 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/translation_providers.dart';
 import '../data/translation_settings.dart';
 
-/// One switch per installed translation pack. Hidden packs stay installed.
+/// Arabic and Urdu always show. English is a separate switch, off by default.
+/// Hidden packs stay installed.
 class TranslationToggles extends ConsumerWidget {
   const TranslationToggles({super.key});
 
@@ -19,12 +20,26 @@ class TranslationToggles extends ConsumerWidget {
     if (packs.isEmpty) return const SizedBox.shrink();
     final hidden = ref.watch(hiddenTranslationsProvider);
     final notifier = ref.read(hiddenTranslationsProvider.notifier);
+    final showEnglish = ref.watch(showEnglishProvider);
+    final hasEnglish = packs.any(isEnglishPack);
+    final listed = orderedTranslations(
+      packs.where((p) => showEnglish || !isEnglishPack(p)),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 8),
+        if (hasEnglish)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('English translation'),
+            subtitle: const Text('Shown below the Urdu. Off by default.'),
+            value: showEnglish,
+            onChanged: (v) =>
+                unawaited(ref.read(showEnglishProvider.notifier).set(v)),
+          ),
         Text(AppLocalizations.of(context).readerTranslations),
-        for (final pack in packs)
+        for (final pack in listed)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(pack.translator),

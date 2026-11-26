@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
+import 'translation_repository.dart';
 
 /// Ids of translation packs the reader has chosen to hide.
 class HiddenTranslationsNotifier extends Notifier<Set<String>> {
@@ -29,3 +30,46 @@ final hiddenTranslationsProvider =
     NotifierProvider<HiddenTranslationsNotifier, Set<String>>(
       HiddenTranslationsNotifier.new,
     );
+
+/// Whether English translations are shown under the Urdu. Off by default.
+/// Stored in the same preferences as the other reader settings, so the
+/// existing backup and restore carry it.
+class ShowEnglishNotifier extends Notifier<bool> {
+  static const key = 'reader.show_english';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
+
+  Future<void> set(bool value) async {
+    state = value;
+    await ref.read(sharedPrefsProvider).setBool(key, value);
+  }
+}
+
+final showEnglishProvider = NotifierProvider<ShowEnglishNotifier, bool>(
+  ShowEnglishNotifier.new,
+);
+
+bool isEnglishPack(TranslationPack p) {
+  final lang = p.language.toLowerCase();
+  final id = p.id.toLowerCase();
+  return lang == 'en' ||
+      lang.startsWith('en-') ||
+      lang == 'english' ||
+      id.startsWith('en.') ||
+      id.contains('english');
+}
+
+/// Urdu first, other languages next, English last. Order inside a group is
+/// the order the packs came in.
+List<TranslationPack> orderedTranslations(Iterable<TranslationPack> packs) {
+  int rank(TranslationPack p) =>
+      p.language == 'ur' ? 0 : (isEnglishPack(p) ? 2 : 1);
+  final list = packs.toList();
+  final index = {for (var i = 0; i < list.length; i++) list[i].id: i};
+  list.sort((a, b) {
+    final c = rank(a).compareTo(rank(b));
+    return c != 0 ? c : index[a.id]!.compareTo(index[b.id]!);
+  });
+  return list;
+}

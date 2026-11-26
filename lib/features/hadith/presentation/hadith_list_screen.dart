@@ -191,6 +191,12 @@ class _HadithListScreenState extends State<HadithListScreen> {
         horizontal: NoorSpacing.md,
         vertical: 5,
       ),
+      elevation: 0,
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () async {
@@ -246,12 +252,21 @@ class _HadithListScreenState extends State<HadithListScreen> {
                 textDirection: TextDirection.rtl,
                 style: const TextStyle(
                   fontFamily: hadithArabicFont,
-                  fontSize: 19,
-                  height: 1.9,
+                  fontSize: 21,
+                  height: 2.0,
                 ),
               ),
               if (_previewTranslation(r) != null) ...[
-                const Divider(height: NoorSpacing.md),
+                const SizedBox(height: NoorSpacing.sm),
+                Text(
+                  _previewIsUrdu(r) ? 'اردو ترجمہ' : 'English translation',
+                  style: TextStyle(
+                    color: cs.secondary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
                 Text(
                   _previewTranslation(r)!,
                   maxLines: 3,

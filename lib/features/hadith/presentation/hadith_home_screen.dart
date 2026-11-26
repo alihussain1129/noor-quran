@@ -276,10 +276,8 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             subtitle: bookNameFor(s, b.book) == null ? null : 'Book ${b.book}',
             count: b.count,
             icon: Icons.menu_book_rounded,
-            onTap: () => _open(
-              bookNameFor(s, b.book) ?? 'Book ${b.book}',
-              book: b.book,
-            ),
+            onTap: () =>
+                _open(bookNameFor(s, b.book) ?? 'Book ${b.book}', book: b.book),
           ),
         if (d.unplaced > 0)
           _tile(
