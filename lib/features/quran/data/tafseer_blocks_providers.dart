@@ -4,33 +4,70 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/content/content_providers.dart';
+import '../../../core/content/tafseer_prebuilt_bundled.dart';
 import '../../../core/content/tafseer_prebuilt_loader.dart';
 import '../../../core/content/tafseer_prebuilt_opener.dart'
-    show PrebuiltOpenResult;
+    show PrebuiltOpenResult, isTafseerSourceCleared;
 import 'tafseer_blocks_repository.dart';
 
 export 'tafseer_blocks_repository.dart'
     show TafseerBlock, TafseerBlocksPackInfo;
 
-/// A prebuilt tafseer database copied to the phone with adb. It is used only
-/// when its licence is cleared and its checksum matches. Otherwise null, and
-/// the app behaves as if it did not exist. Read once per app start.
+/// The staged copy is only an input to the loader, so it never outlives it.
+void _removeStaging(Directory dir) {
+  try {
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  } catch (_) {}
+}
+
+/// Opens bundled prebuilt tafseer when present and licensed.
+/// Preserves the existing ADB import folder as a fallback.
 final tafseerPrebuiltProvider = FutureProvider<PrebuiltOpenResult?>((
   ref,
 ) async {
   try {
-    final dir = Directory(tafseerPrebuiltImportDirPath);
-    if (!dir.existsSync()) return null;
-    final r = await loadPrebuiltTafseer(
+    final appDb = ref.watch(databaseProvider);
+    final databasesPath = await getDatabasesPath();
+
+    final licenceCleared = await isTafseerSourceCleared(
+      appDb,
+      saadiPrebuiltSourceId,
+    );
+
+    Directory importDir = Directory(tafseerPrebuiltImportDirPath);
+    final bundledDir = Directory(
+      '$databasesPath/tafseer_prebuilt_bundled_source',
+    );
+    if (!licenceCleared) _removeStaging(bundledDir);
+
+    if (licenceCleared) {
+      final staged = await stageBundledPrebuiltTafseer(
+        stagingDir: bundledDir,
+        fileName: saadiPrebuiltFileName,
+      );
+
+      if (staged != null) {
+        importDir = staged;
+      }
+    }
+
+    if (!importDir.existsSync()) return null;
+
+    final result = await loadPrebuiltTafseer(
       factory: databaseFactory,
-      appDb: ref.watch(databaseProvider),
-      importDir: dir,
-      databasesPath: await getDatabasesPath(),
+      appDb: appDb,
+      importDir: importDir,
+      databasesPath: databasesPath,
       sourceId: saadiPrebuiltSourceId,
       fileName: saadiPrebuiltFileName,
     );
-    if (r != null) ref.onDispose(() => r.db.close());
-    return r;
+    _removeStaging(bundledDir);
+
+    if (result != null) {
+      ref.onDispose(() => result.db.close());
+    }
+
+    return result;
   } catch (_) {
     return null;
   }
@@ -42,6 +79,7 @@ final tafseerBlocksRepositoryProvider = Provider<TafseerBlocksRepository>((
   final pre = ref
       .watch(tafseerPrebuiltProvider)
       .maybeWhen(data: (v) => v, orElse: () => null);
+
   return TafseerBlocksRepository(
     ref.watch(databaseProvider),
     prebuilt: pre?.db,

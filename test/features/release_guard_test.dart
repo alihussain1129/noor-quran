@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -27,19 +28,49 @@ void main() {
     },
   );
 
-  test('no database, archive or fixture file is bundled as an asset', () {
+  test('only explicitly approved content databases are bundled', () {
     final bad = <String>[];
+    const allowed = {
+      'assets/hadith/hadith.db',
+      'assets/prebuilt_tafseer/quranenc_urdu_saadi_ur.db',
+    };
+    const manifestPath =
+        'assets/prebuilt_tafseer/quranenc_urdu_saadi_ur.db.manifest.json';
+
+    final manifestFile = File(manifestPath);
+    // Present only while the owner review is complete and the DB is staged.
+    if (manifestFile.existsSync()) {
+      final manifest =
+          jsonDecode(manifestFile.readAsStringSync()) as Map<String, dynamic>;
+      expect(manifest, isA<Map<String, dynamic>>());
+      expect(manifest['packId'], 'quranenc_urdu_saadi_ur');
+      expect(manifest['sourceId'], 'quranenc_urdu_saadi_ur');
+      expect(manifest['schemaVersion'], 1);
+      expect(manifest['blockCount'], 7150);
+      expect(manifest['uncoveredAyahCount'], 0);
+      expect(manifest['dbBytes'], 15597568);
+      expect(
+        manifest['dbSha256'],
+        'c771ab30a971591365f738d0c0f4a7e2ca344b198d9f57fde364b1b0f1be1bb7',
+      );
+      expect(manifest['integrityCheck'], 'ok');
+      expect(
+        File('assets/prebuilt_tafseer/quranenc_urdu_saadi_ur.db').lengthSync(),
+        15597568,
+      );
+    }
+
     final dir = Directory('assets');
     if (dir.existsSync()) {
       for (final f in dir.listSync(recursive: true).whereType<File>()) {
-        // The one owner-confirmed Hadith database is meant to ship.
-        if (f.path.replaceAll('\\', '/') == 'assets/hadith/hadith.db') {
+        final normalized = f.path.replaceAll('\\', '/');
+        final name = normalized.toLowerCase();
+        if (allowed.contains(normalized) || normalized == manifestPath) {
           continue;
         }
-        final name = f.path.toLowerCase();
         if (RegExp(r'\.(db|sqlite|sqlite3|zip)$').hasMatch(name) ||
             name.contains('fixture')) {
-          bad.add(f.path);
+          bad.add(normalized);
         }
       }
     }

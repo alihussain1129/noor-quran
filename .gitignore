@@ -58,3 +58,7 @@ android/key.properties
 
 # Downloaded third-party source staging; never auto-bundled
 /content-staging/
+
+# Prebuilt tafseer DB is staged by tools/stage_prebuilt_asset.py only
+assets/prebuilt_tafseer/*
+!assets/prebuilt_tafseer/.gitkeep
