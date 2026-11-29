@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e
-cd "$(dirname "$0")/.."
+cd "$(git rev-parse --show-toplevel)"
 echo "== tracked backups or secrets"
 BAD=$(git ls-files | grep -E '\.bak($|\.)|\.jks$|\.keystore$|key\.properties$|(^|/)\.env' || true)
 [ -z "$BAD" ] || { echo "$BAD"; echo "STOP: these must not be tracked"; exit 1; }

@@ -166,6 +166,24 @@ class NoorWallpaperService : WallpaperService() {
     override fun onCreateEngine(): Engine = NoorEngine()
 
     private inner class NoorEngine : Engine() {
+        private val lockStateReceiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: android.content.Intent?) {
+                draw()
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ draw() }, 500)
+            }
+        }
+
+        init {
+            try {
+                val f = android.content.IntentFilter()
+                f.addAction(android.content.Intent.ACTION_USER_PRESENT)
+                f.addAction(android.content.Intent.ACTION_SCREEN_ON)
+                f.addAction(android.content.Intent.ACTION_SCREEN_OFF)
+                this@NoorWallpaperService.registerReceiver(lockStateReceiver, f)
+            } catch (e: Exception) {
+            }
+        }
+
         private val handler = Handler(Looper.getMainLooper())
         private var visible = false
         private var layer: Bitmap? = null
@@ -206,6 +224,10 @@ class NoorWallpaperService : WallpaperService() {
         }
 
         override fun onDestroy() {
+            try {
+                this@NoorWallpaperService.unregisterReceiver(lockStateReceiver)
+            } catch (e: Exception) {
+            }
             visible = false
             handler.removeCallbacks(tick)
             layer?.recycle()
@@ -358,6 +380,12 @@ class NoorWallpaperService : WallpaperService() {
             val k = minOf(w, h) / 360f
             val now = System.currentTimeMillis()
             val date = Date(now)
+            // Samsung draws its own clock on the lock screen; skip ours there so they don't overlap.
+            val onLock = try {
+                (this@NoorWallpaperService.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
+            } catch (e: Exception) {
+                false
+            }
             val g = currentGeneration()
             val snap = g?.snapshot ?: readSnapshot()
             val st = snap?.optJSONObject("settings")
@@ -421,14 +449,15 @@ class NoorWallpaperService : WallpaperService() {
                 "bottom" -> h * 0.76f
                 else -> 120f * k
             }
-            if (flag("showClock", true)) {
+            val hideDup = onLock && flag("hideClockOnLock", true)
+            if (flag("showClock", true) && !hideDup) {
                 val text = SimpleDateFormat(if (use24) "HH:mm" else "h:mm a", Locale.ENGLISH).format(date)
                 val p = textPaint(64f * k * scale, textColor, pAlign, true, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
                 y += 36f * k * scale
             }
-            if (flag("showGregorian", true)) {
+            if (flag("showGregorian", true) && !hideDup) {
                 val text = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH).format(date)
                 val p = textPaint(15f * k, textColor, pAlign, false, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
@@ -441,7 +470,7 @@ class NoorWallpaperService : WallpaperService() {
             val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date)
             val fresh = snap != null && snap.optString("dateKey") == todayKey
 
-            val hijri = if (fresh && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
+            val hijri = if (fresh && !hideDup && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
             if (hijri != null) {
                 val text = "${hijri.optInt("day")} ${hijri.optString("monthName")} ${hijri.optInt("year")} AH"
                 val p = textPaint(15f * k, textColor, pAlign, false, shadowOn, strength, k)

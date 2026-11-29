@@ -106,8 +106,9 @@ class _LiveDestinationSheetState extends State<_LiveDestinationSheet> {
   String _description(LiveDestination d) {
     final support = liveSupportFor(d, widget.targets);
     if (support == LiveSupport.staticFallbackOnly) {
-      return 'A live lock screen alone is not available on this phone. '
-          'Noor will not fake it.';
+      return 'Live wallpaper cannot be set to the lock screen alone on this '
+          'phone. This will set a static lock-screen image only; the home '
+          'screen will remain unchanged.';
     }
     return 'In Android\u2019s dialog, choose \u201C${systemDialogChoice(d)}\u201D.';
   }
@@ -165,7 +166,9 @@ class _LiveDestinationSheetState extends State<_LiveDestinationSheet> {
             FilledButton(
               onPressed: () => Navigator.pop(context, _selected),
               child: Text(
-                lockUnsupported ? 'Continue' : 'Open Android preview',
+                lockUnsupported
+                    ? 'Set static lock image'
+                    : 'Open Android preview',
               ),
             ),
           ],

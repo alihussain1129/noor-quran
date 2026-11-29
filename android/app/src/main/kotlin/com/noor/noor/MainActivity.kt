@@ -305,6 +305,37 @@ class MainActivity : FlutterActivity() {
                             result.success(null)
                         }
                     }
+                    "setLockImage" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrEmpty()) {
+                            result.success(mapOf("status" to "error", "message" to "no path"))
+                        } else {
+                            Thread {
+                                val out: Map<String, Any?> = try {
+                                    if (Build.VERSION.SDK_INT < 24) {
+                                        mapOf("status" to "unsupported")
+                                    } else {
+                                        val wm = WallpaperManager.getInstance(this)
+                                        if (!wm.isWallpaperSupported || !wm.isSetWallpaperAllowed) {
+                                            mapOf("status" to "unsupported")
+                                        } else {
+                                            val bmp = android.graphics.BitmapFactory.decodeFile(path)
+                                            if (bmp == null) {
+                                                mapOf("status" to "error", "message" to "decode failed")
+                                            } else {
+                                                wm.setBitmap(bmp, null, true, WallpaperManager.FLAG_LOCK)
+                                                bmp.recycle()
+                                                mapOf("status" to "accepted")
+                                            }
+                                        }
+                                    }
+                                } catch (e: Exception) {
+                                    mapOf("status" to "error", "message" to (e.message ?: "unknown"))
+                                }
+                                runOnUiThread { result.success(out) }
+                            }.start()
+                        }
+                    }
                     "isActive" -> {
                         val info = WallpaperManager.getInstance(this).wallpaperInfo
                         val mine = ComponentName(this, NoorWallpaperService::class.java)

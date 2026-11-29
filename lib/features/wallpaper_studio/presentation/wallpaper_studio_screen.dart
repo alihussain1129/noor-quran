@@ -184,12 +184,9 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
     if (picked == null || !mounted) return;
     final destination = picked;
     if (liveSupportFor(destination, before) == LiveSupport.staticFallbackOnly) {
-      final choice = await showLiveLockFallbackNotice(context);
-      if (!mounted) return;
-      if (choice == LockFallbackChoice.staticLock) {
-        await _setNow(text, ayah, WallpaperTarget.lock);
-        return;
-      }
+      // This device cannot apply a live wallpaper to the lock screen alone.
+      // Apply the generated still image directly to the lock screen instead.
+      await _setNow(text, ayah, WallpaperTarget.lock);
       return;
     }
     final screen = View.of(context).physicalSize;

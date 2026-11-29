@@ -181,11 +181,12 @@ void main() {
       await openSheet(tester, _android13, (r) => picked = r);
       await tester.tap(find.text('Lock screen only'));
       await tester.pump();
-      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Set static lock image'), findsOneWidget);
       expect(find.text('Open Android preview'), findsNothing);
-      expect(find.textContaining('will not fake it'), findsOneWidget);
-      await tester.ensureVisible(find.text('Continue'));
-      await tester.tap(find.text('Continue'));
+      expect(find.textContaining('static lock-screen image only'), findsOneWidget);
+      expect(find.textContaining('home screen will remain unchanged'), findsOneWidget);
+      await tester.ensureVisible(find.text('Set static lock image'));
+      await tester.tap(find.text('Set static lock image'));
       await tester.pumpAndSettle();
       expect(picked, LiveDestination.lockOnly);
     });
