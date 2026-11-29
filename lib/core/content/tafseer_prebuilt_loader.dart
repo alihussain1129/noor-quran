@@ -7,8 +7,8 @@ import 'package:sqflite/sqflite.dart';
 import 'quran_installer.dart' show LicenceNotCleared;
 import 'tafseer_prebuilt_opener.dart';
 
-/// Where a prebuilt database and its manifest are put with adb. Nothing is
-/// shipped inside the APK.
+/// External ADB import location. A reviewed, licensed build may also use
+/// the bundled APK asset; the provider prefers that asset when available.
 const tafseerPrebuiltImportDirPath =
     '/storage/emulated/0/Android/data/com.noor.noor/files/tafseer_prebuilt_import';
 

@@ -4,14 +4,14 @@
   "category": "tafseer",
   "sourceId": "quranenc_urdu_saadi_ur",
   "sourceName": "QuranEnc.com Urdu Tafsir al-Sa'di",
-  "licenceName": "Pending manual review",
+  "licenceName": "QuranEnc conditional republication terms (owner reading)",
   "licenceUrl": "https://quranenc.com/en/home/api",
   "attribution": "أردو. Author: Abd al-Rahman ibn Nasir al-Sa'di. Publisher/source: QuranEnc.com (QuranEnc.com). Language: ur. Version: 1.0.0. Source: https://quranenc.com/en/browse/urdu_saadi",
-  "updatePolicy": "",
-  "redistributionAllowed": false,
-  "offlineStorageAllowed": false,
-  "verifiedOn": null,
-  "note": "Pending manual review. Not approved for redistribution, offline storage, or bundling.",
-  "ownerPersonallyReviewed": false,
-  "acceptTerms": false
+  "updatePolicy": "Pinned to version 1.0.0 (last_update 1785148809). Before each release, check the QuranEnc tafsir catalogue and update the pack if a newer version is issued.",
+  "ownerPersonallyReviewed": true,
+  "acceptTerms": true,
+  "redistributionAllowed": true,
+  "offlineStorageAllowed": true,
+  "verifiedOn": "2026-11-27",
+  "note": "Owner read the QuranEnc Terms and Policies on 2026-11-27 and attests they permit this use. The terms do not mention APK bundling or offline storage, and no written confirmation from QuranEnc has been received."
 }

@@ -277,6 +277,34 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "activeTargets" -> {
+                        try {
+                            val wm = WallpaperManager.getInstance(this)
+                            val mine = ComponentName(this, NoorWallpaperService::class.java)
+                            // Per-screen queries are only used where Android exposes them.
+                            val perScreen = Build.VERSION.SDK_INT >= 34
+                            val homeInfo = if (perScreen) {
+                                wm.getWallpaperInfo(WallpaperManager.FLAG_SYSTEM)
+                            } else {
+                                wm.wallpaperInfo
+                            }
+                            val lockActive: Boolean? = if (perScreen) {
+                                wm.getWallpaperInfo(WallpaperManager.FLAG_LOCK)?.component == mine
+                            } else {
+                                null
+                            }
+                            result.success(
+                                mapOf(
+                                    "sdk" to Build.VERSION.SDK_INT,
+                                    "perScreenKnown" to perScreen,
+                                    "home" to (homeInfo?.component == mine),
+                                    "lock" to lockActive,
+                                ),
+                            )
+                        } catch (e: Exception) {
+                            result.success(null)
+                        }
+                    }
                     "isActive" -> {
                         val info = WallpaperManager.getInstance(this).wallpaperInfo
                         val mine = ComponentName(this, NoorWallpaperService::class.java)

@@ -182,16 +182,38 @@ void main() {
     expect(find.text('TEST-en.test-3-3'), findsOneWidget);
   });
 
+  testWidgets('the Tarjuma pill hides and shows the translations', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _host(2));
+    await tester.pumpAndSettle();
+    expect(find.text('TEST-ur.test-2-2'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tarjuma-switch')));
+    await tester.pumpAndSettle();
+    expect(find.text('TEST-ur.test-2-2'), findsNothing);
+    expect(find.text('TEST-AYAH-2-2'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tarjuma-switch')));
+    await tester.pumpAndSettle();
+    expect(find.text('TEST-ur.test-2-2'), findsOneWidget);
+  });
+
   testWidgets('the Tafseer action does not depend on the English switch', (
     tester,
   ) async {
     await tester.pumpWidget(await _host(2));
     await tester.pumpAndSettle();
-    expect(find.text('Tafseer'), findsOneWidget);
+    expect(tafseerAction(), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     await tester.pumpWidget(await _host(2, english: true));
     await tester.pumpAndSettle();
-    expect(find.text('Tafseer'), findsOneWidget);
+    expect(tafseerAction(), findsOneWidget);
   });
 }
+
+/// The per-ayah Tafseer action. The reader's Tafseer ON/OFF pill has the same
+/// label (single line), so tests must not match by text alone.
+Finder tafseerAction() => find.byWidgetPredicate(
+  (w) => w is Text && w.data == 'Tafseer' && w.maxLines != 1,
+  description: 'Tafseer action text',
+);

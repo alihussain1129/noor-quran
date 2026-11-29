@@ -128,6 +128,18 @@ class _AboutScreenState extends State<AboutScreen> {
             'Built with the hope of making beneficial Islamic resources and everyday worship tools easier to access. This is a humble personal effort, not a claim of scholarly authority.',
             Icons.person_outline_rounded,
           ),
+          _section(
+            context,
+            'Software development services',
+            'Independent software development, custom coding, application development, and practical software solutions for business workflows.',
+            Icons.code_rounded,
+          ),
+          _section(
+            context,
+            'Businesses served',
+            'Software services provided to Exalted Coding, Packaging Alkiswa Impex, and FICELLE ATELIER. These are professional service credits and do not imply ownership, sponsorship, or endorsement of Noor.',
+            Icons.business_outlined,
+          ),
           if (kContactEmail.isNotEmpty)
             Card(
               child: ListTile(

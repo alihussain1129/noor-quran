@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/features/wallpaper_studio/presentation/live_destination_sheet.dart';
+
+void main() {
+  Future<void> open(WidgetTester tester, void Function(bool) onResult) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async =>
+                    onResult(await showLiveLockFallbackNotice(context)),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('says the image is static and not live', (tester) async {
+    await open(tester, (_) {});
+    expect(find.textContaining('static image (not live)'), findsOneWidget);
+    expect(find.text('Set static lock image'), findsOneWidget);
+  });
+
+  testWidgets('cancel changes nothing', (tester) async {
+    bool? result;
+    await open(tester, (r) => result = r);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(result, isFalse);
+  });
+
+  testWidgets('choosing the static image returns true', (tester) async {
+    bool? result;
+    await open(tester, (r) => result = r);
+    await tester.tap(find.text('Set static lock image'));
+    await tester.pumpAndSettle();
+    expect(result, isTrue);
+  });
+}

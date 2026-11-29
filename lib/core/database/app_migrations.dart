@@ -9,6 +9,7 @@ import 'migration_v7.dart';
 import 'migration_v8.dart';
 import 'migration_v9.dart';
 import 'migration_v10.dart';
+import 'migration_v11.dart';
 
 Future<void> _v1(Database db) async {
   // Where a piece of content comes from.
@@ -88,4 +89,5 @@ final List<Migration> appMigrations = [
   const Migration(8, migrationV8),
   const Migration(9, migrationV9),
   const Migration(10, migrationV10),
+  const Migration(11, migrationV11),
 ];

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database;
 
 import 'app/app.dart';
+import 'app/noor_splash.dart';
 import 'core/content/content_providers.dart';
 import 'core/content/quran_installer.dart';
 import 'core/content/registry_reviews.dart';
@@ -22,9 +23,13 @@ import 'features/wallpaper_studio/data/wallpaper_auto_worker.dart';
 import 'features/prayer/data/prayer_settings.dart';
 import 'features/prayer/data/prayer_alarm_scheduler.dart';
 import 'features/more/data/islamic_calendar.dart';
+import 'features/quran/data/search_repository.dart';
 
 Future<void> main() async {
+  final sw = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  // Branded first frame while the databases open; replaced by runApp below.
+  runApp(const NoorSplash());
   final prefs = await SharedPreferences.getInstance();
   try {
     await NoorBackupService.cleanupStaleTemporaryFiles();
@@ -39,11 +44,23 @@ Future<void> main() async {
     debugPrint('Noor restore recovery needs attention: $e');
     rethrow;
   }
+  debugPrint('NOORPERF before db open ${sw.elapsedMilliseconds}ms');
   final db = await AppDatabase.open();
+  debugPrint('NOORPERF db open ${sw.elapsedMilliseconds}ms');
+
   await seedContentRegistry(db);
   await seedFontRegistry(db);
   await seedScriptEditions(db);
   await applyRegistryReviews(db);
+  debugPrint('NOORPERF seeds done ${sw.elapsedMilliseconds}ms');
+
+  // Apply the small bundled licence-review records before the first screen
+  // can request Tafseer. The larger content installation remains deferred.
+  try {
+    await applyBundledOwnerReviews(db);
+  } catch (e) {
+    debugPrint('Bundled owner reviews could not be applied: $e');
+  }
 
   // The installer refuses unless the registry clears the source.
   try {
@@ -55,6 +72,7 @@ Future<void> main() async {
     debugPrint('Quran install skipped: $e');
   }
 
+  debugPrint('NOORPERF content install done ${sw.elapsedMilliseconds}ms');
   _deferredStartup(prefs, db);
 
   runApp(
@@ -80,8 +98,8 @@ void _deferredStartup(SharedPreferences prefs, Database db) {
       QuranInstaller.ensureInstalled(
         db,
         () => rootBundle.loadString(tanzilAssetPath),
-      ).catchError((Object e) {
-        debugPrint('Quran verification failed: $e');
+      ).then((_) => SearchRepository(db).ensureIndex()).catchError((Object e) {
+        debugPrint('Quran verification/search preparation failed: $e');
       }),
     );
     // Tafseer packs bundled in the APK install here, once, after first paint.

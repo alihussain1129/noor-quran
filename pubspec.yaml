@@ -50,6 +50,9 @@ dependencies:
   async_wallpaper: ^3.7.0
   workmanager: ^0.10.10
   share_plus: ^13.3.1
+  just_audio: ^0.10.6
+  dio: ^5.11.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +65,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   sqflite_common_ffi: ^2.4.7
+  path_provider_platform_interface: ^2.1.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

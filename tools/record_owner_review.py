@@ -24,7 +24,10 @@ def write_review(
     update_policy, accepted, out_dir: Path = OUT_DIR, note="",
     owner_personally_reviewed=False, redistribution_allowed=False,
     offline_storage_allowed=False, replace_existing=False,
+    category="tafseer",
 ):
+    if category not in ("tafseer", "translation"):
+        raise SystemExit("Refusing: --category must be tafseer or translation.")
     if not accepted or not owner_personally_reviewed:
         raise SystemExit(
             "Refusing: personally read the provider terms and explicitly "
@@ -47,6 +50,17 @@ def write_review(
             raise SystemExit(f"Refusing: {name} is required.")
     if not licence_url.strip().startswith("https://"):
         raise SystemExit("Refusing: --licence-url must use HTTPS.")
+    from urllib.parse import urlparse
+    host = urlparse(licence_url.strip()).hostname or ""
+    if "." not in host or "..." in licence_url:
+        raise SystemExit("Refusing: --licence-url is not a real address.")
+    for name, value in (
+        ("--licence-name", licence_name),
+        ("--attribution", attribution),
+        ("--update-policy", update_policy),
+    ):
+        if not re.search(r"[A-Za-z\u0600-\u06FF]{3,}", value):
+            raise SystemExit(f"Refusing: {name} looks like a placeholder.")
     combined = " ".join(
         [licence_name, attribution, update_policy, note]
     ).lower()
@@ -68,7 +82,7 @@ def write_review(
     payload = {
         "format": "noor-owner-review",
         "v": 1,
-        "category": "tafseer",
+        "category": category,
         "sourceId": source_id,
         "sourceName": (source_name or source_id).strip(),
         "licenceName": licence_name.strip(),
@@ -101,6 +115,8 @@ def main():
     parser.add_argument("--redistribution-allowed", action="store_true")
     parser.add_argument("--offline-storage-allowed", action="store_true")
     parser.add_argument("--replace-existing", action="store_true")
+    parser.add_argument("--category", default="tafseer",
+                        choices=["tafseer", "translation"])
     args = parser.parse_args()
     result = write_review(
         args.source_id, args.source_name, args.licence_name, args.licence_url,
@@ -110,6 +126,7 @@ def main():
         redistribution_allowed=args.redistribution_allowed,
         offline_storage_allowed=args.offline_storage_allowed,
         replace_existing=args.replace_existing,
+        category=args.category,
     )
     print(f"Wrote owner-attested review: {result}")
 

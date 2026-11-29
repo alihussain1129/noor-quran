@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/prefs.dart';
 import 'tafseer_blocks_providers.dart';
 
 class TafseerInlineState {
@@ -14,8 +15,20 @@ class TafseerInlineNotifier extends Notifier<TafseerInlineState> {
   static const _kOn = 'quran.tafseerInline.on';
   static const _kPack = 'quran.tafseerInline.pack';
 
+  SharedPreferences? _sharedPrefs() {
+    try {
+      return ref.read(sharedPrefsProvider);
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   TafseerInlineState build() {
+    final p = _sharedPrefs();
+    if (p != null) {
+      return TafseerInlineState(p.getBool(_kOn) ?? false, p.getString(_kPack));
+    }
     _load();
     return const TafseerInlineState(false, null);
   }
@@ -29,17 +42,20 @@ class TafseerInlineNotifier extends Notifier<TafseerInlineState> {
     }
   }
 
+  Future<SharedPreferences> _prefs() async =>
+      _sharedPrefs() ?? await SharedPreferences.getInstance();
+
   Future<void> setEnabled(bool v) async {
     state = TafseerInlineState(v, state.packId);
     try {
-      await (await SharedPreferences.getInstance()).setBool(_kOn, v);
+      await (await _prefs()).setBool(_kOn, v);
     } catch (_) {}
   }
 
   Future<void> setPack(String id) async {
     state = TafseerInlineState(state.enabled, id);
     try {
-      await (await SharedPreferences.getInstance()).setString(_kPack, id);
+      await (await _prefs()).setString(_kPack, id);
     } catch (_) {}
   }
 }

@@ -30,6 +30,7 @@ class AyahTranslations extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(tarjumaVisibleProvider)) return const SizedBox.shrink();
     final empty = whenEmpty ?? const SizedBox.shrink();
     final hidden = ref.watch(hiddenTranslationsProvider);
     final showEnglish = ref.watch(showEnglishProvider);
@@ -44,7 +45,7 @@ class AyahTranslations extends ConsumerWidget {
               packs.where(
                 (p) =>
                     !hidden.contains(p.id) &&
-                    (showEnglish || !isEnglishPack(p)),
+                    (isUrduPack(p) || (showEnglish && isEnglishPack(p))),
               ),
             );
             if (shown.isEmpty) return const SizedBox.shrink();

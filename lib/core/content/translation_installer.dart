@@ -135,7 +135,6 @@ abstract final class TranslationInstaller {
     required bool allowUncleared,
   }) async {
     final header = parseTranslationHeader(raw);
-    final rows = parseTranslationRows(raw);
     final hash = sha256.convert(utf8.encode(raw)).toString();
 
     final existing = await db.query(
@@ -147,6 +146,10 @@ abstract final class TranslationInstaller {
     if (existing.isNotEmpty && existing.first['checksum_sha256'] == hash) {
       return;
     }
+
+    // Avoid parsing and allocating 6236 row objects when this exact pack
+    // is already installed.
+    final rows = parseTranslationRows(raw);
 
     await db.transaction((txn) async {
       await _ensureRegistry(txn, header);

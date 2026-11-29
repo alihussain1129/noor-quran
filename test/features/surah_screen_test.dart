@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -109,6 +112,15 @@ Future<Widget> _host(
   );
 }
 
+class _TestPathProviderPlatform extends PathProviderPlatform {
+  _TestPathProviderPlatform(this.supportPath);
+
+  final String supportPath;
+
+  @override
+  Future<String?> getApplicationSupportPath() async => supportPath;
+}
+
 void main() {
   testWidgets('header shows the Tanzil name, meaning and reference', (
     tester,
@@ -158,7 +170,7 @@ void main() {
     expect(find.text('Play'), findsOneWidget);
     expect(find.text('Bookmark'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
-    expect(find.text('Tafseer'), findsOneWidget);
+    expect(tafseerAction(), findsOneWidget);
   });
 
   testWidgets('ayah mode shows each translation with its translator', (
@@ -208,6 +220,10 @@ void main() {
   testWidgets(
     'continuous mode puts translations and a badge under every ayah',
     (tester) async {
+      // The list is lazy, so the window must be tall enough for all 3 ayahs.
+      tester.view.physicalSize = const Size(800, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         await _host(2, packs: const [_en, _ur], english: true),
       );
@@ -222,23 +238,70 @@ void main() {
     },
   );
 
-  testWidgets('Tafseer and Play say plainly that nothing is installed', (
+  testWidgets('Tafseer fallback and Quran audio catalogue opens', (
     tester,
   ) async {
+    final audioTestDir = await tester.runAsync(
+      () => Directory.systemTemp.createTemp('noor-audio-test-'),
+    );
+    if (audioTestDir == null) {
+      throw StateError('Could not create the audio test directory.');
+    }
+
+    final previousPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _TestPathProviderPlatform(
+      audioTestDir.path,
+    );
+
+    addTearDown(() async {
+      PathProviderPlatform.instance = previousPathProvider;
+      await tester.runAsync(() async {
+        if (await audioTestDir.exists()) {
+          await audioTestDir.delete(recursive: true);
+        }
+      });
+    });
+
     await tester.pumpWidget(await _host(2, ayahMode: true));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tafseer'));
+    await tester.tap(tafseerAction());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('No tafseer is installed yet'), findsOneWidget);
-    // The snackbar timer starts only after its slide-in finishes, so two
-    // pumps are needed: one to finish the slide-in, one to fire the timer.
+
+    // Let the snackbar finish before opening the audio catalogue.
     await tester.pump(const Duration(seconds: 5));
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
+
     await tester.tap(find.text('Play'));
     await tester.pump();
-    expect(find.textContaining('Audio is not installed yet'), findsOneWidget);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)),
+    );
+    await tester.pump();
+
+    // Allow real filesystem I/O to finish without waiting for the
+    // indeterminate loading indicator to become idle.
+    for (
+      var attempt = 0;
+      attempt < 30 && find.text('Al-Faatiha').evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('Quran audio'), findsOneWidget);
+    expect(
+      find.text('Mishary Alafasi · Hafs an Asim · Murattal'),
+      findsOneWidget,
+    );
+    expect(find.text('Al-Faatiha'), findsOneWidget);
+    expect(find.text('The Opening · 7 Ayahs'), findsOneWidget);
+    expect(find.byTooltip('Download Surah'), findsWidgets);
   });
 
   testWidgets('the strip shows the juz, page and ayah of the current ayah', (
@@ -308,7 +371,7 @@ void main() {
         await _host(2, ayah: 2, ayahMode: true, tafseer: const [pack]),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tafseer'));
+      await tester.tap(tafseerAction());
       await tester.pumpAndSettle();
       expect(find.text('Test Tafseer Author'), findsWidgets);
       expect(find.text('TEST-TAFSEER-t1-2-2'), findsOneWidget);
@@ -374,3 +437,10 @@ void main() {
     expect(find.text('Surah not found'), findsOneWidget);
   });
 }
+
+/// The per-ayah Tafseer action. The reader's Tafseer ON/OFF pill has the same
+/// label (single line), so tests must not match by text alone.
+Finder tafseerAction() => find.byWidgetPredicate(
+  (w) => w is Text && w.data == 'Tafseer' && w.maxLines != 1,
+  description: 'Tafseer action text',
+);

@@ -1,0 +1,31 @@
+import 'package:just_audio/just_audio.dart';
+
+/// Shared playback engine for Quran recitation.
+/// No recitation source is configured until a verified catalog is selected.
+class QuranAudioPlayer {
+  QuranAudioPlayer._();
+  static final QuranAudioPlayer instance = QuranAudioPlayer._();
+
+  final AudioPlayer _player = AudioPlayer();
+
+  AudioPlayer get player => _player;
+  Stream<PlayerState> get playerStateStream => _player.playerStateStream;
+  Stream<Duration?> get durationStream => _player.durationStream;
+  Stream<Duration> get positionStream => _player.positionStream;
+
+  Future<void> playFile(String path) async {
+    await _player.setFilePath(path);
+    await _player.play();
+  }
+
+  Future<void> playUrl(Uri uri) async {
+    await _player.setUrl(uri.toString());
+    await _player.play();
+  }
+
+  Future<void> pause() => _player.pause();
+  Future<void> seek(Duration position) => _player.seek(position);
+  Future<void> stop() => _player.stop();
+
+  Future<void> dispose() => _player.dispose();
+}

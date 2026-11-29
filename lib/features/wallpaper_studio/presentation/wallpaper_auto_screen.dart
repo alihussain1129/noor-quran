@@ -16,6 +16,7 @@ import '../data/wallpaper_auto_worker.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'wallpaper_studio_screen.dart';
+import 'wallpaper_content_section.dart';
 
 String _rotationLabel(RotationInterval r) => switch (r) {
   RotationInterval.manual => 'Manual (never changes)',
@@ -307,29 +308,9 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           ),
           const SizedBox(height: NoorSpacing.sm),
           Text(_hadithStatus(hadith)),
-          _heading('Translation'),
-          SegmentedButton<TranslationLang>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: TranslationLang.urdu, label: Text('Urdu')),
-              ButtonSegment(
-                value: TranslationLang.english,
-                label: Text('English'),
-              ),
-            ],
-            selected: {settings.translationLang},
-            onSelectionChanged: (s) =>
-                _set((x) => x.copyWith(translationLang: s.first)),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Show the Arabic'),
-            subtitle: const Text(
-              'Off by default. If no translation is installed, the Arabic '
-              'is shown anyway.',
-            ),
-            value: settings.showArabic,
-            onChanged: (v) => _set((x) => x.copyWith(showArabic: v)),
+          WallpaperContentSection(
+            settings: settings,
+            onChanged: (v) => _set((_) => v),
           ),
           _heading('When to change'),
           Wrap(

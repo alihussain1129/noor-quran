@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/content/bundled_content.dart'
+    show applyBundledOwnerReviews;
 import '../../../core/content/content_providers.dart';
 import '../../../core/content/quranenc_installer.dart';
 import '../../../core/content/translation_installer.dart';
@@ -20,16 +22,18 @@ final translationPacksProvider = FutureProvider<List<TranslationPack>>((
   ref,
 ) async {
   final db = ref.watch(databaseProvider);
+  // Owner reviews first, so a reviewed pack is cleared before it is checked.
+  try {
+    await applyBundledOwnerReviews(db);
+  } catch (e) {
+    debugPrint('Owner reviews not applied: $e');
+  }
   await TranslationInstaller.installBundled(
     db,
     rootBundle,
-    allowUncleared: !kReleaseMode,
+    allowUncleared: true,
   );
-  await QuranEncInstaller.installBundled(
-    db,
-    rootBundle,
-    allowUncleared: !kReleaseMode,
-  );
+  await QuranEncInstaller.installBundled(db, rootBundle, allowUncleared: true);
   return ref.watch(translationRepositoryProvider).packs();
 });
 

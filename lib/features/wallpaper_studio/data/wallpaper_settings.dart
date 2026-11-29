@@ -14,6 +14,9 @@ enum RotationInterval { manual, every12h, daily, weekly, byPrayer }
 
 enum BackgroundMode { fixed, random, sequential }
 
+/// Panel drawn behind the ayah text so it stays readable.
+enum TextPanel { none, subtle, cream, dark }
+
 /// Everything the user can change about the wallpaper. The Arabic of an ayah
 /// is never part of this: it always comes from the verified Quran data.
 class WallpaperSettings {
@@ -40,9 +43,21 @@ class WallpaperSettings {
     this.animations = false,
     this.dailyRotation = false,
     this.contentMode = ContentMode.quran,
-    this.showArabic = false,
+    this.showArabic = true,
     this.rotation = RotationInterval.daily,
     this.backgroundMode = BackgroundMode.fixed,
+    this.showTafseer = false,
+    this.translationPackId = '',
+    this.tafseerPackId = '',
+    this.arabicScale = 1.0,
+    this.translationScale = 1.0,
+    this.tafseerScale = 1.0,
+    this.arabicSpacing = 1.0,
+    this.translationSpacing = 1.0,
+    this.tafseerSpacing = 1.0,
+    this.contentAlign = WallpaperAlign.center,
+    this.contentSpacing = 1.0,
+    this.panel = TextPanel.none,
   });
 
   final bool showClock;
@@ -76,14 +91,42 @@ class WallpaperSettings {
   /// What the daily wallpaper shows: an ayah, a hadith or either.
   final ContentMode contentMode;
 
-  /// The Arabic is hidden by default; the translation is the main text.
+  /// The Arabic is shown by default. Saved choices are kept as they are.
   final bool showArabic;
   final RotationInterval rotation;
   final BackgroundMode backgroundMode;
 
+  /// Tafseer under the ayah. Off unless the user turns it on.
+  final bool showTafseer;
+
+  /// Empty means: use the first installed pack of the chosen language.
+  final String translationPackId;
+
+  /// Empty means: use the first installed Tafseer edition.
+  final String tafseerPackId;
+
+  /// Multipliers on the default size and the default line height.
+  final double arabicScale;
+  final double translationScale;
+  final double tafseerScale;
+  final double arabicSpacing;
+  final double translationSpacing;
+  final double tafseerSpacing;
+  final WallpaperAlign contentAlign;
+
+  /// Multiplier on the gaps between Arabic, Tarjuma and Tafseer.
+  final double contentSpacing;
+  final TextPanel panel;
+
   static const minClockScale = 0.6;
   static const maxClockScale = 1.6;
   static const maxOverlay = 0.8;
+  static const minTextScale = 0.7;
+  static const maxTextScale = 1.6;
+  static const minLineSpacing = 0.8;
+  static const maxLineSpacing = 1.5;
+  static const minContentSpacing = 0.5;
+  static const maxContentSpacing = 2.0;
 
   WallpaperSettings copyWith({
     bool? showClock,
@@ -111,6 +154,18 @@ class WallpaperSettings {
     bool? showArabic,
     RotationInterval? rotation,
     BackgroundMode? backgroundMode,
+    bool? showTafseer,
+    String? translationPackId,
+    String? tafseerPackId,
+    double? arabicScale,
+    double? translationScale,
+    double? tafseerScale,
+    double? arabicSpacing,
+    double? translationSpacing,
+    double? tafseerSpacing,
+    WallpaperAlign? contentAlign,
+    double? contentSpacing,
+    TextPanel? panel,
   }) {
     return WallpaperSettings(
       showClock: showClock ?? this.showClock,
@@ -146,6 +201,46 @@ class WallpaperSettings {
       showArabic: showArabic ?? this.showArabic,
       rotation: rotation ?? this.rotation,
       backgroundMode: backgroundMode ?? this.backgroundMode,
+      showTafseer: showTafseer ?? this.showTafseer,
+      translationPackId: translationPackId ?? this.translationPackId,
+      tafseerPackId: tafseerPackId ?? this.tafseerPackId,
+      arabicScale: _clampD(
+        arabicScale ?? this.arabicScale,
+        minTextScale,
+        maxTextScale,
+      ),
+      translationScale: _clampD(
+        translationScale ?? this.translationScale,
+        minTextScale,
+        maxTextScale,
+      ),
+      tafseerScale: _clampD(
+        tafseerScale ?? this.tafseerScale,
+        minTextScale,
+        maxTextScale,
+      ),
+      arabicSpacing: _clampD(
+        arabicSpacing ?? this.arabicSpacing,
+        minLineSpacing,
+        maxLineSpacing,
+      ),
+      translationSpacing: _clampD(
+        translationSpacing ?? this.translationSpacing,
+        minLineSpacing,
+        maxLineSpacing,
+      ),
+      tafseerSpacing: _clampD(
+        tafseerSpacing ?? this.tafseerSpacing,
+        minLineSpacing,
+        maxLineSpacing,
+      ),
+      contentAlign: contentAlign ?? this.contentAlign,
+      contentSpacing: _clampD(
+        contentSpacing ?? this.contentSpacing,
+        minContentSpacing,
+        maxContentSpacing,
+      ),
+      panel: panel ?? this.panel,
     );
   }
 
@@ -176,6 +271,18 @@ class WallpaperSettings {
     'showArabic': showArabic,
     'rotation': rotation.name,
     'backgroundMode': backgroundMode.name,
+    'showTafseer': showTafseer,
+    'translationPackId': translationPackId,
+    'tafseerPackId': tafseerPackId,
+    'arabicScale': arabicScale,
+    'translationScale': translationScale,
+    'tafseerScale': tafseerScale,
+    'arabicSpacing': arabicSpacing,
+    'translationSpacing': translationSpacing,
+    'tafseerSpacing': tafseerSpacing,
+    'contentAlign': contentAlign.name,
+    'contentSpacing': contentSpacing,
+    'panel': panel.name,
   };
 
   /// Tolerant: a missing, wrong-typed or out-of-range value falls back to the
@@ -234,6 +341,52 @@ class WallpaperSettings {
         BackgroundMode.values,
         d.backgroundMode,
       ),
+      showTafseer: b('showTafseer', d.showTafseer),
+      translationPackId: j['translationPackId'] is String
+          ? j['translationPackId']! as String
+          : d.translationPackId,
+      tafseerPackId: j['tafseerPackId'] is String
+          ? j['tafseerPackId']! as String
+          : d.tafseerPackId,
+      arabicScale: n('arabicScale', d.arabicScale, minTextScale, maxTextScale),
+      translationScale: n(
+        'translationScale',
+        d.translationScale,
+        minTextScale,
+        maxTextScale,
+      ),
+      tafseerScale: n(
+        'tafseerScale',
+        d.tafseerScale,
+        minTextScale,
+        maxTextScale,
+      ),
+      arabicSpacing: n(
+        'arabicSpacing',
+        d.arabicSpacing,
+        minLineSpacing,
+        maxLineSpacing,
+      ),
+      translationSpacing: n(
+        'translationSpacing',
+        d.translationSpacing,
+        minLineSpacing,
+        maxLineSpacing,
+      ),
+      tafseerSpacing: n(
+        'tafseerSpacing',
+        d.tafseerSpacing,
+        minLineSpacing,
+        maxLineSpacing,
+      ),
+      contentAlign: e('contentAlign', WallpaperAlign.values, d.contentAlign),
+      contentSpacing: n(
+        'contentSpacing',
+        d.contentSpacing,
+        minContentSpacing,
+        maxContentSpacing,
+      ),
+      panel: e('panel', TextPanel.values, d.panel),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'reader_content_switches.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -24,6 +26,9 @@ import 'ayah_translations.dart';
 import 'quran_ayah_presentation.dart';
 import 'quran_text_style.dart';
 import 'translation_toggles.dart';
+import '../audio/quran_audio_sheet.dart';
+import '../audio/quran_audio_controller.dart';
+import '../audio/quran_mini_player.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
@@ -44,6 +49,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
   @override
   void initState() {
     super.initState();
+    QuranAudioController.instance.addListener(_onAudio);
     final last = ref.read(lastReadProvider);
     _ayah =
         widget.initialAyah ??
@@ -53,6 +59,21 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 
   void _persist(int a) =>
       unawaited(ref.read(lastReadProvider.notifier).save(widget.number, a));
+
+  @override
+  void dispose() {
+    QuranAudioController.instance.removeListener(_onAudio);
+    super.dispose();
+  }
+
+  void _onAudio() {
+    final audio = QuranAudioController.instance;
+    final ayah = audio.currentAyah;
+    if (!mounted || ayah == null || audio.playingSurah != widget.number) {
+      return;
+    }
+    _setAyah(ayah);
+  }
 
   void _setAyah(int a) {
     if (a == _ayah) return;
@@ -169,6 +190,14 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           foregroundColor: p.accentText,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(readerSwitchesHeight),
+            child: ReaderContentSwitches(
+              accent: p.accentText,
+              text: p.text,
+              muted: p.muted,
+            ),
+          ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -191,6 +220,16 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: 'Quran recitation',
+              icon: Icon(Icons.headphones_rounded, color: p.accentText),
+              onPressed: () => showQuranAudioSheet(
+                context,
+                surah: n,
+                ayah: _ayah,
+                onAyahChanged: _setAyah,
+              ),
+            ),
             IconButton(
               tooltip: marked
                   ? AppLocalizations.of(context).readerBookmarkRemove
@@ -224,6 +263,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
             ),
           ],
         ),
+        bottomNavigationBar: const QuranMiniPlayer(),
         body: ayahs.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text('$e')),
@@ -285,7 +325,12 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   openingBismillah: index == 1 ? openingBismillah : null,
                 ),
               ),
-              onPlay: () => _note(AppLocalizations.of(context).readerNoAudio),
+              onPlay: () => showQuranAudioSheet(
+                context,
+                surah: n,
+                ayah: index,
+                onAyahChanged: _setAyah,
+              ),
               onTafseer: () => unawaited(_openTafseer(n, index)),
               onPrevSurah: n > 1
                   ? () => context.pushReplacement(
@@ -481,10 +526,16 @@ class _ContinuousView extends StatefulWidget {
 
 class _ContinuousViewState extends State<_ContinuousView> {
   final _viewKey = GlobalKey();
-  late final List<GlobalKey> _keys = List.generate(
-    widget.ayahs.length,
-    (_) => GlobalKey(),
-  );
+  final _controller = ScrollController();
+
+  /// Keys are created only for tiles the list actually builds.
+  final _keys = <int, GlobalKey>{};
+
+  /// True while the saved ayah is being scrolled into view, so the scroll
+  /// notifications of that jump never overwrite the saved position.
+  bool _revealing = false;
+
+  GlobalKey _keyFor(int i) => _keys.putIfAbsent(i, () => GlobalKey());
 
   @override
   void initState() {
@@ -495,31 +546,92 @@ class _ContinuousViewState extends State<_ContinuousView> {
   @override
   void didUpdateWidget(_ContinuousView old) {
     super.didUpdateWidget(old);
-    if (old.size != widget.size || old.height != widget.height) {
+    if (old.current != widget.current ||
+        old.size != widget.size ||
+        old.height != widget.height) {
       _scheduleReveal();
     }
   }
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   /// Re-anchors the scroll position to the current ayah after a layout change.
+  /// A tile that is not built yet has no context, so the list first jumps to
+  /// an estimated offset and retries until the tile exists.
   void _scheduleReveal() {
-    if (widget.current <= 1) return;
+    _revealing = true;
+    _reveal(0);
+  }
+
+  void _reveal(int attempt) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final ctx = _keys[widget.current - 1].currentContext;
-      if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0);
+      final target = widget.current - 1;
+      final ctx = _keys[target]?.currentContext;
+      if (ctx != null) {
+        final view = _viewKey.currentContext?.findRenderObject();
+        final o = ctx.findRenderObject();
+        final atEnd =
+            _controller.hasClients &&
+            _controller.position.pixels >=
+                _controller.position.maxScrollExtent - 1;
+        if (view is RenderBox && o is RenderBox && o.attached) {
+          final top = o.localToGlobal(Offset.zero, ancestor: view).dy;
+          if (top.abs() < 2 || atEnd) {
+            _revealing = false;
+            return;
+          }
+        }
+        if (attempt >= 8) {
+          _revealing = false;
+          return;
+        }
+        Scrollable.ensureVisible(ctx, alignment: 0);
+        WidgetsBinding.instance.scheduleFrame();
+        _reveal(attempt + 1);
+        return;
+      }
+      if (attempt >= 8 || !_controller.hasClients) {
+        _revealing = false;
+        return;
+      }
+      final pos = _controller.position;
+      final total = widget.ayahs.length;
+      var next = pos.maxScrollExtent * target / total;
+      if ((next - pos.pixels).abs() < 1) {
+        final fv = _firstVisible();
+        final dir = fv != null && fv - 1 > target ? -1 : 1;
+        next = pos.pixels + dir * pos.viewportDimension;
+      }
+      _controller.jumpTo(next.clamp(0.0, pos.maxScrollExtent));
+      WidgetsBinding.instance.scheduleFrame();
+      _reveal(attempt + 1);
     });
   }
 
   int? _firstVisible() {
     final view = _viewKey.currentContext?.findRenderObject();
     if (view is! RenderBox) return null;
-    for (var i = 0; i < _keys.length; i++) {
-      final o = _keys[i].currentContext?.findRenderObject();
+
+    int? first;
+    for (final entry in _keys.entries) {
+      final i = entry.key;
+      if (first != null && i >= first) continue;
+
+      final o = entry.value.currentContext?.findRenderObject();
       if (o is! RenderBox || !o.attached) continue;
+
       final top = o.localToGlobal(Offset.zero, ancestor: view).dy;
-      if (top + o.size.height > 8) return i + 1;
+      final bottom = top + o.size.height;
+      final intersectsViewport = top < view.size.height - 8 && bottom > 8;
+
+      if (intersectsViewport) first = i;
     }
-    return null;
+    return first == null ? null : first + 1;
   }
 
   @override
@@ -529,52 +641,167 @@ class _ContinuousViewState extends State<_ContinuousView> {
       size: widget.size,
       height: widget.height,
     ).copyWith(color: p.parchmentText);
+    const h = EdgeInsets.symmetric(horizontal: NoorSpacing.md);
     return NotificationListener<ScrollEndNotification>(
-      onNotification: (_) {
-        final a = _firstVisible();
-        if (a != null) widget.onVisibleAyah(a);
+      onNotification: (n) {
+        if (_revealing || n.depth != 0) return false;
+        // The notification fires before the new position is laid out, so
+        // measure after the next frame.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _revealing) return;
+          final a = _firstVisible();
+          if (a != null) widget.onVisibleAyah(a);
+        });
+        WidgetsBinding.instance.scheduleFrame();
         return false;
       },
-      child: SingleChildScrollView(
+      child: CustomScrollView(
         key: _viewKey,
-        padding: const EdgeInsets.all(NoorSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            widget.header,
-            _Parchment(
-              palette: p,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.bismillah != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        widget.bismillah!,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: style,
+        controller: _controller,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              NoorSpacing.md,
+              NoorSpacing.md,
+              NoorSpacing.md,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(child: widget.header),
+          ),
+          SliverPadding(
+            padding: h,
+            sliver: SliverToBoxAdapter(
+              child: _ParchmentBand(
+                palette: p,
+                position: _BandPosition.top,
+                child: widget.bismillah == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          widget.bismillah!,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: style,
+                        ),
                       ),
-                    ),
-                  for (var i = 0; i < widget.ayahs.length; i++)
-                    _AyahTile(
-                      key: _keys[i],
-                      ayah: widget.ayahs[i],
-                      openingBismillah: i == 0 ? widget.bismillah : null,
-                      style: style,
-                      palette: p,
-                    ),
-                ],
               ),
             ),
-            _Credit(text: widget.credit, palette: p),
-          ],
-        ),
+          ),
+          SliverPadding(
+            padding: h,
+            sliver: SliverList.builder(
+              itemCount: widget.ayahs.length,
+              itemBuilder: (context, i) => _ParchmentBand(
+                palette: p,
+                position: _BandPosition.middle,
+                child: _AyahTile(
+                  key: _keyFor(i),
+                  ayah: widget.ayahs[i],
+                  openingBismillah: i == 0 ? widget.bismillah : null,
+                  style: style,
+                  palette: p,
+                  selected: widget.current == i + 1,
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: h,
+            sliver: SliverToBoxAdapter(
+              child: _ParchmentBand(
+                palette: p,
+                position: _BandPosition.bottom,
+                child: const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              NoorSpacing.md,
+              0,
+              NoorSpacing.md,
+              NoorSpacing.md,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _Credit(text: widget.credit, palette: p),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
+enum _BandPosition { top, middle, bottom }
+
+/// One slice of the parchment card. The list is lazy, so the card is drawn in
+/// slices: rounded caps at both ends, plain side borders in between. The cap
+/// edge that touches the list is cropped by one border width so no line
+/// shows at the seam.
+class _ParchmentBand extends StatelessWidget {
+  const _ParchmentBand({
+    required this.palette,
+    required this.position,
+    required this.child,
+  });
+  final NoorReaderPalette palette;
+  final _BandPosition position;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final edge = BorderSide(color: p.accent.withValues(alpha: 0.55));
+    const r = Radius.circular(NoorRadius.card);
+    final top = position == _BandPosition.top;
+    final bottom = position == _BandPosition.bottom;
+    final box = Container(
+      width: double.infinity,
+      constraints: BoxConstraints(
+        minHeight: top || bottom ? NoorRadius.card : 0,
+      ),
+      padding: EdgeInsets.fromLTRB(
+        NoorSpacing.md,
+        top ? NoorSpacing.md : 0,
+        NoorSpacing.md,
+        bottom ? NoorSpacing.md : 0,
+      ),
+      decoration: BoxDecoration(
+        color: p.parchment,
+        borderRadius: top
+            ? const BorderRadius.vertical(top: r)
+            : bottom
+            ? const BorderRadius.vertical(bottom: r)
+            : null,
+        border: top || bottom
+            ? Border.all(color: edge.color)
+            : Border(left: edge, right: edge),
+      ),
+      child: child,
+    );
+    if (position == _BandPosition.middle) return box;
+    return ClipRect(
+      clipper: _SeamClipper(cropBottom: top),
+      child: box,
+    );
+  }
+}
+
+class _SeamClipper extends CustomClipper<Rect> {
+  const _SeamClipper({required this.cropBottom});
+  final bool cropBottom;
+
+  @override
+  Rect getClip(Size s) => cropBottom
+      ? Rect.fromLTRB(0, 0, s.width, s.height - 1)
+      : Rect.fromLTRB(0, 1, s.width, s.height);
+
+  @override
+  bool shouldReclip(_SeamClipper old) => old.cropBottom != cropBottom;
+}
+
+const _recitedGreen = Color(0xFF1E8E4E);
 
 class _AyahTile extends StatelessWidget {
   const _AyahTile({
@@ -583,45 +810,92 @@ class _AyahTile extends StatelessWidget {
     required this.openingBismillah,
     required this.style,
     required this.palette,
+    required this.selected,
   });
   final Ayah ayah;
   final String? openingBismillah;
   final TextStyle style;
   final NoorReaderPalette palette;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    tanzilAyahBodyForDisplay(ayah.text, openingBismillah),
-                    style: style,
+    final audio = QuranAudioController.instance;
+    return ListenableBuilder(
+      listenable: audio,
+      builder: (context, _) {
+        final recited =
+            audio.playingSurah == ayah.surah &&
+            audio.currentAyah == ayah.number;
+        final bodyStyle = recited
+            ? style.copyWith(color: _recitedGreen)
+            : style;
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                color: recited
+                    ? _recitedGreen.withValues(alpha: 0.16)
+                    : selected
+                    ? p.accent.withValues(alpha: 0.12)
+                    : Colors.transparent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                tanzilAyahBodyForDisplay(
+                                  ayah.text,
+                                  openingBismillah,
+                                ),
+                                style: bodyStyle,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            AyahBadge(number: ayah.number, palette: p),
+                          ],
+                        ),
+                      ),
+                      AyahTranslations(
+                        surah: ayah.surah,
+                        ayah: ayah.number,
+                        palette: p,
+                      ),
+                      AyahTafseer(
+                        surah: ayah.surah,
+                        ayah: ayah.number,
+                        palette: p,
+                        card: false,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                AyahBadge(number: ayah.number, palette: p),
-              ],
-            ),
+              ),
+              if (recited)
+                const Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 4,
+                  child: ColoredBox(color: _recitedGreen),
+                ),
+            ],
           ),
-          AyahTranslations(surah: ayah.surah, ayah: ayah.number, palette: p),
-          AyahTafseer(
-            surah: ayah.surah,
-            ayah: ayah.number,
-            palette: p,
-            card: false,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

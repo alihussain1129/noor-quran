@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
 
 void main() {
-  test('new defaults: Quran only, Arabic hidden, daily, fixed background', () {
+  test('new defaults: Quran only, Arabic shown, daily, fixed background', () {
     const s = WallpaperSettings();
     expect(s.contentMode, ContentMode.quran);
-    expect(s.showArabic, isFalse);
+    expect(s.showArabic, isTrue);
     expect(s.rotation, RotationInterval.daily);
     expect(s.backgroundMode, BackgroundMode.fixed);
   });
@@ -29,7 +29,7 @@ void main() {
     final s = WallpaperSettings.fromJson(<String, Object?>{'showClock': false});
     expect(s.showClock, isFalse);
     expect(s.contentMode, ContentMode.quran);
-    expect(s.showArabic, isFalse);
+    expect(s.showArabic, isTrue);
   });
 
   test('bad values fall back to the defaults', () {
@@ -40,7 +40,7 @@ void main() {
       'backgroundMode': null,
     });
     expect(s.contentMode, ContentMode.quran);
-    expect(s.showArabic, isFalse);
+    expect(s.showArabic, isTrue);
     expect(s.rotation, RotationInterval.daily);
     expect(s.backgroundMode, BackgroundMode.fixed);
   });

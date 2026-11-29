@@ -5,6 +5,9 @@ import '../features/more/presentation/about_screen.dart';
 import '../features/more/presentation/backup_restore_screen.dart';
 import '../features/more/presentation/global_search_screen.dart';
 import '../features/more/presentation/welcome_screen.dart';
+import '../features/more/presentation/creator_screen.dart';
+import '../features/more/presentation/my_info_screen.dart';
+import '../features/more/presentation/begin_screen.dart';
 import '../features/more/presentation/calendar_screen.dart';
 import '../features/more/presentation/ramadan_screen.dart';
 import '../features/more/presentation/tafseer_packs_screen.dart';
@@ -29,7 +32,19 @@ import 'shell/main_shell.dart';
 GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
   initialLocation: showWelcome ? '/welcome' : '/home',
   routes: [
-    GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+    GoRoute(
+      path: '/welcome',
+      builder: (_, _) => const WelcomeScreen(),
+      routes: [
+        GoRoute(path: 'creator', builder: (_, _) => const CreatorScreen()),
+        GoRoute(path: 'info', builder: (_, _) => const MyInfoScreen()),
+        GoRoute(path: 'begin', builder: (_, _) => const BeginScreen()),
+      ],
+    ),
+    GoRoute(
+      path: '/my-info',
+      builder: (_, _) => const MyInfoScreen(editing: true),
+    ),
     GoRoute(path: '/backup', builder: (_, _) => const BackupRestoreScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => MainShell(navigationShell: shell),

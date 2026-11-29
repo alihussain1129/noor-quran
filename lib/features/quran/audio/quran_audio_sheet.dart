@@ -1,0 +1,703 @@
+import 'ayah_timeline.dart';
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../../core/content/content_providers.dart';
+import '../data/surah_meta_data.dart';
+import '../data/surah_meta_model.dart';
+import 'quran_audio_downloads.dart';
+import 'quran_audio_controller.dart';
+import 'quran_audio_player.dart';
+
+const _reciterId = 'mp3quran:123';
+const _reciterName = 'Mishary Alafasi';
+const _recordingName = 'Hafs an Asim · Murattal';
+const _audioServer = 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/';
+
+Uri _audioUri(int surah) =>
+    Uri.parse('$_audioServer${surah.toString().padLeft(3, '0')}.mp3');
+
+String _audioFileName(int surah) =>
+    'mishary_hafs_surah_${surah.toString().padLeft(3, '0')}.mp3';
+
+Future<void> showQuranAudioSheet(
+  BuildContext context, {
+  required int surah,
+  required int ayah,
+  ValueChanged<int>? onAyahChanged,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => _QuranAudioSheet(
+      surah: surah,
+      ayah: ayah,
+      onAyahChanged: onAyahChanged,
+    ),
+  );
+}
+
+class _QuranAudioSheet extends ConsumerStatefulWidget {
+  const _QuranAudioSheet({
+    required this.surah,
+    required this.ayah,
+    this.onAyahChanged,
+  });
+
+  final int surah;
+  final int ayah;
+  final ValueChanged<int>? onAyahChanged;
+
+  @override
+  ConsumerState<_QuranAudioSheet> createState() => _QuranAudioSheetState();
+}
+
+class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
+  final QuranAudioDownloads _downloads = QuranAudioDownloads();
+  final Dio _dio = Dio();
+  final Map<int, File> _files = {};
+  final Map<int, CancelToken> _cancellations = {};
+  final Map<int, double> _progress = {};
+  final Map<int, String> _errors = {};
+  final Map<int, int> _expectedBytes = {};
+
+  bool _loading = true;
+  double _playbackSpeed = 1.0;
+
+  final QuranAudioController _audio = QuranAudioController.instance;
+  int? get _playingSurah => _audio.playingSurah;
+  int? get _timingSurah => _audio.timeline == null ? null : _audio.playingSurah;
+  int get _currentAyah => _audio.currentAyah ?? widget.ayah;
+  bool get _repeatAyah => _audio.repeatAyah;
+  List<AyahSpan> get _timings => _audio.timeline?.spans ?? const <AyahSpan>[];
+  String get _ayahLabel =>
+      _audio.currentAyah == null ? 'intro' : 'Ayah ${_audio.currentAyah}';
+
+  Database get _db => ref.read(databaseProvider);
+  QuranAudioPlayer get _player => QuranAudioPlayer.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _audio.addListener(_onAudioChanged);
+    _loadFiles();
+  }
+
+  @override
+  void dispose() {
+    for (final token in _cancellations.values) {
+      token.cancel('Audio sheet closed');
+    }
+    _audio.removeListener(_onAudioChanged);
+    _dio.close();
+    super.dispose();
+  }
+
+  void _onAudioChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadFiles() async {
+    try {
+      final files = await _downloads.listDownloaded();
+      final found = <int, File>{};
+      for (final file in files) {
+        final match = RegExp(r'^mishary_hafs_surah_(\d{3})\.mp3$')
+            .firstMatch(file.uri.pathSegments.last);
+        if (match != null) {
+          final number = int.tryParse(match.group(1)!);
+          if (number != null && number >= 1 && number <= 114) {
+            found[number] = file;
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _files
+          ..clear()
+          ..addAll(found);
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _message('Could not read downloaded audio: $error');
+    }
+  }
+
+  String _formatBytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(0)} KB';
+    }
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  void _message(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _startDownload(int surah) async {
+    if (_cancellations.containsKey(surah)) return;
+
+    final uri = _audioUri(surah);
+    int? bytes;
+
+    try {
+      final head = await _dio.head<void>(
+        uri.toString(),
+        options: Options(
+          sendTimeout: const Duration(seconds: 25),
+          receiveTimeout: const Duration(seconds: 25),
+          followRedirects: true,
+        ),
+      );
+      bytes = head.headers.value(Headers.contentLengthHeader) == null
+          ? null
+          : int.tryParse(head.headers.value(Headers.contentLengthHeader)!);
+
+      final contentType = head.headers.value(Headers.contentTypeHeader) ?? '';
+      if (contentType.isNotEmpty &&
+          !contentType.toLowerCase().contains('audio') &&
+          !contentType.toLowerCase().contains('octet-stream')) {
+        throw StateError('The provider did not return an audio content type.');
+      }
+      if (bytes != null && bytes <= 0) {
+        throw StateError('The provider reported an empty audio file.');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      _message('Could not verify this audio file: $error');
+      return;
+    }
+
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Download ${surahMetaData[surah - 1].english}?'),
+        content: Text(
+          'Mishary Alafasi · Hafs an Asim\n'
+          'File size: ${bytes == null ? 'Not supplied by server' : _formatBytes(bytes)}\n\n'
+          'The file will be saved in Noor private storage for offline playback.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Download'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final token = CancelToken();
+    setState(() {
+      _cancellations[surah] = token;
+      _progress[surah] = 0;
+      _errors.remove(surah);
+      if (bytes != null) _expectedBytes[surah] = bytes;
+    });
+
+    final now = DateTime.now().toUtc().toIso8601String();
+    try {
+      await _db.insert('quran_audio_download', {
+        'reciter_id': _reciterId,
+        'surah': surah,
+        'reciter_name': _reciterName,
+        'source_record_id': '123',
+        'source_url': uri.toString(),
+        'status': 'downloading',
+        'expected_bytes': bytes,
+        'downloaded_bytes': 0,
+        'audio_format': 'mp3',
+        'created_at': now,
+        'updated_at': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+      final file = await _downloads.download(
+        source: uri,
+        fileName: _audioFileName(surah),
+        cancelToken: token,
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() {
+            if (total > 0) {
+              _progress[surah] = (received / total).clamp(0.0, 1.0);
+              _expectedBytes[surah] = total;
+            }
+          });
+        },
+      );
+
+      final length = await file.length();
+      await _db.update(
+        'quran_audio_download',
+        {
+          'status': 'downloaded',
+          'local_path': file.path,
+          'expected_bytes': bytes ?? length,
+          'downloaded_bytes': length,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        where: 'reciter_id = ? AND surah = ?',
+        whereArgs: [_reciterId, surah],
+      );
+
+      if (!mounted) return;
+      setState(() {
+        _files[surah] = file;
+        _progress.remove(surah);
+      });
+      _message('Surah downloaded for offline playback.');
+    } on DioException catch (error) {
+      final cancelled = CancelToken.isCancel(error);
+      await _markFailed(surah, cancelled ? 'queued' : 'failed');
+      if (!mounted) return;
+      setState(() {
+        _progress.remove(surah);
+        if (!cancelled) _errors[surah] = error.message ?? 'Download failed';
+      });
+      if (!cancelled) _message('Download failed: ${error.message}');
+    } catch (error) {
+      await _markFailed(surah, 'failed');
+      if (!mounted) return;
+      setState(() {
+        _progress.remove(surah);
+        _errors[surah] = error.toString();
+      });
+      _message('Download failed: $error');
+    } finally {
+      _cancellations.remove(surah);
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _markFailed(int surah, String status) async {
+    try {
+      await _db.update(
+        'quran_audio_download',
+        {
+          'status': status,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        where: 'reciter_id = ? AND surah = ?',
+        whereArgs: [_reciterId, surah],
+      );
+    } catch (_) {
+      // Keep the original download error visible if database status cannot update.
+    }
+  }
+
+  Future<void> _cancelDownload(int surah) async {
+    _cancellations[surah]?.cancel('Cancelled by user');
+    await _markFailed(surah, 'queued');
+    if (!mounted) return;
+    setState(() {
+      _progress.remove(surah);
+    });
+  }
+
+  Future<void> _play(int surah) async {
+    final file = _files[surah];
+    if (file == null || !await file.exists()) {
+      _message('Download this Surah before playing it offline.');
+      return;
+    }
+
+    final startingAyah = surah == widget.surah ? widget.ayah : 1;
+    try {
+      final synced = await _audio.play(
+        surah: surah,
+        path: file.path,
+        db: _db,
+        startingAyah: startingAyah,
+      );
+      if (!mounted) return;
+      if (!synced && _playingSurah == surah) {
+        _message('Audio is playing, but Ayah timing is unavailable.');
+      } else if (synced) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (mounted) _message('Could not play this audio: $error');
+    }
+  }
+
+  Future<void> _seekToAyah(int target) async {
+    if (_audio.timeline == null) {
+      _message('Ayah timings are not available yet.');
+      return;
+    }
+    final ok = await _audio.seekToAyah(target);
+    if (!ok && mounted) _message('No timing is available for that Ayah.');
+  }
+
+  Future<void> _delete(int surah) async {
+    final file = _files[surah];
+    if (file == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete downloaded audio?'),
+        content: Text(
+          'Remove ${surahMetaData[surah - 1].english} from this device?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      if (_playingSurah == surah) {
+        await _audio.stop();
+      }
+      await _downloads.remove(file);
+      await _db.delete(
+        'quran_audio_download',
+        where: 'reciter_id = ? AND surah = ?',
+        whereArgs: [_reciterId, surah],
+      );
+      if (!mounted) return;
+      setState(() {
+        _files.remove(surah);
+      });
+      _message('Downloaded audio deleted.');
+    } catch (error) {
+      _message('Could not delete audio: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final totalBytes = _files.values.fold<int>(
+      0,
+      (sum, file) => sum + (file.existsSync() ? file.lengthSync() : 0),
+    );
+
+    return FractionallySizedBox(
+      heightFactor: 0.94,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Quran audio',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  '$_reciterName · $_recordingName',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_files.length}/114 Surahs downloaded · ${_formatBytes(totalBytes)} stored',
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Download only the Surahs you want. Downloaded files remain available offline.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          if (_playingSurah != null) _playerPanel(theme),
+          const Divider(height: 1),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+                    itemCount: surahMetaData.length,
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final meta = surahMetaData[index];
+                      return _surahRow(meta);
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _playerPanel(ThemeData theme) {
+    final surah = _playingSurah!;
+    final timingsReady = _timingSurah == surah && _timings.isNotEmpty;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Playing: ${surahMetaData[surah - 1].english}'
+            ' · $_ayahLabel',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          StreamBuilder<Duration>(
+            stream: _player.positionStream,
+            builder: (context, snapshot) {
+              final position = snapshot.data ?? Duration.zero;
+
+              return StreamBuilder<Duration?>(
+                stream: _player.durationStream,
+                builder: (context, durationSnapshot) {
+                  final duration = durationSnapshot.data ?? Duration.zero;
+                  final max = duration.inMilliseconds.toDouble();
+                  final value = position.inMilliseconds.toDouble().clamp(
+                    0.0,
+                    max > 0 ? max : 1.0,
+                  );
+                  return Slider(
+                    value: value,
+                    max: max > 0 ? max : 1,
+                    onChanged: max <= 0
+                        ? null
+                        : (next) => _player.seek(
+                            Duration(milliseconds: next.round()),
+                          ),
+                  );
+                },
+              );
+            },
+          ),
+          StreamBuilder<PlayerState>(
+            stream: _player.playerStateStream,
+            builder: (context, snapshot) {
+              final playing = snapshot.data?.playing ?? false;
+
+              return Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 2,
+                children: [
+                  IconButton(
+                    tooltip: 'Previous Ayah',
+                    onPressed: timingsReady && _currentAyah > 1
+                        ? () => _seekToAyah(_currentAyah - 1)
+                        : null,
+                    icon: const Icon(Icons.skip_previous_rounded),
+                  ),
+                  IconButton(
+                    tooltip: 'Restart Surah',
+                    onPressed: () => _player.seek(Duration.zero),
+                    icon: const Icon(Icons.replay_rounded),
+                  ),
+                  IconButton(
+                    tooltip: playing ? 'Pause' : 'Resume',
+                    onPressed: () =>
+                        playing ? _player.pause() : _player.player.play(),
+                    icon: Icon(
+                      playing
+                          ? Icons.pause_circle_filled
+                          : Icons.play_circle_fill,
+                      size: 38,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Stop',
+                    onPressed: () => unawaited(_audio.stop()),
+                    icon: const Icon(Icons.stop_circle_outlined),
+                  ),
+                  IconButton(
+                    tooltip: 'Next Ayah',
+                    onPressed: timingsReady
+                        ? () => _seekToAyah(_currentAyah + 1)
+                        : null,
+                    icon: const Icon(Icons.skip_next_rounded),
+                  ),
+                  IconButton(
+                    tooltip: _repeatAyah
+                        ? 'Turn off Ayah repeat'
+                        : 'Repeat current Ayah',
+                    onPressed: timingsReady
+                        ? () => _audio.setRepeatAyah(!_audio.repeatAyah)
+                        : null,
+                    color: _repeatAyah ? theme.colorScheme.primary : null,
+                    icon: const Icon(Icons.repeat_one_rounded),
+                  ),
+                  PopupMenuButton<double>(
+                    tooltip: 'Playback speed',
+                    initialValue: _playbackSpeed,
+                    onSelected: (speed) async {
+                      await _player.player.setSpeed(speed);
+                      if (mounted) {
+                        setState(() => _playbackSpeed = speed);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      for (final speed in [0.75, 1.0, 1.25, 1.5, 2.0])
+                        PopupMenuItem<double>(
+                          value: speed,
+                          child: Text('$speed×'),
+                        ),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        '$_playbackSpeed×',
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          if (!timingsReady)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                'Loading Ayah timings… Previous/next and repeat will be available when timings load.',
+                style: TextStyle(fontSize: 11),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _surahRow(SurahMeta meta) {
+    final surah = meta.number;
+    final file = _files[surah];
+    final downloading = _cancellations.containsKey(surah);
+    final progress = _progress[surah] ?? 0;
+    final size = file != null && file.existsSync()
+        ? _formatBytes(file.lengthSync())
+        : _expectedBytes[surah] == null
+        ? null
+        : _formatBytes(_expectedBytes[surah]!);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 34,
+            child: Text(
+              '$surah',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  meta.transliteration,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '${meta.english} · ${meta.ayahs} Ayahs',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (size != null)
+                  Text(size, style: const TextStyle(fontSize: 11)),
+                if (downloading) ...[
+                  const SizedBox(height: 5),
+                  LinearProgressIndicator(
+                    value: progress > 0 ? progress : null,
+                  ),
+                  Text(
+                    progress > 0
+                        ? '${(progress * 100).toStringAsFixed(0)}% downloaded'
+                        : 'Starting download…',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ],
+                if (_errors.containsKey(surah))
+                  Text(
+                    'Download failed',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 11,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (downloading)
+            IconButton(
+              tooltip: 'Cancel download',
+              onPressed: () => _cancelDownload(surah),
+              icon: const Icon(Icons.close_rounded),
+            )
+          else if (file != null)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Play offline',
+                  onPressed: () => _play(surah),
+                  icon: Icon(
+                    _playingSurah == surah
+                        ? Icons.volume_up_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Delete download',
+                  onPressed: () => _delete(surah),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
+            )
+          else
+            IconButton(
+              tooltip: 'Download Surah',
+              onPressed: () => _startDownload(surah),
+              icon: const Icon(Icons.download_rounded),
+            ),
+        ],
+      ),
+    );
+  }
+}

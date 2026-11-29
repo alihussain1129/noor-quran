@@ -192,10 +192,10 @@ class _HadithListScreenState extends State<HadithListScreen> {
         vertical: 5,
       ),
       elevation: 0,
-      color: cs.surface,
+      color: cs.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: cs.outlineVariant),
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: cs.secondary.withValues(alpha: 0.32)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -224,10 +224,10 @@ class _HadithListScreenState extends State<HadithListScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: cs.primary.withValues(alpha: 0.10),
+                      color: cs.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(NoorRadius.chip),
                       border: Border.all(
-                        color: cs.secondary.withValues(alpha: 0.7),
+                        color: cs.secondary.withValues(alpha: 0.85),
                       ),
                     ),
                     child: Text(
@@ -275,8 +275,9 @@ class _HadithListScreenState extends State<HadithListScreen> {
                       ? TextDirection.rtl
                       : TextDirection.ltr,
                   style: TextStyle(
-                    fontSize: _previewIsUrdu(r) ? 16 : 14.5,
-                    height: _previewIsUrdu(r) ? 2.0 : 1.5,
+                    fontFamily: _previewIsUrdu(r) ? 'NotoNastaliqUrdu' : null,
+                    fontSize: _previewIsUrdu(r) ? 17 : 14.5,
+                    height: _previewIsUrdu(r) ? 2.1 : 1.55,
                     color: cs.onSurfaceVariant,
                   ),
                 ),

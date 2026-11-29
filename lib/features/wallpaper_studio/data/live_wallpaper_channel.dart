@@ -55,3 +55,48 @@ Future<String?> liveWallpaperGenerationRoot() async {
     return null;
   }
 }
+
+/// What Android can tell Noor about where its live wallpaper is active.
+/// [lock] is null when this Android version cannot report the lock screen
+/// separately, which must never be shown as "applied" or "not applied".
+class LiveWallpaperTargets {
+  const LiveWallpaperTargets({
+    required this.sdk,
+    required this.perScreenKnown,
+    required this.home,
+    required this.lock,
+  });
+
+  final int sdk;
+  final bool perScreenKnown;
+  final bool home;
+  final bool? lock;
+
+  static const unknown = LiveWallpaperTargets(
+    sdk: 0,
+    perScreenKnown: false,
+    home: false,
+    lock: null,
+  );
+
+  factory LiveWallpaperTargets.fromMap(Object? raw) {
+    if (raw is! Map) return unknown;
+    final lock = raw['lock'];
+    return LiveWallpaperTargets(
+      sdk: raw['sdk'] is int ? raw['sdk'] as int : 0,
+      perScreenKnown: raw['perScreenKnown'] == true,
+      home: raw['home'] == true,
+      lock: lock is bool ? lock : null,
+    );
+  }
+}
+
+/// Where Android reports Noor's live wallpaper as active right now.
+Future<LiveWallpaperTargets> liveWallpaperTargets() async {
+  try {
+    final raw = await _channel.invokeMethod<Object?>('activeTargets');
+    return LiveWallpaperTargets.fromMap(raw);
+  } catch (_) {
+    return LiveWallpaperTargets.unknown;
+  }
+}

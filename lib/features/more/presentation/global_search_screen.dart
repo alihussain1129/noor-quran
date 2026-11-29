@@ -86,60 +86,86 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
 
   void _changed(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () => _search(value));
-  }
-
-  Future<void> _search(String value) async {
-    final q = value.trim();
     final generation = ++_generation;
+    final q = value.trim();
+
     setState(() {
       _query = q;
       _loading = q.length >= 2;
       _error = null;
       _results = const _GlobalResults();
     });
+
     if (q.length < 2) return;
+
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _search(q, generation),
+    );
+  }
+
+  Future<void> _search(String value, int generation) async {
+    final q = value.trim();
+    if (!mounted || generation != _generation || q.length < 2) return;
 
     try {
       final db = ref.read(databaseProvider);
       final like = '%${_escapeLike(q)}%';
-      final quranRows = await db.rawQuery(
-        '''SELECT a.surah, a.ayah, a.text AS arabic,
-                  t.text AS translation, p.title AS pack_title
-           FROM quran_ayah a
-           LEFT JOIN translation_text t
-             ON t.surah = a.surah AND t.ayah = a.ayah
-           LEFT JOIN translation_pack p ON p.id = t.pack_id
-           WHERE a.text LIKE ? ESCAPE '\\'
-              OR t.text LIKE ? ESCAPE '\\'
-              OR t.footnotes LIKE ? ESCAPE '\\'
-           ORDER BY a.surah, a.ayah, p.id LIMIT 30''',
-        [like, like, like],
-      );
-      final tafseerRows = await db.rawQuery(
-        '''SELECT e.pack_id, e.surah, e.ayah_start, e.ayah_end,
-                  e.body, p.title
-           FROM tafseer_entry e JOIN tafseer_pack p ON p.id = e.pack_id
-           WHERE e.body LIKE ? ESCAPE '\\'
-           ORDER BY e.surah, e.ayah_start LIMIT 20''',
-        [like],
-      );
-      final duaRows = await db.rawQuery(
-        '''SELECT e.pack_id, e.entry_id, e.category, e.title, e.arabic,
-                  e.transliteration, e.translations_json, e.reference, p.title AS pack_title
-           FROM dua_entry e JOIN dua_pack p ON p.id = e.pack_id
-           WHERE e.arabic LIKE ? ESCAPE '\\'
-              OR COALESCE(e.title, '') LIKE ? ESCAPE '\\'
-              OR COALESCE(e.transliteration, '') LIKE ? ESCAPE '\\'
-              OR COALESCE(e.translations_json, '') LIKE ? ESCAPE '\\'
-           ORDER BY e.category, e.sort LIMIT 20''',
-        [like, like, like, like],
-      );
+      late List<Map<String, Object?>> quranRows;
+      late List<Map<String, Object?>> tafseerRows;
+      late List<Map<String, Object?>> duaRows;
+      late List<HadithRow> hadithRows;
+      HadithStore? hadithStore;
 
-      final hadithStore = await ref.read(hadithStoreProvider.future);
-      final hadithRows = hadithStore == null
-          ? const <HadithRow>[]
-          : await hadithStore.search(q, limit: 20);
+      await Future.wait<void>([
+        db
+            .rawQuery(
+              '''SELECT a.surah, a.ayah, a.text AS arabic,
+                    t.text AS translation, p.title AS pack_title
+             FROM quran_ayah a
+             LEFT JOIN translation_text t
+               ON t.surah = a.surah AND t.ayah = a.ayah
+             LEFT JOIN translation_pack p ON p.id = t.pack_id
+             WHERE a.text LIKE ? ESCAPE '\\'
+                OR t.text LIKE ? ESCAPE '\\'
+                OR t.footnotes LIKE ? ESCAPE '\\'
+             ORDER BY a.surah, a.ayah, p.id LIMIT 30''',
+              [like, like, like],
+            )
+            .then((rows) => quranRows = rows),
+        db
+            .rawQuery(
+              '''SELECT e.pack_id, e.surah, e.ayah_start, e.ayah_end,
+                    e.body, p.title
+             FROM tafseer_entry e JOIN tafseer_pack p ON p.id = e.pack_id
+             WHERE e.body LIKE ? ESCAPE '\\'
+             ORDER BY e.surah, e.ayah_start LIMIT 20''',
+              [like],
+            )
+            .then((rows) => tafseerRows = rows),
+        db
+            .rawQuery(
+              '''SELECT e.pack_id, e.entry_id, e.category, e.title, e.arabic,
+                    e.transliteration, e.translations_json, e.reference,
+                    p.title AS pack_title
+             FROM dua_entry e JOIN dua_pack p ON p.id = e.pack_id
+             WHERE e.arabic LIKE ? ESCAPE '\\'
+                OR COALESCE(e.title, '') LIKE ? ESCAPE '\\'
+                OR COALESCE(e.transliteration, '') LIKE ? ESCAPE '\\'
+                OR COALESCE(e.translations_json, '') LIKE ? ESCAPE '\\'
+             ORDER BY e.category, e.sort LIMIT 20''',
+              [like, like, like, like],
+            )
+            .then((rows) => duaRows = rows),
+        () async {
+          hadithStore = await ref.read(hadithStoreProvider.future);
+          hadithRows = hadithStore == null
+              ? const <HadithRow>[]
+              : await hadithStore!.search(q, limit: 20);
+        }(),
+      ]);
+
+      if (!mounted || generation != _generation) return;
 
       final next = _GlobalResults(
         quran: [
@@ -328,7 +354,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           border: InputBorder.none,
         ),
         onChanged: _changed,
-        onSubmitted: _search,
+        onSubmitted: _changed,
       ),
     ),
     body: _query.length < 2

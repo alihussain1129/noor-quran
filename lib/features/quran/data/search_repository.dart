@@ -27,10 +27,23 @@ class SearchRepository {
   final Database _db;
 
   static const _kVersion = 'norm_version';
+  static final Map<Database, Future<void>> _indexBuilds = {};
 
-  /// Builds the index if it is missing or out of date. Does nothing when the
-  /// Quran text is not installed.
-  Future<void> ensureIndex() async {
+  /// Concurrent callers sharing a database also share one index build.
+  Future<void> ensureIndex() {
+    final active = _indexBuilds[_db];
+    if (active != null) return active;
+
+    final build = _ensureIndex();
+    _indexBuilds[_db] = build;
+    return build.whenComplete(() {
+      if (identical(_indexBuilds[_db], build)) {
+        _indexBuilds.remove(_db);
+      }
+    });
+  }
+
+  Future<void> _ensureIndex() async {
     final ayahs =
         Sqflite.firstIntValue(
           await _db.rawQuery('SELECT COUNT(*) FROM quran_ayah'),

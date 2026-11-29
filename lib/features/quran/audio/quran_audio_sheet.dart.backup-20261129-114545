@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+
+import 'quran_audio_player.dart';
+
+/// UI foundation for per-surah recitation. Catalog/source is intentionally
+/// disabled until reciter, licensing, direct download URLs and timings are verified.
+Future<void> showQuranAudioSheet(
+  BuildContext context, {
+  required int surah,
+  required int ayah,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => _QuranAudioSheet(surah: surah, ayah: ayah),
+  );
+}
+
+class _QuranAudioSheet extends StatelessWidget {
+  const _QuranAudioSheet({required this.surah, required this.ayah});
+
+  final int surah;
+  final int ayah;
+
+  @override
+  Widget build(BuildContext context) {
+    final player = QuranAudioPlayer.instance.player;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Quran recitation',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text('Surah $surah · Ayah $ayah'),
+            const SizedBox(height: 16),
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline),
+                    SizedBox(height: 8),
+                    Text(
+                      'Recitation catalog is not configured yet.',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'We are verifying the reciter source, licensing, audio files, '
+                      'and synchronization data before enabling playback or downloads. '
+                      'No audio source or file is guessed.',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            StreamBuilder(
+              stream: player.playerStateStream,
+              builder: (context, snapshot) {
+                final state = snapshot.data;
+                final playing = state?.playing ?? false;
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const IconButton(
+                      onPressed: null,
+                      icon: Icon(Icons.skip_previous_rounded),
+                      tooltip: 'Previous ayah (not available yet)',
+                    ),
+                    IconButton(
+                      onPressed: null,
+                      icon: Icon(
+                        playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                      ),
+                      tooltip: 'Playback disabled until source verification',
+                    ),
+                    const IconButton(
+                      onPressed: null,
+                      icon: Icon(Icons.skip_next_rounded),
+                      tooltip: 'Next ayah (not available yet)',
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Downloads and offline playback will be enabled after the source is verified.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

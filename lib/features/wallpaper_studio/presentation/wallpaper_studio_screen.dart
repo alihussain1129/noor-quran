@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import '../data/live_destination.dart';
+import 'live_destination_sheet.dart';
+
 import 'package:async_wallpaper/async_wallpaper.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -170,9 +175,23 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
     );
   }
 
-  Future<void> _applyLive() async {
+  Future<void> _applyLive(String text, int ayah) async {
     final messenger = ScaffoldMessenger.of(context);
     final l = AppLocalizations.of(context);
+    final before = await liveWallpaperTargets();
+    if (!mounted) return;
+    final picked = await showLiveDestinationSheet(context, before);
+    if (picked == null || !mounted) return;
+    final destination = picked;
+    if (liveSupportFor(destination, before) == LiveSupport.staticFallbackOnly) {
+      final choice = await showLiveLockFallbackNotice(context);
+      if (!mounted) return;
+      if (choice == LockFallbackChoice.staticLock) {
+        await _setNow(text, ayah, WallpaperTarget.lock);
+        return;
+      }
+      return;
+    }
     final screen = View.of(context).physicalSize;
     final scale = screen.width > 1080 ? 1080 / screen.width : 1.0;
     final width = (screen.width * scale).round();
@@ -202,7 +221,32 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
     }
     if (!ok) {
       messenger.showSnackBar(SnackBar(content: Text(l.wallpaperLiveFailed)));
+      return;
     }
+    await _verifyAfterPicker(destination);
+  }
+
+  /// Waits for the person to come back from Android's preview, then reports
+  /// what Android says is actually set.
+  Future<void> _verifyAfterPicker(LiveDestination requested) async {
+    final returned = Completer<void>();
+    final listener = AppLifecycleListener(
+      onResume: () {
+        if (!returned.isCompleted) returned.complete();
+      },
+    );
+    try {
+      await returned.future.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () {},
+      );
+    } finally {
+      listener.dispose();
+    }
+    if (!mounted) return;
+    final after = await liveWallpaperTargets();
+    if (!mounted) return;
+    await showLiveOutcomeDialog(context, verifyLiveOutcome(requested, after));
   }
 
   Widget _stepper({
@@ -407,7 +451,9 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
           ),
           const SizedBox(height: NoorSpacing.sm),
           FilledButton.tonalIcon(
-            onPressed: (text == null || _saving) ? null : _applyLive,
+            onPressed: (text == null || _saving)
+                ? null
+                : () => _applyLive(text, ayah),
             icon: const Icon(Icons.auto_awesome_rounded),
             label: Text(l.wallpaperLive),
           ),

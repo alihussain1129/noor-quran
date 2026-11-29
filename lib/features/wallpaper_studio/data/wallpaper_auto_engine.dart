@@ -16,9 +16,7 @@ import '../../prayer/data/prayer_settings.dart';
 import '../../quran/data/quran_models.dart';
 import '../../quran/data/quran_providers.dart';
 import '../../quran/data/surah_meta_data.dart';
-import '../../quran/data/translation_providers.dart';
 import '../presentation/scenery_painter.dart';
-import 'content_layer.dart';
 import 'hadith_layer.dart';
 import 'hadith_library.dart';
 import 'hadith_source.dart';
@@ -30,6 +28,7 @@ import 'wallpaper_planner.dart';
 import 'wallpaper_settings.dart';
 import 'wallpaper_settings_store.dart';
 import 'wallpaper_snapshot.dart';
+import 'wallpaper_ayah_bundle.dart';
 import 'wallpaper_text.dart';
 
 const kAutoEnabledKey = 'wallpaper.auto.enabled';
@@ -637,7 +636,6 @@ Future<String?> _buildGeneration({
     final slotDay = DateTime(g.start.year, g.start.month, g.start.day);
     final slotSettings = settings.copyWith(backgroundId: g.background);
     final color = Color(settings.textColor);
-    final urdu = settings.translationLang == TranslationLang.urdu;
     final Map<String, Object?> snapshot;
     Uint8List? layer;
 
@@ -660,32 +658,19 @@ Future<String?> _buildGeneration({
       if (found == null) {
         return null;
       }
-      String? translation;
-      if (settings.showTranslation) {
-        final code = urdu ? 'ur' : 'en';
-        final packs = await container.read(translationPacksProvider.future);
-        for (final pack in packs) {
-          if (pack.language == code) {
-            final texts = await container.read(
-              translationSurahProvider((pack: pack.id, surah: surah)).future,
-            );
-            translation = texts[number];
-            break;
-          }
-        }
-      }
-      final arabic = wallpaperAyahText(
+      final bundle = await loadAyahBundle(
+        container: container,
+        settings: settings,
         surah: found.surah,
         ayah: found.number,
-        stored: found.text,
-        bismillah: bismillah,
+        arabic: wallpaperAyahText(
+          surah: found.surah,
+          ayah: found.number,
+          stored: found.text,
+          bismillah: bismillah,
+        ),
       );
-      final content = AyahContent(
-        surah: found.surah,
-        ayah: found.number,
-        arabic: arabic,
-        translation: translation,
-      );
+      final content = bundle.content;
       if (!content.isValid) {
         return null;
       }
@@ -696,20 +681,13 @@ Future<String?> _buildGeneration({
         ayah: content,
       );
       if (settings.showAyah) {
-        final tr = settings.showTranslation ? translation?.trim() : null;
-        final hasTr = tr != null && tr.isNotEmpty;
-        // If no translation is installed, the Arabic is shown instead of
-        // leaving the wallpaper without text.
-        layer = await renderContentLayerPng(
+        // Arabic, Tarjuma and Tafseer all belong to this same ayah. If
+        // nothing asked for is available, the Arabic is drawn instead.
+        layer = await renderAyahLayer(
+          bundle: bundle,
+          settings: settings,
           width: width,
           height: height,
-          arabic: (settings.showArabic || !hasTr) ? arabic : null,
-          translation: hasTr ? tr : null,
-          urdu: urdu,
-          reference: '$surah:$number',
-          color: color,
-          shadow: settings.shadow,
-          shadowStrength: settings.shadowStrength,
         );
       }
     } else {

@@ -4,13 +4,42 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'wallpaper_renderer.dart';
+import 'wallpaper_settings.dart' show TextPanel, WallpaperAlign;
 
-/// A transparent screen-sized image with the text of one wallpaper: the
-/// translation as the main text, the Arabic only when it is given, and small
-/// lines for the reference, the grade and the credit.
+/// Candidate Tafseer texts, longest first. Each shorter one keeps whole
+/// sentences only and ends with an ellipsis. The text is never cut inside a
+/// sentence and never reworded.
+List<String> tafseerFitCandidates(String text) {
+  final t = text.trim();
+  if (t.isEmpty) return const [];
+  final sentences = t
+      .split(RegExp(r'(?<=[۔.!?؟])\s+'))
+      .where((s) => s.trim().isNotEmpty)
+      .toList();
+  final out = <String>[t];
+  for (var n = sentences.length - 1; n >= 1; n--) {
+    out.add('${sentences.take(n).join(' ')} …');
+  }
+  return out;
+}
+
+class _Item {
+  const _Item(this.p, this.gap, {this.rule = false});
+  final TextPainter p;
+  final double gap;
+  final bool rule;
+}
+
+double _itemsHeight(List<_Item> items) =>
+    items.fold<double>(0, (s, i) => s + i.gap + i.p.height);
+
+/// A transparent screen-sized image with the text of one wallpaper: Arabic,
+/// translation, optional Tafseer, then the reference (and the grade and credit
+/// for hadith).
 ///
-/// Nothing is ever shortened or reworded. If everything cannot fit legibly
-/// this throws, so a cut-off ayah or hadith is never shown.
+/// The Arabic and the translation are never shortened or reworded. If they
+/// cannot fit legibly this throws. Tafseer is shrunk first and then reduced
+/// to whole sentences. [onNotice] gets 'tafseer-trimmed' or 'tafseer-omitted'.
 Future<Uint8List> renderContentLayerPng({
   required int width,
   required int height,
@@ -25,6 +54,21 @@ Future<Uint8List> renderContentLayerPng({
   required Color color,
   bool shadow = true,
   double shadowStrength = 0.6,
+  String? tafseer,
+  String? tafseerLabel,
+  String? tafseerNote,
+  bool tafseerRtl = true,
+  String tafseerFont = 'NotoNastaliqUrdu',
+  double arabicScale = 1.0,
+  double translationScale = 1.0,
+  double tafseerScale = 1.0,
+  double arabicSpacing = 1.0,
+  double translationSpacing = 1.0,
+  double tafseerSpacing = 1.0,
+  double contentSpacing = 1.0,
+  WallpaperAlign align = WallpaperAlign.center,
+  TextPanel panel = TextPanel.none,
+  void Function(String code)? onNotice,
 }) async {
   final ar = arabic;
   final hasArabic = ar != null && ar.trim().isNotEmpty;
@@ -32,7 +76,12 @@ Future<Uint8List> renderContentLayerPng({
   final hasTranslation = tr != null && tr.isNotEmpty;
   final nt = note?.trim();
   final cr = credit?.trim();
-  if (!hasArabic && !hasTranslation) {
+  final tf = tafseer?.trim();
+  final hasTafseer = tf != null && tf.isNotEmpty;
+  final tl = tafseerLabel?.trim();
+  final tn = tafseerNote?.trim();
+  final hasTafseerNote = tn != null && tn.isNotEmpty;
+  if (!hasArabic && !hasTranslation && !hasTafseer && !hasTafseerNote) {
     throw ArgumentError('There is no text to draw.');
   }
   if (hasArabic && arabicIsQuran) await ensureWallpaperFont();
@@ -40,9 +89,19 @@ Future<Uint8List> renderContentLayerPng({
   final w = width.toDouble();
   final h = height.toDouble();
   final k = w / 360;
-  final band = Rect.fromLTRB(28 * k, h * 0.34, w - 28 * k, h * 0.70);
-  final textWidth = band.width;
-  final shadows = shadow
+  final tall = hasTafseer || hasTafseerNote;
+  final band = Rect.fromLTRB(
+    28 * k,
+    h * (tall ? 0.30 : 0.34),
+    w - 28 * k,
+    h * (tall ? 0.74 : 0.70),
+  );
+  final pad = panel == TextPanel.none ? 0.0 : 16 * k;
+  final textWidth = band.width - 2 * pad;
+  final avail = band.height - 2 * pad;
+  final c = panel == TextPanel.cream ? const Color(0xFF123D2F) : color;
+  final useShadow = shadow && panel != TextPanel.cream;
+  final shadows = useShadow
       ? <Shadow>[
           Shadow(
             color: Colors.black.withValues(alpha: shadowStrength.clamp(0, 1)),
@@ -51,50 +110,125 @@ Future<Uint8List> renderContentLayerPng({
           ),
         ]
       : const <Shadow>[];
+  final ta = switch (align) {
+    WallpaperAlign.start => TextAlign.start,
+    WallpaperAlign.center => TextAlign.center,
+    WallpaperAlign.end => TextAlign.end,
+  };
 
   TextPainter layout(String text, TextStyle style, TextDirection dir) =>
       TextPainter(
         text: TextSpan(text: text, style: style),
         textDirection: dir,
-        textAlign: TextAlign.center,
+        textAlign: ta,
       )..layout(minWidth: textWidth, maxWidth: textWidth);
 
-  List<TextPainter>? attempt(double scale) {
+  List<_Item>? attempt(double scale, String? tfText) {
+    final items = <_Item>[];
+    final gap = 10 * k * contentSpacing;
+    void add(TextPainter p, {double? g, bool rule = false}) {
+      items.add(
+        _Item(
+          p,
+          items.isEmpty ? 0 : (g ?? gap),
+          rule: rule && items.isNotEmpty,
+        ),
+      );
+    }
+
     final both = hasArabic && hasTranslation;
-    final parts = <TextPainter>[];
-    if (hasArabic) {
-      parts.add(
+    if (ar != null && hasArabic) {
+      add(
         layout(
           ar,
           TextStyle(
             fontFamily: arabicIsQuran ? wallpaperFontFamily : 'NotoNaskhArabic',
             fontFamilyFallback: arabicIsQuran ? const <String>[] : null,
-            fontSize: (both ? 22 : 26) * k * scale,
-            height: 2.0,
-            color: color,
+            fontSize: (both ? 22 : 26) * k * scale * arabicScale,
+            height: 2.0 * arabicSpacing,
+            color: c,
             shadows: shadows,
           ),
           TextDirection.rtl,
         ),
       );
     }
-    if (hasTranslation) {
+    if (tr != null && hasTranslation) {
       final base = urdu ? (hasArabic ? 16.0 : 20.0) : (hasArabic ? 14.0 : 18.0);
-      parts.add(
+      add(
         layout(
           tr,
           TextStyle(
             fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Manrope',
-            fontSize: base * k * scale,
-            height: urdu ? 2.0 : 1.5,
-            color: color.withValues(alpha: 0.95),
+            fontSize: base * k * scale * translationScale,
+            height: (urdu ? 2.0 : 1.5) * translationSpacing,
+            color: c.withValues(alpha: 0.95),
             shadows: shadows,
           ),
           urdu ? TextDirection.rtl : TextDirection.ltr,
         ),
       );
     }
-    parts.add(
+    if (tfText != null || hasTafseerNote) {
+      final tdir = tafseerRtl ? TextDirection.rtl : TextDirection.ltr;
+      final tfHeight = tafseerRtl ? 2.0 : 1.5;
+      var sectionStart = true;
+      void addTf(TextPainter p) {
+        add(
+          p,
+          g: sectionStart ? 18 * k * contentSpacing : null,
+          rule: sectionStart,
+        );
+        sectionStart = false;
+      }
+
+      if (tl != null && tl.isNotEmpty) {
+        addTf(
+          layout(
+            tl,
+            TextStyle(
+              fontFamily: tafseerFont,
+              fontSize: 10 * k * scale,
+              height: tfHeight,
+              color: c.withValues(alpha: 0.7),
+              shadows: shadows,
+            ),
+            tdir,
+          ),
+        );
+      }
+      if (tfText != null) {
+        addTf(
+          layout(
+            tfText,
+            TextStyle(
+              fontFamily: tafseerFont,
+              fontSize: (tafseerRtl ? 14 : 12) * k * scale * tafseerScale,
+              height: tfHeight * tafseerSpacing,
+              color: c.withValues(alpha: 0.9),
+              shadows: shadows,
+            ),
+            tdir,
+          ),
+        );
+      }
+      if (tn != null && hasTafseerNote) {
+        addTf(
+          layout(
+            tn,
+            TextStyle(
+              fontFamily: tafseerFont,
+              fontSize: 11 * k * scale,
+              height: tfHeight,
+              color: c.withValues(alpha: 0.75),
+              shadows: shadows,
+            ),
+            tdir,
+          ),
+        );
+      }
+    }
+    add(
       layout(
         reference,
         TextStyle(
@@ -102,21 +236,21 @@ Future<Uint8List> renderContentLayerPng({
           fontSize: 13 * k * scale,
           fontWeight: FontWeight.w700,
           height: referenceIsArabic ? 1.8 : null,
-          color: color.withValues(alpha: 0.85),
+          color: c.withValues(alpha: 0.85),
           shadows: shadows,
         ),
         referenceIsArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
     );
     if (nt != null && nt.isNotEmpty) {
-      parts.add(
+      add(
         layout(
           nt,
           TextStyle(
             fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Manrope',
             fontSize: 11 * k * scale,
             height: urdu ? 2.0 : 1.4,
-            color: color.withValues(alpha: 0.8),
+            color: c.withValues(alpha: 0.8),
             shadows: shadows,
           ),
           urdu ? TextDirection.rtl : TextDirection.ltr,
@@ -124,42 +258,102 @@ Future<Uint8List> renderContentLayerPng({
       );
     }
     if (cr != null && cr.isNotEmpty) {
-      parts.add(
+      add(
         layout(
           cr,
           TextStyle(
             fontFamily: 'Manrope',
             fontSize: 10 * k * scale,
-            color: color.withValues(alpha: 0.7),
+            color: c.withValues(alpha: 0.7),
             shadows: shadows,
           ),
           TextDirection.ltr,
         ),
       );
     }
-    final total =
-        parts.fold<double>(0, (s, p) => s + p.height) +
-        (parts.length - 1) * 10 * k;
-    return total <= band.height ? parts : null;
+    return _itemsHeight(items) <= avail ? items : null;
   }
 
-  List<TextPainter>? parts;
-  for (var s = 1.0; s >= 0.45 && parts == null; s -= 0.05) {
-    parts = attempt(s);
+  List<_Item>? fitAt(String? tfText, double floor) {
+    for (var i = 0; ; i++) {
+      final s = 1.0 - i * 0.05;
+      if (s < floor - 1e-9) return null;
+      final r = attempt(s, tfText);
+      if (r != null) return r;
+    }
   }
-  if (parts == null) {
+
+  List<_Item>? items;
+  if (hasTafseer) {
+    const minTf = 0.7;
+    final cands = tafseerFitCandidates(tf);
+    if (cands.isNotEmpty && attempt(minTf, cands.last) != null) {
+      var lo = 0;
+      var hi = cands.length - 1;
+      while (lo < hi) {
+        final mid = (lo + hi) ~/ 2;
+        if (attempt(minTf, cands[mid]) != null) {
+          hi = mid;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      items = fitAt(cands[lo], minTf);
+      if (items != null && lo > 0) onNotice?.call('tafseer-trimmed');
+    }
+    if (items == null) onNotice?.call('tafseer-omitted');
+  }
+  items ??= fitAt(null, 0.45);
+  if (items == null) {
     throw StateError('The text does not fit the wallpaper.');
   }
 
-  final total =
-      parts.fold<double>(0, (s, p) => s + p.height) +
-      (parts.length - 1) * 10 * k;
+  final total = _itemsHeight(items);
+  final top = band.top + (band.height - total) / 2;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
-  var y = band.top + (band.height - total) / 2;
-  for (final p in parts) {
-    p.paint(canvas, Offset(band.left, y));
-    y += p.height + 10 * k;
+
+  if (panel != TextPanel.none) {
+    final rrect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(band.left, top - pad, band.right, top + total + pad),
+      Radius.circular(22 * k),
+    );
+    final fill = switch (panel) {
+      TextPanel.subtle => Colors.white.withValues(alpha: 0.12),
+      TextPanel.cream => const Color(0xF2F7F1E3),
+      TextPanel.dark => const Color(0xA00B1F18),
+      TextPanel.none => Colors.transparent,
+    };
+    final border = switch (panel) {
+      TextPanel.subtle => Colors.white.withValues(alpha: 0.18),
+      _ => const Color(0x99C9A24B),
+    };
+    canvas.drawRRect(rrect, Paint()..color = fill);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..color = border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1 * k,
+    );
+  }
+
+  final rulePaint = Paint()
+    ..color = const Color(0x99C9A24B)
+    ..strokeWidth = 1 * k;
+  final cx = band.center.dx;
+  var y = top;
+  for (final it in items) {
+    y += it.gap;
+    if (it.rule) {
+      canvas.drawLine(
+        Offset(cx - 20 * k, y - it.gap / 2),
+        Offset(cx + 20 * k, y - it.gap / 2),
+        rulePaint,
+      );
+    }
+    it.p.paint(canvas, Offset(band.left + pad, y));
+    y += it.p.height;
   }
 
   final picture = recorder.endRecording();

@@ -60,7 +60,21 @@ Future<bool> applyOwnerReviewJson(Database db, String raw) async {
       review['offlineStorageAllowed'] != true) {
     return false;
   }
-  if (review['category'] != 'tafseer') return false;
+  final category = text('category');
+  if (category != 'tafseer' && category != 'translation') return false;
+
+  // Placeholders such as "..." must never count as an attestation.
+  bool hasWords(String v) => RegExp(r'[A-Za-z\u0600-\u06FF]{3,}').hasMatch(v);
+  final uri = Uri.tryParse(licenceUrl);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      !uri.host.contains('.') ||
+      licenceUrl.contains('...') ||
+      !hasWords(licenceName) ||
+      !hasWords(attribution) ||
+      !hasWords(updatePolicy)) {
+    return false;
+  }
 
   final reviewText = [
     licenceName,
@@ -96,13 +110,13 @@ Future<bool> applyOwnerReviewJson(Database db, String raw) async {
       whereArgs: [sourceId],
       limit: 1,
     );
-    if (src.isNotEmpty && src.first['category'] != 'tafseer') return false;
+    if (src.isNotEmpty && src.first['category'] != category) return false;
     if (src.isEmpty) {
       await txn.insert('content_source', {
         'id': sourceId,
         'name': text('sourceName') ?? sourceId,
         'url': licenceUrl,
-        'category': 'tafseer',
+        'category': category,
         'notes': 'Added from the owner licence review bundled with the app.',
       }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
@@ -196,6 +210,19 @@ Future<Map<String, String>> _loadJsonAssets(
   return out;
 }
 
+/// Applies only the small owner-review records. Call before runApp so
+/// licence checks are ready when a screen first requests bundled content.
+Future<void> applyBundledOwnerReviews(
+  Database db, {
+  AssetBundle? bundle,
+}) async {
+  final b = bundle ?? rootBundle;
+  final reviews = await _loadJsonAssets(b, bundledReviewsDir);
+  for (final raw in reviews.values) {
+    await applyOwnerReviewJson(db, raw);
+  }
+}
+
 /// First-run install of the content packed inside the APK. Safe to call on
 /// every start: finished packs are skipped by checksum, and a source without
 /// an owner review is skipped rather than installed. Never throws.
@@ -205,9 +232,7 @@ Future<List<TafseerInstallResult>> installBundledContent(
 }) async {
   try {
     final b = bundle ?? rootBundle;
-    for (final raw in (await _loadJsonAssets(b, bundledReviewsDir)).values) {
-      await applyOwnerReviewJson(db, raw);
-    }
+    await applyBundledOwnerReviews(db, bundle: b);
     final packs = await _loadJsonAssets(b, bundledTafseerDir);
     final results = await installTafseerFromStrings(
       db,

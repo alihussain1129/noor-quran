@@ -128,8 +128,8 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
         padding: const EdgeInsets.all(NoorSpacing.md),
         decoration: BoxDecoration(
           color: cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cs.outlineVariant),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: cs.secondary.withValues(alpha: 0.42)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -309,18 +309,21 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
   Widget _arabicCard(ColorScheme cs) => CustomPaint(
     foregroundPainter: _Ornament(color: cs.secondary),
     child: Container(
-      padding: const EdgeInsets.fromLTRB(28, 30, 28, 30),
+      padding: const EdgeInsets.fromLTRB(24, 30, 24, 30),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(14),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: cs.secondary.withValues(alpha: 0.28)),
       ),
       child: SelectableText(
         _row.ar,
+        textAlign: TextAlign.center,
         textDirection: TextDirection.rtl,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: hadithArabicFont,
-          fontSize: 24,
-          height: 2.0,
+          fontSize: 25,
+          height: 2.15,
+          color: cs.onSurface,
         ),
       ),
     ),
@@ -331,6 +334,12 @@ class _HadithReaderScreenState extends State<HadithReaderScreen> {
     final b = _row.book;
     return Card(
       margin: EdgeInsets.zero,
+      elevation: 0,
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: cs.secondary.withValues(alpha: 0.38)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(NoorSpacing.md),
         child: Column(

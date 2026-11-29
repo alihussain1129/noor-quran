@@ -1,0 +1,262 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:sqflite/sqflite.dart';
+
+import 'ayah_timeline.dart';
+import 'quran_audio_player.dart';
+
+const _reciterId = 'mp3quran:123';
+const _timingReadId = 123;
+const _timingEndpoint = 'https://www.mp3quran.net/api/v3/ayat_timing';
+
+/// Owns playback state and ayah synchronisation for Quran recitation. It
+/// outlives the audio sheet, so the reader and the player bar keep following
+/// the audio after the sheet closes.
+class QuranAudioController extends ChangeNotifier {
+  QuranAudioController._();
+  static final QuranAudioController instance = QuranAudioController._();
+
+  final QuranAudioPlayer _player = QuranAudioPlayer.instance;
+  final Dio _dio = Dio();
+
+  int? _playingSurah;
+  AyahTimeline? _timeline;
+  int? _currentAyah;
+  bool _repeatAyah = false;
+  bool _repeatSeekPending = false;
+  int _generation = 0;
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<PlayerState>? _stateSub;
+
+  int? get playingSurah => _playingSurah;
+  AyahTimeline? get timeline => _timeline;
+
+  /// Ayah being recited, or null before the first ayah starts and whenever
+  /// reliable timing is unavailable.
+  int? get currentAyah => _currentAyah;
+  bool get repeatAyah => _repeatAyah;
+  bool get hasTiming => _timeline != null;
+
+  /// Starts playback and synchronisation. Returns false when playback runs
+  /// without reliable ayah timing (no highlight is shown in that case).
+  Future<bool> play({
+    required int surah,
+    required String path,
+    required Database db,
+    int startingAyah = 1,
+  }) async {
+    final generation = ++_generation;
+    await _positionSub?.cancel();
+    await _stateSub?.cancel();
+    _positionSub = null;
+    _stateSub = null;
+    _playingSurah = surah;
+    _timeline = null;
+    _currentAyah = null;
+    _repeatSeekPending = false;
+    notifyListeners();
+
+    try {
+      await _player.playFile(path);
+    } catch (_) {
+      if (generation == _generation) {
+        _reset();
+        notifyListeners();
+      }
+      rethrow;
+    }
+    if (generation != _generation) return false;
+
+    _stateSub = _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed &&
+          generation == _generation) {
+        unawaited(stop());
+      }
+    });
+
+    final audioMs = _player.player.duration?.inMilliseconds;
+    final timeline = await _loadTimeline(db, surah, audioMs);
+    if (generation != _generation) return false;
+    if (timeline == null) {
+      notifyListeners();
+      return false;
+    }
+
+    _timeline = timeline;
+    _positionSub = _player.positionStream.listen(_onPosition);
+    if (startingAyah > 1) {
+      await seekToAyah(startingAyah);
+    } else {
+      _onPosition(_player.player.position);
+    }
+    notifyListeners();
+    return true;
+  }
+
+  void _onPosition(Duration position) {
+    final timeline = _timeline;
+    if (timeline == null || _playingSurah == null) return;
+    final ms = position.inMilliseconds;
+
+    if (_repeatAyah && _currentAyah != null) {
+      final span = timeline.spanFor(_currentAyah!);
+      if (span != null && ms >= span.endMs && !_repeatSeekPending) {
+        _repeatSeekPending = true;
+        unawaited(
+          _player
+              .seek(Duration(milliseconds: span.startMs))
+              .whenComplete(() => _repeatSeekPending = false),
+        );
+        return;
+      }
+    }
+
+    final next = timeline.followAt(ms, _currentAyah);
+    if (next != _currentAyah) {
+      _currentAyah = next;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> seekToAyah(int ayah) async {
+    final span = _timeline?.spanFor(ayah);
+    if (span == null) return false;
+    await _player.seek(Duration(milliseconds: span.startMs));
+    _currentAyah = ayah;
+    notifyListeners();
+    return true;
+  }
+
+  /// Previous ayah; on the first ayah (or the intro) restarts the first ayah.
+  Future<void> previousAyah() async {
+    final timeline = _timeline;
+    if (timeline == null) return;
+    final current = _currentAyah ?? 1;
+    await seekToAyah(current > 1 ? current - 1 : 1);
+  }
+
+  /// Next ayah; does nothing after the last ayah.
+  Future<void> nextAyah() async {
+    final timeline = _timeline;
+    if (timeline == null) return;
+    final next = (_currentAyah ?? 0) + 1;
+    if (timeline.spanFor(next) != null) await seekToAyah(next);
+  }
+
+  /// Moves playback by [delta], clamped to the recording.
+  Future<void> skipBy(Duration delta) async {
+    if (_playingSurah == null) return;
+    var target = _player.player.position + delta;
+    if (target < Duration.zero) target = Duration.zero;
+    final duration = _player.player.duration;
+    if (duration != null && target > duration) target = duration;
+    await _player.seek(target);
+  }
+
+  Future<void> togglePlay() async {
+    if (_playingSurah == null) return;
+    if (_player.player.playing) {
+      await _player.pause();
+    } else {
+      unawaited(_player.player.play().catchError((Object _) {}));
+    }
+  }
+
+  void setRepeatAyah(bool value) {
+    _repeatAyah = value;
+    _repeatSeekPending = false;
+    notifyListeners();
+  }
+
+  Future<void> stop() async {
+    _generation++;
+    await _positionSub?.cancel();
+    await _stateSub?.cancel();
+    _positionSub = null;
+    _stateSub = null;
+    await _player.stop();
+    _reset();
+    notifyListeners();
+  }
+
+  void _reset() {
+    _playingSurah = null;
+    _timeline = null;
+    _currentAyah = null;
+    _repeatAyah = false;
+    _repeatSeekPending = false;
+  }
+
+  Future<AyahTimeline?> _loadTimeline(
+    Database db,
+    int surah,
+    int? audioMs,
+  ) async {
+    final cached = await _readCache(db, surah, audioMs);
+    if (cached != null) return cached;
+    try {
+      final response = await _dio.get<dynamic>(
+        _timingEndpoint,
+        queryParameters: {'surah': surah, 'read': _timingReadId},
+        options: Options(receiveTimeout: const Duration(seconds: 30)),
+      );
+      final data = response.data;
+      final raw = data is Map ? data['ayat_timing'] : data;
+      final spans = AyahTimeline.parseSpans(raw);
+      if (spans == null) return null;
+      final timeline = AyahTimeline.tryCreate(spans, audioMs: audioMs);
+      if (timeline == null) return null;
+      await _writeCache(db, surah, timeline.spans);
+      return timeline;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<AyahTimeline?> _readCache(Database db, int surah, int? audioMs) async {
+    try {
+      final rows = await db.query(
+        'quran_audio_verse_timing',
+        where: 'reciter_id = ? AND surah = ?',
+        whereArgs: [_reciterId, surah],
+        orderBy: 'start_ms ASC',
+      );
+      if (rows.isEmpty) return null;
+      final spans = [
+        for (final row in rows)
+          AyahSpan(
+            (row['ayah'] as num).toInt(),
+            (row['start_ms'] as num).toInt(),
+            (row['end_ms'] as num).toInt(),
+          ),
+      ];
+      return AyahTimeline.tryCreate(spans, audioMs: audioMs);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeCache(Database db, int surah, List<AyahSpan> spans) async {
+    await db.transaction((txn) async {
+      await txn.delete(
+        'quran_audio_verse_timing',
+        where: 'reciter_id = ? AND surah = ?',
+        whereArgs: [_reciterId, surah],
+      );
+      final batch = txn.batch();
+      for (final span in spans) {
+        batch.insert('quran_audio_verse_timing', {
+          'reciter_id': _reciterId,
+          'surah': surah,
+          'ayah': span.ayah,
+          'start_ms': span.startMs,
+          'end_ms': span.endMs,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+}

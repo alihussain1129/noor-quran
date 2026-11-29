@@ -80,7 +80,7 @@ void main() {
 
     final sentinel = await db.query('user_sentinel');
     expect(sentinel.single['value'], 'preserve-me');
-    expect(await db.getVersion(), 10);
+    expect(await db.getVersion(), 11);
     await db.close();
   });
 }

@@ -7,7 +7,7 @@ plugins {
 }
 
 val keyProps = Properties().apply {
-    val f = rootProject.file("key.properties")
+    val f = rootProject.file("${System.getProperty("user.home")}/Android/NoorSigning/key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 

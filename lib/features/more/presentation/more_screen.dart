@@ -100,6 +100,18 @@ class MoreScreen extends ConsumerWidget {
             'Personalize Noor and access your Islamic tools.',
             style: TextStyle(color: cs.onSurfaceVariant),
           ),
+          const SizedBox(height: NoorSpacing.md),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_outline_rounded),
+              title: const Text('My Info'),
+              subtitle: const Text(
+                'Name, city, language and prayer method. Stored on this device only.',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/my-info'),
+            ),
+          ),
           const SizedBox(height: NoorSpacing.lg),
           label(l.appearance),
           const SizedBox(height: NoorSpacing.sm),

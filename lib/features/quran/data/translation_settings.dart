@@ -50,6 +50,11 @@ final showEnglishProvider = NotifierProvider<ShowEnglishNotifier, bool>(
   ShowEnglishNotifier.new,
 );
 
+bool isUrduPack(TranslationPack p) {
+  final lang = p.language.toLowerCase();
+  return lang == 'ur' || lang.startsWith('ur-') || lang == 'urdu';
+}
+
 bool isEnglishPack(TranslationPack p) {
   final lang = p.language.toLowerCase();
   final id = p.id.toLowerCase();
@@ -73,3 +78,22 @@ List<TranslationPack> orderedTranslations(Iterable<TranslationPack> packs) {
   });
   return list;
 }
+
+/// Master Tarjuma switch for the reader. On by default. Turning it off only
+/// hides the inline translations; packs, databases and the per-pack and
+/// English preferences are left untouched.
+class TarjumaVisibleNotifier extends Notifier<bool> {
+  static const key = 'reader.tarjuma_visible';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? true;
+
+  Future<void> set(bool value) async {
+    state = value;
+    await ref.read(sharedPrefsProvider).setBool(key, value);
+  }
+}
+
+final tarjumaVisibleProvider = NotifierProvider<TarjumaVisibleNotifier, bool>(
+  TarjumaVisibleNotifier.new,
+);

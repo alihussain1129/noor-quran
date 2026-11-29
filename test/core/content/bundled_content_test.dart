@@ -105,6 +105,44 @@ void main() {
     expect(await status(), isNull);
   });
 
+  test('a complete translation review verifies a translation source', () async {
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(extra: {'category': 'translation'}),
+      ),
+      isTrue,
+    );
+    expect(await status(), 'verified');
+  });
+
+  test('a translation review cannot clear a tafseer source', () async {
+    await db.insert('content_source', {
+      'id': 'test_src',
+      'name': 'x',
+      'category': 'tafseer',
+    });
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(extra: {'category': 'translation'}),
+      ),
+      isFalse,
+    );
+  });
+
+  test('placeholder values such as "..." are rejected', () async {
+    for (final extra in [
+      {'licenceName': '...'},
+      {'attribution': '...'},
+      {'updatePolicy': '...'},
+      {'licenceUrl': 'https://...'},
+    ]) {
+      expect(await applyOwnerReviewJson(db, _review(extra: extra)), isFalse);
+    }
+    expect(await status(), isNull);
+  });
+
   test('garbage review text is ignored', () async {
     expect(await applyOwnerReviewJson(db, 'not json'), isFalse);
   });
