@@ -183,8 +183,10 @@ void main() {
     );
     final eidSlots = plan.generations.where((g) {
       final h = hijriFromGregorian(g.start);
-      return h.month == 10 && h.day == 1;
+      return h.month == 10 && h.day == 1 && g.start.hour != 0;
     }).toList();
+    // Midnight entries refresh the date display without representing an
+    // additional prayer-time content change.
     expect(eidSlots, hasLength(5));
     expect(eidSlots.map((g) => g.content.kind).toSet(), hasLength(2));
   });
