@@ -47,13 +47,13 @@ jobs:
       - name: Run Flutter tests
         run: flutter test --reporter expanded
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build test-only release-mode APK (debug signed)
+        run: ALLOW_DEBUG_SIGNING=1 flutter build apk --release
 
-      - name: Upload release APK
+      - name: Upload test APK (not for distribution)
         uses: actions/upload-artifact@v4
         with:
-          name: noor-android-release
+          name: noor-android-test-release-not-for-distribution
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
