@@ -216,7 +216,15 @@ void main() {
       hijriFromGregorian(DateTime(2027, 2, 8)),
     )!;
     final source = [
-      for (final id in ['1901', '1902', '953', '2017', '1'])
+      for (final id in [
+        '1901',
+        '1902',
+        '953',
+        '2017',
+        '2002',
+        '2004',
+        '1',
+      ])
         ContentRef(ContentKind.hadith, id),
     ];
     expect(

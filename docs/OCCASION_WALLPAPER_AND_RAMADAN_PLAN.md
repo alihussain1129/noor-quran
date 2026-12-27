@@ -25,11 +25,12 @@
 
 ## Current implementation boundary
 
-The planner now uses a small curated Quran reference set where the connection
-is direct: Ramadan (2:183, 2:185), the last ten nights (2:185 and 97:1-5),
-Eid al-Fitr (2:185), Arafah (2:198), and Eid al-Adha (22:34-37). It does not
-assign a special Quran verse to Islamic New Year, Ashura, or 15 Sha'ban where a
-direct occasion-specific text is not established by this implementation.
+The planner uses curated Quran references: Ramadan (2:183, 2:185), the last
+ten nights (2:185 and 97:1-5), Eid al-Fitr (2:185), Arafah (2:198), and
+Eid al-Adha (22:34-37). It also uses contextual reminders for Islamic New Year
+(59:18, reflection on deeds), Ashura (10:90, the rescue of Bani Israel), and
+15 Sha'ban (39:53, Allah's mercy). These contextual verses do not establish a
+special status for those dates or prescribe any associated ritual.
 
 Hadiths are drawn only from the installed, terms-checked Sahih al-Bukhari
 source and filtered by source-issued Hadith IDs whose chapter/topic directly
