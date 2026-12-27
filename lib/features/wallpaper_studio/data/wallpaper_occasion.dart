@@ -125,5 +125,6 @@ List<ContentRef> occasionAwareAyahPool(
 ) {
   final refs = occasionAyahReferences(occasion);
   if (refs == null) return pool;
-  return pool.where((item) => refs.contains(item.id)).toList();
+  final allowed = refs;
+  return pool.where((item) => allowed.contains(item.id)).toList();
 }
