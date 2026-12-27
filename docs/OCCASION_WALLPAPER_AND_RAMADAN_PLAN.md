@@ -34,3 +34,21 @@ a daily worship checklist, fasting-day notes, charity/good-deed tracking, and
 a last-ten-nights guide. Progress should be private, reversible and included
 in Noor's encrypted database backup where practical. No worship target should
 be presented as obligatory or used to shame users.
+
+
+## Additional Ramadan tools
+
+The Ramadan screen now includes a local Quran completion tracker. The reader
+chooses one, two, or three khatams, sees an approximate daily juz target based
+on the calendar's 29/30-day length, and manually records completed juz. This is
+intentionally independent of bookmarks and does not claim to infer reading
+history. The chosen target and count remain on the device.
+
+During the final ten calendar nights, the screen also displays a short guide:
+seek Laylatul Qadr across the last ten nights, with special attention to odd
+nights, and includes the dua taught to Aisha (Jami' at-Tirmidhi 3513, Hasan
+Sahih) plus the report to seek it in the odd nights (Sahih al-Bukhari 2017).
+No fixed date is asserted.
+
+The daily checklist remains optional and local-only. These tools are prompts,
+not a measure of faith or a replacement for personal scholarly guidance.
