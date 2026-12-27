@@ -5,7 +5,8 @@ import 'package:noor/core/content/bundled_content.dart';
 import 'package:noor/core/database/app_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-// All text is fake on purpose. None of it is tafseer.
+// Review payloads are fixtures; passing these tests does not clear any
+// real provider's permissions.
 String _review({Map<String, Object?> extra = const {}}) => jsonEncode({
   'format': 'noor-owner-review',
   'v': 1,
