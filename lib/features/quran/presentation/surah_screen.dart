@@ -903,7 +903,9 @@ class _AyahTile extends StatelessWidget {
                                   openingBismillah,
                                 ),
                                 style: bodyStyle,
-                                activeWord: audio.currentWord,
+                                activeWord: audio.playingSurah == ayah.surah
+                                    ? audio.currentWord
+                                    : null,
                                 ayah: ayah.number,
                                 enabled: wordHighlightEnabled,
                               ),
@@ -1026,7 +1028,9 @@ class _AyahView extends StatelessWidget {
                             builder: (context, _) => _timedArabicText(
                               text: bismillah!,
                               style: style,
-                              activeWord: audio.currentWord,
+                              activeWord: audio.playingSurah == surah
+                                  ? audio.currentWord
+                                  : null,
                               ayah: 0,
                               enabled: wordHighlightEnabled,
                               textAlign: TextAlign.center,
@@ -1038,7 +1042,9 @@ class _AyahView extends StatelessWidget {
                         builder: (context, _) => _timedArabicText(
                           text: tanzilAyahBodyForDisplay(ayah.text, bismillah),
                           style: style,
-                          activeWord: audio.currentWord,
+                          activeWord: audio.playingSurah == surah
+                              ? audio.currentWord
+                              : null,
                           ayah: ayah.number,
                           enabled: wordHighlightEnabled,
                           textAlign: TextAlign.center,
