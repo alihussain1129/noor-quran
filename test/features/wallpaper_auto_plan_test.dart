@@ -113,6 +113,22 @@ void main() {
     expect(plan.generations.map((g) => g.content.kind).toSet(), hasLength(2));
   });
 
+
+  test('Ramadan Quran pool is limited to fasting and Ramadan guidance verses', () {
+    final occasion = wallpaperOccasionFor(
+      hijriFromGregorian(DateTime(2027, 2, 8)),
+    )!;
+    final pool = [
+      const ContentRef(ContentKind.ayah, '2:183'),
+      const ContentRef(ContentKind.ayah, '2:185'),
+      const ContentRef(ContentKind.ayah, '1:1'),
+    ];
+    expect(
+      occasionAwareAyahPool(occasion, pool).map((e) => e.id).toSet(),
+      {'2:183', '2:185'},
+    );
+  });
+
   test('ordinary dates preserve the saved Quran-only preference', () {
     final ordinary = DateTime(2026, 11, 22);
     expect(wallpaperOccasionFor(hijriFromGregorian(ordinary)), isNull);

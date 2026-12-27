@@ -163,10 +163,13 @@ AutoPlan planAutoGenerations({
       offsetDays: settings.hijriOffset,
     );
     final occasion = wallpaperOccasionFor(hijri);
+    final occasionAyahs = occasion == null
+        ? ayahPool
+        : occasionAwareAyahPool(occasion, ayahPool);
     final ContentMode mode;
     if (occasion == null) {
       mode = settings.contentMode;
-    } else if (ayahPool.isNotEmpty && hadithPool.isNotEmpty) {
+    } else if (occasionAyahs.isNotEmpty && hadithPool.isNotEmpty) {
       // Alternate sources on successive occasion slots instead of relying on
       // chance, so both sources are represented across the occasion schedule.
       mode = occasionSlot.isEven ? ContentMode.quran : ContentMode.hadith;
@@ -180,7 +183,7 @@ AutoPlan planAutoGenerations({
       slots: 1,
       rotation: rotation,
       mode: mode,
-      ayahPool: ayahPool,
+      ayahPool: occasion == null ? ayahPool : occasionAyahs,
       hadithPool: hadithPool,
       recentContent: recentContent,
       backgrounds: const [],

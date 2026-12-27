@@ -92,3 +92,37 @@ WallpaperOccasion? wallpaperOccasionFor(HijriDate date) {
   }
   return null;
 }
+
+
+/// Curated Quran references for occasions with a direct textual connection.
+/// A null result means no special verse set has been assigned; it does not
+/// imply that the occasion itself is prescribed by the Quran.
+Set<String>? occasionAyahReferences(WallpaperOccasion occasion) {
+  switch (occasion.kind) {
+    case WallpaperOccasionKind.ramadan:
+      return const {'2:183', '2:185'};
+    case WallpaperOccasionKind.lastTenNights:
+      return const {'2:185', '97:1', '97:2', '97:3', '97:4', '97:5'};
+    case WallpaperOccasionKind.eidAlFitr:
+      return const {'2:185'};
+    case WallpaperOccasionKind.dayOfArafah:
+      return const {'2:198'};
+    case WallpaperOccasionKind.eidAlAdha:
+      return const {'22:34', '22:35', '22:36', '22:37'};
+    case WallpaperOccasionKind.islamicNewYear:
+    case WallpaperOccasionKind.ashura:
+    case WallpaperOccasionKind.shabEBarat:
+      return null;
+  }
+}
+
+/// Restricts the Quran pool when Noor has an explicitly curated reference set.
+/// If no set is defined, the general verified Quran pool remains available.
+List<ContentRef> occasionAwareAyahPool(
+  WallpaperOccasion occasion,
+  List<ContentRef> pool,
+) {
+  final refs = occasionAyahReferences(occasion);
+  if (refs == null) return pool;
+  return pool.where((item) => refs.contains(item.id)).toList();
+}
