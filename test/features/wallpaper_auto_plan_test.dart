@@ -146,6 +146,31 @@ void main() {
     );
   });
 
+  test('Eid al-Fitr overrides Quran-only for every prayer slot that day', () {
+    DateTime? eid;
+    for (var i = 0; i < 400; i++) {
+      final day = DateTime(2027, 1, 1 + i);
+      final h = hijriFromGregorian(day);
+      if (h.month == 10 && h.day == 1) {
+        eid = day;
+        break;
+      }
+    }
+    expect(eid, isNotNull);
+    final plan = _plan(
+      DateTime(eid!.year, eid.month, eid.day, 4),
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.quran,
+      hadiths: 30,
+    );
+    final eidSlots = plan.generations.where((g) {
+      final h = hijriFromGregorian(g.start);
+      return h.month == 10 && h.day == 1;
+    }).toList();
+    expect(eidSlots, hasLength(5));
+    expect(eidSlots.map((g) => g.content.kind).toSet(), hasLength(2));
+  });
+
   test('occasion slot choice is stable when planning later in the day', () {
     final first = DateTime(2027, 2, 8, 5);
     final earlier = _plan(
