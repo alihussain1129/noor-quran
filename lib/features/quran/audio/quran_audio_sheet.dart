@@ -16,16 +16,14 @@ import 'quran_audio_downloads.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
 
-const _reciterId = 'mp3quran:123';
-const _reciterName = 'Mishary Alafasi';
-const _recordingName = 'Hafs an Asim · Murattal';
-const _audioServer = 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/';
-
-Uri _audioUri(int surah) =>
-    Uri.parse('$_audioServer${surah.toString().padLeft(3, '0')}.mp3');
-
-String _audioFileName(int surah) =>
-    'mishary_hafs_surah_${surah.toString().padLeft(3, '0')}.mp3';
+const _luhaidanReciterId = 'mp3quran:luhaidan';
+const _misharyReciterId = 'mp3quran:123';
+const _luhaidanAudioServer =
+    'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/';
+const _misharyAudioServer =
+    'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/';
+const _luhaidanTimingBase =
+    'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/timings/';
 
 Future<void> showQuranAudioSheet(
   BuildContext context, {
@@ -71,7 +69,24 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   final Map<int, int> _expectedBytes = {};
 
   bool _loading = true;
+  bool _useLuhaidan = true;
   double _playbackSpeed = 1.0;
+
+  String get _reciterId => _useLuhaidan
+      ? _luhaidanReciterId
+      : _misharyReciterId;
+  String get _reciterName =>
+      _useLuhaidan ? 'Sheikh Muhammad Al-Luhaidan' : 'Mishary Alafasi';
+  String get _recordingName => 'Hafs an Asim · Murattal';
+  Uri _audioUri(int surah) {
+    final server = _useLuhaidan ? _luhaidanAudioServer : _misharyAudioServer;
+    return Uri.parse('$server${surah.toString().padLeft(3, '0')}.mp3');
+  }
+  String _audioFileName(int surah) =>
+      '${_useLuhaidan ? 'luhaidan' : 'mishary'}_hafs_surah_${surah.toString().padLeft(3, '0')}.mp3';
+  String? _wordTimingUrl(int surah) => _useLuhaidan
+      ? '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json'
+      : null;
 
   final QuranAudioController _audio = QuranAudioController.instance;
   int? get _playingSurah => _audio.playingSurah;
@@ -120,6 +135,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
           }
         }
       }
+      final prefix = _useLuhaidan ? 'luhaidan_' : 'mishary_';
+      found.removeWhere((_, file) =>
+          !file.uri.pathSegments.last.startsWith(prefix));
       if (!mounted) return;
       setState(() {
         _files
@@ -329,6 +347,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         path: file.path,
         db: _db,
         startingAyah: startingAyah,
+        wordTimingUrl: _wordTimingUrl(surah),
       );
       if (!mounted) return;
       if (!synced && _playingSurah == surah) {
@@ -341,8 +360,30 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     }
   }
 
+  Future<void> _stream(int surah) async {
+    final startingAyah = surah == widget.surah ? widget.ayah : 1;
+    try {
+      final synced = await _audio.play(
+        surah: surah,
+        path: '',
+        db: _db,
+        startingAyah: startingAyah,
+        audioUrl: _audioUri(surah).toString(),
+        wordTimingUrl: _wordTimingUrl(surah),
+      );
+      if (!mounted) return;
+      if (!synced) {
+        _message('Audio is playing, but verified word timing is unavailable.');
+      } else {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (mounted) _message('Could not stream this audio: $error');
+    }
+  }
+
   Future<void> _seekToAyah(int target) async {
-    if (_audio.timeline == null) {
+    if (!_audio.hasTiming) {
       _message('Ayah timings are not available yet.');
       return;
     }
@@ -437,6 +478,22 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             ),
           ),
           if (_playingSurah != null) _playerPanel(theme),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: DropdownButtonFormField<bool>(
+              value: _useLuhaidan,
+              decoration: const InputDecoration(labelText: 'Reciter'),
+              items: const [
+                DropdownMenuItem(value: true, child: Text('Sheikh Muhammad Al-Luhaidan')),
+                DropdownMenuItem(value: false, child: Text('Mishary Alafasi')),
+              ],
+              onChanged: (value) async {
+                if (value == null || value == _useLuhaidan) return;
+                setState(() { _useLuhaidan = value; _loading = true; });
+                await _loadFiles();
+              },
+            ),
+          ),
           const Divider(height: 1),
           Expanded(
             child: _loading
@@ -459,7 +516,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
 
   Widget _playerPanel(ThemeData theme) {
     final surah = _playingSurah!;
-    final timingsReady = _timingSurah == surah && _timings.isNotEmpty;
+    final timingsReady = _timingSurah == surah &&
+        (_timings.isNotEmpty || _audio.wordTimeline != null);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
