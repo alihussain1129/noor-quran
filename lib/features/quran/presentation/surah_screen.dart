@@ -540,26 +540,26 @@ class _ContinuousViewState extends State<_ContinuousView> {
   /// notifications of that jump never overwrite the saved position.
   bool _revealing = false;
   bool _userHasScrolled = false;
-  int? _lastPlayingSurah;
+  int _lastPlaybackSession = 0;
 
   GlobalKey _keyFor(int i) => _keys.putIfAbsent(i, () => GlobalKey());
 
   @override
   void initState() {
     super.initState();
-    _lastPlayingSurah = QuranAudioController.instance.playingSurah;
+    _lastPlaybackSession = QuranAudioController.instance.playbackSession;
     QuranAudioController.instance.addListener(_onAudioChanged);
     _scheduleReveal(force: true);
   }
 
   void _onAudioChanged() {
-    final playingSurah = QuranAudioController.instance.playingSurah;
-    if (playingSurah == widget.ayahs.first.surah &&
-        playingSurah != _lastPlayingSurah) {
+    final audio = QuranAudioController.instance;
+    if (audio.playingSurah == widget.ayahs.first.surah &&
+        audio.playbackSession != _lastPlaybackSession) {
       _userHasScrolled = false;
       _scheduleReveal(force: true);
     }
-    _lastPlayingSurah = playingSurah;
+    _lastPlaybackSession = audio.playbackSession;
   }
 
   @override
