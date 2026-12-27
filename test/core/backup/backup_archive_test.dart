@@ -23,6 +23,8 @@ void main() {
           'ramadan.quran.targetKhatams': 2,
           'ramadan.quran.completedJuz': 17,
           'ramadan.goal.20270208.quran': true,
+          'ramadan.fast.status.20270208': 'completed',
+          'ramadan.fast.note.20270208': 'Personal reflection',
         },
         nativePreferences: {
           'noor_wallpaper': {'content': '{"v":1}'},
@@ -43,6 +45,11 @@ void main() {
       expect(decoded.preferences['ramadan.quran.targetKhatams'], 2);
       expect(decoded.preferences['ramadan.quran.completedJuz'], 17);
       expect(decoded.preferences['ramadan.goal.20270208.quran'], isTrue);
+      expect(decoded.preferences['ramadan.fast.status.20270208'], 'completed');
+      expect(
+        decoded.preferences['ramadan.fast.note.20270208'],
+        'Personal reflection',
+      );
       expect(decoded.nativePreferences['noor_wallpaper'], {
         'content': '{"v":1}',
       });
