@@ -27,6 +27,7 @@ class QuranAudioController extends ChangeNotifier {
 
   int? _playingSurah;
   String? _playingReciterId;
+  int _playbackSession = 0;
   AyahTimeline? _timeline;
   WordTimeline? _wordTimeline;
   WordSpan? _currentWord;
@@ -39,6 +40,7 @@ class QuranAudioController extends ChangeNotifier {
 
   int? get playingSurah => _playingSurah;
   String? get playingReciterId => _playingReciterId;
+  int get playbackSession => _playbackSession;
   AyahTimeline? get timeline => _timeline;
   WordTimeline? get wordTimeline => _wordTimeline;
   WordSpan? get currentWord => _currentWord;
@@ -61,6 +63,7 @@ class QuranAudioController extends ChangeNotifier {
     String? wordTimingUrl,
   }) async {
     final generation = ++_generation;
+    _playbackSession++;
     await _positionSub?.cancel();
     await _stateSub?.cancel();
     _positionSub = null;
