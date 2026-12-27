@@ -21,7 +21,7 @@ void main() {
       (e) => e.source.id == qfIndopakFontSourceId,
     );
 
-    expect(entries.length, 4);
+    expect(entries.length, 6);
     expect(font.licence?.status, VerificationStatus.licencePending);
     expect(font.licence?.redistributionAllowed, isNull);
     expect(font.licence?.offlineStorageAllowed, isNull);
