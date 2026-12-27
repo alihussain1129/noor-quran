@@ -182,7 +182,7 @@ AutoPlan planAutoGenerations({
   // slot's choice identical when the planner is rerun later in the day.
   // Ordinary dates always retain the saved content preference. The Hijri
   // offset matches the wallpaper calendar's moon-sighting adjustment.
-  final plan = <PlanSlot>[];
+  final planByStart = <DateTime, PlanSlot>{};
   final recentContent = <String>[];
   // Plan earlier slots too, even though they are not returned. They seed the
   // same recent-content history when this schedule is rebuilt later.
@@ -228,11 +228,14 @@ AutoPlan planAutoGenerations({
       startsOverride: [slot.start],
     );
     if (selected.isNotEmpty) {
-      plan.add(selected.first);
+      planByStart[slot.start] = selected.first;
       recentContent.insert(0, selected.first.content.key);
     }
   }
-  if (plan.length != scheduledSlots.length) {
+  // Earlier history slots may have had no eligible content (for example,
+  // Hadith-only on the ordinary day before Ramadan when no Hadith library is
+  // installed). Only the slots that are active now or still ahead must exist.
+  if (content.any((slot) => !planByStart.containsKey(slot.start))) {
     return AutoPlan(
       generations: const [],
       coversUntil: end,
@@ -273,9 +276,6 @@ AutoPlan planAutoGenerations({
     }
   }
 
-  final planByStart = <DateTime, PlanSlot>{
-    for (final item in plan) item.start: item,
-  };
   final gens = <AutoGeneration>[
     for (final slot in content)
       AutoGeneration(
