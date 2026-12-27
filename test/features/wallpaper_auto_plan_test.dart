@@ -215,6 +215,20 @@ void main() {
     expect(plan.generations.every((g) => g.content.kind == ContentKind.ayah), isTrue);
   });
 
+  test('ordinary dates retain the saved Hadith-only preference', () {
+    final ordinary = DateTime(2026, 11, 22);
+    final plan = _plan(
+      ordinary,
+      mode: ContentMode.hadith,
+      hadiths: 30,
+    );
+    expect(plan.generations, isNotEmpty);
+    expect(
+      plan.generations.every((g) => g.content.kind == ContentKind.hadith),
+      isTrue,
+    );
+  });
+
   test('Shab-e-Barat is labelled as a disputed community observance', () {
     final date = DateTime(2027, 1, 24);
     HijriDate? shaban15;
