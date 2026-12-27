@@ -126,7 +126,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       final files = await _downloads.listDownloaded();
       final found = <int, File>{};
       for (final file in files) {
-        final match = RegExp(r'^mishary_hafs_surah_(\d{3})\.mp3$')
+        final match = RegExp(r'^(?:luhaidan|mishary)_hafs_surah_(\d{3})\.mp3$')
             .firstMatch(file.uri.pathSegments.last);
         if (match != null) {
           final number = int.tryParse(match.group(1)!);
