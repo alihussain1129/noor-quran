@@ -67,6 +67,19 @@ void main() {
       );
     });
 
+    test('counts distinct word positions without counting recitation repeats', () {
+      final timeline = WordTimeline.tryParse(_payload(words: [
+        {'ayah': '1:7', 'position': 1, 'start': 30.0, 'end': 30.2},
+        {'ayah': '1:7', 'position': 2, 'start': 30.3, 'end': 30.5},
+        {'ayah': '1:7', 'position': 2, 'start': 30.6, 'end': 30.8, 'repeat': true},
+        {'ayah': 'basmala', 'position': 1, 'start': 0.2, 'end': 0.4},
+        {'ayah': 'basmala', 'position': 2, 'start': 0.5, 'end': 0.7},
+      ]))!;
+      expect(timeline.wordCountForAyah(7), 2);
+      expect(timeline.wordCountForAyah(0), 2);
+      expect(timeline.wordCountForAyah(3), isNull);
+    });
+
     test('keeps repeated words as separate ordered occurrences', () {
       final timeline = WordTimeline.tryParse(_payload(words: [
         {'ayah': '1:7', 'position': 9, 'start': 33.3, 'end': 34.0},
