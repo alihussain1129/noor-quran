@@ -9,6 +9,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/content/content_providers.dart';
 import '../../../core/content/content_registry_repository.dart';
+import '../../../core/storage/prefs.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import 'ayah_timeline.dart';
@@ -17,6 +18,7 @@ import 'quran_audio_downloads.dart';
 import 'quran_audio_player.dart';
 
 const _mp3QuranAudioSourceId = 'mp3quran_audio';
+const _selectedReciterPreference = 'quran_audio.reciter_id';
 const _luhaidanReciterId = 'mp3quran:luhaidan';
 const _misharyReciterId = 'mp3quran:123';
 const _luhaidanAudioServer =
@@ -104,9 +106,13 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   @override
   void initState() {
     super.initState();
-    if (_audio.playingSurah != null) {
-      _useLuhaidan = _audio.playingReciterId == _luhaidanReciterId;
-    }
+    final activeReciter = _audio.playingReciterId;
+    final savedReciter = ref
+        .read(sharedPrefsProvider)
+        .getString(_selectedReciterPreference);
+    _useLuhaidan = activeReciter != null
+        ? activeReciter == _luhaidanReciterId
+        : savedReciter == _luhaidanReciterId;
     _audio.addListener(_onAudioChanged);
     _loadFiles();
   }
@@ -523,6 +529,10 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                         _expectedBytes.clear();
                         _errors.clear();
                       });
+                      await ref.read(sharedPrefsProvider).setString(
+                        _selectedReciterPreference,
+                        _reciterId,
+                      );
                       await _loadFiles();
                     },
             ),
