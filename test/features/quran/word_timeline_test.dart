@@ -80,6 +80,14 @@ void main() {
       expect(timeline.wordCountForAyah(3), isNull);
     });
 
+    test('does not expose a count when word positions have gaps', () {
+      final timeline = WordTimeline.tryParse(_payload(words: [
+        {'ayah': '1:7', 'position': 1, 'start': 30.0, 'end': 30.2},
+        {'ayah': '1:7', 'position': 3, 'start': 30.3, 'end': 30.5},
+      ]))!;
+      expect(timeline.wordCountForAyah(7), isNull);
+    });
+
     test('keeps repeated words as separate ordered occurrences', () {
       final timeline = WordTimeline.tryParse(_payload(words: [
         {'ayah': '1:7', 'position': 9, 'start': 33.3, 'end': 34.0},
