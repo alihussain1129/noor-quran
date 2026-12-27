@@ -131,7 +131,7 @@ class QuranAudioController extends ChangeNotifier {
     final word = _wordTimeline?.wordAt(ms);
     if (word != null) {
       _currentWord = word;
-      _currentAyah = word.ayah;
+      if (word.ayah > 0) _currentAyah = word.ayah;
     } else if (_wordTimeline != null) {
       _currentWord = null;
     }
