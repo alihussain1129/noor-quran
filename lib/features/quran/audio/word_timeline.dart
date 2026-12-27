@@ -58,7 +58,7 @@ class WordTimeline {
     final sha = audio['sha256'];
     final duration = _asInt(
       audio['duration'] is num
-          ? (audio['duration'] as num * 1000).round()
+          ? ((audio['duration'] as num) * 1000).round()
           : audio['duration'],
     );
     if (audioUrl is! String ||
