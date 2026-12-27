@@ -1,0 +1,92 @@
+{
+  "format": "noor-duas-pack",
+  "v": 1,
+  "id": "noor_prophetic_duas",
+  "title": "Prophetic Supplications — Verified Hadith",
+  "sourceId": "noor_hadith_dua_sources",
+  "sourceName": "Hadith collections (references recorded per narration)",
+  "sourceUrl": "https://sunnah.com/riyadussalihin/16",
+  "publisher": "Noor Quran",
+  "edition": "Arabic matn transcribed with collection references; English and Urdu meanings are original Noor translations. Grades are recorded only where the cited source states them.",
+  "attribution": "Hadith wording and references are attributed individually. Do not infer a grade from a website category; preserve the named collection and grading authority.",
+  "entries": [
+    {
+      "id": "hadith_good_both_lives",
+      "category": "General · Dunya & Akhirah",
+      "title": "A comprehensive dua frequently made by the Prophet ﷺ",
+      "arabic": "اللَّهُمَّ آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+      "transliteration": "Allahumma atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar.",
+      "translations": {
+        "en": "O Allah, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
+        "ur": "اے اللہ! ہمیں دنیا میں بھلائی عطا فرما اور آخرت میں بھی بھلائی عطا فرما، اور ہمیں آگ کے عذاب سے بچا۔"
+      },
+      "reference": "Riyad as-Salihin 1467; reported in Sahih al-Bukhari and Sahih Muslim · https://sunnah.com/riyadussalihin:1467",
+      "grade": "Agreed upon (reported by al-Bukhari and Muslim)"
+    },
+    {
+      "id": "hadith_guidance_taqwa",
+      "category": "Guidance & Faith",
+      "title": "Ask for guidance, piety and contentment",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+      "transliteration": "Allahumma inni as'alukal-huda wat-tuqa wal-'afafa wal-ghina.",
+      "translations": {
+        "en": "O Allah, I ask You for guidance, mindfulness of You, chastity and sufficiency.",
+        "ur": "اے اللہ! میں تجھ سے ہدایت، تقویٰ، پاک دامنی اور بے نیازی مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1468; Sahih Muslim · https://sunnah.com/riyadussalihin:1468",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_forgive_guide_provide",
+      "category": "Forgiveness · Health · Rizq",
+      "title": "A concise dua for this life and the next",
+      "arabic": "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي",
+      "transliteration": "Allahummaghfir li, warhamni, wahdini, wa 'afini, warzuqni.",
+      "translations": {
+        "en": "O Allah, forgive me, have mercy on me, guide me, grant me well-being and provide for me.",
+        "ur": "اے اللہ! مجھے بخش دے، مجھ پر رحم فرما، مجھے ہدایت دے، مجھے عافیت عطا فرما اور مجھے رزق دے۔"
+      },
+      "reference": "Riyad as-Salihin 1469; Sahih Muslim · https://sunnah.com/riyadussalihin:1469",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_turn_hearts",
+      "category": "Guidance & Faith",
+      "title": "Turn our hearts towards obedience",
+      "arabic": "اللَّهُمَّ مُصَرِّفَ الْقُلُوبِ صَرِّفْ قُلُوبَنَا عَلَى طَاعَتِكَ",
+      "transliteration": "Allahumma musarrifal-qulubi, sarrif qulubana 'ala ta'atik.",
+      "translations": {
+        "en": "O Allah, Controller of the hearts, direct our hearts towards obedience to You.",
+        "ur": "اے دلوں کو پھیرنے والے اللہ! ہمارے دلوں کو اپنی اطاعت کی طرف پھیر دے۔"
+      },
+      "reference": "Riyad as-Salihin 1470; Sahih Muslim · https://sunnah.com/riyadussalihin:1470",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_affairs_reformed",
+      "category": "Guidance & Well-being",
+      "title": "Ask Allah to set right all your affairs",
+      "arabic": "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِيَ الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+      "transliteration": "Allahumma aslih li diniyalladhi huwa 'ismatu amri, wa aslih li dunyaya allati fiha ma'ashi, wa aslih li akhirati allati fiha ma'adi, waj'alil-hayata ziyadatan li fi kulli khayr, waj'alil-mawta rahatan li min kulli sharr.",
+      "translations": {
+        "en": "O Allah, set right my religion, which safeguards my affairs; set right my worldly life in which I live; set right my Hereafter to which I return. Make life an increase for me in every good, and make death a relief for me from every evil.",
+        "ur": "اے اللہ! میرے دین کو درست فرما جو میرے معاملات کی حفاظت ہے، میری دنیا کو درست فرما جس میں میری زندگی ہے، اور میری آخرت کو درست فرما جہاں مجھے لوٹ کر جانا ہے۔ میری زندگی کو ہر بھلائی میں اضافے کا ذریعہ بنا اور موت کو ہر برائی سے راحت بنا۔"
+      },
+      "reference": "Riyad as-Salihin 1472; Sahih Muslim · https://sunnah.com/riyadussalihin:1472",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_afiyah_morning_evening",
+      "category": "Protection & Well-being",
+      "title": "Ask for pardon and well-being morning and evening",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي",
+      "transliteration": "Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah. Allahumma inni as'alukal-'afwa wal-'afiyata fi dini wa dunyaya wa ahli wa mali.",
+      "translations": {
+        "en": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, worldly life, family and wealth.",
+        "ur": "اے اللہ! میں تجھ سے دنیا اور آخرت میں معافی اور عافیت مانگتا ہوں۔ اے اللہ! میں اپنے دین، دنیا، اہل و عیال اور مال میں معافی اور عافیت مانگتا ہوں۔"
+      },
+      "reference": "Sunan Ibn Majah 3871 · https://sunnah.com/ibnmajah:3871",
+      "grade": "Sahih (Darussalam grading shown on the cited page)"
+    }
+  ]
+}

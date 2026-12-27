@@ -1,0 +1,92 @@
+{
+  "format": "noor-duas-pack",
+  "v": 1,
+  "id": "noor_quranic_duas",
+  "title": "Quranic Supplications",
+  "sourceId": "noor_quran_dua_sources",
+  "sourceName": "The Holy Quran",
+  "sourceUrl": "https://quran.com/",
+  "publisher": "Noor Quran",
+  "edition": "Original English and Urdu translations prepared for Noor; Quran references identify the exact verses.",
+  "attribution": "Quranic Arabic is cited by Surah and ayah. English and Urdu meanings are original Noor translations; verify against the full verse context.",
+  "entries": [
+    {
+      "id": "quran_good_both_lives",
+      "category": "General · Dunya & Akhirah",
+      "title": "Good in this world and the Hereafter",
+      "arabic": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+      "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar.",
+      "translations": {
+        "en": "Our Lord, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
+        "ur": "اے ہمارے رب! ہمیں دنیا میں بھلائی عطا فرما اور آخرت میں بھی بھلائی عطا فرما، اور ہمیں آگ کے عذاب سے بچا۔"
+      },
+      "reference": "Quran 2:201 · https://quran.com/2/201",
+      "context": "A comprehensive supplication asking for good in both lives."
+    },
+    {
+      "id": "quran_steadfast_hearts",
+      "category": "Guidance & Faith",
+      "title": "Keep our hearts firm upon guidance",
+      "arabic": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
+      "transliteration": "Rabbana la tuzigh qulubana ba’da idh hadaytana wa hab lana min ladunka rahmah, innaka antal-Wahhab.",
+      "translations": {
+        "en": "Our Lord, do not let our hearts deviate after You have guided us. Grant us mercy from Yourself; surely You are the Bestower.",
+        "ur": "اے ہمارے رب! ہمیں ہدایت دینے کے بعد ہمارے دلوں کو ٹیڑھا نہ ہونے دے، اور ہمیں اپنے پاس سے رحمت عطا فرما۔ بے شک تو بہت عطا فرمانے والا ہے۔"
+      },
+      "reference": "Quran 3:8 · https://quran.com/3/8",
+      "context": "The supplication of those firmly grounded in knowledge."
+    },
+    {
+      "id": "quran_wronged_ourselves",
+      "category": "Forgiveness & Repentance",
+      "title": "We have wronged ourselves",
+      "arabic": "رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",
+      "transliteration": "Rabbana zalamna anfusana wa illam taghfir lana wa tarhamna lanakunanna minal-khasirin.",
+      "translations": {
+        "en": "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.",
+        "ur": "اے ہمارے رب! ہم نے اپنی جانوں پر ظلم کیا، اور اگر تو ہمیں نہ بخشے اور ہم پر رحم نہ فرمائے تو ہم یقیناً نقصان اٹھانے والوں میں ہو جائیں گے۔"
+      },
+      "reference": "Quran 7:23 · https://quran.com/7/23",
+      "context": "The repentance of Adam and his wife; the complete verse context should be read."
+    },
+    {
+      "id": "quran_ayyub_shifa",
+      "category": "Health & Relief",
+      "title": "The supplication of Prophet Ayyub",
+      "arabic": "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
+      "transliteration": "Anni massaniya d-durru wa anta arhamur-rahimin.",
+      "translations": {
+        "en": "Indeed, adversity has touched me, and You are the Most Merciful of those who show mercy.",
+        "ur": "بے شک مجھے تکلیف پہنچی ہے، اور تو سب رحم کرنے والوں سے بڑھ کر رحم فرمانے والا ہے۔"
+      },
+      "reference": "Quran 21:83 · https://quran.com/21/83",
+      "context": "The supplication of Prophet Ayyub; it is a Quranic prayer during affliction."
+    },
+    {
+      "id": "quran_musa_need_good",
+      "category": "Rizq & Goodness",
+      "title": "I am in need of the good You send",
+      "arabic": "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ",
+      "transliteration": "Rabbi inni lima anzalta ilayya min khayrin faqir.",
+      "translations": {
+        "en": "My Lord, I am truly in need of whatever good You send down to me.",
+        "ur": "اے میرے رب! بے شک میں ہر اس بھلائی کا محتاج ہوں جو تو میری طرف نازل فرمائے۔"
+      },
+      "reference": "Quran 28:24 · https://quran.com/28/24",
+      "context": "The supplication of Prophet Musa after helping the two women; the verse does not promise a specific worldly result."
+    },
+    {
+      "id": "quran_family_comfort",
+      "category": "Family & Children",
+      "title": "Make our families a comfort to our eyes",
+      "arabic": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+      "transliteration": "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama.",
+      "translations": {
+        "en": "Our Lord, grant us from our spouses and children comfort to our eyes, and make us examples for the mindful.",
+        "ur": "اے ہمارے رب! ہمیں ہماری بیویوں اور اولاد کی طرف سے آنکھوں کی ٹھنڈک عطا فرما، اور ہمیں پرہیزگاروں کا پیشوا بنا۔"
+      },
+      "reference": "Quran 25:74 · https://quran.com/25/74",
+      "context": "A supplication of the servants of the Most Merciful for righteous family life."
+    }
+  ]
+}
