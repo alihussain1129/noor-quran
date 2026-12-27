@@ -683,11 +683,22 @@ class _ContinuousViewState extends State<_ContinuousView> {
                     ? const SizedBox.shrink()
                     : Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          widget.bismillah!,
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: style,
+                        child: ListenableBuilder(
+                          listenable: QuranAudioController.instance,
+                          builder: (context, _) {
+                            final audio = QuranAudioController.instance;
+                            return _timedArabicText(
+                              text: widget.bismillah!,
+                              style: style,
+                              activeWord: audio.playingSurah ==
+                                      widget.ayahs.first.surah
+                                  ? audio.currentWord
+                                  : null,
+                              ayah: 0,
+                              enabled: widget.wordHighlightEnabled,
+                              textAlign: TextAlign.center,
+                            );
+                          },
                         ),
                       ),
               ),
