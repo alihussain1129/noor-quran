@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// App-private storage downloader. Source URLs must come from a verified catalog,
-/// not be guessed or embedded as unverified constants.
+/// App-private storage downloader. Callers resolve an HTTPS URL from the
+/// selected source and verify offline-storage permission in the content
+/// registry before invoking this class.
 class QuranAudioDownloads {
   QuranAudioDownloads({Dio? dio}) : _dio = dio ?? Dio();
 
