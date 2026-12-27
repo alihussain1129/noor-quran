@@ -2,7 +2,8 @@
 ///
 /// [position] follows Quran.com/QUL word numbering. [occurrence] distinguishes
 /// repeated recitations of the same written word; repeated words are kept in
-/// audio order rather than collapsed by their key.
+/// audio order rather than collapsed by their key. Ayah zero represents the
+/// separately displayed opening basmala.
 class WordSpan {
   const WordSpan({
     required this.ayah,
@@ -20,7 +21,7 @@ class WordSpan {
   final int endMs;
   final List<String> flags;
 
-  String get key => '$ayah:$position';
+  String get key => ayah == 0 ? 'basmala:$position' : '$ayah:$position';
 }
 
 /// Word-level timing bound to one exact audio recording.
@@ -55,9 +56,11 @@ class WordTimeline {
 
     final audioUrl = audio['url'];
     final sha = audio['sha256'];
-    final duration = _asInt(audio['duration'] is num
-        ? (audio['duration'] as num * 1000).round()
-        : audio['duration']);
+    final duration = _asInt(
+      audio['duration'] is num
+          ? (audio['duration'] as num * 1000).round()
+          : audio['duration'],
+    );
     if (audioUrl is! String ||
         !audioUrl.startsWith('https://') ||
         sha is! String ||
@@ -85,10 +88,16 @@ class WordTimeline {
           end > duration + 3000) {
         return null;
       }
+
       final isBasmala = ayahKey == 'basmala';
       final match = isBasmala
           ? null
-          : RegExp(r'^([1-9][0-9]*):([1-9][0-9]*)
+          : RegExp(r'^([1-9][0-9]*):([1-9][0-9]*)$')
+              .firstMatch(ayahKey);
+      if (!isBasmala && match == null) return null;
+      final wordSurah = isBasmala ? surah : int.parse(match!.group(1)!);
+      final ayah = isBasmala ? 0 : int.parse(match!.group(2)!);
+      if (wordSurah != surah || ayah < 0) return null;
 
       final key = isBasmala ? 'basmala:$position' : '$ayah:$position';
       final occurrence = (occurrences[key] ?? 0) + 1;
@@ -97,91 +106,16 @@ class WordTimeline {
       final flags = flagsRaw is List
           ? flagsRaw.whereType<String>().toList(growable: false)
           : const <String>[];
-      words.add(WordSpan(
-        ayah: ayah,
-        position: position,
-        occurrence: occurrence,
-        startMs: start,
-        endMs: end,
-        flags: List.unmodifiable(flags),
-      ));
-    }
-
-    if (words.isEmpty) return null;
-    for (var i = 0; i < words.length; i++) {
-      final word = words[i];
-      if (i > 0 && word.startMs < words[i - 1].startMs) return null;
-      if (i > 0 && word.startMs < words[i - 1].endMs) return null;
-    }
-
-    return WordTimeline._(
-      surah: surah,
-      audioUrl: audioUrl,
-      audioSha256: sha.toLowerCase(),
-      durationMs: duration,
-      words: List.unmodifiable(words),
-    );
-  }
-
-  /// Returns the word occurrence active at [positionMs].
-  /// Gaps, the recitation intro, and trailing silence return null.
-  WordSpan? wordAt(int positionMs) {
-    var low = 0;
-    var high = words.length - 1;
-    var found = -1;
-    while (low <= high) {
-      final mid = (low + high) >> 1;
-      if (words[mid].startMs <= positionMs) {
-        found = mid;
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
-    }
-    if (found < 0) return null;
-    final word = words[found];
-    return positionMs < word.endMs ? word : null;
-  }
-
-  static int? _secondsToMs(Object? value) {
-    if (value is num) {
-      if (!value.isFinite || value < 0) return null;
-      return (value * 1000).round();
-    }
-    return null;
-  }
-
-  static int? _asInt(Object? value) {
-    if (value is int) return value;
-    if (value is num && value.isFinite && value == value.roundToDouble()) {
-      return value.toInt();
-    }
-    if (value is String) return int.tryParse(value);
-    return null;
-  }
-}
-)
-              .firstMatch(ayahKey);
-      if (!isBasmala && match == null) return null;
-      final wordSurah = isBasmala ? surah : int.parse(match!.group(1)!);
-      final ayah = isBasmala ? 0 : int.parse(match!.group(2)!);
-      if (wordSurah != surah || ayah < 0) return null;
-
-      final key = '$ayah:$position';
-      final occurrence = (occurrences[key] ?? 0) + 1;
-      occurrences[key] = occurrence;
-      final flagsRaw = item['flags'];
-      final flags = flagsRaw is List
-          ? flagsRaw.whereType<String>().toList(growable: false)
-          : const <String>[];
-      words.add(WordSpan(
-        ayah: ayah,
-        position: position,
-        occurrence: occurrence,
-        startMs: start,
-        endMs: end,
-        flags: List.unmodifiable(flags),
-      ));
+      words.add(
+        WordSpan(
+          ayah: ayah,
+          position: position,
+          occurrence: occurrence,
+          startMs: start,
+          endMs: end,
+          flags: List.unmodifiable(flags),
+        ),
+      );
     }
 
     if (words.isEmpty) return null;
