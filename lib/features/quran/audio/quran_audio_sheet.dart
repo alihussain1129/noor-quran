@@ -471,7 +471,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Download only the Surahs you want. Downloaded files remain available offline.',
+                  'Stream any Surah, or download selected Surahs for offline playback.',
                   style: TextStyle(fontSize: 12),
                 ),
               ],
