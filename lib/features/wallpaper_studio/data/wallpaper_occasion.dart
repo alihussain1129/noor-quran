@@ -1,4 +1,5 @@
 import 'hijri.dart';
+import 'wallpaper_planner.dart';
 
 /// Islamic calendar occasions that can temporarily influence auto wallpapers.
 /// The date is calculated with the same user-adjustable Hijri offset as Noor's
