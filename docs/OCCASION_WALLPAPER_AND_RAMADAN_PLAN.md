@@ -47,8 +47,10 @@ based Suhoor/Iftar information, alarms and Eid date. Planned additions should
 reuse those systems and add optional local-only features: Quran reading goals,
 a daily worship checklist, fasting-day notes, charity/good-deed tracking, and
 a last-ten-nights guide. Progress should be private and reversible. The current reading-plan and daily
-goal counters use local SharedPreferences and are not yet confirmed as part of
-the encrypted database backup. No worship target should be presented as
+goal counters use local SharedPreferences and are included in the encrypted backup: the backup service exports supported
+SharedPreferences values (including the integer and boolean values used by
+these features), and restore writes them back. The backup archive test covers
+the Ramadan reading-plan and daily-goal keys. No worship target should be presented as
 obligatory or used to shame users.
 
 

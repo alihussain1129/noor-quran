@@ -114,11 +114,9 @@ void main() {
     for (final generation in plan.generations) {
       final h = hijriFromGregorian(generation.start);
       if (h.month == 9) {
-        expect(generation.content.kind, isA<ContentKind>());
         expect(
-          generation.content.kind == ContentKind.ayah ||
-              generation.content.kind == ContentKind.hadith,
-          isTrue,
+          generation.content.kind,
+          isIn([ContentKind.ayah, ContentKind.hadith]),
         );
       }
     }

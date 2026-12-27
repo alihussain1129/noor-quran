@@ -20,6 +20,9 @@ void main() {
           'prayer.enabled': true,
           'prayer.offset': 3,
           'quran.last': <String>['2:255', '3:18'],
+          'ramadan.quran.targetKhatams': 2,
+          'ramadan.quran.completedJuz': 17,
+          'ramadan.goal.20270208.quran': true,
         },
         nativePreferences: {
           'noor_wallpaper': {'content': '{"v":1}'},
@@ -37,6 +40,9 @@ void main() {
       expect(decoded.preferences['prayer.enabled'], isTrue);
       expect(decoded.preferences['prayer.offset'], 3);
       expect(decoded.preferences['quran.last'], ['2:255', '3:18']);
+      expect(decoded.preferences['ramadan.quran.targetKhatams'], 2);
+      expect(decoded.preferences['ramadan.quran.completedJuz'], 17);
+      expect(decoded.preferences['ramadan.goal.20270208.quran'], isTrue);
       expect(decoded.nativePreferences['noor_wallpaper'], {
         'content': '{"v":1}',
       });
