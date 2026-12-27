@@ -300,6 +300,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 current: _ayah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
+                wordHighlightEnabled: settings.wordHighlightEnabled,
                 bismillah: openingBismillah,
                 credit: l.quranCredit,
                 header: header,
@@ -506,6 +507,7 @@ class _ContinuousView extends StatefulWidget {
     required this.current,
     required this.size,
     required this.height,
+    required this.wordHighlightEnabled,
     required this.bismillah,
     required this.credit,
     required this.header,
@@ -515,6 +517,7 @@ class _ContinuousView extends StatefulWidget {
   final int current;
   final double size;
   final double height;
+  final bool wordHighlightEnabled;
   final String? bismillah;
   final String credit;
   final Widget header;
@@ -702,6 +705,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
                   style: style,
                   palette: p,
                   selected: widget.current == i + 1,
+                  wordHighlightEnabled: widget.wordHighlightEnabled,
                 ),
               ),
             ),
@@ -811,12 +815,14 @@ class _AyahTile extends StatelessWidget {
     required this.style,
     required this.palette,
     required this.selected,
+    required this.wordHighlightEnabled,
   });
   final Ayah ayah;
   final String? openingBismillah;
   final TextStyle style;
   final NoorReaderPalette palette;
   final bool selected;
+  final bool wordHighlightEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -862,7 +868,9 @@ class _AyahTile extends StatelessWidget {
                                     ayah.text,
                                     openingBismillah,
                                   );
-                                  final active = audio.currentWord;
+                                  final active = wordHighlightEnabled
+                                      ? audio.currentWord
+                                      : null;
                                   final tokens = body.split(RegExp(r'\\s+'));
                                   final activeIndex = active != null &&
                                           active.ayah == ayah.number
@@ -1292,6 +1300,12 @@ class _SettingsSheet extends ConsumerWidget {
               min: ReaderSettings.minLineHeight,
               max: ReaderSettings.maxLineHeight,
               onChanged: n.setLineHeight,
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Word-by-word audio highlighting'),
+              value: s.wordHighlightEnabled,
+              onChanged: n.setWordHighlightEnabled,
             ),
             const TranslationToggles(),
             const TafseerToggles(),
