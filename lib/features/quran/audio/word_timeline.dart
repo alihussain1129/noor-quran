@@ -134,6 +134,18 @@ class WordTimeline {
     );
   }
 
+  /// Number of distinct Quran.com word positions represented for an ayah.
+  /// Repeated recitations keep the same position and do not inflate this count.
+  int? wordCountForAyah(int ayah) {
+    var maximum = 0;
+    for (final word in words) {
+      if (word.ayah == ayah && word.position > maximum) {
+        maximum = word.position;
+      }
+    }
+    return maximum == 0 ? null : maximum;
+  }
+
   /// Returns the word occurrence active at [positionMs].
   /// Gaps, the recitation intro, and trailing silence return null.
   WordSpan? wordAt(int positionMs) {
