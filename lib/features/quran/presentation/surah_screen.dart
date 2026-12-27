@@ -856,12 +856,41 @@ class _AyahTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(
-                                tanzilAyahBodyForDisplay(
-                                  ayah.text,
-                                  openingBismillah,
-                                ),
-                                style: bodyStyle,
+                              child: Builder(
+                                builder: (context) {
+                                  final body = tanzilAyahBodyForDisplay(
+                                    ayah.text,
+                                    openingBismillah,
+                                  );
+                                  final active = audio.currentWord;
+                                  final tokens = body.split(RegExp(r'\\s+'));
+                                  final activeIndex = active != null &&
+                                          active.ayah == ayah.number
+                                      ? active.position - 1
+                                      : -1;
+                                  return Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        for (var i = 0; i < tokens.length; i++)
+                                          TextSpan(
+                                            text: i == tokens.length - 1
+                                                ? tokens[i]
+                                                : '${tokens[i]} ',
+                                            style: i == activeIndex
+                                                ? bodyStyle.copyWith(
+                                                    backgroundColor:
+                                                        _recitedGreen.withValues(
+                                                      alpha: 0.28,
+                                                    ),
+                                                    color: _recitedGreen,
+                                                  )
+                                                : bodyStyle,
+                                          ),
+                                      ],
+                                    ),
+                                    textDirection: TextDirection.rtl,
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: 10),
