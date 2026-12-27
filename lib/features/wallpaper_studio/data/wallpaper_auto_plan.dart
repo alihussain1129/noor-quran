@@ -3,6 +3,8 @@ import 'dart:math';
 import '../../prayer/data/prayer_calc.dart';
 import '../../prayer/data/prayer_settings.dart';
 import 'wallpaper_backgrounds.dart';
+import 'hijri.dart';
+import 'wallpaper_occasion.dart';
 import 'wallpaper_planner.dart';
 import 'wallpaper_settings.dart';
 
@@ -148,20 +150,38 @@ AutoPlan planAutoGenerations({
     );
   }
 
-  final plan = buildPlan(
-    from: now,
-    slots: content.length,
-    rotation: rotation,
-    mode: settings.contentMode,
-    ayahPool: ayahPool,
-    hadithPool: hadithPool,
-    recentContent: const [],
-    backgrounds: const [],
-    backgroundMode: BackgroundMode.fixed,
-    seed: 0,
-    recentWindow: 0,
-    startsOverride: [for (final s in content) s.start],
-  );
+  // Choose the content policy separately for each slot. Special Islamic
+  // occasions temporarily use mixed Quran/Hadith mode; ordinary dates retain
+  // the person's saved preference. The Hijri offset is the same one used by
+  // the wallpaper calendar, so local moon-sighting adjustments stay aligned.
+  final plan = <PlanSlot>[];
+  final recentContent = <String>[];
+  for (final slot in content) {
+    final hijri = hijriFromGregorian(
+      slot.start,
+      offsetDays: settings.hijriOffset,
+    );
+    final occasion = wallpaperOccasionFor(hijri);
+    final mode = occasion == null ? settings.contentMode : ContentMode.mixed;
+    final selected = buildPlan(
+      from: slot.start,
+      slots: 1,
+      rotation: rotation,
+      mode: mode,
+      ayahPool: ayahPool,
+      hadithPool: hadithPool,
+      recentContent: recentContent,
+      backgrounds: const [],
+      backgroundMode: BackgroundMode.fixed,
+      seed: 0,
+      recentWindow: 200,
+      startsOverride: [slot.start],
+    );
+    if (selected.isNotEmpty) {
+      plan.add(selected.first);
+      recentContent.insert(0, selected.first.content.key);
+    }
+  }
   if (plan.length != content.length) {
     return AutoPlan(
       generations: const [],

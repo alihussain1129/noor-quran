@@ -161,9 +161,10 @@ Future<AutoRunResult> _run(
   final width = prefs.getInt(kAutoWidthKey) ?? 1080;
   final height = prefs.getInt(kAutoHeightKey) ?? 2340;
 
-  final HadithLibrary? hadith = settings.contentMode == ContentMode.quran
-      ? null
-      : await loadHadithLibrary();
+  // A special Hijri occasion may temporarily override a Quran-only
+  // preference with mixed content. Load the eligible library so the planner
+  // can make that decision without changing the saved preference.
+  final HadithLibrary? hadith = await loadHadithLibrary();
   final hadithPool =
       hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
   final candidates = autoBackgroundCandidates(settings.textColor);

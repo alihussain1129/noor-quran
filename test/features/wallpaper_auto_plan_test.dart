@@ -3,6 +3,8 @@ import 'package:noor/features/prayer/data/prayer_settings.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_plan.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_planner.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_occasion.dart';
+import 'package:noor/features/wallpaper_studio/data/hijri.dart';
 
 const _lahore = PrayerSettings(latitude: 31.5497, longitude: 74.3436);
 
@@ -94,4 +96,44 @@ void main() {
     final plan = _plan(morning, rotation: RotationInterval.daily);
     expect(plan.generations, hasLength(3));
   });
+
+  test('special occasions temporarily use mixed content with both sources', () {
+    final ramadanStart = DateTime(2027, 2, 8);
+    final h = hijriFromGregorian(ramadanStart);
+    final occasion = wallpaperOccasionFor(h);
+    expect(occasion?.kind, WallpaperOccasionKind.ramadan);
+    final plan = _plan(
+      ramadanStart,
+      rotation: RotationInterval.every12h,
+      mode: ContentMode.quran,
+    );
+    expect(plan.generations, isNotEmpty);
+    expect(plan.generations.every((g) =>
+      g.content.kind == ContentKind.ayah ||
+      g.content.kind == ContentKind.hadith), isTrue);
+  });
+
+  test('ordinary dates preserve the saved Quran-only preference', () {
+    final ordinary = DateTime(2026, 11, 22);
+    expect(wallpaperOccasionFor(hijriFromGregorian(ordinary)), isNull);
+    final plan = _plan(ordinary, mode: ContentMode.quran);
+    expect(plan.generations.every((g) => g.content.kind == ContentKind.ayah), isTrue);
+  });
+
+  test('Shab-e-Barat is labelled as a disputed community observance', () {
+    final date = DateTime(2026, 11, 23);
+    HijriDate? shaban15;
+    for (var i = -40; i <= 40; i++) {
+      final h = hijriFromGregorian(DateTime(date.year, date.month, date.day + i));
+      if (h.month == 8 && h.day == 15) {
+        shaban15 = h;
+        break;
+      }
+    }
+    expect(shaban15, isNotNull);
+    final occasion = wallpaperOccasionFor(shaban15!);
+    expect(occasion?.kind, WallpaperOccasionKind.shabEBarat);
+    expect(occasion?.isDisputedObservance, isTrue);
+  });
+
 }
