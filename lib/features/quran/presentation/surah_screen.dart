@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'reader_content_switches.dart';
-
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../audio/quran_audio_controller.dart';
+import '../audio/quran_audio_sheet.dart';
+import '../audio/quran_mini_player.dart';
+import '../audio/word_timeline.dart';
 import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
 import '../data/quran_providers.dart';
@@ -25,11 +27,8 @@ import 'ayah_tafseer.dart';
 import 'ayah_translations.dart';
 import 'quran_ayah_presentation.dart';
 import 'quran_text_style.dart';
+import 'reader_content_switches.dart';
 import 'translation_toggles.dart';
-import '../audio/quran_audio_sheet.dart';
-import '../audio/quran_audio_controller.dart';
-import '../audio/quran_mini_player.dart';
-import '../audio/word_timeline.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
