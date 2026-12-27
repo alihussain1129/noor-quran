@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create an owner-attested Tafseer licence review.
+"""Create an owner-attested content licence review.
 
 This tool does not determine whether a licence grants permission. The owner
 must read the provider's actual terms and explicitly attest to each condition.
@@ -26,8 +26,11 @@ def write_review(
     offline_storage_allowed=False, replace_existing=False,
     category="tafseer",
 ):
-    if category not in ("tafseer", "translation"):
-        raise SystemExit("Refusing: --category must be tafseer or translation.")
+    if category not in ("tafseer", "translation", "quran_audio", "quran_audio_timing"):
+        raise SystemExit(
+            "Refusing: --category must be tafseer, translation, "
+            "quran_audio, or quran_audio_timing."
+        )
     if not accepted or not owner_personally_reviewed:
         raise SystemExit(
             "Refusing: personally read the provider terms and explicitly "
@@ -116,7 +119,7 @@ def main():
     parser.add_argument("--offline-storage-allowed", action="store_true")
     parser.add_argument("--replace-existing", action="store_true")
     parser.add_argument("--category", default="tafseer",
-                        choices=["tafseer", "translation"])
+                        choices=["tafseer", "translation", "quran_audio", "quran_audio_timing"])
     args = parser.parse_args()
     result = write_review(
         args.source_id, args.source_name, args.licence_name, args.licence_url,
