@@ -1,6 +1,10 @@
 import 'hijri.dart';
 import 'wallpaper_planner.dart';
 
+/// Bump when occasion content mappings or selection rules change. This is
+/// included in the auto-schedule fingerprint so old planned content refreshes.
+const wallpaperOccasionPolicyVersion = 2;
+
 /// Islamic calendar occasions that can temporarily influence auto wallpapers.
 /// The date is calculated with the same user-adjustable Hijri offset as Noor's
 /// wallpaper calendar.

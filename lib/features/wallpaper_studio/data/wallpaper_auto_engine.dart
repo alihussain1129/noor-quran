@@ -22,6 +22,7 @@ import 'hadith_library.dart';
 import 'hadith_source.dart';
 import 'hadith_wallpaper_snapshot.dart';
 import 'wallpaper_auto_plan.dart';
+import 'wallpaper_occasion.dart';
 import 'wallpaper_backgrounds.dart';
 import 'wallpaper_generation_store.dart';
 import 'wallpaper_planner.dart';
@@ -200,7 +201,12 @@ Future<AutoRunResult> _run(
             'ps': prayerScenes,
             'w': width,
             'h': height,
-            'hp': hadithPool.length,
+            'occasionPolicy': wallpaperOccasionPolicyVersion,
+            'hadithPool': sha256
+                .convert(
+                  utf8.encode(hadithPool.map((item) => item.key).join('|')),
+                )
+                .toString(),
             'bc': candidates.length,
           }),
         ),
