@@ -45,7 +45,7 @@ void main() {
         {'ayah': 'basmala', 'position': 2, 'start': 0.64, 'end': 1.32},
         {'ayah': '1:1', 'position': 1, 'start': 5.4, 'end': 5.76},
       ]))!;
-      expect(timeline.words.first.key, '0:1');
+      expect(timeline.words.first.key, 'basmala:1');
       expect(timeline.words.first.ayah, 0);
       expect(timeline.wordAt(300)?.ayah, 0);
       expect(timeline.wordAt(5500)?.ayah, 1);
