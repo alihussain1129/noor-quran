@@ -137,13 +137,17 @@ class WordTimeline {
   /// Number of distinct Quran.com word positions represented for an ayah.
   /// Repeated recitations keep the same position and do not inflate this count.
   int? wordCountForAyah(int ayah) {
-    var maximum = 0;
+    final positions = <int>{};
     for (final word in words) {
-      if (word.ayah == ayah && word.position > maximum) {
-        maximum = word.position;
-      }
+      if (word.ayah == ayah) positions.add(word.position);
     }
-    return maximum == 0 ? null : maximum;
+    if (positions.isEmpty) return null;
+    final maximum = positions.reduce((a, b) => a > b ? a : b);
+    if (positions.length != maximum) return null;
+    for (var position = 1; position <= maximum; position++) {
+      if (!positions.contains(position)) return null;
+    }
+    return maximum;
   }
 
   /// Returns the word occurrence active at [positionMs].
