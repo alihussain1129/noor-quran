@@ -18,12 +18,19 @@
 
 ## Current implementation boundary
 
-This first implementation changes the automatic wallpaper planner's content
-policy only. It does not yet provide a curated occasion-specific verse/Hadith
-catalogue, a visible occasion label on the rendered wallpaper, or a guarantee
-that both sources appear on the same single wallpaper image. Those require
-source-verified content metadata and a deliberate multi-block renderer update.
-The user's saved Quran-only/Hadith-only/mixed preference remains unchanged.
+The planner now uses a small curated Quran reference set where the connection
+is direct: Ramadan (2:183, 2:185), the last ten nights (2:185 and 97:1-5),
+Eid al-Fitr (2:185), Arafah (2:198), and Eid al-Adha (22:34-37). It does not
+assign a special Quran verse to Islamic New Year, Ashura, or 15 Sha'ban where a
+direct occasion-specific text is not established by this implementation.
+
+Hadiths are drawn only from the installed, terms-checked source. That source
+schema currently has no topic tags, so Noor does not pretend to curate
+occasion-specific Hadith by guessing from text or inventing metadata. Eligible
+Quran and Hadith items alternate across the planned occasion slots; both are
+not yet composed together on one single wallpaper image. A visible occasion
+label and a two-content renderer remain future work. The user's saved
+Quran-only/Hadith-only/mixed preference remains unchanged.
 
 ## Ramadan feature direction
 
@@ -31,9 +38,10 @@ The existing Ramadan screen already provides the Hijri countdown, prayer-time
 based Suhoor/Iftar information, alarms and Eid date. Planned additions should
 reuse those systems and add optional local-only features: Quran reading goals,
 a daily worship checklist, fasting-day notes, charity/good-deed tracking, and
-a last-ten-nights guide. Progress should be private, reversible and included
-in Noor's encrypted database backup where practical. No worship target should
-be presented as obligatory or used to shame users.
+a last-ten-nights guide. Progress should be private and reversible. The current reading-plan and daily
+goal counters use local SharedPreferences and are not yet confirmed as part of
+the encrypted database backup. No worship target should be presented as
+obligatory or used to shame users.
 
 
 ## Additional Ramadan tools
