@@ -7,13 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sqflite/sqflite.dart';
 
-import 'ayah_timeline.dart';
-
 import '../../../core/content/content_providers.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
-import 'quran_audio_downloads.dart';
+import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
+import 'quran_audio_downloads.dart';
 import 'quran_audio_player.dart';
 
 const _luhaidanReciterId = 'mp3quran:luhaidan';
@@ -495,15 +494,15 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
               onChanged: _cancellations.isNotEmpty || _playingSurah != null
                   ? null
                   : (value) async {
-                if (value == null || value == _useLuhaidan) return;
-                setState(() {
-          _useLuhaidan = value;
-          _loading = true;
-          _expectedBytes.clear();
-          _errors.clear();
-        });
-                await _loadFiles();
-              },
+                      if (value == null || value == _useLuhaidan) return;
+                      setState(() {
+                        _useLuhaidan = value;
+                        _loading = true;
+                        _expectedBytes.clear();
+                        _errors.clear();
+                      });
+                      await _loadFiles();
+                    },
             ),
           ),
           const Divider(height: 1),
