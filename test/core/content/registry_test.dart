@@ -12,7 +12,7 @@ void main() {
       AppDatabase.open(factory: databaseFactoryFfi, path: inMemoryDatabasePath);
 
   test(
-    'seed adds the three spec sources and clears none for bundling',
+    'seed records all declared sources without assuming permission',
     () async {
       final db = await open();
       await seedContentRegistry(db);
@@ -20,9 +20,15 @@ void main() {
 
       expect(
         entries.map((e) => e.source.id),
-        containsAll(['tanzil', 'quran_foundation', 'sunnah_com']),
+        containsAll([
+          'tanzil',
+          'quran_foundation',
+          'sunnah_com',
+          'mp3quran_audio',
+          'luhaidan_word_timings',
+        ]),
       );
-      expect(entries.length, 3);
+      expect(entries.length, 5);
       for (final e in entries) {
         expect(e.licence?.status, VerificationStatus.licencePending);
         expect(e.licence?.redistributionAllowed, isNull);
@@ -36,7 +42,7 @@ void main() {
     final db = await open();
     await seedContentRegistry(db);
     await seedContentRegistry(db);
-    expect((await ContentRegistryRepository(db).entries()).length, 3);
+    expect((await ContentRegistryRepository(db).entries()).length, 5);
     await db.close();
   });
 
