@@ -103,6 +103,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   @override
   void initState() {
     super.initState();
+    if (_audio.playingSurah != null) {
+      _useLuhaidan = _audio.playingReciterId == _luhaidanReciterId;
+    }
     _audio.addListener(_onAudioChanged);
     _loadFiles();
   }
@@ -347,6 +350,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         path: file.path,
         db: _db,
         startingAyah: startingAyah,
+        reciterId: _reciterId,
         wordTimingUrl: _wordTimingUrl(surah),
       );
       if (!mounted) return;
@@ -368,6 +372,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         path: '',
         db: _db,
         startingAyah: startingAyah,
+        reciterId: _reciterId,
         audioUrl: _audioUri(surah).toString(),
         wordTimingUrl: _wordTimingUrl(surah),
       );
@@ -487,9 +492,16 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                 DropdownMenuItem(value: true, child: Text('Sheikh Muhammad Al-Luhaidan')),
                 DropdownMenuItem(value: false, child: Text('Mishary Alafasi')),
               ],
-              onChanged: _cancellations.isNotEmpty ? null : (value) async {
+              onChanged: _cancellations.isNotEmpty || _playingSurah != null
+                  ? null
+                  : (value) async {
                 if (value == null || value == _useLuhaidan) return;
-                setState(() { _useLuhaidan = value; _loading = true; });
+                setState(() {
+          _useLuhaidan = value;
+          _loading = true;
+          _expectedBytes.clear();
+          _errors.clear();
+        });
                 await _loadFiles();
               },
             ),
