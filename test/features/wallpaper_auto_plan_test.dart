@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/features/prayer/data/prayer_calc.dart';
 import 'package:noor/features/prayer/data/prayer_settings.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_plan.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_planner.dart';
