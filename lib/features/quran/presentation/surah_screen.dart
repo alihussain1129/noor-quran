@@ -565,7 +565,10 @@ class _ContinuousViewState extends State<_ContinuousView> {
   @override
   void didUpdateWidget(_ContinuousView old) {
     super.didUpdateWidget(old);
-    if (old.current != widget.current ||
+    if (old.ayahs.first.surah != widget.ayahs.first.surah) {
+      _userHasScrolled = false;
+      _scheduleReveal(force: true);
+    } else if (old.current != widget.current ||
         old.size != widget.size ||
         old.height != widget.height) {
       _scheduleReveal();
@@ -591,6 +594,10 @@ class _ContinuousViewState extends State<_ContinuousView> {
   void _reveal(int attempt) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (_userHasScrolled) {
+        _revealing = false;
+        return;
+      }
       final target = widget.current - 1;
       final ctx = _keys[target]?.currentContext;
       if (ctx != null) {
@@ -668,6 +675,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
         if (n is UserScrollNotification &&
             n.direction != ScrollDirection.idle) {
           _userHasScrolled = true;
+          _revealing = false;
         }
         if (n is! ScrollEndNotification || _revealing || n.depth != 0) {
           return false;
