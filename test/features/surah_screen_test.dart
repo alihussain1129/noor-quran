@@ -301,7 +301,8 @@ void main() {
     );
     expect(find.text('Al-Faatiha'), findsOneWidget);
     expect(find.text('The Opening · 7 Ayahs'), findsOneWidget);
-    expect(find.byTooltip('Download Surah'), findsWidgets);
+    expect(find.byTooltip('Download for offline playback'), findsWidgets);
+    expect(find.text('Sheikh Muhammad Al-Luhaidan'), findsOneWidget);
   });
 
   testWidgets('the strip shows the juz, page and ayah of the current ayah', (
