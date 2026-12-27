@@ -817,7 +817,7 @@ Widget _timedArabicText({
   required bool enabled,
   TextAlign? textAlign,
 }) {
-  final tokens = text.split(RegExp(r'\\s+'));
+  final tokens = text.split(RegExp(r'\s+'));
   final activeIndex = enabled && activeWord != null && activeWord.ayah == ayah
       ? activeWord.position - 1
       : -1;
