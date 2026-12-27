@@ -261,7 +261,6 @@ class QuranAudioController extends ChangeNotifier {
     _repeatSeekPending = false;
   }
 
-
   Future<WordTimeline?> _loadWordTimeline(
     String url, {
     required int surah,
