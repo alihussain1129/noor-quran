@@ -207,7 +207,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       builder: (dialogContext) => AlertDialog(
         title: Text('Download ${surahMetaData[surah - 1].english}?'),
         content: Text(
-          'Mishary Alafasi · Hafs an Asim\n'
+          '$_reciterName · Hafs an Asim\n'
           'File size: ${bytes == null ? 'Not supplied by server' : _formatBytes(bytes)}\n\n'
           'The file will be saved in Noor private storage for offline playback.',
         ),
