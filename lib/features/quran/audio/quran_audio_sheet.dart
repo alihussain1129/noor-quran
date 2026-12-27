@@ -122,7 +122,12 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   }
 
   void _onAudioChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final currentAyah = _audio.currentAyah;
+    if (_audio.playingSurah == widget.surah && currentAyah != null) {
+      widget.onAyahChanged?.call(currentAyah);
+    }
+    setState(() {});
   }
 
   Future<void> _loadFiles() async {
