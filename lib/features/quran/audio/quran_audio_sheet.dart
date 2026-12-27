@@ -174,11 +174,14 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   Future<void> _startDownload(int surah) async {
     if (_cancellations.containsKey(surah)) return;
 
-    final source = (await ContentRegistryRepository(_db).entries())
+    final matchingSources = (await ContentRegistryRepository(_db).entries())
         .where((entry) => entry.source.id == _mp3QuranAudioSourceId)
-        .firstOrNull;
-    if (source?.licence?.status != VerificationStatus.verified ||
-        source?.licence?.offlineStorageAllowed != true) {
+        .toList(growable: false);
+    final audioLicence = matchingSources.isEmpty
+        ? null
+        : matchingSources.first.licence;
+    if (audioLicence?.status.dbValue != 'verified' ||
+        audioLicence?.offlineStorageAllowed != true) {
       _message(
         'Offline downloads are waiting for the MP3Quran audio permission review.',
       );
