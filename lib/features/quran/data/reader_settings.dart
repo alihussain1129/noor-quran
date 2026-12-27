@@ -9,6 +9,7 @@ class ReaderSettings {
     this.arabicSize = defaultArabicSize,
     this.lineHeight = defaultLineHeight,
     this.mode = ReadingMode.continuous,
+    this.wordHighlightEnabled = true,
   });
 
   static const double minArabicSize = 20;
@@ -21,15 +22,18 @@ class ReaderSettings {
   final double arabicSize;
   final double lineHeight;
   final ReadingMode mode;
+  final bool wordHighlightEnabled;
 
   ReaderSettings copyWith({
     double? arabicSize,
     double? lineHeight,
     ReadingMode? mode,
+    bool? wordHighlightEnabled,
   }) => ReaderSettings(
     arabicSize: arabicSize ?? this.arabicSize,
     lineHeight: lineHeight ?? this.lineHeight,
     mode: mode ?? this.mode,
+    wordHighlightEnabled: wordHighlightEnabled ?? this.wordHighlightEnabled,
   );
 }
 
@@ -37,6 +41,7 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
   static const _kSize = 'reader.arabic_size';
   static const _kHeight = 'reader.line_height';
   static const _kMode = 'reader.mode';
+  static const _kWordHighlight = 'reader.word_highlight_enabled';
 
   @override
   ReaderSettings build() {
@@ -56,6 +61,7 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
           .clamp(ReaderSettings.minLineHeight, ReaderSettings.maxLineHeight)
           .toDouble(),
       mode: validMode ? ReadingMode.values[modeIndex] : ReadingMode.continuous,
+      wordHighlightEnabled: p.getBool(_kWordHighlight) ?? true,
     );
   }
 
@@ -73,6 +79,11 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
         .toDouble();
     state = state.copyWith(lineHeight: c);
     await ref.read(sharedPrefsProvider).setDouble(_kHeight, c);
+  }
+
+  Future<void> setWordHighlightEnabled(bool enabled) async {
+    state = state.copyWith(wordHighlightEnabled: enabled);
+    await ref.read(sharedPrefsProvider).setBool(_kWordHighlight, enabled);
   }
 
   Future<void> setMode(ReadingMode m) async {
