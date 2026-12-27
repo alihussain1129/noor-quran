@@ -140,6 +140,23 @@ void main() {
     }
   });
 
+  test('occasion falls back to its Quran verses when Hadith is unavailable', () {
+    final plan = _plan(
+      DateTime(2027, 2, 8, 4),
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.hadith,
+    );
+    expect(plan.generations, isNotEmpty);
+    expect(
+      plan.generations.every((g) => g.content.kind == ContentKind.ayah),
+      isTrue,
+    );
+    expect(
+      plan.generations.every((g) => ['2:183', '2:185'].contains(g.content.id)),
+      isTrue,
+    );
+  });
+
   test('occasion overrides Hadith-only and changes at each prayer slot', () {
     final ramadanStart = DateTime(2027, 2, 8, 4);
     final plan = _plan(
