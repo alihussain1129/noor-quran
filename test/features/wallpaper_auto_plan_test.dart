@@ -33,7 +33,7 @@ AutoPlan _plan(
   settings: WallpaperSettings(rotation: rotation, contentMode: mode),
   prayer: prayer,
   ayahPool: _ayat(),
-  hadithPool: const [],
+  hadithPool: [for (var i = 1; i <= hadiths; i++) ContentRef(ContentKind.hadith, 'h:$i')],
   backgroundCandidates: _scenes,
 );
 
@@ -106,11 +106,10 @@ void main() {
       ramadanStart,
       rotation: RotationInterval.every12h,
       mode: ContentMode.quran,
+      hadiths: 30,
     );
     expect(plan.generations, isNotEmpty);
-    expect(plan.generations.every((g) =>
-      g.content.kind == ContentKind.ayah ||
-      g.content.kind == ContentKind.hadith), isTrue);
+    expect(plan.generations.map((g) => g.content.kind).toSet(), hasLength(2));
   });
 
   test('ordinary dates preserve the saved Quran-only preference', () {
@@ -121,7 +120,7 @@ void main() {
   });
 
   test('Shab-e-Barat is labelled as a disputed community observance', () {
-    final date = DateTime(2026, 11, 23);
+    final date = DateTime(2027, 1, 24);
     HijriDate? shaban15;
     for (var i = -40; i <= 40; i++) {
       final h = hijriFromGregorian(DateTime(date.year, date.month, date.day + i));
