@@ -505,7 +505,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                 const SizedBox(height: 5),
                 Text(
                   '$_reciterName · $_recordingName',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
