@@ -98,7 +98,7 @@ void main() {
     expect(plan.generations, hasLength(3));
   });
 
-  test('special occasions temporarily use mixed content with both sources', () {
+  test('Ramadan overrides Quran-only and alternates one source per slot', () {
     final ramadanStart = DateTime(2027, 2, 8);
     final h = hijriFromGregorian(ramadanStart);
     final occasion = wallpaperOccasionFor(h);
@@ -111,8 +111,64 @@ void main() {
     );
     expect(plan.generations, isNotEmpty);
     expect(plan.generations.map((g) => g.content.kind).toSet(), hasLength(2));
+    for (final generation in plan.generations) {
+      final h = hijriFromGregorian(generation.start);
+      if (h.month == 9) {
+        expect(generation.content.kind, isA<ContentKind>());
+        expect(
+          generation.content.kind == ContentKind.ayah ||
+              generation.content.kind == ContentKind.hadith,
+          isTrue,
+        );
+      }
+    }
   });
 
+  test('occasion overrides Hadith-only and changes at each prayer slot', () {
+    final ramadanStart = DateTime(2027, 2, 8, 4);
+    final plan = _plan(
+      ramadanStart,
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.hadith,
+      hadiths: 30,
+    );
+    final ramadanSlots = plan.generations.where((g) {
+      final h = hijriFromGregorian(g.start);
+      return h.month == 9;
+    }).toList();
+    expect(ramadanSlots.length, greaterThanOrEqualTo(5));
+    expect(ramadanSlots.map((g) => g.content.kind).toSet(), hasLength(2));
+    expect(
+      ramadanSlots.every(
+        (g) =>
+            g.content.kind == ContentKind.ayah ||
+            g.content.kind == ContentKind.hadith,
+      ),
+      isTrue,
+    );
+  });
+
+  test('occasion slot choice is stable when planning later in the day', () {
+    final first = DateTime(2027, 2, 8, 5);
+    final earlier = _plan(
+      first,
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.quran,
+      hadiths: 30,
+    ).generations;
+    final later = _plan(
+      DateTime(2027, 2, 8, 14),
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.quran,
+      hadiths: 30,
+    ).generations;
+    for (final current in later) {
+      final same = earlier.where((g) => g.start == current.start);
+      if (same.isNotEmpty) {
+        expect(same.first.content.key, current.content.key);
+      }
+    }
+  });
 
   test('Ramadan Quran pool is limited to fasting and Ramadan guidance verses', () {
     final occasion = wallpaperOccasionFor(

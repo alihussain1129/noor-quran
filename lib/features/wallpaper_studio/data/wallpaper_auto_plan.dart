@@ -150,13 +150,13 @@ AutoPlan planAutoGenerations({
     );
   }
 
-  // Choose the content policy separately for each slot. Special Islamic
-  // occasions temporarily alternate Quran and Hadith slots when both sources
-  // are eligible; ordinary dates retain the person's saved preference. The Hijri offset is the same one used by
-  // the wallpaper calendar, so local moon-sighting adjustments stay aligned.
+  // Choose exactly one source for every slot. On an occasion, alternate
+  // Quran and Hadith using the slot's stable calendar counter. This keeps a
+  // slot's choice identical when the planner is rerun later in the day.
+  // Ordinary dates always retain the saved content preference. The Hijri
+  // offset matches the wallpaper calendar's moon-sighting adjustment.
   final plan = <PlanSlot>[];
   final recentContent = <String>[];
-  var occasionSlot = 0;
   for (final slot in content) {
     final hijri = hijriFromGregorian(
       slot.start,
@@ -170,13 +170,13 @@ AutoPlan planAutoGenerations({
     if (occasion == null) {
       mode = settings.contentMode;
     } else if (occasionAyahs.isNotEmpty && hadithPool.isNotEmpty) {
-      // Alternate sources on successive occasion slots instead of relying on
-      // chance, so both sources are represented across the occasion schedule.
-      mode = occasionSlot.isEven ? ContentMode.quran : ContentMode.hadith;
-      occasionSlot++;
+      // Stable parity means a Fajr slot keeps the same item if the schedule is
+      // rebuilt after Dhuhr. One slot contains one source, never both.
+      mode = slot.counter.isEven ? ContentMode.quran : ContentMode.hadith;
     } else {
+      // If one source is unavailable, mixed mode safely selects from the
+      // source that exists. It never fabricates content.
       mode = ContentMode.mixed;
-      occasionSlot++;
     }
     final selected = buildPlan(
       from: slot.start,

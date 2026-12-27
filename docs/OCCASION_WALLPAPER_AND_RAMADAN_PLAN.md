@@ -3,9 +3,16 @@
 ## Behaviour
 
 - Ordinary Hijri dates retain the wallpaper content mode selected by the user.
-- Recognised occasion dates temporarily select mixed Quran/Hadith mode for
-  auto-generated wallpaper slots. This does not rewrite saved wallpaper
-  settings.
+- Every scheduled wallpaper slot throughout a recognised occasion displays
+  exactly one item: either one Quran Ayat or one Hadith, never both together.
+- The occasion temporarily overrides Quran-only, Hadith-only, or mixed
+  preference. The saved preference is not changed and automatically resumes
+  on ordinary dates.
+- When both eligible sources are installed, occasion slots alternate between
+  Quran and Hadith using a stable slot counter, so rebuilding the schedule
+  does not change an already planned prayer-time wallpaper.
+- If one source is unavailable, the planner uses the eligible source rather
+  than inventing or substituting text.
 - The occasion date uses the same Hijri calculation and -1/0/+1 adjustment
   as the existing wallpaper calendar.
 - If no eligible Hadith source is available, the existing mixed-mode planner
@@ -26,10 +33,11 @@ direct occasion-specific text is not established by this implementation.
 
 Hadiths are drawn only from the installed, terms-checked source. That source
 schema currently has no topic tags, so Noor does not pretend to curate
-occasion-specific Hadith by guessing from text or inventing metadata. Eligible
-Quran and Hadith items alternate across the planned occasion slots; both are
-not yet composed together on one single wallpaper image. A visible occasion
-label and a two-content renderer remain future work. The user's saved
+occasion-specific Hadith by guessing from text or inventing metadata. Eligible Quran and Hadith items alternate across the occasion's scheduled
+slots. A single wallpaper never combines the two. The current Hadith source
+has no occasion topic tags, so its items are not yet semantically filtered by
+occasion; the implementation does not guess a Hadith's topic from its text.
+A visible occasion label remains future work. The user's saved
 Quran-only/Hadith-only/mixed preference remains unchanged.
 
 ## Ramadan feature direction
