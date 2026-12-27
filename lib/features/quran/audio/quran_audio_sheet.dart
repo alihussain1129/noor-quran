@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/content/content_providers.dart';
+import '../../../core/content/content_registry_repository.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import 'ayah_timeline.dart';
@@ -15,6 +16,7 @@ import 'quran_audio_controller.dart';
 import 'quran_audio_downloads.dart';
 import 'quran_audio_player.dart';
 
+const _mp3QuranAudioSourceId = 'mp3quran_audio';
 const _luhaidanReciterId = 'mp3quran:luhaidan';
 const _misharyReciterId = 'mp3quran:123';
 const _luhaidanAudioServer =
@@ -172,6 +174,17 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   Future<void> _startDownload(int surah) async {
     if (_cancellations.containsKey(surah)) return;
 
+    final source = (await ContentRegistryRepository(_db).entries())
+        .where((entry) => entry.source.id == _mp3QuranAudioSourceId)
+        .firstOrNull;
+    if (source?.licence?.status != VerificationStatus.verified ||
+        source?.licence?.offlineStorageAllowed != true) {
+      _message(
+        'Offline downloads are waiting for the MP3Quran audio permission review.',
+      );
+      return;
+    }
+
     final uri = _audioUri(surah);
     int? bytes;
 
@@ -242,7 +255,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         'reciter_id': _reciterId,
         'surah': surah,
         'reciter_name': _reciterName,
-        'source_record_id': _useLuhaidan ? 'mqf:107' : '123',
+        'source_id': _mp3QuranAudioSourceId,
+        'source_record_id': _useLuhaidan ? null : '123',
         'source_url': uri.toString(),
         'status': 'downloading',
         'expected_bytes': bytes,
