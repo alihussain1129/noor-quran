@@ -51,16 +51,18 @@ Quran-only/Hadith-only/mixed preference remains unchanged.
 
 ## Ramadan feature direction
 
-The existing Ramadan screen already provides the Hijri countdown, prayer-time
-based Suhoor/Iftar information, alarms and Eid date. Planned additions should
-reuse those systems and add optional local-only features: Quran reading goals,
-a daily worship checklist, an optional private fasting journal, charity/good-deed
-reminders, and a last-ten-nights guide. Progress should be private and reversible. The current reading-plan and daily
-goal counters use local SharedPreferences and are included in the encrypted backup: the backup service exports supported
-SharedPreferences values (including the integer and boolean values used by
-these features), and restore writes them back. The backup archive test covers
-the Ramadan reading-plan and daily-goal keys. No worship target should be presented as
-obligatory or used to shame users.
+The Ramadan screen retains its existing Hijri countdown, prayer-time based
+Suhoor/Iftar information, alarms and Eid date, and now adds an optional Quran
+reading target (one to three khatams), a daily worship checklist, a private
+fasting journal, and a last-ten-nights guide. Charity and kindness are included
+as optional daily goals. Progress is private, local-first and reversible.
+
+The reading-plan, daily-goal, fasting-status and fasting-note values use
+SharedPreferences. The backup service exports supported SharedPreferences
+values (including the integer, boolean and string values used by these
+features) into the encrypted backup, and restore writes them back. The backup
+archive test covers the Ramadan reading-plan, daily-goal and fasting-journal
+keys. No worship target is presented as obligatory or used to shame users.
 
 
 ## Additional Ramadan tools
