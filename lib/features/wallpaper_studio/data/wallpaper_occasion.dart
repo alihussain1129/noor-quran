@@ -73,6 +73,9 @@ WallpaperOccasion? wallpaperOccasionFor(HijriDate date) {
     return const WallpaperOccasion(
       kind: WallpaperOccasionKind.ashura,
       title: 'Ashura',
+      editorialNote:
+          'This is a Quran passage about Musa and the rescue of Bani Israel; '
+          'it does not identify the date of Ashura.',
     );
   }
   if (date.month == 1 && date.day == 1) {
@@ -99,10 +102,10 @@ WallpaperOccasion? wallpaperOccasionFor(HijriDate date) {
 }
 
 
-/// Curated Quran references for occasions with a direct textual connection.
-/// A null result means no special verse set has been assigned; it does not
-/// imply that the occasion itself is prescribed by the Quran.
-Set<String>? occasionAyahReferences(WallpaperOccasion occasion) {
+/// Curated Quran references selected for an occasion. Some are direct
+/// contextual passages; editorial notes distinguish general reminders from
+/// texts that actually mention the event.
+Set<String> occasionAyahReferences(WallpaperOccasion occasion) {
   switch (occasion.kind) {
     case WallpaperOccasionKind.ramadan:
       return const {'2:183', '2:185'};
@@ -129,9 +132,7 @@ List<ContentRef> occasionAwareAyahPool(
   WallpaperOccasion occasion,
   List<ContentRef> pool,
 ) {
-  final refs = occasionAyahReferences(occasion);
-  if (refs == null) return pool;
-  final allowed = refs;
+  final allowed = occasionAyahReferences(occasion);
   return pool.where((item) => allowed.contains(item.id)).toList();
 }
 

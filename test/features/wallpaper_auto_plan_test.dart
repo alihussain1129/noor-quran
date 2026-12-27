@@ -8,6 +8,18 @@ import 'package:noor/features/wallpaper_studio/data/hijri.dart';
 
 const _lahore = PrayerSettings(latitude: 31.5497, longitude: 74.3436);
 
+const _testHadithIds = [
+  '1901',
+  '1902',
+  '2017',
+  '2018',
+  '952',
+  '953',
+  '968',
+  '2002',
+  '2004',
+];
+
 const _scenes = [
   'gradient:0',
   'gradient:1',
@@ -38,11 +50,7 @@ AutoPlan _plan(
     for (var i = 0; i < hadiths; i++)
       ContentRef(
         ContentKind.hadith,
-        const ['1901', '1902', '2017', '2018', '952', '953', '968', '2002', '2004']
-            .asMap()
-            .containsKey(i)
-            ? const ['1901', '1902', '2017', '2018', '952', '953', '968', '2002', '2004'][i]
-            : 'h:${i + 1}',
+        i < _testHadithIds.length ? _testHadithIds[i] : 'h:${i + 1}',
       ),
   ],
   backgroundCandidates: _scenes,
@@ -216,11 +224,16 @@ void main() {
       {'1901', '1902'},
     );
 
-    final ashura = wallpaperOccasion(
-      HijriDate(1, 10),
-    );
+    final ashura = wallpaperOccasionFor(const HijriDate(1448, 1, 10))!;
     expect(
       occasionAwareHadithPool(ashura, source).map((e) => e.id).toSet(),
+      {'2002', '2004'},
+    );
+
+    final shabEBarat =
+        wallpaperOccasionFor(const HijriDate(1448, 8, 15))!;
+    expect(
+      occasionAwareHadithPool(shabEBarat, source),
       isEmpty,
     );
   });
