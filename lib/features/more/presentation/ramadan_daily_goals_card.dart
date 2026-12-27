@@ -21,11 +21,11 @@ class _RamadanDailyGoalsCardState
     extends ConsumerState<RamadanDailyGoalsCard> {
   static const _goals = <(String, String, IconData)>[
     ('quran', 'Read or listen to Quran', Icons.menu_book_rounded),
-    ('prayer', 'Complete my prayer goals', Icons.mosque_rounded),
+    ('prayer', 'Complete my prayer goals', Icons.account_balance_rounded),
     ('taraweeh', 'Taraweeh or night prayer', Icons.nightlight_round),
     ('dhikr', 'Dhikr and remembrance', Icons.auto_awesome_rounded),
     ('dua', 'Make personal duas', Icons.volunteer_activism_rounded),
-    ('charity', 'One act of kindness or charity', Icons.favorite_outline_rounded),
+    ('charity', 'One act of kindness or charity', Icons.favorite_border_rounded),
   ];
 
   late final String _dayKey;
