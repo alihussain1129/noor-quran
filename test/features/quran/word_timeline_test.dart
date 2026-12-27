@@ -39,6 +39,18 @@ void main() {
       expect(WordTimeline.tryParse(bad), isNull);
     });
 
+    test('accepts basmala timings before the first numbered ayah', () {
+      final timeline = WordTimeline.tryParse(_payload(words: [
+        {'ayah': 'basmala', 'position': 1, 'start': 0.24, 'end': 0.58},
+        {'ayah': 'basmala', 'position': 2, 'start': 0.64, 'end': 1.32},
+        {'ayah': '1:1', 'position': 1, 'start': 5.4, 'end': 5.76},
+      ]))!;
+      expect(timeline.words.first.key, '0:1');
+      expect(timeline.words.first.ayah, 0);
+      expect(timeline.wordAt(300)?.ayah, 0);
+      expect(timeline.wordAt(5500)?.ayah, 1);
+    });
+
     test('rejects malformed and overlapping word spans', () {
       expect(
         WordTimeline.tryParse(_payload(words: [
