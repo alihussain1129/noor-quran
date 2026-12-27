@@ -116,6 +116,33 @@ void main() {
     expect(await status(), 'verified');
   });
 
+  test('a complete owner review can clear a Quran audio source', () async {
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(
+          extra: {
+            'category': 'quran_audio',
+            'sourceId': 'mp3quran_audio',
+            'sourceName': 'MP3Quran.net',
+            'licenceName': 'MP3Quran.net copyright permission statement',
+            'licenceUrl': 'https://www.mp3quran.net/tr/privacy/',
+            'attribution': 'Audio hosted by MP3Quran.net; reciter Muhammad Al-Luhaidan.',
+            'updatePolicy': 'Use the provider audio URL and store only user-requested offline copies.',
+          },
+        ),
+      ),
+      isTrue,
+    );
+    final rows = await db.query(
+      'content_licence',
+      where: 'source_id = ?',
+      whereArgs: ['mp3quran_audio'],
+    );
+    expect(rows.single['verification_status'], 'verified');
+    expect(rows.single['offline_storage_allowed'], 1);
+  });
+
   test('a translation review cannot clear a tafseer source', () async {
     await db.insert('content_source', {
       'id': 'test_src',
