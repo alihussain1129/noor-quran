@@ -807,6 +807,39 @@ class _SeamClipper extends CustomClipper<Rect> {
 
 const _recitedGreen = Color(0xFF1E8E4E);
 
+Widget _timedArabicText({
+  required String text,
+  required TextStyle style,
+  required WordSpan? activeWord,
+  required int ayah,
+  required bool enabled,
+  TextAlign? textAlign,
+}) {
+  final tokens = text.split(RegExp(r'\\s+'));
+  final activeIndex = enabled && activeWord != null && activeWord.ayah == ayah
+      ? activeWord.position - 1
+      : -1;
+  return Text.rich(
+    TextSpan(
+      children: [
+        for (var i = 0; i < tokens.length; i++)
+          TextSpan(
+            text: i == tokens.length - 1 ? tokens[i] : '${tokens[i]} ',
+            style: i == activeIndex
+                ? style.copyWith(
+                    backgroundColor: _recitedGreen.withValues(alpha: 0.28),
+                    color: _recitedGreen,
+                  )
+                : style,
+          ),
+      ],
+    ),
+    textAlign: textAlign,
+    textDirection: TextDirection.rtl,
+  );
+}
+
+
 class _AyahTile extends StatelessWidget {
   const _AyahTile({
     super.key,
@@ -862,43 +895,15 @@ class _AyahTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Builder(
-                                builder: (context) {
-                                  final body = tanzilAyahBodyForDisplay(
-                                    ayah.text,
-                                    openingBismillah,
-                                  );
-                                  final active = wordHighlightEnabled
-                                      ? audio.currentWord
-                                      : null;
-                                  final tokens = body.split(RegExp(r'\\s+'));
-                                  final activeIndex = active != null &&
-                                          active.ayah == ayah.number
-                                      ? active.position - 1
-                                      : -1;
-                                  return Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        for (var i = 0; i < tokens.length; i++)
-                                          TextSpan(
-                                            text: i == tokens.length - 1
-                                                ? tokens[i]
-                                                : '${tokens[i]} ',
-                                            style: i == activeIndex
-                                                ? bodyStyle.copyWith(
-                                                    backgroundColor:
-                                                        _recitedGreen.withValues(
-                                                      alpha: 0.28,
-                                                    ),
-                                                    color: _recitedGreen,
-                                                  )
-                                                : bodyStyle,
-                                          ),
-                                      ],
-                                    ),
-                                    textDirection: TextDirection.rtl,
-                                  );
-                                },
+                              child: _timedArabicText(
+                                text: tanzilAyahBodyForDisplay(
+                                  ayah.text,
+                                  openingBismillah,
+                                ),
+                                style: bodyStyle,
+                                activeWord: audio.currentWord,
+                                ayah: ayah.number,
+                                enabled: wordHighlightEnabled,
                               ),
                             ),
                             const SizedBox(width: 10),
