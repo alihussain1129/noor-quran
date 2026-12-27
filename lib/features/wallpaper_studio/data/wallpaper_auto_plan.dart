@@ -67,6 +67,26 @@ class _Slot {
 int _dayNumber(DateTime d) =>
     DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2000)).inDays;
 
+/// Islamic dates begin at sunset. When a location is available, a scheduled
+/// wallpaper at or after Maghrib belongs to the following Hijri date. Without
+/// a location, fall back to the same civil-midnight date used by the calendar.
+HijriDate _hijriDateAtWallpaperSlot(
+  DateTime instant,
+  PrayerSettings prayer, {
+  required int offsetDays,
+}) {
+  var date = DateTime(instant.year, instant.month, instant.day);
+  if (prayer.hasLocation) {
+    for (final time in prayerTimesFor(prayer, date)) {
+      if (time.kind == PrayerKind.maghrib && !instant.isBefore(time.time)) {
+        date = DateTime(date.year, date.month, date.day + 1);
+        break;
+      }
+    }
+  }
+  return hijriFromGregorian(date, offsetDays: offsetDays);
+}
+
 /// Builds the wallpapers for the next [days] days. Pure: no files, no clock.
 /// The same slot always gets the same content and scene, so planning again
 /// later never changes a wallpaper that is already planned.
@@ -167,8 +187,9 @@ AutoPlan planAutoGenerations({
   // Plan earlier slots too, even though they are not returned. They seed the
   // same recent-content history when this schedule is rebuilt later.
   for (final slot in scheduledSlots) {
-    final hijri = hijriFromGregorian(
+    final hijri = _hijriDateAtWallpaperSlot(
       slot.start,
+      prayer,
       offsetDays: settings.hijriOffset,
     );
     final occasion = wallpaperOccasionFor(hijri);
