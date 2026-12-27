@@ -70,7 +70,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   final Map<int, int> _expectedBytes = {};
 
   bool _loading = true;
-  bool _useLuhaidan = true;
+  bool _useLuhaidan = false;
   double _playbackSpeed = 1.0;
 
   String get _reciterId => _useLuhaidan
