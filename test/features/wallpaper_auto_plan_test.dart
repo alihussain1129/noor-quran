@@ -200,12 +200,47 @@ void main() {
     );
     final eidSlots = plan.generations.where((g) {
       final h = hijriFromGregorian(g.start);
-      return h.month == 10 && h.day == 1 && g.start.hour != 0;
+      return h.month == 10 &&
+          h.day == 1 &&
+          g.start.year == eid!.year &&
+          g.start.month == eid.month &&
+          g.start.day == eid.day &&
+          g.start.hour != 0;
     }).toList();
     // Midnight entries refresh the date display without representing an
     // additional prayer-time content change.
     expect(eidSlots, hasLength(5));
     expect(eidSlots.map((g) => g.content.kind).toSet(), hasLength(2));
+  });
+
+  test('Eid occasion starts at Maghrib on the preceding civil day', () {
+    DateTime? eid;
+    for (var i = 0; i < 400; i++) {
+      final day = DateTime(2027, 1, 1 + i);
+      final h = hijriFromGregorian(day);
+      if (h.month == 10 && h.day == 1) {
+        eid = day;
+        break;
+      }
+    }
+    expect(eid, isNotNull);
+    final eve = DateTime(eid!.year, eid.month, eid.day - 1);
+    final maghrib = prayerTimesFor(_lahore, eve).firstWhere(
+      (time) => time.kind == PrayerKind.maghrib,
+    );
+    final plan = _plan(
+      DateTime(eve.year, eve.month, eve.day, 12),
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.quran,
+      hadiths: 30,
+    );
+    final atMaghrib = plan.generations.firstWhere(
+      (generation) => generation.start == maghrib.time,
+    );
+    expect(
+      atMaghrib.content.key,
+      anyOf('ayah:2:185', 'hadith:952', 'hadith:953'),
+    );
   });
 
   test('occasion slot choice is stable when planning later in the day', () {

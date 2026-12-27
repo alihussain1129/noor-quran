@@ -13,8 +13,10 @@
   does not change an already planned prayer-time wallpaper.
 - If one source is unavailable, the planner uses the eligible source rather
   than inventing or substituting text.
-- The occasion date uses the same Hijri calculation and -1/0/+1 adjustment
-  as the existing wallpaper calendar.
+- With a saved prayer location, the planner switches Hijri occasion dates at
+  Maghrib, so an occasion begins on its Islamic evening as well as its daylight
+  prayer slots. Without a location, it falls back to the calendar's civil
+  midnight date. The same -1/0/+1 Hijri adjustment is applied.
 - If no eligible Hadith source is available, the existing mixed-mode planner
   falls back to Quran content; it does not invent or substitute narrations.
 - Ramadan's final ten nights use a distinct profile. Noor must not claim that
