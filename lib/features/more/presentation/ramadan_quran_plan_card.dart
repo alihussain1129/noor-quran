@@ -33,13 +33,13 @@ class _RamadanQuranPlanCardState extends ConsumerState<RamadanQuranPlanCard> {
   void initState() {
     super.initState();
     final prefs = ref.read(sharedPrefsProvider);
-    _target = (prefs.getInt(_targetKey) ?? 1).clamp(1, 3);
-    _completed = (prefs.getInt(_completedKey) ?? 0).clamp(0, _target * 30);
+    _target = (prefs.getInt(_targetKey) ?? 1).clamp(1, 3).toInt();
+    _completed = (prefs.getInt(_completedKey) ?? 0).clamp(0, _target * 30).toInt();
   }
 
   Future<void> _save({int? target, int? completed}) async {
-    final nextTarget = (target ?? _target).clamp(1, 3);
-    final nextCompleted = (completed ?? _completed).clamp(0, nextTarget * 30);
+    final nextTarget = (target ?? _target).clamp(1, 3).toInt();
+    final nextCompleted = (completed ?? _completed).clamp(0, nextTarget * 30).toInt();
     setState(() {
       _target = nextTarget;
       _completed = nextCompleted;
