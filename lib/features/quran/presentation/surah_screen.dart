@@ -29,6 +29,7 @@ import 'translation_toggles.dart';
 import '../audio/quran_audio_sheet.dart';
 import '../audio/quran_audio_controller.dart';
 import '../audio/quran_mini_player.dart';
+import '../audio/word_timeline.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
@@ -317,6 +318,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               bismillah: openingBismillah,
               header: header,
               marked: marked,
+              wordHighlightEnabled: settings.wordHighlightEnabled,
               onSelect: _setAyah,
               onBookmark: () => unawaited(_toggleBookmark(marked)),
               onCopy: () => unawaited(
@@ -952,6 +954,7 @@ class _AyahView extends StatelessWidget {
     required this.bismillah,
     required this.header,
     required this.marked,
+    required this.wordHighlightEnabled,
     required this.onSelect,
     required this.onBookmark,
     required this.onCopy,
@@ -968,6 +971,7 @@ class _AyahView extends StatelessWidget {
   final String? bismillah;
   final Widget header;
   final bool marked;
+  final bool wordHighlightEnabled;
   final ValueChanged<int> onSelect;
   final VoidCallback onBookmark;
   final VoidCallback onCopy;
@@ -987,6 +991,7 @@ class _AyahView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NoorReaderPalette.of(context);
+    final audio = QuranAudioController.instance;
     final count = ayahs.length;
     final ayah = ayahs[(current.clamp(1, count)) - 1];
     final style = uthmaniQuranStyle(
@@ -1016,18 +1021,28 @@ class _AyahView extends StatelessWidget {
                       if (current == 1 && bismillah != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
-                          child: Text(
-                            bismillah!,
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: style,
+                          child: ListenableBuilder(
+                            listenable: audio,
+                            builder: (context, _) => _timedArabicText(
+                              text: bismillah!,
+                              style: style,
+                              activeWord: audio.currentWord,
+                              ayah: 0,
+                              enabled: wordHighlightEnabled,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
-                      Text(
-                        tanzilAyahBodyForDisplay(ayah.text, bismillah),
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: style,
+                      ListenableBuilder(
+                        listenable: audio,
+                        builder: (context, _) => _timedArabicText(
+                          text: tanzilAyahBodyForDisplay(ayah.text, bismillah),
+                          style: style,
+                          activeWord: audio.currentWord,
+                          ayah: ayah.number,
+                          enabled: wordHighlightEnabled,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       AyahBadge(number: ayah.number, palette: p, size: 48),
