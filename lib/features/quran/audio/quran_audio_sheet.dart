@@ -90,7 +90,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
 
   final QuranAudioController _audio = QuranAudioController.instance;
   int? get _playingSurah => _audio.playingSurah;
-  int? get _timingSurah => _audio.timeline == null ? null : _audio.playingSurah;
+  int? get _timingSurah => _audio.hasTiming ? _audio.playingSurah : null;
   int get _currentAyah => _audio.currentAyah ?? widget.ayah;
   bool get _repeatAyah => _audio.repeatAyah;
   List<AyahSpan> get _timings => _audio.timeline?.spans ?? const <AyahSpan>[];
@@ -728,31 +728,33 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
               onPressed: () => _cancelDownload(surah),
               icon: const Icon(Icons.close_rounded),
             )
-          else if (file != null)
+          else
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Play offline',
-                  onPressed: () => _play(surah),
-                  icon: Icon(
-                    _playingSurah == surah
-                        ? Icons.volume_up_rounded
-                        : Icons.play_arrow_rounded,
+                  tooltip: 'Stream Surah',
+                  onPressed: () => _stream(surah),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                ),
+                if (file != null) ...[
+                  IconButton(
+                    tooltip: 'Play downloaded audio',
+                    onPressed: () => _play(surah),
+                    icon: const Icon(Icons.offline_pin_outlined),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Delete download',
-                  onPressed: () => _delete(surah),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                ),
+                  IconButton(
+                    tooltip: 'Delete download',
+                    onPressed: () => _delete(surah),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+                ] else
+                  IconButton(
+                    tooltip: 'Download for offline playback',
+                    onPressed: () => _startDownload(surah),
+                    icon: const Icon(Icons.download_rounded),
+                  ),
               ],
-            )
-          else
-            IconButton(
-              tooltip: 'Download Surah',
-              onPressed: () => _startDownload(surah),
-              icon: const Icon(Icons.download_rounded),
             ),
         ],
       ),
