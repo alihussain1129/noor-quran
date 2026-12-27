@@ -14,6 +14,7 @@ import '../data/ramadan_times.dart';
 import 'hijri_widgets.dart';
 import 'ramadan_alarm_card.dart';
 import 'ramadan_daily_goals_card.dart';
+import 'ramadan_fasting_log_card.dart';
 import 'ramadan_quran_plan_card.dart';
 import 'ramadan_last_ten_nights_card.dart';
 
@@ -333,6 +334,9 @@ class RamadanScreen extends ConsumerWidget {
                     const RamadanLastTenNightsCard(),
                     const SizedBox(height: NoorSpacing.md),
                   ],
+                  const HijriSection('Fasting journal'),
+                  RamadanFastingLogCard(day: clock),
+                  const SizedBox(height: NoorSpacing.md),
                   const HijriSection('Your daily goals'),
                   RamadanDailyGoalsCard(day: clock),
                   const SizedBox(height: NoorSpacing.md),
