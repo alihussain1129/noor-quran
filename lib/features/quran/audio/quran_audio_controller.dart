@@ -125,7 +125,6 @@ class QuranAudioController extends ChangeNotifier {
   }
 
   void _onPosition(Duration position) {
-    final timeline = _timeline;
     if (_playingSurah == null) return;
     final ms = position.inMilliseconds;
     final word = _wordTimeline?.wordAt(ms);
@@ -134,11 +133,13 @@ class QuranAudioController extends ChangeNotifier {
       _currentAyah = word.ayah;
     } else if (_wordTimeline != null) {
       _currentWord = null;
-      _currentAyah = null;
     }
     final timeline = _timeline;
     if (timeline == null) {
-      notifyListeners();
+      final changed = word?.key != _currentWord?.key ||
+          (word != null && word.occurrence != _currentWord?.occurrence);
+      // Position updates during pauses do not change the reader's ayah.
+      if (changed) notifyListeners();
       return;
     }
 
@@ -178,18 +179,17 @@ class QuranAudioController extends ChangeNotifier {
 
   /// Previous ayah; on the first ayah (or the intro) restarts the first ayah.
   Future<void> previousAyah() async {
-    final timeline = _timeline;
-    if (timeline == null) return;
+    if (_timeline == null && _wordTimeline == null) return;
     final current = _currentAyah ?? 1;
     await seekToAyah(current > 1 ? current - 1 : 1);
   }
 
   /// Next ayah; does nothing after the last ayah.
   Future<void> nextAyah() async {
-    final timeline = _timeline;
-    if (timeline == null) return;
     final next = (_currentAyah ?? 0) + 1;
-    if (timeline.spanFor(next) != null) await seekToAyah(next);
+    final exists = _timeline?.spanFor(next) != null ||
+        _wordTimeline?.words.any((word) => word.ayah == next) == true;
+    if (exists) await seekToAyah(next);
   }
 
   /// Moves playback by [delta], clamped to the recording.
