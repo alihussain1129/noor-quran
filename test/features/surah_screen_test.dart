@@ -302,6 +302,8 @@ void main() {
     expect(find.text('Al-Faatiha'), findsOneWidget);
     expect(find.text('The Opening · 7 Ayahs'), findsOneWidget);
     expect(find.byTooltip('Download for offline playback'), findsWidgets);
+    await tester.tap(find.byType(DropdownButtonFormField<bool>));
+    await tester.pumpAndSettle();
     expect(find.text('Sheikh Muhammad Al-Luhaidan'), findsOneWidget);
   });
 
