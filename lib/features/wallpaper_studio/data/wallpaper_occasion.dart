@@ -79,6 +79,9 @@ WallpaperOccasion? wallpaperOccasionFor(HijriDate date) {
     return const WallpaperOccasion(
       kind: WallpaperOccasionKind.islamicNewYear,
       title: 'Islamic New Year',
+      editorialNote:
+          'The verse is a general reminder to reflect on deeds, not a '
+          'prescribed New Year observance.',
     );
   }
   if (date.month == 8 && date.day == 15) {
@@ -87,8 +90,9 @@ WallpaperOccasion? wallpaperOccasionFor(HijriDate date) {
       title: "15 Sha'ban",
       isDisputedObservance: true,
       editorialNote:
-          'Community observance; do not present disputed narrations or '
-          'specific rituals as universally established Sunnah.',
+          'Community observance with differing scholarly views. The verse '
+          'is a general reminder about Allah’s mercy, not proof of a '
+          'special prescribed observance or ritual.',
     );
   }
   return null;
@@ -111,9 +115,11 @@ Set<String>? occasionAyahReferences(WallpaperOccasion occasion) {
     case WallpaperOccasionKind.eidAlAdha:
       return const {'22:34', '22:35', '22:36', '22:37'};
     case WallpaperOccasionKind.islamicNewYear:
+      return const {'59:18'};
     case WallpaperOccasionKind.ashura:
+      return const {'10:90'};
     case WallpaperOccasionKind.shabEBarat:
-      return null;
+      return const {'39:53'};
   }
 }
 
@@ -126,5 +132,37 @@ List<ContentRef> occasionAwareAyahPool(
   final refs = occasionAyahReferences(occasion);
   if (refs == null) return pool;
   final allowed = refs;
+  return pool.where((item) => allowed.contains(item.id)).toList();
+}
+
+
+/// Hadith IDs are source-issued Sahih al-Bukhari numbers. Only records with
+/// an explicit connection to the occasion are selected; unsupported dates
+/// use their curated Quran reminder rather than an unrelated Hadith.
+Set<String> occasionHadithReferences(WallpaperOccasion occasion) {
+  switch (occasion.kind) {
+    case WallpaperOccasionKind.ramadan:
+      return const {'1901', '1902'};
+    case WallpaperOccasionKind.lastTenNights:
+      return const {'2017', '2018'};
+    case WallpaperOccasionKind.eidAlFitr:
+      return const {'952', '953'};
+    case WallpaperOccasionKind.eidAlAdha:
+      return const {'968'};
+    case WallpaperOccasionKind.ashura:
+      return const {'2002', '2004'};
+    case WallpaperOccasionKind.islamicNewYear:
+    case WallpaperOccasionKind.shabEBarat:
+    case WallpaperOccasionKind.dayOfArafah:
+      return const {};
+  }
+}
+
+/// Returns only source-issued Hadith IDs curated for this occasion.
+List<ContentRef> occasionAwareHadithPool(
+  WallpaperOccasion occasion,
+  List<ContentRef> pool,
+) {
+  final allowed = occasionHadithReferences(occasion);
   return pool.where((item) => allowed.contains(item.id)).toList();
 }

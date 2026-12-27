@@ -34,7 +34,17 @@ AutoPlan _plan(
   settings: WallpaperSettings(rotation: rotation, contentMode: mode),
   prayer: prayer,
   ayahPool: _ayat(),
-  hadithPool: [for (var i = 1; i <= hadiths; i++) ContentRef(ContentKind.hadith, 'h:$i')],
+  hadithPool: [
+    for (var i = 0; i < hadiths; i++)
+      ContentRef(
+        ContentKind.hadith,
+        const ['1901', '1902', '2017', '2018', '952', '953', '968', '2002', '2004']
+            .asMap()
+            .containsKey(i)
+            ? const ['1901', '1902', '2017', '2018', '952', '953', '968', '2002', '2004'][i]
+            : 'h:${i + 1}',
+      ),
+  ],
   backgroundCandidates: _scenes,
 );
 
@@ -191,6 +201,28 @@ void main() {
         expect(same.first.content.key, current.content.key);
       }
     }
+  });
+
+  test('occasion Hadith pools contain only verified related Bukhari IDs', () {
+    final ramadan = wallpaperOccasionFor(
+      hijriFromGregorian(DateTime(2027, 2, 8)),
+    )!;
+    final source = [
+      for (final id in ['1901', '1902', '953', '2017', '1'])
+        ContentRef(ContentKind.hadith, id),
+    ];
+    expect(
+      occasionAwareHadithPool(ramadan, source).map((e) => e.id).toSet(),
+      {'1901', '1902'},
+    );
+
+    final ashura = wallpaperOccasion(
+      HijriDate(1, 10),
+    );
+    expect(
+      occasionAwareHadithPool(ashura, source).map((e) => e.id).toSet(),
+      isEmpty,
+    );
   });
 
   test('Ramadan Quran pool is limited to fasting and Ramadan guidance verses', () {

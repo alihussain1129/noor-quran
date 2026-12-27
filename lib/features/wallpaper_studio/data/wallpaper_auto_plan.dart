@@ -175,16 +175,21 @@ AutoPlan planAutoGenerations({
     final occasionAyahs = occasion == null
         ? ayahPool
         : occasionAwareAyahPool(occasion, ayahPool);
+    final occasionHadiths = occasion == null
+        ? hadithPool
+        : occasionAwareHadithPool(occasion, hadithPool);
     final ContentMode mode;
     if (occasion == null) {
       mode = settings.contentMode;
-    } else if (occasionAyahs.isNotEmpty && hadithPool.isNotEmpty) {
+    } else if (occasionAyahs.isNotEmpty && occasionHadiths.isNotEmpty) {
       // Stable parity means a Fajr slot keeps the same item if the schedule is
       // rebuilt after Dhuhr. One slot contains one source, never both.
       mode = slot.counter.isEven ? ContentMode.quran : ContentMode.hadith;
+    } else if (occasionAyahs.isNotEmpty) {
+      mode = ContentMode.quran;
+    } else if (occasionHadiths.isNotEmpty) {
+      mode = ContentMode.hadith;
     } else {
-      // If one source is unavailable, mixed mode safely selects from the
-      // source that exists. It never fabricates content.
       mode = ContentMode.mixed;
     }
     final selected = buildPlan(
@@ -193,7 +198,7 @@ AutoPlan planAutoGenerations({
       rotation: rotation,
       mode: mode,
       ayahPool: occasion == null ? ayahPool : occasionAyahs,
-      hadithPool: hadithPool,
+      hadithPool: occasion == null ? hadithPool : occasionHadiths,
       recentContent: recentContent,
       backgrounds: const [],
       backgroundMode: BackgroundMode.fixed,

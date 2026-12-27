@@ -31,12 +31,20 @@ Eid al-Fitr (2:185), Arafah (2:198), and Eid al-Adha (22:34-37). It does not
 assign a special Quran verse to Islamic New Year, Ashura, or 15 Sha'ban where a
 direct occasion-specific text is not established by this implementation.
 
-Hadiths are drawn only from the installed, terms-checked source. That source
-schema currently has no topic tags, so Noor does not pretend to curate
-occasion-specific Hadith by guessing from text or inventing metadata. Eligible Quran and Hadith items alternate across the occasion's scheduled
-slots. A single wallpaper never combines the two. The current Hadith source
-has no occasion topic tags, so its items are not yet semantically filtered by
-occasion; the implementation does not guess a Hadith's topic from its text.
+Hadiths are drawn only from the installed, terms-checked Sahih al-Bukhari
+source and filtered by source-issued Hadith IDs whose chapter/topic directly
+matches the occasion. Current mappings are Ramadan (1901, 1902), the last ten
+nights (2017, 2018), Eid al-Fitr (952, 953), Eid al-Adha (968), and Ashura
+(2002, 2004). These IDs are the source's stable hadithnumber values, not
+invented local identifiers. Where this Bukhari source has no directly related
+record, the planner uses the curated Quran reminder instead; it does not
+substitute an unrelated Hadith. The Day of Arafah uses Quran 2:198 because
+this installed collection does not provide the relevant Arafah fasting report.
+15 Sha'ban uses a general mercy verse only, and no special-night Hadith is
+assigned because the observance and its specific narrations are disputed.
+
+Eligible Quran and occasion-filtered Hadith items alternate across scheduled
+slots. A single wallpaper never combines the two.
 A visible occasion label remains future work. The user's saved
 Quran-only/Hadith-only/mixed preference remains unchanged.
 
@@ -73,3 +81,23 @@ fasting journal stores a daily status and a short optional note; it does not
 calculate missed fasts or judge the reason for a status. Charity and kindness
 are included as an optional daily goal. These tools are prompts,
 not a measure of faith or a replacement for personal scholarly guidance.
+
+
+## Hadith reference checks
+
+The occasion Hadith IDs were checked against the collection's standard
+Sahih al-Bukhari numbering and chapter context:
+
+- Ramadan: [1901](https://sunnah.com/bukhari:1901) (fasting Ramadan with faith
+  and seeking reward) and [1902](https://sunnah.com/bukhari:1902) (the
+  Prophet's generosity during Ramadan).
+- Last ten nights: [2017](https://sunnah.com/bukhari:2017) and
+  [2018](https://sunnah.com/bukhari:2018).
+- Eid al-Fitr: [952](https://sunnah.com/bukhari:952) and
+  [953](https://sunnah.com/bukhari:953).
+- Eid al-Adha: [968](https://sunnah.com/bukhari:968).
+- Ashura: [2002](https://sunnah.com/bukhari:2002) and
+  [2004](https://sunnah.com/bukhari:2004).
+
+The app still displays the Arabic source record and its source reference;
+this mapping does not add unlicensed translations.
