@@ -136,32 +136,50 @@ class QuranAudioController extends ChangeNotifier {
       _currentWord = null;
     }
     final timeline = _timeline;
-    if (timeline == null) {
-      final changed = word?.key != previousWord?.key ||
-          word?.occurrence != previousWord?.occurrence;
-      // Position updates during pauses do not change the reader's ayah.
-      if (changed) notifyListeners();
-      return;
-    }
-
     if (_repeatAyah && _currentAyah != null) {
-      final span = timeline.spanFor(_currentAyah!);
-      if (span != null && ms >= span.endMs && !_repeatSeekPending) {
+      final ayahSpan = timeline?.spanFor(_currentAyah!);
+      final wordSpans = _wordTimeline?.words
+          .where((item) => item.ayah == _currentAyah)
+          .toList(growable: false);
+      final startMs = ayahSpan?.startMs ??
+          (wordSpans == null || wordSpans.isEmpty
+              ? null
+              : wordSpans.map((item) => item.startMs).reduce(
+                  (a, b) => a < b ? a : b,
+                ));
+      final endMs = ayahSpan?.endMs ??
+          (wordSpans == null || wordSpans.isEmpty
+              ? null
+              : wordSpans.map((item) => item.endMs).reduce(
+                  (a, b) => a > b ? a : b,
+                ));
+      if (startMs != null &&
+          endMs != null &&
+          ms >= endMs &&
+          !_repeatSeekPending) {
         _repeatSeekPending = true;
         unawaited(
           _player
-              .seek(Duration(milliseconds: span.startMs))
+              .seek(Duration(milliseconds: startMs))
               .whenComplete(() => _repeatSeekPending = false),
         );
         return;
       }
     }
 
-    final next = timeline.followAt(ms, _currentAyah);
-    if (next != _currentAyah) {
-      _currentAyah = next;
-      notifyListeners();
+    if (timeline != null) {
+      final next = timeline.followAt(ms, _currentAyah);
+      if (next != _currentAyah) {
+        _currentAyah = next;
+        notifyListeners();
+      }
+      return;
     }
+
+    final changed = word?.key != previousWord?.key ||
+        word?.occurrence != previousWord?.occurrence;
+    // Position updates during pauses do not change the reader's ayah.
+    if (changed) notifyListeners();
   }
 
   Future<bool> seekToAyah(int ayah) async {
