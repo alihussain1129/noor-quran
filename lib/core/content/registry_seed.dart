@@ -28,12 +28,12 @@ Future<void> seedContentRegistry(Database db) async {
     {
       'id': 'mp3quran_audio',
       'name': 'MP3Quran.net',
-      'url': 'https://www.mp3quran.net/eng/about',
+      'url': 'https://www.mp3quran.net/tr/privacy/',
       'category': 'quran_audio',
       'notes':
-          'Audio host for Quran recitations. The site publishes a broad '
-          'copyright permission statement; project-owner review is still '
-          'required before storing audio offline or bundling it.',
+          'MP3Quran states that visitors and developers may copy site '
+          'material or use its URLs. Project-owner review is still required '
+          'before storing audio offline or bundling it.',
     },
     {
       'id': 'luhaidan_word_timings',
