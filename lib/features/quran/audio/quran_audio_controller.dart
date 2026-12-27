@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +10,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'ayah_timeline.dart';
 import 'quran_audio_player.dart';
+import 'word_timeline.dart';
 
 const _reciterId = 'mp3quran:123';
 const _timingReadId = 123;
@@ -24,6 +28,8 @@ class QuranAudioController extends ChangeNotifier {
 
   int? _playingSurah;
   AyahTimeline? _timeline;
+  WordTimeline? _wordTimeline;
+  WordSpan? _currentWord;
   int? _currentAyah;
   bool _repeatAyah = false;
   bool _repeatSeekPending = false;
@@ -33,12 +39,14 @@ class QuranAudioController extends ChangeNotifier {
 
   int? get playingSurah => _playingSurah;
   AyahTimeline? get timeline => _timeline;
+  WordTimeline? get wordTimeline => _wordTimeline;
+  WordSpan? get currentWord => _currentWord;
 
   /// Ayah being recited, or null before the first ayah starts and whenever
   /// reliable timing is unavailable.
   int? get currentAyah => _currentAyah;
   bool get repeatAyah => _repeatAyah;
-  bool get hasTiming => _timeline != null;
+  bool get hasTiming => _timeline != null || _wordTimeline != null;
 
   /// Starts playback and synchronisation. Returns false when playback runs
   /// without reliable ayah timing (no highlight is shown in that case).
@@ -47,6 +55,8 @@ class QuranAudioController extends ChangeNotifier {
     required String path,
     required Database db,
     int startingAyah = 1,
+    String? audioUrl,
+    String? wordTimingUrl,
   }) async {
     final generation = ++_generation;
     await _positionSub?.cancel();
@@ -55,12 +65,18 @@ class QuranAudioController extends ChangeNotifier {
     _stateSub = null;
     _playingSurah = surah;
     _timeline = null;
+    _wordTimeline = null;
+    _currentWord = null;
     _currentAyah = null;
     _repeatSeekPending = false;
     notifyListeners();
 
     try {
-      await _player.playFile(path);
+      if (audioUrl != null) {
+        await _player.playUrl(Uri.parse(audioUrl));
+      } else {
+        await _player.playFile(path);
+      }
     } catch (_) {
       if (generation == _generation) {
         _reset();
@@ -78,14 +94,26 @@ class QuranAudioController extends ChangeNotifier {
     });
 
     final audioMs = _player.player.duration?.inMilliseconds;
-    final timeline = await _loadTimeline(db, surah, audioMs);
+    final timeline = wordTimingUrl == null
+        ? await _loadTimeline(db, surah, audioMs)
+        : null;
+    final wordTimeline = wordTimingUrl == null
+        ? null
+        : await _loadWordTimeline(
+            wordTimingUrl,
+            surah: surah,
+            audioUrl: audioUrl,
+            localPath: audioUrl == null ? path : null,
+            audioMs: audioMs,
+          );
     if (generation != _generation) return false;
-    if (timeline == null) {
+    if (timeline == null && wordTimeline == null) {
       notifyListeners();
       return false;
     }
 
     _timeline = timeline;
+    _wordTimeline = wordTimeline;
     _positionSub = _player.positionStream.listen(_onPosition);
     if (startingAyah > 1) {
       await seekToAyah(startingAyah);
@@ -98,8 +126,21 @@ class QuranAudioController extends ChangeNotifier {
 
   void _onPosition(Duration position) {
     final timeline = _timeline;
-    if (timeline == null || _playingSurah == null) return;
+    if (_playingSurah == null) return;
     final ms = position.inMilliseconds;
+    final word = _wordTimeline?.wordAt(ms);
+    if (word != null) {
+      _currentWord = word;
+      _currentAyah = word.ayah;
+    } else if (_wordTimeline != null) {
+      _currentWord = null;
+      _currentAyah = null;
+    }
+    final timeline = _timeline;
+    if (timeline == null) {
+      notifyListeners();
+      return;
+    }
 
     if (_repeatAyah && _currentAyah != null) {
       final span = timeline.spanFor(_currentAyah!);
@@ -123,8 +164,13 @@ class QuranAudioController extends ChangeNotifier {
 
   Future<bool> seekToAyah(int ayah) async {
     final span = _timeline?.spanFor(ayah);
-    if (span == null) return false;
-    await _player.seek(Duration(milliseconds: span.startMs));
+    final wordStart = _wordTimeline?.words
+        .where((word) => word.ayah == ayah)
+        .fold<int?>(null, (start, word) =>
+            start == null || word.startMs < start ? word.startMs : start);
+    final startMs = span?.startMs ?? wordStart;
+    if (startMs == null) return false;
+    await _player.seek(Duration(milliseconds: startMs));
     _currentAyah = ayah;
     notifyListeners();
     return true;
@@ -185,9 +231,50 @@ class QuranAudioController extends ChangeNotifier {
   void _reset() {
     _playingSurah = null;
     _timeline = null;
+    _wordTimeline = null;
+    _currentWord = null;
     _currentAyah = null;
     _repeatAyah = false;
     _repeatSeekPending = false;
+  }
+
+
+  Future<WordTimeline?> _loadWordTimeline(
+    String url, {
+    required int surah,
+    required String? audioUrl,
+    required String? localPath,
+    required int? audioMs,
+  }) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        url,
+        options: Options(
+          responseType: ResponseType.json,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      final timeline = WordTimeline.tryParse(
+        response.data,
+        expectedSurah: surah,
+      );
+      if (timeline == null) return null;
+
+      // Never apply timestamps to a different recitation file.
+      if (audioUrl != null && timeline.audioUrl != audioUrl) return null;
+      if (localPath != null) {
+        final digest = await sha256.bind(File(localPath).openRead()).first;
+        if (digest.toString() != timeline.audioSha256) return null;
+      }
+      if (audioMs != null &&
+          (timeline.durationMs - audioMs).abs() >
+              AyahTimeline.durationToleranceMs) {
+        return null;
+      }
+      return timeline;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<AyahTimeline?> _loadTimeline(
