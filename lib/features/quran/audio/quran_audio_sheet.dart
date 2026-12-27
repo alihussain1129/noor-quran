@@ -1,5 +1,3 @@
-import 'ayah_timeline.dart';
-
 import 'dart:async';
 import 'dart:io';
 
@@ -8,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'ayah_timeline.dart';
 
 import '../../../core/content/content_providers.dart';
 import '../data/surah_meta_data.dart';
