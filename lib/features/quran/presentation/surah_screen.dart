@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'reader_content_switches.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
@@ -852,7 +852,7 @@ Widget _timedArabicText({
   required bool enabled,
   TextAlign? textAlign,
 }) {
-  final tokens = text.split(RegExp(r'\s+'));
+  final tokens = text.trim().split(RegExp(r'\s+'));
   final positionsMatch = expectedWordCount != null &&
       expectedWordCount == tokens.length;
   final activeIndex = enabled &&
@@ -909,7 +909,6 @@ class _AyahTile extends StatelessWidget {
         final recited =
             audio.playingSurah == ayah.surah &&
             audio.currentAyah == ayah.number;
-        final bodyStyle = style;
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -940,7 +939,7 @@ class _AyahTile extends StatelessWidget {
                                   ayah.text,
                                   openingBismillah,
                                 ),
-                                style: bodyStyle,
+                                style: style,
                                 activeWord: audio.playingSurah == ayah.surah
                                     ? audio.currentWord
                                     : null,
