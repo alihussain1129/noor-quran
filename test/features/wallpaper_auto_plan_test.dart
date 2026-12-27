@@ -28,6 +28,7 @@ AutoPlan _plan(
   RotationInterval rotation = RotationInterval.byPrayer,
   PrayerSettings prayer = _lahore,
   ContentMode mode = ContentMode.quran,
+  int hadiths = 0,
 }) => planAutoGenerations(
   now: now,
   settings: WallpaperSettings(rotation: rotation, contentMode: mode),

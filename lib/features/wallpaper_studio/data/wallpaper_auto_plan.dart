@@ -151,8 +151,8 @@ AutoPlan planAutoGenerations({
   }
 
   // Choose the content policy separately for each slot. Special Islamic
-  // occasions temporarily use mixed Quran/Hadith mode; ordinary dates retain
-  // the person's saved preference. The Hijri offset is the same one used by
+  // occasions temporarily alternate Quran and Hadith slots when both sources
+  // are eligible; ordinary dates retain the person's saved preference. The Hijri offset is the same one used by
   // the wallpaper calendar, so local moon-sighting adjustments stay aligned.
   final plan = <PlanSlot>[];
   final recentContent = <String>[];
