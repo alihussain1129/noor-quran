@@ -27,6 +27,7 @@ class QuranAudioController extends ChangeNotifier {
   final Dio _dio = Dio();
 
   int? _playingSurah;
+  String? _playingReciterId;
   AyahTimeline? _timeline;
   WordTimeline? _wordTimeline;
   WordSpan? _currentWord;
@@ -38,6 +39,7 @@ class QuranAudioController extends ChangeNotifier {
   StreamSubscription<PlayerState>? _stateSub;
 
   int? get playingSurah => _playingSurah;
+  String? get playingReciterId => _playingReciterId;
   AyahTimeline? get timeline => _timeline;
   WordTimeline? get wordTimeline => _wordTimeline;
   WordSpan? get currentWord => _currentWord;
@@ -55,6 +57,7 @@ class QuranAudioController extends ChangeNotifier {
     required String path,
     required Database db,
     int startingAyah = 1,
+    String? reciterId,
     String? audioUrl,
     String? wordTimingUrl,
   }) async {
@@ -64,6 +67,7 @@ class QuranAudioController extends ChangeNotifier {
     _positionSub = null;
     _stateSub = null;
     _playingSurah = surah;
+    _playingReciterId = reciterId;
     _timeline = null;
     _wordTimeline = null;
     _currentWord = null;
@@ -249,6 +253,7 @@ class QuranAudioController extends ChangeNotifier {
 
   void _reset() {
     _playingSurah = null;
+    _playingReciterId = null;
     _timeline = null;
     _wordTimeline = null;
     _currentWord = null;
