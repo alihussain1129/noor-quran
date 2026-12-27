@@ -185,14 +185,25 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   Future<void> _startDownload(int surah) async {
     if (_cancellations.containsKey(surah)) return;
 
-    final matchingSources = (await ContentRegistryRepository(_db).entries())
-        .where((entry) => entry.source.id == _mp3QuranAudioSourceId)
-        .toList(growable: false);
-    final audioLicence = matchingSources.isEmpty
-        ? null
-        : matchingSources.first.licence;
-    if (audioLicence?.status.dbValue != 'verified' ||
-        audioLicence?.offlineStorageAllowed != true) {
+    final bool offlineStorageApproved;
+    try {
+      final matchingSources = (await ContentRegistryRepository(_db).entries())
+          .where((entry) => entry.source.id == _mp3QuranAudioSourceId)
+          .toList(growable: false);
+      final audioLicence = matchingSources.isEmpty
+          ? null
+          : matchingSources.first.licence;
+      offlineStorageApproved =
+          audioLicence?.status.dbValue == 'verified' &&
+          audioLicence?.offlineStorageAllowed == true;
+    } catch (error) {
+      if (mounted) {
+        _message('Could not verify offline audio permission: $error');
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (!offlineStorageApproved) {
       _message(
         'Offline downloads are waiting for the MP3Quran audio permission review.',
       );
