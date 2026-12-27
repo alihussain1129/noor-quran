@@ -156,13 +156,25 @@ AutoPlan planAutoGenerations({
   // the wallpaper calendar, so local moon-sighting adjustments stay aligned.
   final plan = <PlanSlot>[];
   final recentContent = <String>[];
+  var occasionSlot = 0;
   for (final slot in content) {
     final hijri = hijriFromGregorian(
       slot.start,
       offsetDays: settings.hijriOffset,
     );
     final occasion = wallpaperOccasionFor(hijri);
-    final mode = occasion == null ? settings.contentMode : ContentMode.mixed;
+    final ContentMode mode;
+    if (occasion == null) {
+      mode = settings.contentMode;
+    } else if (ayahPool.isNotEmpty && hadithPool.isNotEmpty) {
+      // Alternate sources on successive occasion slots instead of relying on
+      // chance, so both sources are represented across the occasion schedule.
+      mode = occasionSlot.isEven ? ContentMode.quran : ContentMode.hadith;
+      occasionSlot++;
+    } else {
+      mode = ContentMode.mixed;
+      occasionSlot++;
+    }
     final selected = buildPlan(
       from: slot.start,
       slots: 1,
