@@ -1,10 +1,10 @@
-import 'reader_content_switches.dart';
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'reader_content_switches.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
@@ -539,13 +539,27 @@ class _ContinuousViewState extends State<_ContinuousView> {
   /// True while the saved ayah is being scrolled into view, so the scroll
   /// notifications of that jump never overwrite the saved position.
   bool _revealing = false;
+  bool _userHasScrolled = false;
+  int? _lastPlayingSurah;
 
   GlobalKey _keyFor(int i) => _keys.putIfAbsent(i, () => GlobalKey());
 
   @override
   void initState() {
     super.initState();
-    _scheduleReveal();
+    _lastPlayingSurah = QuranAudioController.instance.playingSurah;
+    QuranAudioController.instance.addListener(_onAudioChanged);
+    _scheduleReveal(force: true);
+  }
+
+  void _onAudioChanged() {
+    final playingSurah = QuranAudioController.instance.playingSurah;
+    if (playingSurah == widget.ayahs.first.surah &&
+        playingSurah != _lastPlayingSurah) {
+      _userHasScrolled = false;
+      _scheduleReveal(force: true);
+    }
+    _lastPlayingSurah = playingSurah;
   }
 
   @override
@@ -560,6 +574,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
 
   @override
   void dispose() {
+    QuranAudioController.instance.removeListener(_onAudioChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -567,7 +582,8 @@ class _ContinuousViewState extends State<_ContinuousView> {
   /// Re-anchors the scroll position to the current ayah after a layout change.
   /// A tile that is not built yet has no context, so the list first jumps to
   /// an estimated offset and retries until the tile exists.
-  void _scheduleReveal() {
+  void _scheduleReveal({bool force = false}) {
+    if (_userHasScrolled && !force) return;
     _revealing = true;
     _reveal(0);
   }
@@ -647,9 +663,15 @@ class _ContinuousViewState extends State<_ContinuousView> {
       height: widget.height,
     ).copyWith(color: p.parchmentText);
     const h = EdgeInsets.symmetric(horizontal: NoorSpacing.md);
-    return NotificationListener<ScrollEndNotification>(
+    return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (_revealing || n.depth != 0) return false;
+        if (n is UserScrollNotification &&
+            n.direction != ScrollDirection.idle) {
+          _userHasScrolled = true;
+        }
+        if (n is! ScrollEndNotification || _revealing || n.depth != 0) {
+          return false;
+        }
         // The notification fires before the new position is laid out, so
         // measure after the next frame.
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -695,6 +717,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
                                   ? audio.currentWord
                                   : null,
                               ayah: 0,
+                              expectedWordCount: audio.wordTimeline?.wordCountForAyah(0),
                               enabled: widget.wordHighlightEnabled,
                               textAlign: TextAlign.center,
                             );
@@ -825,11 +848,17 @@ Widget _timedArabicText({
   required TextStyle style,
   required WordSpan? activeWord,
   required int ayah,
+  required int? expectedWordCount,
   required bool enabled,
   TextAlign? textAlign,
 }) {
   final tokens = text.split(RegExp(r'\s+'));
-  final activeIndex = enabled && activeWord != null && activeWord.ayah == ayah
+  final positionsMatch = expectedWordCount != null &&
+      expectedWordCount == tokens.length;
+  final activeIndex = enabled &&
+          positionsMatch &&
+          activeWord != null &&
+          activeWord.ayah == ayah
       ? activeWord.position - 1
       : -1;
   return Text.rich(
@@ -880,9 +909,7 @@ class _AyahTile extends StatelessWidget {
         final recited =
             audio.playingSurah == ayah.surah &&
             audio.currentAyah == ayah.number;
-        final bodyStyle = recited
-            ? style.copyWith(color: _recitedGreen)
-            : style;
+        final bodyStyle = style;
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -918,6 +945,7 @@ class _AyahTile extends StatelessWidget {
                                     ? audio.currentWord
                                     : null,
                                 ayah: ayah.number,
+                                expectedWordCount: audio.wordTimeline?.wordCountForAyah(ayah.number),
                                 enabled: wordHighlightEnabled,
                               ),
                             ),
@@ -1043,6 +1071,7 @@ class _AyahView extends StatelessWidget {
                                   ? audio.currentWord
                                   : null,
                               ayah: 0,
+                              expectedWordCount: audio.wordTimeline?.wordCountForAyah(0),
                               enabled: wordHighlightEnabled,
                               textAlign: TextAlign.center,
                             ),
@@ -1057,6 +1086,7 @@ class _AyahView extends StatelessWidget {
                               ? audio.currentWord
                               : null,
                           ayah: ayah.number,
+                          expectedWordCount: audio.wordTimeline?.wordCountForAyah(ayah.number),
                           enabled: wordHighlightEnabled,
                           textAlign: TextAlign.center,
                         ),
