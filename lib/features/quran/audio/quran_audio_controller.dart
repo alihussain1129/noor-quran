@@ -127,6 +127,7 @@ class QuranAudioController extends ChangeNotifier {
   void _onPosition(Duration position) {
     if (_playingSurah == null) return;
     final ms = position.inMilliseconds;
+    final previousWord = _currentWord;
     final word = _wordTimeline?.wordAt(ms);
     if (word != null) {
       _currentWord = word;
@@ -136,8 +137,8 @@ class QuranAudioController extends ChangeNotifier {
     }
     final timeline = _timeline;
     if (timeline == null) {
-      final changed = word?.key != _currentWord?.key ||
-          (word != null && word.occurrence != _currentWord?.occurrence);
+      final changed = word?.key != previousWord?.key ||
+          word?.occurrence != previousWord?.occurrence;
       // Position updates during pauses do not change the reader's ayah.
       if (changed) notifyListeners();
       return;
