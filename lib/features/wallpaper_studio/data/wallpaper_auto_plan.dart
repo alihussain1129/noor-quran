@@ -115,7 +115,13 @@ AutoPlan planAutoGenerations({
         }
       }
     case RotationInterval.every12h:
-      for (final s in slotStarts(now, days * 2 + 1, rotation)) {
+      // Anchor to local midnight, not the time this plan was requested. This
+      // preserves the slot sequence when the engine refreshes after noon.
+      for (final s in slotStarts(
+        DateTime(now.year, now.month, now.day),
+        days * 2 + 1,
+        rotation,
+      )) {
         slots.add(_Slot(s, _dayNumber(s) * 2 + (s.hour >= 12 ? 1 : 0), null));
       }
     case RotationInterval.daily:
@@ -137,9 +143,10 @@ AutoPlan planAutoGenerations({
       first = i;
     }
   }
-  final content = slots
-      .sublist(first)
-      .where((s) => s.start.isBefore(end))
+  final scheduledSlots = slots.where((s) => s.start.isBefore(end)).toList();
+  final activeStart = slots[first].start;
+  final content = scheduledSlots
+      .where((s) => !s.start.isBefore(activeStart))
       .toList();
   if (content.isEmpty) {
     return AutoPlan(
@@ -157,7 +164,9 @@ AutoPlan planAutoGenerations({
   // offset matches the wallpaper calendar's moon-sighting adjustment.
   final plan = <PlanSlot>[];
   final recentContent = <String>[];
-  for (final slot in content) {
+  // Plan earlier slots too, even though they are not returned. They seed the
+  // same recent-content history when this schedule is rebuilt later.
+  for (final slot in scheduledSlots) {
     final hijri = hijriFromGregorian(
       slot.start,
       offsetDays: settings.hijriOffset,
@@ -197,7 +206,7 @@ AutoPlan planAutoGenerations({
       recentContent.insert(0, selected.first.content.key);
     }
   }
-  if (plan.length != content.length) {
+  if (plan.length != scheduledSlots.length) {
     return AutoPlan(
       generations: const [],
       coversUntil: end,
@@ -238,12 +247,15 @@ AutoPlan planAutoGenerations({
     }
   }
 
+  final planByStart = <DateTime, PlanSlot>{
+    for (final item in plan) item.start: item,
+  };
   final gens = <AutoGeneration>[
-    for (var i = 0; i < content.length; i++)
+    for (final slot in content)
       AutoGeneration(
-        start: content[i].start,
-        content: plan[i].content,
-        background: bgFor(content[i]),
+        start: slot.start,
+        content: planByStart[slot.start]!.content,
+        background: bgFor(slot),
       ),
   ];
 
