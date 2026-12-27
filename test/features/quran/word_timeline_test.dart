@@ -1,0 +1,99 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/features/quran/audio/word_timeline.dart';
+
+Map<String, Object?> _payload({
+  List<Map<String, Object?>>? words,
+}) => {
+  'surah': 1,
+  'audio': {
+    'url': 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/001.mp3',
+    'sha256': '8ee25de09c572e0d90b05090253f4b5a4b33ce52390cc8e0ba30f144c9c55450',
+    'duration': 43.8,
+  },
+  'words': words ??
+      [
+        {'ayah': '1:1', 'position': 1, 'start': 5.4, 'end': 5.76},
+        {'ayah': '1:1', 'position': 2, 'start': 5.8, 'end': 6.5},
+        {'ayah': '1:2', 'position': 1, 'start': 9.04, 'end': 9.54},
+      ],
+};
+
+void main() {
+  group('WordTimeline.tryParse', () {
+    test('parses detailed timing and binds it to the expected surah', () {
+      final timeline = WordTimeline.tryParse(_payload(), expectedSurah: 1)!;
+      expect(timeline.surah, 1);
+      expect(timeline.audioUrl,
+          'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/001.mp3');
+      expect(timeline.audioSha256,
+          '8ee25de09c572e0d90b05090253f4b5a4b33ce52390cc8e0ba30f144c9c55450');
+      expect(timeline.durationMs, 43800);
+      expect(timeline.words.length, 3);
+      expect(timeline.words.first.startMs, 5400);
+    });
+
+    test('rejects a different surah or malformed recording identity', () {
+      expect(WordTimeline.tryParse(_payload(), expectedSurah: 2), isNull);
+      final bad = _payload();
+      (bad['audio'] as Map)['sha256'] = 'not-a-hash';
+      expect(WordTimeline.tryParse(bad), isNull);
+    });
+
+    test('rejects malformed and overlapping word spans', () {
+      expect(
+        WordTimeline.tryParse(_payload(words: [
+          {'ayah': '1:1', 'position': 1, 'start': 6.0, 'end': 7.0},
+          {'ayah': '1:1', 'position': 2, 'start': 6.5, 'end': 7.5},
+        ])),
+        isNull,
+      );
+      expect(
+        WordTimeline.tryParse(_payload(words: [
+          {'ayah': '2:1', 'position': 1, 'start': 6.0, 'end': 7.0},
+        ])),
+        isNull,
+      );
+    });
+
+    test('keeps repeated words as separate ordered occurrences', () {
+      final timeline = WordTimeline.tryParse(_payload(words: [
+        {'ayah': '1:7', 'position': 9, 'start': 33.3, 'end': 34.0},
+        {
+          'ayah': '1:7',
+          'position': 9,
+          'start': 35.0,
+          'end': 35.8,
+          'repeat': true,
+        },
+      ]))!;
+      expect(timeline.words.map((word) => word.occurrence), [1, 2]);
+      expect(timeline.words.map((word) => word.key), ['7:9', '7:9']);
+    });
+  });
+
+  group('wordAt', () {
+    final timeline = WordTimeline.tryParse(_payload())!;
+
+    test('uses inclusive starts and exclusive ends', () {
+      expect(timeline.wordAt(5399), isNull);
+      expect(timeline.wordAt(5400)?.position, 1);
+      expect(timeline.wordAt(5759)?.position, 1);
+      expect(timeline.wordAt(5760), isNull);
+      expect(timeline.wordAt(5800)?.position, 2);
+    });
+
+    test('returns null in pauses and after the final word', () {
+      expect(timeline.wordAt(5800 + 700), isNull);
+      expect(timeline.wordAt(10000), isNull);
+    });
+
+    test('selects the later repeated occurrence by audio position', () {
+      final repeated = WordTimeline.tryParse(_payload(words: [
+        {'ayah': '1:7', 'position': 9, 'start': 33.3, 'end': 34.0},
+        {'ayah': '1:7', 'position': 9, 'start': 35.0, 'end': 35.8},
+      ]))!;
+      expect(repeated.wordAt(33400)?.occurrence, 1);
+      expect(repeated.wordAt(35000)?.occurrence, 2);
+    });
+  });
+}
