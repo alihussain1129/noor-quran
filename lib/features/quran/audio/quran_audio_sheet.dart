@@ -240,7 +240,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         'reciter_id': _reciterId,
         'surah': surah,
         'reciter_name': _reciterName,
-        'source_record_id': '123',
+        'source_record_id': _useLuhaidan ? 'mqf:107' : '123',
         'source_url': uri.toString(),
         'status': 'downloading',
         'expected_bytes': bytes,
@@ -487,7 +487,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                 DropdownMenuItem(value: true, child: Text('Sheikh Muhammad Al-Luhaidan')),
                 DropdownMenuItem(value: false, child: Text('Mishary Alafasi')),
               ],
-              onChanged: (value) async {
+              onChanged: _cancellations.isNotEmpty ? null : (value) async {
                 if (value == null || value == _useLuhaidan) return;
                 setState(() { _useLuhaidan = value; _loading = true; });
                 await _loadFiles();
