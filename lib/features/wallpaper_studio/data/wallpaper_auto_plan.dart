@@ -117,6 +117,28 @@ HijriDate hijriDateAtWallpaperSlot(
   return hijriFromGregorian(date, offsetDays: offsetDays);
 }
 
+/// Returns the content pool appropriate for a scheduled wallpaper slot.
+/// Manual updates use this too, so an occasion can never accidentally fall
+/// back to the entire Quran/Hadith library.
+List<ContentRef> contentPoolForWallpaperSlot({
+  required DateTime slot,
+  required PrayerSettings prayer,
+  required int hijriOffset,
+  required ContentKind kind,
+  required List<ContentRef> ayahPool,
+  required List<ContentRef> hadithPool,
+}) {
+  final occasion = wallpaperOccasionFor(
+    hijriDateAtWallpaperSlot(slot, prayer, offsetDays: hijriOffset),
+  );
+  if (occasion == null) {
+    return kind == ContentKind.ayah ? ayahPool : hadithPool;
+  }
+  return kind == ContentKind.ayah
+      ? occasionAwareAyahPool(occasion, ayahPool)
+      : occasionAwareHadithPool(occasion, hadithPool);
+}
+
 /// Builds the wallpapers for the next [days] days. Pure: no files, no clock.
 /// The same slot always gets the same content and scene, so planning again
 /// later never changes a wallpaper that is already planned.
