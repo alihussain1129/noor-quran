@@ -8,6 +8,7 @@ class WallpaperOnlineImage {
     required this.title,
     required this.thumbnailUrl,
     required this.downloadUrl,
+    required this.sourceUrl,
     required this.filePageUrl,
     required this.license,
     required this.licenseUrl,
@@ -20,7 +21,10 @@ class WallpaperOnlineImage {
 
   final String title;
   final String thumbnailUrl;
+  /// Resized Wikimedia thumbnail used for a phone-friendly offline download.
   final String downloadUrl;
+  /// Original full-resolution file URL retained for attribution and deduplication.
+  final String sourceUrl;
   final String filePageUrl;
   final String license;
   final String licenseUrl;
@@ -46,7 +50,7 @@ class WallpaperOnlineSource {
             Dio(
               BaseOptions(
                 connectTimeout: const Duration(seconds: 15),
-                receiveTimeout: const Duration(seconds: 30),
+                receiveTimeout: const Duration(seconds: 75),
                 headers: const {
                   'User-Agent': 'NoorQuran/1.0 (Islamic wallpaper library)',
                 },
@@ -77,7 +81,7 @@ class WallpaperOnlineSource {
             'gsrlimit': 50,
             'prop': 'imageinfo',
             'iiprop': 'url|size|extmetadata',
-            'iiurlwidth': 640,
+            'iiurlwidth': 1080,
             'iiextmetadatafilter':
                 'LicenseShortName|Artist|Credit|UsageTerms|LicenseUrl',
             'format': 'json',
@@ -139,7 +143,10 @@ class WallpaperOnlineSource {
         continue;
       }
 
-      final extension = _extension(uri.path);
+      // Download the resized 1080px derivative rather than a potentially
+      // enormous camera original. It is sharp enough for phone wallpapers and
+      // keeps a 100-photo offline collection practical on device storage.
+      final extension = _extension(thumbUri.path);
       if (extension == null) {
         continue;
       }
@@ -166,7 +173,8 @@ class WallpaperOnlineSource {
         WallpaperOnlineImage(
           title: page['title']?.toString() ?? 'File:Islamic wallpaper',
           thumbnailUrl: thumb,
-          downloadUrl: url,
+          downloadUrl: thumb,
+          sourceUrl: url,
           filePageUrl: filePage,
           license: license,
           licenseUrl: licenseUrl,
