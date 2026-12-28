@@ -384,13 +384,30 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Auto change',
+          'Live wallpaper settings',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
+          Container(
+            padding: const EdgeInsets.all(NoorSpacing.md),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Personalise your live wallpaper',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+                SizedBox(height: 5),
+                Text('Choose the Quran or Hadith content, schedule, selected backgrounds and the details shown on your home and lock screens. Your choices are saved automatically.'),
+              ],
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.md),
           if (_busy) const LinearProgressIndicator(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
