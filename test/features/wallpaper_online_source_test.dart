@@ -106,6 +106,66 @@ void main() {
     dio.close(force: true);
   });
 
+  test('only explicitly reuse-compatible licences are accepted', () {
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY-SA 4.0',
+        'https://creativecommons.org/licenses/by-sa/4.0/',
+      ),
+      isTrue,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY 4.0',
+        'https://creativecommons.org/licenses/by/4.0/',
+      ),
+      isTrue,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC0 1.0 Universal',
+        'https://creativecommons.org/publicdomain/zero/1.0/',
+      ),
+      isTrue,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense('Public domain', ''),
+      isTrue,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY-NC 4.0',
+        'https://creativecommons.org/licenses/by-nc/4.0/',
+      ),
+      isFalse,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY-ND 4.0',
+        'https://creativecommons.org/licenses/by-nd/4.0/',
+      ),
+      isFalse,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY-SA 4.0',
+        'https://creativecommons.org/licenses/by/4.0/',
+      ),
+      isFalse,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY 4.0',
+        'https://example.org/licenses/by/4.0/',
+      ),
+      isFalse,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense('Unknown', ''),
+      isFalse,
+    );
+  });
+
   test('download accepts matching JPEG signature and rejects mismatched bytes', () async {
     final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
     final adapter = _FixtureAdapter((_) => ResponseBody.fromBytes(
