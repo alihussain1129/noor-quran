@@ -15,6 +15,7 @@ import '../data/hadith_source.dart';
 import '../data/live_wallpaper_channel.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_auto_worker.dart';
+import '../data/wallpaper_backgrounds.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'wallpaper_library_screen.dart';
@@ -364,6 +365,69 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 'Set your location in the Prayer tab.',
               ),
             ),
+          _heading('Choose wallpapers for auto change'),
+          const Text(
+            'Select the built-in scenes Noor may use. Your enabled personal photos '
+            'are also included; manage those in Wallpapers → My wallpapers.',
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          Builder(builder: (context) {
+            final allIds = [
+              for (var i = 0; i < wallpaperBackgrounds.length; i++)
+                'gradient:$i',
+            ];
+            final selectedIds = settings.selectedBackgroundIds.toSet();
+            final allSelected = selectedIds.isEmpty;
+            return ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(
+                allSelected
+                    ? 'All ${allIds.length} built-in wallpapers selected'
+                    : '${selectedIds.length} of ${allIds.length} built-in wallpapers selected',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              children: [
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => _set((x) => x.copyWith(selectedBackgroundIds: const [])),
+                      child: const Text('Select all'),
+                    ),
+                    TextButton(
+                      onPressed: () => _set((x) => x.copyWith(
+                        selectedBackgroundIds: allIds.take(1).toList(),
+                      )),
+                      child: const Text('Only first'),
+                    ),
+                  ],
+                ),
+                for (var i = 0; i < wallpaperBackgrounds.length; i++)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    value: allSelected || selectedIds.contains('gradient:$i'),
+                    title: Text(
+                      wallpaperBackgrounds[i].scenery?.label ?? 'Noor wallpaper ${i + 1}',
+                    ),
+                    onChanged: (checked) {
+                      final next = allSelected
+                          ? allIds.toSet()
+                          : selectedIds.toSet();
+                      if (checked == true) {
+                        next.add('gradient:$i');
+                      } else if (next.length > 1) {
+                        next.remove('gradient:$i');
+                      }
+                      _set((x) => x.copyWith(
+                        selectedBackgroundIds: next.length == allIds.length
+                            ? const []
+                            : next.toList()..sort(),
+                      ));
+                    },
+                  ),
+              ],
+            );
+          }),
           _heading('Scene'),
           Wrap(
             spacing: NoorSpacing.sm,
