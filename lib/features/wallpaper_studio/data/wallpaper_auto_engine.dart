@@ -810,6 +810,8 @@ Future<String?> _buildGeneration({
           settings: slotSettings,
           width: width,
           height: height,
+          backgroundPng: background,
+          backgroundOverlayOpacity: settings.overlayOpacity,
         );
       }
     } else {
@@ -843,6 +845,8 @@ Future<String?> _buildGeneration({
         color: color,
         shadow: slotSettings.shadow,
         shadowStrength: slotSettings.shadowStrength,
+        backgroundPng: background,
+        backgroundOverlayOpacity: settings.overlayOpacity,
       );
     }
 
