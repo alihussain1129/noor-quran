@@ -447,6 +447,30 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 
+  Future<void> _openWallpaperSource(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host != 'commons.wikimedia.org') {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This source link is not trusted.')),
+        );
+      }
+      return;
+    }
+    try {
+      await const MethodChannel('com.noor.noor/wallpaper_browser')
+          .invokeMethod<bool>('openUrl', {'url': uri.toString()});
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open the browser: $error')),
+        );
+      }
+    }
+  }
+
   Future<void> _fetchFromInternet() async {
     if (_busy) return;
     final queryController = TextEditingController(text: 'Makkah Kaaba golden hour mosque architecture');
@@ -539,62 +563,74 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       final seenUrls = <String>{...downloadedUrls};
       final candidates = <WallpaperOnlineImage>[];
 
+      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+
+      // Save each valid result as soon as it is found. The previous flow waited
+      // for every search query to finish before starting its first download,
+      // which made the collection builder appear stuck for a long time.
       Future<void> collect(String query, int index, int total) async {
         try {
           update(() => progressLabel =
-              'Searching wallpaper $index of $total · ${candidates.length} candidates found');
+              'Searching topic $index of $total · ${candidates.length} photos found · $added saved');
           final found = await source.search(query);
           for (final image in found) {
-            if (seenUrls.add(image.downloadUrl)) candidates.add(image);
+            if (!mounted || !sheetOpen || added >= remaining) break;
+            if (!seenUrls.add(image.downloadUrl)) continue;
+            candidates.add(image);
+            update(() => progressLabel =
+                'Found ${candidates.length} licensed photos · saving photo ${alreadySaved + added + 1} of 100');
+            update(() {
+              downloadingId = image.title;
+              progressLabel =
+                  'Downloading photo ${alreadySaved + added + 1} of 100 · ${image.displayName}';
+            });
+            try {
+              final bytes = await source.download(image);
+              if (!mounted || !sheetOpen) return;
+              await store.importBytes(
+                bytes,
+                fileExtension: image.extension,
+                displayName: image.displayName,
+                sourceUrl: image.downloadUrl,
+                filePageUrl: image.filePageUrl,
+                license: image.license,
+                licenseUrl: image.licenseUrl,
+                artist: image.artist,
+                collection: image.collection,
+              );
+              downloadedUrls.add(image.downloadUrl);
+              added++;
+            } catch (downloadError) {
+              if (failures.length < 8) {
+                failures.add('${image.displayName}: $downloadError');
+              }
+            } finally {
+              if (mounted && sheetOpen) {
+                update(() {
+                  downloadingId = null;
+                  progressLabel =
+                      'Saved ${alreadySaved + added} of 100 · searching for more licensed photos';
+                });
+              }
+            }
           }
         } catch (searchError) {
-          if (failures.length < 5) failures.add('$query: $searchError');
+          if (failures.length < 8) failures.add('$query: $searchError');
         }
       }
 
-      for (var i = 0; i < starterQueries.length; i++) {
+      for (var i = 0; i < starterQueries.length && added < remaining; i++) {
         if (!mounted || !sheetOpen) return;
         await collect(starterQueries[i], i + 1, starterQueries.length);
       }
-      if (candidates.length < remaining) {
-        for (var i = 0; i < fallbackQueries.length; i++) {
+      if (added < remaining) {
+        for (var i = 0; i < fallbackQueries.length && added < remaining; i++) {
           if (!mounted || !sheetOpen) return;
           await collect(
             fallbackQueries[i],
             starterQueries.length + i + 1,
             starterQueries.length + fallbackQueries.length,
           );
-        }
-      }
-
-      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
-      for (final image in candidates) {
-        if (!mounted || !sheetOpen) return;
-        if (added >= remaining) break;
-        update(() {
-          downloadingId = image.title;
-          progressLabel =
-              'Saving wallpaper ${alreadySaved + added + 1} of 100 · ${candidates.length} available';
-        });
-        try {
-          final bytes = await source.download(image);
-          await store.importBytes(
-            bytes,
-            fileExtension: image.extension,
-            displayName: image.displayName,
-            sourceUrl: image.downloadUrl,
-            filePageUrl: image.filePageUrl,
-            license: image.license,
-            licenseUrl: image.licenseUrl,
-            artist: image.artist,
-            collection: image.collection,
-          );
-          downloadedUrls.add(image.downloadUrl);
-          added++;
-        } catch (downloadError) {
-          if (failures.length < 5) {
-            failures.add('${image.displayName}: $downloadError');
-          }
         }
       }
 
@@ -609,9 +645,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         if (totalSaved >= 100) {
           error = 'All 100 collection wallpapers are saved for offline use.';
         } else if (added == 0) {
-          error = 'Your collection has $totalSaved of 100 photos. Check your connection and retry. ${failures.take(2).join(' · ')}';
+          error = candidates.isEmpty
+              ? 'No photos passed the source, resolution and reuse-licence checks. Try the browser search or another connection. ${failures.take(2).join(' · ')}'
+              : 'No new photos could be saved. Found ${candidates.length} candidates; check the connection and retry. ${failures.take(2).join(' · ')}';
         } else {
-          error = 'Your collection has $totalSaved of 100 photos. ${100 - totalSaved} more could not be found or downloaded. Retry to continue. ${failures.take(2).join(' · ')}';
+          error = 'Saved $totalSaved of 100 photos. ${100 - totalSaved} remain; found ${candidates.length} candidates. Retry to continue. ${failures.take(2).join(' · ')}';
         }
       });
       if (alreadySaved + added >= 100 && mounted) {
@@ -877,6 +915,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                     Text('Credit: ${image.artist}', maxLines: 2, overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context).textTheme.bodySmall),
                                     const SizedBox(height: 8),
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton.icon(
+                                        onPressed: downloadingId != null
+                                            ? null
+                                            : () => _openWallpaperSource(image.filePageUrl),
+                                        icon: const Icon(Icons.open_in_browser_rounded, size: 18),
+                                        label: const Text('Open original website'),
+                                      ),
+                                    ),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
@@ -943,6 +991,15 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                             );
                           },
                         ),
+                ),
+                TextButton.icon(
+                  onPressed: searching || downloadingId != null
+                      ? null
+                      : () => _openWallpaperSource(
+                          'https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${Uri.encodeQueryComponent(queryController.text.trim().isEmpty ? 'Islamic mosque photography' : queryController.text.trim())}',
+                        ),
+                  icon: const Icon(Icons.open_in_browser_rounded),
+                  label: const Text('Open search in phone browser'),
                 ),
                 Text('Images are sourced from Wikimedia Commons. Check each file page for full licence terms and attribution.',
                   style: Theme.of(sheetContext).textTheme.bodySmall),
