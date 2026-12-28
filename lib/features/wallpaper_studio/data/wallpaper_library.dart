@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -59,9 +60,16 @@ class WallpaperImageEntry {
 /// Private, offline-first image collection. Removing an entry deletes only
 /// Noor's private copy; the original in the phone gallery is never touched.
 class WallpaperLibraryStore {
-  WallpaperLibraryStore(this.prefs, {this.directory});
+  WallpaperLibraryStore(
+    this.prefs, {
+    this.directory,
+    bool? seedBundledAssets,
+  }) : seedBundledAssets = seedBundledAssets ?? kReleaseMode;
   final SharedPreferences prefs;
   final Directory? directory;
+  /// Production APKs seed bundled photographs automatically. Tests and debug
+  /// previews can opt in explicitly without polluting personal-library tests.
+  final bool seedBundledAssets;
 
   Future<Directory> _root() async {
     final root = directory ??
@@ -71,7 +79,7 @@ class WallpaperLibraryStore {
   }
 
   Future<List<WallpaperImageEntry>> load() async {
-    await _seedBundledPhotos();
+    if (seedBundledAssets) await _seedBundledPhotos();
     final raw = prefs.getString(wallpaperLibraryKey);
     if (raw == null) return const [];
     try {
