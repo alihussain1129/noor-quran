@@ -17,8 +17,4 @@ Future<void> migrationV12(Database db) async {
     ) WITHOUT ROWID
   ''');
 
-  await db.execute('''
-    CREATE INDEX idx_quran_ayah_edition_lookup
-    ON quran_ayah_edition(edition_id, surah, ayah)
-  ''');
 }
