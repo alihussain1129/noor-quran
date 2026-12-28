@@ -87,6 +87,9 @@ class WallpaperLibraryStore {
   Future<WallpaperImageEntry> importImage(File source, {String? displayName}) async {
     if (!await source.exists()) throw const FileSystemException('Selected image does not exist.');
     final declaredExtension = p.extension(source.path).toLowerCase();
+    if (!const ['.jpg', '.jpeg', '.png', '.webp'].contains(declaredExtension)) {
+      throw const FormatException('Choose a JPG, PNG or WebP image.');
+    }
     final size = await source.length();
     if (size <= 0 || size > 25 * 1024 * 1024) {
       throw const FormatException('Image must be smaller than 25 MB.');
@@ -105,12 +108,6 @@ class WallpaperLibraryStore {
     final ext = _imageExtensionForHeader(header);
     if (ext == null) {
       throw const FormatException('Choose a valid JPG, PNG or WebP image.');
-    }
-    if (const ['.jpg', '.jpeg', '.png', '.webp'].contains(declaredExtension) &&
-        declaredExtension != ext &&
-        !(declaredExtension == '.jpg' && ext == '.jpeg')) {
-      // A mismatched extension is accepted only when the bytes identify a
-      // supported image format; the private copy is normalized below.
     }
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
