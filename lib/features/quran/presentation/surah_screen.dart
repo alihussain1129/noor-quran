@@ -177,9 +177,15 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     );
     // The canonical Bismillah is used to identify the exact prefix in each
     // surah's own first ayah; surahs 95 and 97 have a distinct idgham form.
-    final bismillah = ref
-        .watch(bismillahForEditionProvider(settings.scriptEditionId))
-        .maybeWhen(data: (v) => v, orElse: () => null);
+    // The split Bismillah behavior is specific to the bundled Tanzil
+    // edition. IndoPak text is rendered as supplied, without duplicating its
+    // first verse as a separate opening line.
+    final bismillah = settings.scriptEditionId == tanzilEditionId
+        ? ref.watch(bismillahProvider).maybeWhen(
+            data: (v) => v,
+            orElse: () => null,
+          )
+        : null;
     final continuous = settings.mode == ReadingMode.continuous;
     final bookmarks = ref
         .watch(bookmarksProvider)
