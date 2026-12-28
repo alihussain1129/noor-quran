@@ -1099,7 +1099,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     await _refreshSchedule();
   }
 
-  Widget _homeTab() {
+  Widget _homeTab(BuildContext tabContext) {
     final enabled = _items.where((entry) => entry.enabled).length;
     final downloaded = _items.where((entry) => entry.sourceUrl != null).length;
     final imported = _items.length - downloaded;
@@ -1141,19 +1141,19 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           icon: Icons.collections_bookmark_outlined,
           title: 'Classic Noor Wallpapers',
           subtitle: 'Explore the 66 original built-in scenes.',
-          onTap: () => DefaultTabController.of(context).animateTo(1),
+          onTap: () => DefaultTabController.of(tabContext).animateTo(1),
         ),
         _homeAction(
           icon: Icons.photo_library_outlined,
           title: 'My Wallpapers',
           subtitle: 'Manage saved photos and choose what rotates.',
-          onTap: () => DefaultTabController.of(context).animateTo(2),
+          onTap: () => DefaultTabController.of(tabContext).animateTo(2),
         ),
         _homeAction(
           icon: Icons.public_rounded,
           title: 'Discover photographs',
           subtitle: 'Browse reusable real photos and download them offline.',
-          onTap: () => DefaultTabController.of(context).animateTo(3),
+          onTap: () => DefaultTabController.of(tabContext).animateTo(3),
         ),
         _homeAction(
           icon: Icons.tune_rounded,
@@ -1195,7 +1195,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   );
 
   Widget _classicTab() {
-    final cs = Theme.of(context).colorScheme;
     final entries = wallpaperBackgrounds.asMap().entries
         .where((entry) => _selectedCategory == 'All' ||
             (entry.value.scenery != null &&
@@ -1394,7 +1393,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           ],
           bottom: const TabBar(
             isScrollable: true,
-            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
               Tab(icon: Icon(Icons.collections_bookmark_outlined), text: 'Classic 66'),
@@ -1404,14 +1402,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
-            _homeTab(),
-            _classicTab(),
-            _myWallpapersTab(),
-            _discoverTab(),
-            _liveSettingsTab(),
-          ],
+        body: Builder(
+          builder: (tabContext) => TabBarView(
+            children: [
+              _homeTab(tabContext),
+              _classicTab(),
+              _myWallpapersTab(),
+              _discoverTab(),
+              _liveSettingsTab(),
+            ],
+          ),
         ),
       ),
     );
