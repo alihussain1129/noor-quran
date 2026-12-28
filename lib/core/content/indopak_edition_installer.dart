@@ -50,6 +50,7 @@ class IndopakEditionInstaller {
     required List<IndopakAyahRecord> records,
     required String expectedSha256,
     required bool compatibleFontInstalled,
+    DateTime? retrievedAtUtc,
   }) async {
     if (records.length != tanzilExpectedVerses) {
       throw FormatException(
@@ -104,6 +105,8 @@ class IndopakEditionInstaller {
         return surahOrder != 0 ? surahOrder : a.ayah.compareTo(b.ayah);
       });
 
+    final retrievedAt = (retrievedAtUtc ?? DateTime.now().toUtc()).toUtc();
+
     await _db.transaction((txn) async {
       final edition = await txn.query(
         'script_edition',
@@ -131,6 +134,21 @@ class IndopakEditionInstaller {
         });
       }
       await batch.commit(noResult: true);
+
+      await txn.insert(
+        'content_version',
+        {
+          'id': qfIndopakTextVersionId,
+          'source_id': 'quran_foundation',
+          'resource_kind': 'quran_text',
+          'language': 'ar',
+          'version': 'quran_core:1',
+          'retrieved_on': retrievedAt.toIso8601String(),
+          'checksum_sha256': actualSha256,
+          'installed': 1,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
 
       await txn.update(
         'script_edition',
