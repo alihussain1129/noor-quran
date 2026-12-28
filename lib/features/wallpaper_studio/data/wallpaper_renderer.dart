@@ -22,6 +22,8 @@ class WallpaperSpec {
     required this.accent,
     required this.arabic,
     required this.reference,
+    this.translation,
+    this.urdu = false,
     this.scenery,
   });
 
@@ -33,6 +35,8 @@ class WallpaperSpec {
   final Color accent;
   final String arabic;
   final String reference;
+  final String? translation;
+  final bool urdu;
   final SceneryKind? scenery;
 }
 
@@ -156,6 +160,9 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   final refTop = bottomInner - ref.height;
 
   final availHeight = refTop - topInner - 12 * k;
+  final translationText = s.translation?.trim();
+  final hasTranslation =
+      translationText != null && translationText.isNotEmpty;
   TextPainter arabic(double size) => TextPainter(
     text: TextSpan(
       text: s.arabic,
@@ -177,23 +184,59 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
     textDirection: TextDirection.rtl,
     textAlign: TextAlign.center,
   )..layout(minWidth: textWidth, maxWidth: textWidth);
+  TextPainter translation(double size) => TextPainter(
+    text: TextSpan(
+      text: translationText,
+      style: TextStyle(
+        fontFamily: s.urdu ? 'NotoNastaliqUrdu' : 'Manrope',
+        fontSize: size,
+        height: s.urdu ? 2.0 : 1.5,
+        color: s.text.withValues(alpha: 0.95),
+        shadows: [
+          Shadow(
+            color: Colors.black.withValues(alpha: 0.42),
+            blurRadius: 6 * k,
+            offset: Offset(0, 1 * k),
+          ),
+        ],
+      ),
+    ),
+    textDirection: s.urdu ? TextDirection.rtl : TextDirection.ltr,
+    textAlign: TextAlign.center,
+  )..layout(minWidth: textWidth, maxWidth: textWidth);
 
-  // Fit the complete ayah into the available area. Smaller half-step
-  // adjustments avoid the visibly abrupt size jumps caused by whole pixels.
+  // Reserve space for both Arabic and its translation. Keep both complete;
+  // reduce their type scale together instead of clipping one of the texts.
   final safeAvailHeight = availHeight > 1 * k ? availHeight : 1 * k;
-  var size = 30 * k;
-  var tp = arabic(size);
-  while (tp.height > safeAvailHeight && size > 8 * k) {
-    size = (size - 0.5 * k).clamp(8 * k, 30 * k);
-    tp = arabic(size);
+  final arabicBase = hasTranslation ? 22 * k : 30 * k;
+  final translationBase = s.urdu ? 16 * k : 14 * k;
+  var scale = 1.0;
+  var arabicPainter = arabic(arabicBase);
+  var translationPainter = hasTranslation
+      ? translation(translationBase)
+      : null;
+  double contentHeight() =>
+      arabicPainter.height +
+      (translationPainter == null ? 0 : 8 * k + translationPainter.height);
+  while (contentHeight() > safeAvailHeight && scale > 0.4) {
+    scale = (scale - 0.025).clamp(0.4, 1.0);
+    arabicPainter = arabic(arabicBase * scale);
+    translationPainter = hasTranslation
+        ? translation(translationBase * scale)
+        : null;
   }
 
-  // Keep the full Quranic text; center it when it fits and anchor it to the
-  // top of its reserved area on unusually long passages.
-  final textTop = tp.height <= safeAvailHeight
-      ? topInner + (safeAvailHeight - tp.height) / 2
+  // Keep the full Quranic text and translation; center the group when it fits
+  // and anchor it to the top of its reserved area on unusually long passages.
+  final groupHeight = contentHeight();
+  final textTop = groupHeight <= safeAvailHeight
+      ? topInner + (safeAvailHeight - groupHeight) / 2
       : topInner;
-  tp.paint(canvas, Offset(left, textTop));
+  arabicPainter.paint(canvas, Offset(left, textTop));
+  translationPainter?.paint(
+    canvas,
+    Offset(left, textTop + arabicPainter.height + 8 * k),
+  );
   ref.paint(canvas, Offset(left, refTop));
 
   final picture = recorder.endRecording();

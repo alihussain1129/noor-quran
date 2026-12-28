@@ -28,6 +28,28 @@ void main() {
     _expectPng(png!, 360, 780);
   });
 
+  testWidgets('renders the Arabic ayah with its Urdu translation', (
+    tester,
+  ) async {
+    final png = await tester.runAsync(
+      () => renderWallpaperPng(
+        WallpaperSpec(
+          width: 720,
+          height: 1560,
+          top: const Color(0xFF000000),
+          bottom: const Color(0xFF222222),
+          text: const Color(0xFFFFFFFF),
+          accent: const Color(0xFFD4AF37),
+          arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+          reference: '1:1',
+          translation: 'شروع اللہ کے نام سے جو نہایت مہربان رحم کرنے والا ہے',
+          urdu: true,
+        ),
+      ),
+    );
+    _expectPng(png!, 720, 1560);
+  });
+
   testWidgets('a very long text still renders at a larger size', (
     tester,
   ) async {

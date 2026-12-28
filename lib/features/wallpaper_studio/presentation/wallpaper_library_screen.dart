@@ -99,6 +99,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       final reference = ayah['reference'] is String
           ? ayah['reference']! as String
           : '';
+      final translation = ayah['translation'] is String
+          ? ayah['translation']! as String
+          : null;
+      final urdu = ayah['translationLang'] == 'urdu';
       final png = await renderWallpaperPng(
         WallpaperSpec(
           width: 720,
@@ -109,6 +113,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           accent: background.accent,
           arabic: arabic,
           reference: reference,
+          translation: translation,
+          urdu: urdu,
           scenery: background.scenery,
         ),
       );
