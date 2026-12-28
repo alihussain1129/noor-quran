@@ -227,6 +227,75 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     }
   }
 
+  Future<void> _previewOnlineImage(WallpaperOnlineImage image) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InteractiveViewer(
+                  minScale: 0.8,
+                  maxScale: 4,
+                  child: Center(
+                    child: Image.network(
+                      image.downloadUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: Colors.white,
+                        size: 56,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton.filledTonal(
+                  tooltip: 'Close image preview',
+                  onPressed: () => Navigator.pop(dialogContext),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(image.displayName,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 4),
+                        Text('${image.width} × ${image.height} · ${image.license}',
+                          style: const TextStyle(color: Colors.white70)),
+                        Text('Credit: ${image.artist}',
+                          maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white70)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _fetchFromInternet() async {
     if (_busy) return;
     final queryController = TextEditingController(text: 'Islamic mosque architecture');
@@ -280,6 +349,25 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 ]),
                 const Text('Search Wikimedia Commons for reusable photographs. Downloaded images are saved on your phone and work offline.'),
                 const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    'Makkah Kaaba',
+                    'Madinah Prophet Mosque',
+                    'Quran lantern',
+                    'Ramadan mosque',
+                    'Islamic geometric architecture',
+                    'Islamic night sky',
+                  ].map((term) => ActionChip(
+                    label: Text(term),
+                    onPressed: searching || downloadingId != null ? null : () {
+                      queryController.text = term;
+                      search(update);
+                    },
+                  )).toList(),
+                ),
+                const SizedBox(height: 8),
                 Row(children: [
                   Expanded(child: TextField(
                     controller: queryController,
@@ -318,11 +406,30 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                             return Card(
                               clipBehavior: Clip.antiAlias,
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                SizedBox(width: 112, height: 154,
-                                  child: Image.network(image.thumbnailUrl, fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => const ColoredBox(
-                                      color: Color(0xFFE8E1D5),
-                                      child: Icon(Icons.image_not_supported_outlined),
+                                SizedBox(
+                                  width: 112,
+                                  height: 154,
+                                  child: InkWell(
+                                    onTap: () => _previewOnlineImage(image),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        Image.network(
+                                          image.thumbnailUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => const ColoredBox(
+                                            color: Color(0xFFE8E1D5),
+                                            child: Icon(Icons.image_not_supported_outlined),
+                                          ),
+                                        ),
+                                        const Align(
+                                          alignment: Alignment.bottomRight,
+                                          child: Padding(
+                                            padding: EdgeInsets.all(6),
+                                            child: Icon(Icons.zoom_in_rounded, color: Colors.white),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
