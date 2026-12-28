@@ -592,7 +592,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         update(() => error = 'Enter at least two characters.');
         return;
       }
-      update(() { searching = true; error = null; });
+      update(() { searching = true; error = null; selectedUrls.clear(); });
       try {
         final found = await source.search(term);
         if (!sheetOpen) return;
@@ -770,23 +770,23 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Flexible(
-                                          child: CheckboxListTile(
-                                            dense: true,
-                                            contentPadding: EdgeInsets.zero,
-                                            controlAffinity: ListTileControlAffinity.leading,
-                                            title: const Text('Select'),
-                                            value: selectedUrls.contains(image.downloadUrl),
-                                            onChanged: downloadingId != null ? null : (checked) {
-                                              update(() {
-                                                if (checked == true) {
-                                                  selectedUrls.add(image.downloadUrl);
-                                                } else {
-                                                  selectedUrls.remove(image.downloadUrl);
-                                                }
-                                              });
-                                            },
-                                          ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Checkbox(
+                                              value: selectedUrls.contains(image.downloadUrl),
+                                              onChanged: downloadingId != null ? null : (checked) {
+                                                update(() {
+                                                  if (checked == true) {
+                                                    selectedUrls.add(image.downloadUrl);
+                                                  } else {
+                                                    selectedUrls.remove(image.downloadUrl);
+                                                  }
+                                                });
+                                              },
+                                            ),
+                                            const Text('Select'),
+                                          ],
                                         ),
                                       ],
                                     ),
