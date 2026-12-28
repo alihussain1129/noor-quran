@@ -87,6 +87,150 @@
       },
       "reference": "Quran 25:74 · https://quran.com/25/74",
       "context": "A supplication of the servants of the Most Merciful for righteous family life."
+    },
+    {
+      "id": "quran_ibrahim_acceptance",
+      "category": "Acceptance & Worship",
+      "title": "Our Lord, accept this from us",
+      "arabic": "رَبَّنَا تَقَبَّلْ مِنَّآ ۖ إِنَّكَ أَنتَ ٱلسَّمِيعُ ٱلْعَلِيمُ",
+      "translations": {
+        "en": "Our Lord, accept this from us. You are the All-Hearing, the All-Knowing.",
+        "ur": "اے ہمارے رب! ہم سے یہ عمل قبول فرما، بے شک تو خوب سننے والا، خوب جاننے والا ہے۔"
+      },
+      "reference": "Quran 2:127 · https://quran.com/2/127",
+      "context": "Ibrahim and Ismail ask Allah to accept their raising of the foundations of the Ka'bah."
+    },
+    {
+      "id": "quran_steadfast_steps",
+      "category": "Patience & Steadfastness",
+      "title": "Grant us patience and firm steps",
+      "arabic": "رَبَّنَآ أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ",
+      "translations": {
+        "en": "Our Lord, pour patience upon us, make our feet firm, and grant us help against the disbelieving people.",
+        "ur": "اے ہمارے رب! ہم پر صبر انڈیل دے، ہمارے قدم جما دے اور ہمیں منکر قوم کے مقابلے میں مدد عطا فرما۔"
+      },
+      "reference": "Quran 2:250 · https://quran.com/2/250",
+      "context": "The supplication of the believers facing Jalut's army."
+    },
+    {
+      "id": "quran_baqara_286",
+      "category": "Forgiveness & Mercy",
+      "title": "Pardon us, forgive us and have mercy",
+      "arabic": "رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ",
+      "translations": {
+        "en": "Our Lord, do not hold us accountable if we forget or make a mistake. Do not place on us a burden like that placed on those before us, nor burden us beyond our capacity. Pardon us, forgive us, have mercy on us. You are our Protector, so help us.",
+        "ur": "اے ہمارے رب! اگر ہم بھول جائیں یا خطا کریں تو ہماری گرفت نہ فرما۔ ہم پر ایسا بوجھ نہ ڈال جیسا ہم سے پہلے لوگوں پر ڈالا، اور ہم پر وہ بوجھ نہ ڈال جس کی ہم میں طاقت نہیں۔ ہمیں معاف فرما، بخش دے اور رحم فرما۔ تو ہمارا کارساز ہے، پس ہماری مدد فرما۔"
+      },
+      "reference": "Quran 2:286 · https://quran.com/2/286",
+      "context": "A comprehensive supplication at the end of Surah Al-Baqarah."
+    },
+    {
+      "id": "quran_ali_imran_8",
+      "category": "Guidance & Faith",
+      "title": "Keep our hearts firm after guidance",
+      "arabic": "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ ٱلْوَهَّابُ",
+      "translations": {
+        "en": "Our Lord, do not let our hearts deviate after You have guided us. Grant us mercy from Yourself; You are the Bestower.",
+        "ur": "اے ہمارے رب! ہمیں ہدایت دینے کے بعد ہمارے دلوں کو ٹیڑھا نہ ہونے دے، اور ہمیں اپنے پاس سے رحمت عطا فرما۔ بے شک تو بہت عطا فرمانے والا ہے۔"
+      },
+      "reference": "Quran 3:8 · https://quran.com/3/8",
+      "context": "The prayer of those firmly grounded in knowledge."
+    },
+    {
+      "id": "quran_ali_imran_16",
+      "category": "Forgiveness & Mercy",
+      "title": "Forgive our sins and protect us from the Fire",
+      "arabic": "رَبَّنَآ إِنَّنَآ ءَامَنَّا فَٱغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ ٱلنَّارِ",
+      "translations": {
+        "en": "Our Lord, we have believed, so forgive our sins and protect us from the punishment of the Fire.",
+        "ur": "اے ہمارے رب! ہم ایمان لے آئے، پس ہمارے گناہ بخش دے اور ہمیں آگ کے عذاب سے بچا۔"
+      },
+      "reference": "Quran 3:16 · https://quran.com/3/16",
+      "context": "A supplication of the mindful who affirm their faith."
+    },
+    {
+      "id": "quran_adam_tawbah",
+      "category": "Forgiveness & Mercy",
+      "title": "We have wronged ourselves",
+      "arabic": "رَبَّنَا ظَلَمْنَآ أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَـٰسِرِينَ",
+      "translations": {
+        "en": "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.",
+        "ur": "اے ہمارے رب! ہم نے اپنی جانوں پر ظلم کیا، اور اگر تو ہمیں نہ بخشے اور ہم پر رحم نہ فرمائے تو ہم ضرور نقصان اٹھانے والوں میں ہوں گے۔"
+      },
+      "reference": "Quran 7:23 · https://quran.com/7/23",
+      "context": "The supplication of Adam and his wife after their lapse."
+    },
+    {
+      "id": "quran_nuh_47",
+      "category": "Forgiveness & Mercy",
+      "title": "I seek Your forgiveness and mercy",
+      "arabic": "رَبِّ إِنِّيٓ أَعُوذُ بِكَ أَنْ أَسْـَٔلَكَ مَا لَيْسَ لِي بِهِۦ عِلْمٌ ۖ وَإِلَّا تَغْفِرْ لِي وَتَرْحَمْنِيٓ أَكُن مِّنَ ٱلْخَـٰسِرِينَ",
+      "translations": {
+        "en": "My Lord, I seek refuge in You from asking You about what I have no knowledge of. Unless You forgive me and have mercy on me, I will be among the losers.",
+        "ur": "اے میرے رب! میں تیری پناہ مانگتا ہوں کہ تجھ سے ایسی بات پوچھوں جس کا مجھے علم نہیں۔ اگر تو مجھے نہ بخشے اور مجھ پر رحم نہ فرمائے تو میں نقصان اٹھانے والوں میں ہو جاؤں گا۔"
+      },
+      "reference": "Quran 11:47 · https://quran.com/11/47",
+      "context": "The supplication of Prophet Nuh after being corrected concerning his son."
+    },
+    {
+      "id": "quran_ibrahim_prayer",
+      "category": "Family & Children",
+      "title": "Make me and my descendants steadfast in prayer",
+      "arabic": "رَبِّ ٱجْعَلْنِي مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَآءِ",
+      "translations": {
+        "en": "My Lord, make me one who establishes prayer, and also my descendants. Our Lord, accept my supplication.",
+        "ur": "اے میرے رب! مجھے نماز قائم کرنے والا بنا اور میری اولاد میں سے بھی۔ اے ہمارے رب! میری دعا قبول فرما۔"
+      },
+      "reference": "Quran 14:40 · https://quran.com/14/40",
+      "context": "Ibrahim asks for steadfast prayer for himself and his descendants."
+    },
+    {
+      "id": "quran_cave_youth",
+      "category": "Protection & Hardship",
+      "title": "Grant us mercy and guide us rightly",
+      "arabic": "رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا",
+      "translations": {
+        "en": "Our Lord, grant us mercy from Yourself and guide us to a right course in our affair.",
+        "ur": "اے ہمارے رب! ہمیں اپنے پاس سے رحمت عطا فرما اور ہمارے معاملے میں ہمارے لیے بھلائی اور درست رہنمائی مہیا فرما۔"
+      },
+      "reference": "Quran 18:10 · https://quran.com/18/10",
+      "context": "The young believers' prayer when they sought refuge in the cave."
+    },
+    {
+      "id": "quran_musa_chest",
+      "category": "Guidance & Knowledge",
+      "title": "Ease my task and untie my tongue",
+      "arabic": "رَبِّ ٱشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِيٓ أَمْرِي ۝ وَٱحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي",
+      "translations": {
+        "en": "My Lord, expand my chest, make my task easy, and remove the impediment from my tongue so that they may understand my speech.",
+        "ur": "اے میرے رب! میرا سینہ کھول دے، میرا کام آسان فرما، اور میری زبان کی گرہ کھول دے تاکہ لوگ میری بات سمجھ سکیں۔"
+      },
+      "reference": "Quran 20:25–28 · https://quran.com/20/25-28",
+      "context": "The prayer of Musa before he was sent to Pharaoh."
+    },
+    {
+      "id": "quran_yunus",
+      "category": "Protection & Hardship",
+      "title": "The supplication of Prophet Yunus",
+      "arabic": "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+      "translations": {
+        "en": "There is no deity except You; glory be to You. I have indeed been among the wrongdoers.",
+        "ur": "تیرے سوا کوئی معبود نہیں، تو پاک ہے۔ بے شک میں ہی قصورواروں میں سے تھا۔"
+      },
+      "reference": "Quran 21:87 · https://quran.com/21/87",
+      "context": "The supplication of Prophet Yunus in the depths of distress."
+    },
+    {
+      "id": "quran_muminun_118",
+      "category": "Forgiveness & Mercy",
+      "title": "Forgive and have mercy",
+      "arabic": "رَّبِّ ٱغْفِرْ وَٱرْحَمْ وَأَنتَ خَيْرُ ٱلرَّٰحِمِينَ",
+      "translations": {
+        "en": "My Lord, forgive and have mercy; You are the best of those who show mercy.",
+        "ur": "اے میرے رب! بخش دے اور رحم فرما، اور تو سب رحم کرنے والوں سے بہتر ہے۔"
+      },
+      "reference": "Quran 23:118 · https://quran.com/23/118",
+      "context": "A direct instruction to the Prophet ﷺ to ask for forgiveness and mercy."
     }
   ]
 }
