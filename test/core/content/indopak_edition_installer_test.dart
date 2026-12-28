@@ -5,6 +5,7 @@ import 'package:noor/core/content/script_editions.dart';
 import 'package:noor/core/content/tanzil_constants.dart';
 import 'package:noor/core/database/app_database.dart';
 import 'package:noor/features/quran/data/surah_meta_data.dart';
+import 'package:noor/features/quran/data/quran_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -57,6 +58,21 @@ void main() {
       whereArgs: [qfIndopakEditionId],
     );
     expect(edition.single['installed'], 0);
+
+    final version = await db.query(
+      'content_version',
+      where: 'id = ?',
+      whereArgs: [qfIndopakTextVersionId],
+    );
+    expect(version.single['installed'], 1);
+    expect(version.single['checksum_sha256'], IndopakEditionInstaller.checksumFor(records));
+
+    final readerRows = await QuranRepository(db).ayahsForEdition(
+      1,
+      qfIndopakEditionId,
+    );
+    expect(readerRows, hasLength(surahMetaData.first.ayahs));
+    expect(readerRows.first.text, 'IndoPak 1:1');
   });
 
   test('rejects incomplete text before touching existing rows', () async {
