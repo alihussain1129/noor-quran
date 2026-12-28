@@ -74,6 +74,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   bool _loading = true;
   bool _useLuhaidan = false;
   bool _downloadingAll = false;
+  int? _savedPlaybackSurah;
+  int _savedPlaybackPositionMs = 0;
+  String _savedPlaybackReciter = '';
+  String _savedPlaybackPath = '';
+  String _savedPlaybackUrl = '';
   double _playbackSpeed = 1.0;
 
   String get _reciterId => _useLuhaidan
@@ -116,6 +121,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         : savedReciter == _luhaidanReciterId;
     _audio.addListener(_onAudioChanged);
     _loadFiles();
+    _loadSavedPlayback();
   }
 
   @override
