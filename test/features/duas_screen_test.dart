@@ -97,7 +97,7 @@ void main() {
     expect(find.text('Import additional pack'), findsOneWidget);
   });
 
-  testWidgets('it says Noor includes no duas and the release rule', (t) async {
+  testWidgets('it explains the bundled dua library and licence rule', (t) async {
     await _host(t);
     expect(find.textContaining('Noor includes Quranic supplications'), findsOneWidget);
     expect(find.textContaining('licence status'), findsOneWidget);
