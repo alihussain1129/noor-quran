@@ -490,7 +490,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         progressLabel = 'Searching for 16 reusable photographs…';
       });
       var added = 0;
-      var failedDownloads = 0;
       final failures = <String>[];
       final downloadedUrls = _items
           .map((item) => item.sourceUrl)
@@ -529,7 +528,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
       final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
       for (final image in candidates) {
-        if (!mounted || !sheetOpen || added >= 16) return;
+        if (!mounted || !sheetOpen) return;
+        if (added >= 16) break;
         update(() {
           downloadingId = image.title;
           progressLabel =
@@ -550,7 +550,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           downloadedUrls.add(image.downloadUrl);
           added++;
         } catch (downloadError) {
-          failedDownloads++;
           if (failures.length < 5) {
             failures.add('${image.displayName}: $downloadError');
           }
