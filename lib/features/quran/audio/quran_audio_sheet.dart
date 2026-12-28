@@ -16,6 +16,7 @@ import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_downloads.dart';
 import 'quran_audio_player.dart';
+import 'luhaidan_jamaat_sheet.dart';
 
 const _mp3QuranAudioSourceId = 'mp3quran_audio';
 const _selectedReciterPreference = 'quran_audio.reciter_id';
@@ -702,10 +703,21 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                     ),
                   ),
                 ),
+                if (_useLuhaidan) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () => showLuhaidanJamaatSheet(context),
+                      icon: const Icon(Icons.mosque_rounded),
+                      label: const Text('Jamaat & Taraweeh recordings'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          if (_playingSurah != null) _playerPanel(theme),
+          if (_playingSurah != null && _playingSurah! > 0) _playerPanel(theme),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: DropdownButtonFormField<bool>(

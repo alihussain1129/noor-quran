@@ -28,6 +28,8 @@ class QuranAudioController extends ChangeNotifier {
 
   int? _playingSurah;
   String? _playingReciterId;
+  String? _playingTitle;
+  bool _externalPlayback = false;
   int _playbackSession = 0;
   AyahTimeline? _timeline;
   WordTimeline? _wordTimeline;
@@ -44,6 +46,8 @@ class QuranAudioController extends ChangeNotifier {
 
   int? get playingSurah => _playingSurah;
   String? get playingReciterId => _playingReciterId;
+  String? get playingTitle => _playingTitle;
+  bool get isExternalPlayback => _externalPlayback;
   int get playbackSession => _playbackSession;
   AyahTimeline? get timeline => _timeline;
   WordTimeline? get wordTimeline => _wordTimeline;
@@ -78,6 +82,8 @@ class QuranAudioController extends ChangeNotifier {
     _lastPositionSaveSecond = -1;
     _playingSurah = surah;
     _playingReciterId = reciterId;
+    _playingTitle = 'Surah $surah';
+    _externalPlayback = false;
     _timeline = null;
     _wordTimeline = null;
     _currentWord = null;
@@ -88,7 +94,7 @@ class QuranAudioController extends ChangeNotifier {
     try {
       final media = {
         'mediaId': '${reciterId ?? 'quran'}:$surah',
-        'title': 'Surah $surah',
+        'title': _playingTitle!,
         'artist': reciterId == 'mp3quran:luhaidan'
             ? 'Sheikh Muhammad Al-Luhaidan'
             : reciterId == 'mp3quran:123'
@@ -176,6 +182,60 @@ class QuranAudioController extends ChangeNotifier {
     return true;
   }
 
+  /// Plays a standalone recording through the shared background-capable
+  /// player without applying Quran timings or changing the saved Surah state.
+  Future<void> playExternal({
+    required String id,
+    required String title,
+    required String audioUrl,
+    required String artist,
+    required String reciterId,
+  }) async {
+    final uri = Uri.tryParse(audioUrl);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      throw ArgumentError('External recitation URL must use HTTPS.');
+    }
+    final generation = ++_generation;
+    _playbackSession++;
+    await _positionSub?.cancel();
+    await _positionSaveSub?.cancel();
+    await _stateSub?.cancel();
+    _positionSub = null;
+    _positionSaveSub = null;
+    _stateSub = null;
+    _playingSurah = 0;
+    _playingReciterId = reciterId;
+    _playingTitle = title;
+    _externalPlayback = true;
+    _timeline = null;
+    _wordTimeline = null;
+    _currentWord = null;
+    _currentAyah = null;
+    _repeatAyah = false;
+    _repeatSeekPending = false;
+    notifyListeners();
+    try {
+      await _player.playUrl(
+        uri,
+        mediaId: 'jamaat:$id',
+        title: title,
+        artist: artist,
+      );
+    } catch (_) {
+      if (generation == _generation) {
+        _reset();
+        notifyListeners();
+      }
+      rethrow;
+    }
+    if (generation != _generation) return;
+    _stateSub = _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed &&
+          generation == _generation) {
+        unawaited(_finishCompletedPlayback());
+      }
+    });
+  }
   void _onPosition(Duration position) {
     if (_playingSurah == null) return;
     final ms = position.inMilliseconds;
@@ -290,7 +350,9 @@ class QuranAudioController extends ChangeNotifier {
 
   Future<void> stop() async {
     _generation++;
-    await _savePlaybackPosition(_player.player.position, force: true);
+    if (!_externalPlayback) {
+      await _savePlaybackPosition(_player.player.position, force: true);
+    }
     await _positionSub?.cancel();
     await _positionSaveSub?.cancel();
     await _stateSub?.cancel();
@@ -305,7 +367,9 @@ class QuranAudioController extends ChangeNotifier {
   /// Keep the last Surah available for replay, but never offer a resume
   /// position at the end of a recording after natural completion.
   Future<void> _finishCompletedPlayback() async {
+    final wasExternalPlayback = _externalPlayback;
     await stop();
+    if (wasExternalPlayback) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('quran_audio.last_position_ms', 0);
@@ -343,7 +407,7 @@ class QuranAudioController extends ChangeNotifier {
     Duration position, {
     bool force = false,
   }) async {
-    if (_savingPosition || _playingSurah == null) return;
+    if (_savingPosition || _playingSurah == null || _externalPlayback) return;
     final second = position.inSeconds;
     if (!force &&
         (second <= 0 ||
@@ -373,6 +437,8 @@ class QuranAudioController extends ChangeNotifier {
   void _reset() {
     _playingSurah = null;
     _playingReciterId = null;
+    _playingTitle = null;
+    _externalPlayback = false;
     _timeline = null;
     _wordTimeline = null;
     _currentWord = null;
