@@ -25,8 +25,8 @@ void main() {
     ) as Map<String, dynamic>;
     final quranEntries = quran['entries'] as List<dynamic>;
     final hadithEntries = hadith['entries'] as List<dynamic>;
-    expect(quranEntries.length, greaterThanOrEqualTo(18));
-    expect(hadithEntries.length, greaterThanOrEqualTo(13));
+    expect(quranEntries.length, greaterThanOrEqualTo(25));
+    expect(hadithEntries.length, greaterThanOrEqualTo(16));
     for (final entry in [...quranEntries, ...hadithEntries]) {
       final item = entry as Map<String, dynamic>;
       expect((item['arabic'] as String).trim(), isNotEmpty);
@@ -44,7 +44,7 @@ void main() {
     );
     await installBundledDuas(db, loadAsset: rootBundle.loadString);
     final repository = DuasRepository(db);
-    expect(await repository.count(), 31);
+    expect(await repository.count(), 41);
     expect(await repository.search('forgive'), isNotEmpty);
     expect(await repository.search('رَبَّنَا'), isNotEmpty);
     expect(await repository.search('معاف'), isNotEmpty);
