@@ -178,6 +178,45 @@
       },
       "reference": "Riyad as-Salihin 1478 · Sahih Muslim · https://sunnah.com/riyadussalihin:1478 · Grade: Sahih Muslim",
       "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_purify_soul",
+      "category": "Guidance & Protection",
+      "title": "Ask Allah to purify the soul and grant beneficial knowledge",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْبُخْلِ وَالْهَرَمِ وَعَذَابِ الْقَبْرِ، اللَّهُمَّ آتِ نَفْسِي تَقْوَاهَا وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا أَنْتَ وَلِيُّهَا وَمَوْلَاهَا، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ وَمِنْ قَلْبٍ لَا يَخْشَعُ وَمِنْ نَفْسٍ لَا تَشْبَعُ وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+      "transliteration": "Allahumma inni a'udhu bika minal-'ajzi wal-kasali wal-bukhli wal-harami wa 'adhabil-qabr. Allahumma ati nafsi taqwaha wa zakkiha Anta khayru man zakkaha, Anta waliyyuha wa mawlaha. Allahumma inni a'udhu bika min 'ilmin la yanfa', wa min qalbin la yakhsha', wa min nafsin la tashba', wa min da'watin la yustajabu laha.",
+      "translations": {
+        "en": "O Allah, I seek refuge in You from incapacity, laziness, miserliness, old age and the punishment of the grave. Grant my soul its mindfulness and purify it; You are the best to purify it, its Guardian and Master. I seek refuge in You from knowledge that does not benefit, a heart that is not humble, a soul that is never satisfied, and a supplication that is not answered.",
+        "ur": "اے اللہ! میں بے بسی، سستی، بخل، بڑھاپے اور قبر کے عذاب سے تیری پناہ مانگتا ہوں۔ میرے نفس کو تقویٰ عطا فرما اور اسے پاک کر، تو ہی اسے سب سے بہتر پاک کرنے والا ہے، تو ہی اس کا کارساز اور مالک ہے۔ میں ایسے علم سے جو نفع نہ دے، ایسے دل سے جو عاجزی نہ کرے، ایسے نفس سے جو سیر نہ ہو اور ایسی دعا سے جو قبول نہ ہو، تیری پناہ مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1479 · Sahih Muslim · https://sunnah.com/riyadussalihin:1479 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_love_allah",
+      "category": "Love & Worship",
+      "title": "Ask for Allah's love and deeds that lead to it",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ وَالْعَمَلَ الَّذِي يُبَلِّغُنِي حُبَّكَ، اللَّهُمَّ اجْعَلْ حُبَّكَ أَحَبَّ إِلَيَّ مِنْ نَفْسِي وَأَهْلِي وَمِنَ الْمَاءِ الْبَارِدِ",
+      "transliteration": "Allahumma inni as'aluka hubbaka wa hubba man yuhibbuka wal-'amalalladhi yuballighuni hubbaka. Allahumma aj'al hubbaka ahabba ilayya min nafsi wa ahli wa minal-ma'il-barid.",
+      "translations": {
+        "en": "O Allah, I ask You for Your love, the love of those who love You, and deeds that bring me closer to Your love. Make Your love dearer to me than myself, my family and cool water.",
+        "ur": "اے اللہ! میں تجھ سے تیری محبت، تجھ سے محبت کرنے والوں کی محبت اور ایسے اعمال مانگتا ہوں جو مجھے تیری محبت تک پہنچا دیں۔ اپنی محبت کو میرے نزدیک میری جان، میرے اہل و عیال اور ٹھنڈے پانی سے بھی زیادہ محبوب بنا دے۔"
+      },
+      "reference": "Riyad as-Salihin 1490 · Jami' at-Tirmidhi · https://sunnah.com/riyadussalihin:1490 · Grade: Hasan (as stated by at-Tirmidhi)",
+      "grade": "Hasan (as stated by at-Tirmidhi)"
+    },
+    {
+      "id": "hadith_ask_for_mercy_jannah",
+      "category": "Hereafter & Protection",
+      "title": "Ask for Allah's mercy, forgiveness and Paradise",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ وَعَزَائِمَ مَغْفِرَتِكَ وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ وَالْفَوْزَ بِالْجَنَّةِ وَالنَّجَاةَ مِنَ النَّارِ",
+      "transliteration": "Allahumma inni as'aluka mujibati rahmatika wa 'aza'ima maghfiratika was-salamata min kulli ithmin wal-ghanimata min kulli birrin wal-fawza bil-jannati wan-najata minan-nar.",
+      "translations": {
+        "en": "O Allah, I ask You for the means that bring Your mercy, the resolve of Your forgiveness, safety from every sin, a share in every good deed, success in attaining Paradise and deliverance from the Fire.",
+        "ur": "اے اللہ! میں تجھ سے تیری رحمت کے اسباب، تیری مغفرت کے پختہ فیصلے، ہر گناہ سے سلامتی، ہر نیکی میں حصہ، جنت کی کامیابی اور جہنم سے نجات مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1493 · Al-Hakim · https://sunnah.com/riyadussalihin:1493 · Grade: Al-Hakim stated it is Sahih according to the conditions of Muslim",
+      "grade": "Al-Hakim stated it is Sahih according to the conditions of Muslim"
     }
   ]
 }
