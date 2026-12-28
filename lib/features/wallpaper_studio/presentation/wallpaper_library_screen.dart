@@ -469,12 +469,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       update(() { searching = true; error = null; });
       var added = 0;
       var skipped = 0;
+      final downloadedUrls = _items
+          .map((item) => item.sourceUrl)
+          .whereType<String>()
+          .toSet();
       for (var index = 0; index < starterQueries.length; index++) {
         try {
           final found = await source.search(starterQueries[index]);
           final image = found.cast<WallpaperOnlineImage?>().firstWhere(
             (candidate) => candidate != null &&
-                !_items.any((saved) => saved.sourceUrl == candidate.downloadUrl),
+                !downloadedUrls.contains(candidate.downloadUrl),
             orElse: () => null,
           );
           if (image == null) {
@@ -493,6 +497,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             licenseUrl: image.licenseUrl,
             artist: image.artist,
           );
+          downloadedUrls.add(image.downloadUrl);
           added++;
         } catch (_) {
           skipped++;
