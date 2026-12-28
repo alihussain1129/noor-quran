@@ -189,7 +189,7 @@ class WallpaperOnlineSource {
           headers: const {'Accept': 'image/jpeg,image/png,image/webp'},
         ),
       );
-    } on DioException catch (error) {
+    } on DioException {
       if (cancelToken.isCancelled) {
         throw const FormatException('The image is larger than the 25 MB download limit.');
       }
