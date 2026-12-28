@@ -11,14 +11,6 @@ const _tanzilUpdatePolicy =
     'This review does not cover translations; each translation has '
     'separate terms.';
 
-const _mp3QuranReviewNote =
-    'Reviewed against MP3Quran.net published copyright statement at '
-    'https://www.mp3quran.net/eng/privacy/ and its contact page. The site '
-    'expressly permits visitors and developers to copy site material or use '
-    'site URLs. Scope: MP3Quran-hosted recitation audio used by URL and '
-    'downloaded for offline listening in Noor. Recheck if provider terms or '
-    'hosting source changes.';
-
 const _tanzilReviewNote =
     'Reviewed by the project owner from the terms inside the downloaded '
     'file (sha256 bf4f57b9...12c8) and tanzil.net. Scope: Arabic Quran '
@@ -56,34 +48,28 @@ Future<void> applyRegistryReviews(Database db) async {
     whereArgs: ['lic_tanzil', 'licence_pending'],
   );
 
-  // MP3Quran expressly permits visitors and developers to copy site
-  // material or use site URLs. This review covers its hosted recitation audio
-  // only; the separately sourced word-timing dataset is not covered.
+  // MP3Quran audio terms require an explicit owner decision. Do not
+  // turn a pending review into permission during application startup.
+  // Revoke only the exact legacy auto-review record written by earlier
+  // versions of this function; preserve any separately edited/custom review.
   await db.update(
     'content_licence',
     {
-      'licence_name': 'MP3Quran.net published permission',
+      'licence_name': 'Provider terms awaiting owner review',
       'licence_url': 'https://www.mp3quran.net/eng/privacy/',
-      'attribution': 'Recitation audio: MP3Quran.net; reciter: as displayed.',
-      'redistribution_allowed': 1,
-      'offline_storage_allowed': 1,
-      'update_policy': 'Use HTTPS URLs from MP3Quran.net. Attribute MP3Quran.net and the reciter. Do not alter recitation audio. Recheck provider policy before changing provider or bundling audio in a public release.',
-      'verification_status': 'verified',
-      'verified_on': '2026-12-28',
-      'notes': _mp3QuranReviewNote,
+      'attribution': 'Recitation audio provider: MP3Quran.net; reciter: as displayed.',
+      'redistribution_allowed': 0,
+      'offline_storage_allowed': 0,
+      'verification_status': 'licence_pending',
+      'verified_on': null,
+      'notes': 'Permission for offline storage and redistribution has not been approved in Noor. Streaming availability does not itself grant download or redistribution rights. Review the current provider terms and record an explicit owner decision before enabling offline downloads.',
     },
-    where: 'id = ? AND verification_status = ?',
-    whereArgs: ['lic_mp3quran_audio', 'licence_pending'],
-  );
-
-  await db.update(
-    'content_source',
-    {
-      'url': 'https://www.mp3quran.net/eng/privacy/',
-      'notes': 'MP3Quran.net expressly permits visitors and developers to copy site material or use site URLs. Audio only; timing data is reviewed separately.',
-    },
-    where: 'id = ?',
-    whereArgs: ['mp3quran_audio'],
+    where: 'id = ? AND licence_name = ? AND notes LIKE ?',
+    whereArgs: [
+      'lic_mp3quran_audio',
+      'MP3Quran.net published permission',
+      '%Reviewed against MP3Quran.net published copyright statement%',
+    ],
   );
 
   // Word timing metadata is dedicated to the public domain under CC0 1.0.
