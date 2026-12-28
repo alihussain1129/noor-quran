@@ -130,6 +130,45 @@ void main() {
     expect(plan.generations, hasLength(3));
   });
 
+  test('manual wallpaper content pool preserves Ramadan-only references', () {
+    final slot = DateTime(2027, 2, 8, 4);
+    final ayahs = contentPoolForWallpaperSlot(
+      slot: slot,
+      prayer: _lahore,
+      hijriOffset: 0,
+      kind: ContentKind.ayah,
+      ayahPool: _ayat(),
+      hadithPool: const [],
+    );
+    expect(ayahs.map((item) => item.id).toSet(), {'2:183', '2:185'});
+
+    final hadiths = contentPoolForWallpaperSlot(
+      slot: slot,
+      prayer: _lahore,
+      hijriOffset: 0,
+      kind: ContentKind.hadith,
+      ayahPool: _ayat(),
+      hadithPool: [
+        for (final id in _testHadithIds)
+          ContentRef(ContentKind.hadith, id),
+      ],
+    );
+    expect(hadiths.map((item) => item.id).toSet(), {'1901', '1902'});
+  });
+
+  test('ordinary-day manual wallpaper pool keeps the selected full source', () {
+    final ayahs = _ayat();
+    final result = contentPoolForWallpaperSlot(
+      slot: DateTime(2026, 11, 22, 10, 30),
+      prayer: _lahore,
+      hijriOffset: 0,
+      kind: ContentKind.ayah,
+      ayahPool: ayahs,
+      hadithPool: const [],
+    );
+    expect(result, same(ayahs));
+  });
+
   test('Ramadan uses occasion-themed backgrounds at every scheduled change', () {
     final plan = _plan(
       DateTime(2027, 2, 8, 4),
