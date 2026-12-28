@@ -37,6 +37,21 @@ void main() {
     }
   });
 
+  test('bundled duas are searchable offline in Arabic and translations', () async {
+    final db = await AppDatabase.open(
+      factory: databaseFactoryFfi,
+      path: inMemoryDatabasePath,
+    );
+    await installBundledDuas(db, loadAsset: rootBundle.loadString);
+    final repository = DuasRepository(db);
+    expect(await repository.count(), 31);
+    expect(await repository.search('forgive'), isNotEmpty);
+    expect(await repository.search('رَبَّنَا'), isNotEmpty);
+    expect(await repository.search('معاف'), isNotEmpty);
+    expect(await repository.search('Sahih Muslim'), isNotEmpty);
+    await db.close();
+  });
+
   test('bundled Quran and Hadith duas install automatically and remain pending', () async {
     final db = await AppDatabase.open(factory: databaseFactoryFfi, path: inMemoryDatabasePath);
     final assets = {
