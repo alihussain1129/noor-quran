@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
+import '../../../core/content/script_editions.dart';
 
 enum ReadingMode { continuous, ayahByAyah }
 
@@ -10,6 +11,7 @@ class ReaderSettings {
     this.lineHeight = defaultLineHeight,
     this.mode = ReadingMode.continuous,
     this.wordHighlightEnabled = true,
+    this.scriptEditionId = tanzilEditionId,
   });
 
   static const double minArabicSize = 20;
@@ -23,17 +25,20 @@ class ReaderSettings {
   final double lineHeight;
   final ReadingMode mode;
   final bool wordHighlightEnabled;
+  final String scriptEditionId;
 
   ReaderSettings copyWith({
     double? arabicSize,
     double? lineHeight,
     ReadingMode? mode,
     bool? wordHighlightEnabled,
+    String? scriptEditionId,
   }) => ReaderSettings(
     arabicSize: arabicSize ?? this.arabicSize,
     lineHeight: lineHeight ?? this.lineHeight,
     mode: mode ?? this.mode,
     wordHighlightEnabled: wordHighlightEnabled ?? this.wordHighlightEnabled,
+    scriptEditionId: scriptEditionId ?? this.scriptEditionId,
   );
 }
 
@@ -42,6 +47,7 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
   static const _kHeight = 'reader.line_height';
   static const _kMode = 'reader.mode';
   static const _kWordHighlight = 'reader.word_highlight_enabled';
+  static const _kScriptEdition = 'reader.script_edition_id';
 
   @override
   ReaderSettings build() {
@@ -62,6 +68,7 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
           .toDouble(),
       mode: validMode ? ReadingMode.values[modeIndex] : ReadingMode.continuous,
       wordHighlightEnabled: p.getBool(_kWordHighlight) ?? true,
+      scriptEditionId: p.getString(_kScriptEdition) ?? tanzilEditionId,
     );
   }
 
@@ -84,6 +91,11 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
   Future<void> setWordHighlightEnabled(bool enabled) async {
     state = state.copyWith(wordHighlightEnabled: enabled);
     await ref.read(sharedPrefsProvider).setBool(_kWordHighlight, enabled);
+  }
+
+  Future<void> setScriptEdition(String editionId) async {
+    state = state.copyWith(scriptEditionId: editionId);
+    await ref.read(sharedPrefsProvider).setString(_kScriptEdition, editionId);
   }
 
   Future<void> setMode(ReadingMode m) async {
