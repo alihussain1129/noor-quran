@@ -734,7 +734,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                         } else {
                           next.remove(category);
                         }
-                        saveCategories(next);
+                        unawaited(saveCategories(next));
                       },
                     ),
                 ],
