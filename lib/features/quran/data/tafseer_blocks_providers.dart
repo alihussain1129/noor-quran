@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/content/content_providers.dart';
+import '../../../core/content/tafseer_blocks_installer.dart';
 import '../../../core/content/tafseer_prebuilt_bundled.dart';
 import '../../../core/content/tafseer_prebuilt_loader.dart';
 import '../../../core/content/tafseer_prebuilt_opener.dart'
@@ -12,6 +14,9 @@ import 'tafseer_blocks_repository.dart';
 
 export 'tafseer_blocks_repository.dart'
     show TafseerBlock, TafseerBlocksPackInfo;
+
+const _bundledPersonalTafseerAsset =
+    'tools/content_sources/tafseer/quranenc_urdu_saadi.json';
 
 /// The staged copy is only an input to the loader, so it never outlives it.
 void _removeStaging(Directory dir) {
@@ -28,6 +33,16 @@ final tafseerPrebuiltProvider = FutureProvider<PrebuiltOpenResult?>((
   try {
     final appDb = ref.watch(databaseProvider);
     final databasesPath = await getDatabasesPath();
+
+    // The owner requested a private, personal-use offline copy. Install the
+    // bundled source into Noor's local database on first Tafseer access. The
+    // installer keeps the source's licence record pending; this local install
+    // does not mark redistribution or public release as permitted.
+    await TafseerBlocksInstaller.install(
+      appDb,
+      await rootBundle.loadString(_bundledPersonalTafseerAsset),
+      allowUncleared: true,
+    );
 
     final licenceCleared = await isTafseerSourceCleared(
       appDb,
@@ -68,7 +83,8 @@ final tafseerPrebuiltProvider = FutureProvider<PrebuiltOpenResult?>((
     }
 
     return result;
-  } catch (_) {
+  } catch (error) {
+    debugPrint('Bundled personal Tafseer could not be installed: $error');
     return null;
   }
 });
