@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+
 /// Decodes a user-selected image and centre-crops it to fill the portrait
 /// wallpaper canvas without stretching. The returned PNG is embedded in the
 /// validated wallpaper generation, so Android never needs gallery access.
@@ -39,4 +41,77 @@ Future<Uint8List> renderWallpaperImagePng(Uint8List bytes, {
     image.dispose();
     codec.dispose();
   }
+}
+
+
+/// Chooses a high-contrast foreground from the actual pixels behind the
+/// Quran text area. White is used on darker scenes; near-black on bright
+/// skies, marble and sunlit photographs.
+Future<Color> adaptiveWallpaperTextColor(
+  Uint8List png, {
+  required int width,
+  required int height,
+}) async {
+  final codec = await ui.instantiateImageCodec(
+    png,
+    targetWidth: width,
+    targetHeight: height,
+  );
+  try {
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (data == null) throw StateError('Could not sample wallpaper pixels.');
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      final x0 = (width * 0.08).round().clamp(0, width - 1);
+      final x1 = (width * 0.92).round().clamp(x0 + 1, width);
+      final y0 = (height * 0.34).round().clamp(0, height - 1);
+      final y1 = (height * 0.74).round().clamp(y0 + 1, height);
+      final stepX = (width / 72).ceil().clamp(1, width);
+      final stepY = (height / 64).ceil().clamp(1, height);
+      var total = 0.0;
+      var count = 0;
+      for (var y = y0; y < y1; y += stepY) {
+        for (var x = x0; x < x1; x += stepX) {
+          final offset = (y * width + x) * 4;
+          final alpha = bytes[offset + 3] / 255.0;
+          final r = bytes[offset] / 255.0 * alpha;
+          final g = bytes[offset + 1] / 255.0 * alpha;
+          final b = bytes[offset + 2] / 255.0 * alpha;
+          double linear(double value) => value <= 0.04045
+              ? value / 12.92
+              : ((value + 0.055) / 1.055) * ((value + 0.055) / 1.055);
+          total += 0.2126 * linear(r) +
+              0.7152 * linear(g) +
+              0.0722 * linear(b);
+          count++;
+        }
+      }
+      final luminance = count == 0 ? 0.5 : total / count;
+      final whiteContrast = 1.05 / (luminance + 0.05);
+      final darkContrast = (luminance + 0.05) / 0.05;
+      return darkContrast >= whiteContrast
+          ? const Color(0xFF171A18)
+          : const Color(0xFFFDFCF7);
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    codec.dispose();
+  }
+}
+
+/// Contrast choice for gradient backgrounds that are represented by two
+/// colours instead of a pre-rendered image.
+Color adaptiveWallpaperTextColorForColor(Color background) {
+  final luminance = background.computeLuminance();
+  final whiteContrast = 1.05 / (luminance + 0.05);
+  final darkContrast = (luminance + 0.05) / 0.05;
+  return darkContrast >= whiteContrast
+      ? const Color(0xFF171A18)
+      : const Color(0xFFFDFCF7);
 }
