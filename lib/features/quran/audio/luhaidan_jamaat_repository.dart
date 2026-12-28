@@ -68,89 +68,18 @@ class LuhaidanJamaatRepository {
     return episodes;
   }
 
-
   /// Reads the Surah and verse range published in the episode title.
   /// This identifies Quran text only; audio timestamps are calibrated separately.
   static ({int? surahNumber, int? startAyah, int? endAyah})
       parseQuranReference(String title) {
-    final englishTitle = title.split('|').first
+    final englishTitle = title
+        .split('|')
+        .first
         .replaceFirst(RegExp(r'^\s*Surah\s+', caseSensitive: false), '')
         .replaceAll(RegExp(r'\([^)]*\)'), '')
-        .replaceAll(RegExp(r'\s+-\s+.*
-  /// A public feed does not imply permission to store recordings offline.
-  static List<LuhaidanJamaatEpisode> parsePodcastFeed(String source) {
-    final document = XmlDocument.parse(source);
-    final episodes = <LuhaidanJamaatEpisode>[];
-    for (final item in document.findAllElements('item')) {
-      final title = item.getElement('title')?.innerText.trim() ?? '';
-      if (title.isEmpty) continue;
-
-      String? audioUrl;
-      for (final enclosure in item.findElements('enclosure')) {
-        final candidate = enclosure.getAttribute('url')?.trim();
-        final uri = candidate == null ? null : Uri.tryParse(candidate);
-        if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
-          audioUrl = uri.toString();
-          break;
-        }
-      }
-      if (audioUrl == null) continue;
-
-      final guid = item.getElement('guid')?.innerText.trim();
-      final id = guid == null || guid.isEmpty ? audioUrl : guid;
-      final publishedText = item.getElement('pubDate')?.innerText.trim();
-      DateTime? publishedAt;
-      if (publishedText != null && publishedText.isNotEmpty) {
-        try {
-          publishedAt = HttpDate.parse(publishedText).toUtc();
-        } on FormatException {
-          publishedAt = DateTime.tryParse(publishedText)?.toUtc();
-        }
-      }
-
-      Duration? duration;
-      for (final element in item.descendants.whereType<XmlElement>()) {
-        if (element.name.local == 'duration') {
-          duration = _parseDuration(element.innerText.trim());
-          break;
-        }
-      }
-
-      final reference = parseQuranReference(title);
-      episodes.add(
-        LuhaidanJamaatEpisode(
-          id: id,
-          title: title,
-          audioUrl: Uri.parse(audioUrl),
-          publishedAt: publishedAt,
-          duration: duration,
-          surahNumber: reference.surahNumber,
-          startAyah: reference.startAyah,
-          endAyah: reference.endAyah,
-        ),
-      );
-    }
-    return List.unmodifiable(episodes);
-  }
-
-  static Duration? _parseDuration(String value) {
-    final parts = value.split(':');
-    if (parts.isEmpty || parts.length > 3) return null;
-    final numbers = parts.map(int.tryParse).toList(growable: false);
-    if (numbers.any((part) => part == null || part < 0)) return null;
-    if (numbers.length == 1) return Duration(seconds: numbers[0]!);
-    if (numbers.length == 2) {
-      return Duration(minutes: numbers[0]!, seconds: numbers[1]!);
-    }
-    return Duration(
-      hours: numbers[0]!,
-      minutes: numbers[1]!,
-      seconds: numbers[2]!,
-    );
-  }
-}
-), '')
+        .replaceAll(RegExp(r'\s+-\s+.*$'), '')
         .trim();
+
     final englishKey = _surahConsonantKey(englishTitle);
     int? surahNumber;
     for (final meta in surahMetaData) {
@@ -160,6 +89,7 @@ class LuhaidanJamaatRepository {
         break;
       }
     }
+
     if (surahNumber == null && title.contains('|')) {
       final arabicPart = title.split('|').skip(1).join('|');
       final arabicKey = _arabicSurahKey(arabicPart);
@@ -171,16 +101,21 @@ class LuhaidanJamaatRepository {
         }
       }
     }
+
     final match = RegExp(r'\((\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\)')
         .firstMatch(title);
     if (surahNumber == null || match == null) {
       return (surahNumber: surahNumber, startAyah: null, endAyah: null);
     }
+
     final start = int.tryParse(match.group(1)!);
     final end = int.tryParse(match.group(2) ?? match.group(1)!);
     final maximum = surahMetaData[surahNumber - 1].ayahs;
-    if (start == null || end == null ||
-        start < 1 || end < start || end > maximum) {
+    if (start == null ||
+        end == null ||
+        start < 1 ||
+        end < start ||
+        end > maximum) {
       return (surahNumber: surahNumber, startAyah: null, endAyah: null);
     }
     return (surahNumber: surahNumber, startAyah: start, endAyah: end);
@@ -188,7 +123,16 @@ class LuhaidanJamaatRepository {
 
   static String _surahConsonantKey(String value) {
     var letters = value.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
-    for (final prefix in const ['aal', 'ash', 'al', 'at', 'as', 'az', 'an', 'ad']) {
+    for (final prefix in const [
+      'aal',
+      'ash',
+      'al',
+      'at',
+      'as',
+      'az',
+      'an',
+      'ad',
+    ]) {
       if (letters.startsWith(prefix)) {
         letters = letters.substring(prefix.length);
         break;
@@ -243,6 +187,7 @@ class LuhaidanJamaatRepository {
         }
       }
 
+      final reference = parseQuranReference(title);
       episodes.add(
         LuhaidanJamaatEpisode(
           id: id,
@@ -250,6 +195,9 @@ class LuhaidanJamaatRepository {
           audioUrl: Uri.parse(audioUrl),
           publishedAt: publishedAt,
           duration: duration,
+          surahNumber: reference.surahNumber,
+          startAyah: reference.startAyah,
+          endAyah: reference.endAyah,
         ),
       );
     }
