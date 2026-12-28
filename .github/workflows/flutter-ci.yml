@@ -39,7 +39,7 @@ jobs:
           path: assets/wallpapers
           key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
           restore-keys: |
-            noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-
+            noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-
 
       - name: Fetch and verify 100 licensed offline wallpaper photographs
         run: python3 tools/build_bundled_wallpapers.py --verify-only
