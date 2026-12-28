@@ -228,6 +228,127 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   Future<void> _set(WallpaperSettings Function(WallpaperSettings) change) =>
       ref.read(wallpaperSettingsProvider.notifier).update(change);
 
+
+  Future<void> _setPhotoGroup(
+    List<WallpaperImageEntry> photos,
+    SharedPreferences prefs,
+    bool selected,
+    bool autoEnabled,
+  ) async {
+    try {
+      final store = WallpaperLibraryStore(prefs);
+      for (final photo in photos) {
+        await store.setEnabled(photo.id, selected);
+      }
+      if (!mounted) return;
+      setState(() {});
+      if (autoEnabled) {
+        await runAutoWallpaper(
+          ProviderScope.containerOf(context),
+          force: true,
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update wallpaper selection: $error')),
+        );
+      }
+    }
+  }
+
+  Widget _photoSelectionGroup({
+    required String title,
+    required List<WallpaperImageEntry> photos,
+    required SharedPreferences prefs,
+    required bool autoEnabled,
+  }) {
+    final selectedCount = photos.where((photo) => photo.enabled).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$title · $selectedCount of ${photos.length} selected',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (photos.isNotEmpty) ...[
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => _setPhotoGroup(photos, prefs, true, autoEnabled),
+                child: const Text('Select all'),
+              ),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => _setPhotoGroup(photos, prefs, false, autoEnabled),
+                child: const Text('Clear'),
+              ),
+            ],
+          ],
+        ),
+        if (photos.isEmpty)
+          Text(
+            title == 'Downloaded wallpapers'
+                ? 'No downloaded wallpapers yet.'
+                : 'No gallery wallpapers yet.',
+            style: Theme.of(context).textTheme.bodySmall,
+          )
+        else
+          for (final photo in photos)
+            CheckboxListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              value: photo.enabled,
+              title: Text(
+                photo.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                photo.sourceUrl == null
+                    ? 'Gallery · saved offline'
+                    : 'Internet download · saved offline',
+              ),
+              secondary: const Icon(Icons.image_outlined),
+              onChanged: _busy
+                  ? null
+                  : (checked) async {
+                      if (checked == null) return;
+                      try {
+                        await WallpaperLibraryStore(prefs).setEnabled(
+                          photo.id,
+                          checked,
+                        );
+                        if (!mounted) return;
+                        setState(() {});
+                        if (autoEnabled) {
+                          await runAutoWallpaper(
+                            ProviderScope.containerOf(context),
+                            force: true,
+                          );
+                        }
+                      } catch (error) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Could not update wallpaper selection: $error',
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
+            ),
+      ],
+    );
+  }
+
   String? _statusText(SharedPreferences prefs) {
     final raw = prefs.getString(kAutoStatusKey);
     if (raw == null) {
@@ -429,7 +550,8 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               ],
             );
           }),
-          _heading('Choose your saved photo wallpapers'),
+
+          _heading('Choose downloaded wallpapers'),
           FutureBuilder<List<WallpaperImageEntry>>(
             future: WallpaperLibraryStore(prefs).load(),
             builder: (context, snapshot) {
@@ -439,45 +561,35 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                   child: LinearProgressIndicator(),
                 );
               }
-              final photos = snapshot.data ?? const <WallpaperImageEntry>[];
-              if (photos.isEmpty) {
-                return const Text(
-                  'No personal wallpapers yet. Add photos from Wallpapers → Add wallpaper or download licensed images.',
+              final photos = (snapshot.data ?? const <WallpaperImageEntry>[])
+                  .where((photo) => photo.sourceUrl != null)
+                  .toList();
+              return _photoSelectionGroup(
+                title: 'Downloaded wallpapers',
+                photos: photos,
+                prefs: prefs,
+                autoEnabled: enabled,
+              );
+            },
+          ),
+          _heading('Choose gallery wallpapers'),
+          FutureBuilder<List<WallpaperImageEntry>>(
+            future: WallpaperLibraryStore(prefs).load(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+                  child: LinearProgressIndicator(),
                 );
               }
-              return Column(
-                children: [
-                  for (final photo in photos)
-                    CheckboxListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      value: photo.enabled,
-                      title: Text(photo.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(photo.sourceUrl == null ? 'From your gallery · saved offline' : 'Downloaded · saved offline'),
-                      secondary: const Icon(Icons.image_outlined),
-                      onChanged: _busy ? null : (checked) async {
-                        if (checked == null) return;
-                        try {
-                          await WallpaperLibraryStore(prefs).setEnabled(photo.id, checked);
-                          if (mounted) {
-                            setState(() {});
-                            if (enabled) {
-                              await runAutoWallpaper(
-                                ProviderScope.containerOf(context),
-                                force: true,
-                              );
-                            }
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Could not update wallpaper selection: $e')),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                ],
+              final photos = (snapshot.data ?? const <WallpaperImageEntry>[])
+                  .where((photo) => photo.sourceUrl == null)
+                  .toList();
+              return _photoSelectionGroup(
+                title: 'Gallery wallpapers',
+                photos: photos,
+                prefs: prefs,
+                autoEnabled: enabled,
               );
             },
           ),
