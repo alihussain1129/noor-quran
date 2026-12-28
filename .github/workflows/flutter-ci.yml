@@ -51,6 +51,11 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Build and stage the verified offline Urdu Tafseer database
+        run: |
+          dart run tools/build_prebuilt_tafseer.dart
+          python3 tools/stage_prebuilt_asset.py
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
