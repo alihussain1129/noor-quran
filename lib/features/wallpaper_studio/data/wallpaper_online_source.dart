@@ -301,6 +301,10 @@ class WallpaperOnlineSource {
       'cc by-sa 4.0' => path == '/licenses/by-sa/4.0/',
       'cc by 3.0' => path == '/licenses/by/3.0/',
       'cc by-sa 3.0' => path == '/licenses/by-sa/3.0/',
+      'cc by 2.5' => path == '/licenses/by/2.5/',
+      'cc by-sa 2.5' => path == '/licenses/by-sa/2.5/',
+      'cc by 2.0' => path == '/licenses/by/2.0/',
+      'cc by-sa 2.0' => path == '/licenses/by-sa/2.0/',
       'public domain' || 'public domain mark' => true,
       _ => false,
     };
