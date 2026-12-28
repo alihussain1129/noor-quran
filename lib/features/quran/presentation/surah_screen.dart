@@ -1369,6 +1369,12 @@ class _SettingsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(readerSettingsProvider);
     final n = ref.read(readerSettingsProvider.notifier);
+    final indopakInstalled = ref
+        .watch(indopakEditionInstalledProvider)
+        .maybeWhen(data: (v) => v, orElse: () => false);
+    final selectedEdition = indopakInstalled
+        ? s.scriptEditionId
+        : tanzilEditionId;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(NoorSpacing.md),
@@ -1376,12 +1382,6 @@ class _SettingsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            final indopakInstalled = ref
-                .watch(indopakEditionInstalledProvider)
-                .maybeWhen(data: (v) => v, orElse: () => false);
-            final selectedEdition = indopakInstalled
-                ? s.scriptEditionId
-                : tanzilEditionId;
             DropdownButtonFormField<String>(
               value: selectedEdition,
               decoration: const InputDecoration(labelText: 'Quran script'),
