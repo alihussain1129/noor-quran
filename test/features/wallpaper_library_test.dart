@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,7 +50,7 @@ void main() {
     final store = WallpaperLibraryStore(prefs, directory: Directory('${root.path}/library'));
 
     final added = await store.importBytes(
-      [1, 2, 3, 4],
+      Uint8List.fromList([1, 2, 3, 4]),
       fileExtension: '.jpg',
       displayName: 'Madinah at night',
       sourceUrl: 'https://upload.wikimedia.org/example.jpg',
@@ -77,11 +78,11 @@ void main() {
     final root = await Directory.systemTemp.createTemp('noor-wallpaper-download-invalid-');
     final store = WallpaperLibraryStore(prefs, directory: root);
     await expectLater(
-      store.importBytes([1, 2], fileExtension: '.svg', displayName: 'Vector'),
+      store.importBytes(Uint8List.fromList([1, 2]), fileExtension: '.svg', displayName: 'Vector'),
       throwsFormatException,
     );
     await expectLater(
-      store.importBytes(List<int>.filled(25 * 1024 * 1024 + 1, 0),
+      store.importBytes(Uint8List(25 * 1024 * 1024 + 1),
         fileExtension: '.jpg', displayName: 'Too large'),
       throwsFormatException,
     );
