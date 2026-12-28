@@ -724,6 +724,7 @@ Future<String?> _buildGeneration({
         background,
         width: width,
         height: height,
+        blackOverlayOpacity: settings.overlayOpacity,
       );
     } else {
       final index = backgroundIndexFor(g.background);
@@ -742,12 +743,16 @@ Future<String?> _buildGeneration({
             background,
             width: width,
             height: height,
+            blackOverlayOpacity: settings.overlayOpacity,
           );
         } else {
           // Text sits around the middle of the screen, so sample the
           // corresponding point of a simple top-to-bottom gradient.
           final bandColor = Color.lerp(selected.top, selected.bottom, 0.54)!;
-          adaptiveColor = adaptiveWallpaperTextColorForColor(bandColor);
+          adaptiveColor = adaptiveWallpaperTextColorForColor(
+            bandColor,
+            blackOverlayOpacity: settings.overlayOpacity,
+          );
         }
       }
     }

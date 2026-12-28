@@ -51,6 +51,7 @@ Future<Color> adaptiveWallpaperTextColor(
   Uint8List png, {
   required int width,
   required int height,
+  double blackOverlayOpacity = 0,
 }) async {
   final codec = await ui.instantiateImageCodec(
     png,
@@ -73,25 +74,29 @@ Future<Color> adaptiveWallpaperTextColor(
       final y1 = (height * 0.74).round().clamp(y0 + 1, height).toInt();
       final stepX = (width / 72).ceil().clamp(1, width).toInt();
       final stepY = (height / 64).ceil().clamp(1, height).toInt();
-      var total = 0.0;
-      var count = 0;
+      final luminances = <double>[];
+      final overlay = blackOverlayOpacity.clamp(0.0, 0.8).toDouble();
       for (var y = y0; y < y1; y += stepY) {
         for (var x = x0; x < x1; x += stepX) {
           final offset = (y * width + x) * 4;
           final alpha = bytes[offset + 3] / 255.0;
-          final r = bytes[offset] / 255.0 * alpha;
-          final g = bytes[offset + 1] / 255.0 * alpha;
-          final b = bytes[offset + 2] / 255.0 * alpha;
+          // Match the black overlay applied later by Android.
+          final r = bytes[offset] / 255.0 * alpha * (1 - overlay);
+          final g = bytes[offset + 1] / 255.0 * alpha * (1 - overlay);
+          final b = bytes[offset + 2] / 255.0 * alpha * (1 - overlay);
           double linear(double value) => value <= 0.04045
               ? value / 12.92
               : ((value + 0.055) / 1.055) * ((value + 0.055) / 1.055);
-          total += 0.2126 * linear(r) +
+          luminances.add(0.2126 * linear(r) +
               0.7152 * linear(g) +
-              0.0722 * linear(b);
-          count++;
+              0.0722 * linear(b));
         }
       }
-      final luminance = count == 0 ? 0.5 : total / count;
+      // Median avoids a bright sky skewing a mostly dark text region.
+      luminances.sort();
+      final luminance = luminances.isEmpty
+          ? 0.5
+          : luminances[luminances.length ~/ 2];
       final whiteContrast = 1.05 / (luminance + 0.05);
       final darkContrast = (luminance + 0.05) / 0.05;
       return darkContrast >= whiteContrast
@@ -107,8 +112,16 @@ Future<Color> adaptiveWallpaperTextColor(
 
 /// Contrast choice for gradient backgrounds that are represented by two
 /// colours instead of a pre-rendered image.
-Color adaptiveWallpaperTextColorForColor(Color background) {
-  final luminance = background.computeLuminance();
+Color adaptiveWallpaperTextColorForColor(
+  Color background, {
+  double blackOverlayOpacity = 0,
+}) {
+  final overlay = blackOverlayOpacity.clamp(0.0, 0.8).toDouble();
+  final composited = Color.alphaBlend(
+    Colors.black.withValues(alpha: overlay),
+    background,
+  );
+  final luminance = composited.computeLuminance();
   final whiteContrast = 1.05 / (luminance + 0.05);
   final darkContrast = (luminance + 0.05) / 0.05;
   return darkContrast >= whiteContrast

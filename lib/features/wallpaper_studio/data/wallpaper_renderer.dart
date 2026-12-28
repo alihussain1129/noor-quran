@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../presentation/scenery_painter.dart';
+import 'wallpaper_image_renderer.dart';
 
 /// Draws a wallpaper straight onto a canvas, with no widgets, so it also works
 /// in a background isolate. The Quran font is loaded here under its own family
@@ -58,8 +59,80 @@ Future<void> ensureWallpaperFont() async {
   }
 }
 
+
+Future<Color> _adaptiveTextColorForSpec(WallpaperSpec s) async {
+  final w = s.width.toDouble();
+  final h = s.height.toDouble();
+  final k = w / 360;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
+
+  if (s.scenery != null) {
+    SceneryPainter(s.scenery!).paint(canvas, Size(w, h));
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, h),
+          [
+            Colors.black.withValues(alpha: 0.12),
+            Colors.transparent,
+            Colors.black.withValues(alpha: 0.34),
+          ],
+          const [0, 0.46, 1],
+        ),
+    );
+    final frame = Rect.fromLTRB(28 * k, 28 * k, w - 28 * k, h - 28 * k);
+    final rounded = RRect.fromRectAndRadius(frame, Radius.circular(24 * k));
+    canvas.drawRRect(
+      rounded,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(frame.left, frame.top),
+          Offset(frame.left, frame.bottom),
+          [
+            Colors.black.withValues(alpha: 0.30),
+            Colors.black.withValues(alpha: 0.48),
+            Colors.black.withValues(alpha: 0.36),
+          ],
+          const [0, 0.58, 1],
+        ),
+    );
+  } else {
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, h),
+          [s.top, s.bottom],
+        ),
+    );
+  }
+
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(s.width, s.height);
+  try {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) throw StateError('Could not sample wallpaper background.');
+    return await adaptiveWallpaperTextColor(
+      data.buffer.asUint8List(),
+      width: s.width,
+      height: s.height,
+    );
+  } finally {
+    image.dispose();
+    picture.dispose();
+  }
+}
+
 Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   await ensureWallpaperFont();
+  final adaptiveText = await _adaptiveTextColorForSpec(s);
+  final textShadow = adaptiveText.computeLuminance() > 0.5
+      ? Colors.black.withValues(alpha: 0.48)
+      : Colors.white.withValues(alpha: 0.38);
 
   final w = s.width.toDouble();
   final h = s.height.toDouble();
@@ -172,10 +245,10 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
         fontFamilyFallback: const <String>[],
         fontSize: size,
         height: 1.75,
-        color: s.text,
+        color: adaptiveText,
         shadows: [
           Shadow(
-            color: Colors.black.withValues(alpha: 0.42),
+            color: textShadow,
             blurRadius: 7 * k,
             offset: Offset(0, 2 * k),
           ),
@@ -192,10 +265,10 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
         fontFamily: s.urdu ? 'NotoNastaliqUrdu' : 'Manrope',
         fontSize: size,
         height: s.urdu ? 2.0 : 1.5,
-        color: s.text.withValues(alpha: 0.95),
+        color: adaptiveText.withValues(alpha: 0.96),
         shadows: [
           Shadow(
-            color: Colors.black.withValues(alpha: 0.42),
+            color: textShadow,
             blurRadius: 6 * k,
             offset: Offset(0, 1 * k),
           ),

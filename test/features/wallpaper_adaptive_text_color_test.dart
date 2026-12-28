@@ -36,6 +36,27 @@ void main() {
     });
   });
 
+  testWidgets('black overlay is included when sampling the final wallpaper', (tester) async {
+    await tester.runAsync(() async {
+      final png = await _solidWallpaper(Colors.white);
+      final color = await adaptiveWallpaperTextColor(
+        png,
+        width: 360,
+        height: 780,
+        blackOverlayOpacity: 0.8,
+      );
+      expect(color.computeLuminance(), greaterThan(0.9));
+    });
+  });
+
+  test('gradient backgrounds include the live wallpaper dark overlay', () {
+    final color = adaptiveWallpaperTextColorForColor(
+      Colors.white,
+      blackOverlayOpacity: 0.8,
+    );
+    expect(color.computeLuminance(), greaterThan(0.9));
+  });
+
   test('gradient backgrounds choose dark text on light colours', () {
     final color = adaptiveWallpaperTextColorForColor(const Color(0xFFF5E8CF));
     expect(color.computeLuminance(), lessThan(0.1));
