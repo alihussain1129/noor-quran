@@ -84,9 +84,6 @@ flutter:
     - assets/content/tafseer/
     - assets/content/reviews/
     - assets/prebuilt_tafseer/
-    # Private personal-use offline Tafseer source; installed into the local DB
-    # on first Tafseer access without changing its licence record.
-    - tools/content_sources/tafseer/quranenc_urdu_saadi.json
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
