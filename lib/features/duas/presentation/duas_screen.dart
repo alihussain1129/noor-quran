@@ -16,8 +16,8 @@ const _adbHelp =
     'adb shell mkdir -p /sdcard/Android/data/com.noor.noor/files/duas_import\n'
     'adb push pack.json /sdcard/Android/data/com.noor.noor/files/duas_import/';
 
-/// Duas categories, installed packs and their licence status. Noor bundles no
-/// duas. A pack is installed only from a file you obtained legally.
+/// Offline Quranic and Prophetic supplications, installed packs and their
+/// licence status. Additional packs can be imported from files obtained legally.
 class DuasScreen extends ConsumerStatefulWidget {
   const DuasScreen({super.key, this.importDir});
 
@@ -39,6 +39,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
     ref.invalidate(duaCategoriesProvider);
     ref.invalidate(duaEntriesProvider);
     ref.invalidate(duaEntryProvider);
+    ref.invalidate(duaSearchProvider);
     ref.invalidate(contentRegistryProvider);
   }
 
