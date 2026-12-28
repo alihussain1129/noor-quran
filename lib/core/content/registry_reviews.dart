@@ -77,10 +77,11 @@ Future<void> applyRegistryReviews(Database db) async {
     {
       'notes': 'MP3Quran.net is the configured streaming source. Offline storage and redistribution permissions are pending explicit owner review.',
     },
-    where: 'id = ? AND notes LIKE ?',
+    where: 'id = ? AND (notes LIKE ? OR notes LIKE ?)',
     whereArgs: [
       'mp3quran_audio',
       '%expressly permits visitors and developers to copy site material%',
+      '%published permission allows visitors and developers to copy%',
     ],
   );
 
