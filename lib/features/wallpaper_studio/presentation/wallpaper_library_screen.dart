@@ -453,6 +453,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     final selectedUrls = <String>{};
     var searching = false;
     String? downloadingId;
+    String? progressLabel;
     String? error;
     var sheetOpen = true;
 
@@ -876,11 +877,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                           if (!mounted) return;
                                           await _reload();
                                           await _refreshSchedule();
-                                          if (!mounted) return;
-                                          if (sheetContext.mounted) Navigator.pop(sheetContext);
-                                          ScaffoldMessenger.of(context).showSnackBar(
+                                          if (!mounted || !sheetContext.mounted) return;
+                                          ScaffoldMessenger.of(sheetContext).showSnackBar(
                                             const SnackBar(content: Text('Wallpaper downloaded and added to automatic rotation.')),
                                           );
+                                          Navigator.pop(sheetContext);
                                         } catch (_) {
                                           update(() => error = 'Download failed. Try another image or check your connection.');
                                         } finally {

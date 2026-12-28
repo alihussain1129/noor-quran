@@ -92,7 +92,7 @@ class LuhaidanTaraweehAlignmentStore {
     }
     final prefs = await _preferences;
     final raw = prefs.getString(_alignmentPreferenceKey);
-    final Map<String, dynamic> all;
+    var all = <String, dynamic>{};
     try {
       final decoded = raw == null ? null : jsonDecode(raw);
       all = decoded is Map
