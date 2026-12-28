@@ -509,7 +509,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         }
       });
       if (added > 0) {
-        if (sheetContext.mounted) Navigator.pop(sheetContext);
+        if (mounted) Navigator.of(context).pop();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(
@@ -560,7 +560,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 Row(children: [
                   const Expanded(child: Text('Fetch Islamic wallpapers',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
-                  IconButton(onPressed: downloadingId == null ? () => Navigator.pop(sheetContext) : null,
+                  IconButton(onPressed: searching || downloadingId != null ? null : () => Navigator.pop(sheetContext),
                     icon: const Icon(Icons.close_rounded)),
                 ]),
                 const Text('Search Wikimedia Commons for reusable photographs. Downloaded images are saved on your phone and work offline.'),
