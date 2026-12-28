@@ -187,7 +187,8 @@ class WallpaperOnlineSource {
         },
         options: Options(
           responseType: ResponseType.bytes,
-          followRedirects: false,
+          followRedirects: true,
+        maxRedirects: 5,
           headers: const {'Accept': 'image/jpeg,image/png,image/webp'},
         ),
       );
@@ -196,6 +197,11 @@ class WallpaperOnlineSource {
         throw const FormatException('The image is larger than the 25 MB download limit.');
       }
       rethrow;
+    }
+    if (response.statusCode != 200 ||
+        response.realUri.scheme != 'https' ||
+        response.realUri.host != 'upload.wikimedia.org') {
+      throw const FormatException('The photo host did not return a valid Wikimedia image.');
     }
     final bytes = response.data;
     if (bytes == null || bytes.isEmpty || bytes.length > maxImageBytes) {
