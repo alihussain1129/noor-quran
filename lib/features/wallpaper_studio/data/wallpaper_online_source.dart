@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 class WallpaperOnlineImage {
   const WallpaperOnlineImage({
@@ -133,7 +134,8 @@ class WallpaperOnlineSource {
         continue;
       }
       final license = _metadataValue(metadata, 'LicenseShortName');
-      if (license.isEmpty) {
+      final licenseUrl = _metadataValue(metadata, 'LicenseUrl');
+      if (!_isReuseCompatibleLicense(license, licenseUrl)) {
         continue;
       }
       final artist = _metadataValue(metadata, 'Artist').isNotEmpty
@@ -147,7 +149,7 @@ class WallpaperOnlineSource {
           downloadUrl: url,
           filePageUrl: filePage,
           license: license,
-          licenseUrl: _metadataValue(metadata, 'LicenseUrl'),
+          licenseUrl: licenseUrl,
           artist: artist.isEmpty ? 'Not credited on source page' : artist,
           width: width,
           height: height,
@@ -237,6 +239,38 @@ class WallpaperOnlineSource {
     }
     return Uint8List.fromList(bytes);
   }
+
+
+  /// Accept only licences that clearly permit reuse and adaptation.
+  /// Non-commercial-only and no-derivatives licences are intentionally
+  /// excluded; a non-empty licence label alone is not permission.
+  @visibleForTesting
+  static bool isReuseCompatibleLicense(String label, String licenseUrl) {
+    final normalized = label.trim().toLowerCase().replaceAll(RegExp(r'\\s+'), ' ');
+    final uri = Uri.tryParse(licenseUrl.trim());
+    final url = uri != null &&
+        uri.scheme == 'https' &&
+        (uri.host == 'creativecommons.org' ||
+            uri.host == 'www.creativecommons.org');
+    if (normalized == 'cc0' ||
+        normalized == 'cc0 1.0' ||
+        normalized == 'cc0 1.0 universal') {
+      return url && uri!.path.toLowerCase().contains('/publicdomain/zero/1.0');
+    }
+    if (normalized == 'cc by 4.0' || normalized == 'cc by-sa 4.0') {
+      return url && uri!.path.toLowerCase().contains('/licenses/') &&
+          uri.path.toLowerCase().contains('/4.0');
+    }
+    if (normalized == 'cc by 3.0' || normalized == 'cc by-sa 3.0') {
+      return url && uri!.path.toLowerCase().contains('/licenses/') &&
+          uri.path.toLowerCase().contains('/3.0');
+    }
+    return normalized == 'public domain' ||
+        normalized == 'public domain mark';
+  }
+
+  static bool _isReuseCompatibleLicense(String label, String licenseUrl) =>
+      isReuseCompatibleLicense(label, licenseUrl);
 
   static String? _extension(String path) {
     final lower = path.toLowerCase();
