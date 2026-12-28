@@ -508,6 +508,12 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             } catch (searchError) {
               if (failures.length < 4) failures.add('$term: $searchError');
             }
+            if (candidates
+                    .where((image) => !downloadedUrls.contains(image.downloadUrl))
+                    .length >=
+                6) {
+              break;
+            }
           }
           final available = candidates
               .where((image) => !downloadedUrls.contains(image.downloadUrl))

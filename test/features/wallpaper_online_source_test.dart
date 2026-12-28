@@ -166,6 +166,30 @@ void main() {
     );
   });
 
+  test('search retries a transient Wikimedia API failure once', () async {
+    var attempt = 0;
+    final adapter = _FixtureAdapter((_) {
+      attempt++;
+      if (attempt == 1) {
+        return ResponseBody.fromString(
+          'temporary error',
+          503,
+          headers: {Headers.contentTypeHeader: ['text/plain']},
+        );
+      }
+      return ResponseBody.fromString(
+        '{"query":{"pages":[]}}',
+        200,
+        headers: {Headers.contentTypeHeader: ['application/json']},
+      );
+    });
+    final dio = Dio()..httpClientAdapter = adapter;
+    final source = WallpaperOnlineSource(dio: dio);
+    expect(await source.search('Makkah mosque'), isEmpty);
+    expect(adapter.requests, 2);
+    dio.close(force: true);
+  });
+
   test('download accepts matching JPEG signature and rejects mismatched bytes', () async {
     final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
     final adapter = _FixtureAdapter((_) => ResponseBody.fromBytes(

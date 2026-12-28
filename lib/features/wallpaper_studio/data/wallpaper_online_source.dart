@@ -61,23 +61,41 @@ class WallpaperOnlineSource {
       return const [];
     }
 
-    final response = await _dio.get<dynamic>(
-      _api,
-      queryParameters: {
-        'action': 'query',
-        'generator': 'search',
-        'gsrsearch': term,
-        'gsrnamespace': 6,
-        'gsrlimit': 24,
-        'prop': 'imageinfo',
-        'iiprop': 'url|size|extmetadata',
-        'iiurlwidth': 640,
-        'iiextmetadatafilter':
-            'LicenseShortName|Artist|Credit|UsageTerms|LicenseUrl',
-        'format': 'json',
-        'formatversion': 2,
-      },
-    );
+    Response<dynamic>? response;
+    DioException? lastError;
+    for (var attempt = 0; attempt < 2 && response == null; attempt++) {
+      try {
+        response = await _dio.get<dynamic>(
+          _api,
+          queryParameters: {
+            'action': 'query',
+            'generator': 'search',
+            'gsrsearch': term,
+            'gsrnamespace': 6,
+            'gsrlimit': 50,
+            'prop': 'imageinfo',
+            'iiprop': 'url|size|extmetadata',
+            'iiurlwidth': 640,
+            'iiextmetadatafilter':
+                'LicenseShortName|Artist|Credit|UsageTerms|LicenseUrl',
+            'format': 'json',
+            'formatversion': 2,
+          },
+        );
+      } on DioException catch (error) {
+        lastError = error;
+        final status = error.response?.statusCode;
+        final transient = status == null || status == 429 || status >= 500;
+        if (!transient || attempt == 1) rethrow;
+        await Future<void>.delayed(
+          Duration(milliseconds: 500 * (attempt + 1)),
+        );
+      }
+    }
+    if (response == null) {
+      if (lastError != null) throw lastError;
+      return const [];
+    }
 
     final data = response.data;
     if (data is! Map<dynamic, dynamic>) {
