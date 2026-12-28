@@ -1,0 +1,17 @@
+{
+  "format": "noor-owner-review",
+  "v": 1,
+  "category": "quran_audio",
+  "sourceId": "mp3quran_audio",
+  "sourceName": "MP3Quran.net Quran recitation audio",
+  "licenceName": "MP3Quran.net published copying permission",
+  "licenceUrl": "https://www.mp3quran.org/eng/privacy",
+  "attribution": "Recitation audio source: MP3Quran.net. Reciter: Sheikh Muhammad Al-Luhaidan. Source catalogue and audio links: https://www.mp3quran.net/",
+  "updatePolicy": "The official MP3Quran.net copyright statement says all rights are available to everyone and permits any visitor or developer to use any material or link from the site. Keep audio downloads limited to files and URLs supplied by MP3Quran.net, preserve source and reciter attribution in Noor, and re-check the official copyright statement before changing provider or distribution scope. This review covers personal offline storage in Noor and does not grant rights to audio from other providers.",
+  "ownerPersonallyReviewed": true,
+  "acceptTerms": true,
+  "redistributionAllowed": true,
+  "offlineStorageAllowed": true,
+  "verifiedOn": "2026-12-28",
+  "note": "The project owner reviewed the official MP3Quran.net copyright statement on 2026-12-28. Its English statement expressly permits any visitor or developer to copy any material or use any link on the websites. Scope is MP3Quran.net-hosted recitation audio for personal offline listening in Noor, with provider and reciter attribution retained. Official source: https://www.mp3quran.org/eng/privacy"
+}
