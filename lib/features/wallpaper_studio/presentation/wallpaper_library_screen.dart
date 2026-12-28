@@ -1351,7 +1351,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   }
 
   Widget _myWallpapersTab() {
-    const photoCollections = ['All', 'Makkah', 'Madinah', 'Mosques', 'Islamic Architecture', 'Ramadan', 'Eid', 'Nature & Landscapes', 'Islamic Places'];
+    const photoCollections = ['All', 'Makkah', 'Madinah', 'Mosques', 'Islamic Architecture', 'Ramadan', 'Eid', 'Nature & Landscapes', 'Islamic Places', 'Imported', 'Other'];
     final downloaded = _items.where((item) => item.sourceUrl != null && (_selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection)).toList();
     final imported = _items.where((item) => item.sourceUrl == null && (_selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection)).toList();
     return ListView(
