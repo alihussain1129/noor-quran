@@ -601,7 +601,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: const [Icon(Icons.autorenew_rounded), SizedBox(width: 8), Expanded(child: Text('Automatic wallpaper collection', style: TextStyle(fontWeight: FontWeight.w800)))]),
             const SizedBox(height: 8),
-            Text('${wallpaperBackgrounds.length} built-in illustrated scenes and $enabled personal images are available for rotation.'),
+            Text('All ${wallpaperBackgrounds.length} built-in Islamic and nature scenes, plus $enabled personal images, are available for rotation.'),
             const SizedBox(height: 6),
             const Text('At each scheduled change, Noor displays one selected Ayat or one Hadith with the new background.'),
           ]),
@@ -632,7 +632,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         Builder(builder: (context) {
           final entries = wallpaperBackgrounds.asMap().entries
               .where((entry) => entry.value.scenery != null)
-              .where((entry) => entry.key >= 40)
               .where((entry) => _matchesCategory(entry.value.scenery!, _selectedCategory))
               .toList();
           if (entries.isEmpty) {
