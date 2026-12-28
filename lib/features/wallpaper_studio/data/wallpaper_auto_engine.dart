@@ -282,6 +282,7 @@ Future<AutoRunResult> _run(
       force: force,
       advance: advance,
       hadithPool: hadithPool,
+      ayahPool: _ayahPool(),
       candidates: candidates,
       prayerScenes: prayerScenes,
     );
@@ -332,6 +333,7 @@ Future<AutoRunResult> _publishPlan({
   required bool force,
   required bool advance,
   required List<ContentRef> hadithPool,
+  required List<ContentRef> ayahPool,
   required List<String> candidates,
   required bool prayerScenes,
 }) async {
@@ -626,7 +628,30 @@ Future<_Advance> _advanceNow({
     }
   }
   nextPlanned ??= fallback;
-  final chosen = nextPlanned.content;
+  // Manual "Update now" must create a genuinely fresh item, not repeatedly
+  // jump between the same two or three precomputed schedule entries. Keep the
+  // Quran/Hadith kind selected by the next occasion-aware slot, but choose a
+  // new item from that complete eligible pool and avoid recent schedule items.
+  final pool = nextPlanned.content.kind == ContentKind.ayah
+      ? ayahPool
+      : hadithPool;
+  final recentKeys = <String>{curKey};
+  if (raw is List) {
+    final recentSlots = raw
+        .whereType<Map<String, dynamic>>()
+        .toList()
+      ..sort((a, b) => ((b['s'] as int?) ?? 0).compareTo((a['s'] as int?) ?? 0));
+    for (final slot in recentSlots.take(200)) {
+      final key = slot['c'];
+      if (key is String) recentKeys.add(key);
+    }
+  }
+  final freshPool = pool.where((item) => !recentKeys.contains(item.key)).toList();
+  final usablePool = freshPool.isEmpty ? pool : freshPool;
+  if (usablePool.isEmpty) {
+    return const _Advance(failure: 'No eligible Quran or Hadith content is available.');
+  }
+  final chosen = usablePool[Random(now.microsecondsSinceEpoch).nextInt(usablePool.length)];
 
   final fixedId = backgroundIndexFor(settings.backgroundId) != null
       ? settings.backgroundId
