@@ -30,6 +30,19 @@ const _scenes = [
   'gradient:21',
   'gradient:29',
   'gradient:19',
+  'gradient:40',
+  'gradient:41',
+  'gradient:45',
+  'gradient:49',
+  'gradient:51',
+  'gradient:52',
+  'gradient:53',
+  'gradient:56',
+  'gradient:58',
+  'gradient:59',
+  'gradient:61',
+  'gradient:62',
+  'gradient:63',
 ];
 
 List<ContentRef> _ayat() => [
@@ -115,6 +128,27 @@ void main() {
   test('daily rotation gives one wallpaper per day', () {
     final plan = _plan(morning, rotation: RotationInterval.daily);
     expect(plan.generations, hasLength(3));
+  });
+
+  test('Ramadan uses occasion-themed backgrounds at every scheduled change', () {
+    final plan = _plan(
+      DateTime(2027, 2, 8, 4),
+      rotation: RotationInterval.byPrayer,
+      mode: ContentMode.quran,
+      hadiths: 30,
+    );
+    const ramadanScenes = {
+      'gradient:41',
+      'gradient:61',
+      'gradient:62',
+      'gradient:53',
+    };
+    expect(plan.generations, isNotEmpty);
+    expect(
+      plan.generations.every((generation) =>
+          ramadanScenes.contains(generation.background)),
+      isTrue,
+    );
   });
 
   test('Ramadan overrides Quran-only and alternates one source per slot', () {
