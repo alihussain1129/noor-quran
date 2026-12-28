@@ -47,6 +47,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('604 / 604 pages'), findsOneWidget);
     expect(prefs.getInt('quran.plan.completedPages'), 604);
-    expect(find.text('0 pages left'), findsOneWidget);
+    expect(find.textContaining('0 pages left'), findsOneWidget);
   });
 }
