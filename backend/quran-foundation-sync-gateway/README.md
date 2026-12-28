@@ -53,7 +53,7 @@ Example:
     curl http://localhost:8787/api/v1/quran/indopak/snapshot \
       -H "x-noor-sync-key: YOUR_GATEWAY_KEY"
 
-Put the service behind HTTPS before connecting a phone over the internet. Do not expose port 8787 publicly without TLS and gateway-key protection. For a local network test, use the host's LAN address and keep the firewall restricted to your devices.
+Put the service behind HTTPS before connecting a phone over the internet. Do not expose port 8787 publicly without TLS and gateway-key protection. For a local network test, put the gateway behind a trusted HTTPS reverse proxy, use the host's LAN address, and keep the firewall restricted to your devices.
 
 ## Offline behavior
 
