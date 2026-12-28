@@ -54,13 +54,30 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         SceneryKind.quranLantern,
       }.contains(kind),
       'Nature & Sky' => const {
-        SceneryKind.starryDesert,
+        SceneryKind.emeraldHills, SceneryKind.ivoryDunes,
+        SceneryKind.deepTealHills, SceneryKind.desertDunes,
+        SceneryKind.forestPines, SceneryKind.oceanWaves,
+        SceneryKind.roseDusk, SceneryKind.slateRidge,
+        SceneryKind.goldDunes, SceneryKind.emeraldPines,
+        SceneryKind.indigoNight, SceneryKind.oliveDunes,
+        SceneryKind.copperDunes, SceneryKind.ivoryGreenHills,
+        SceneryKind.pearlWaves, SceneryKind.blushHills,
+        SceneryKind.mintPines, SceneryKind.lavenderMoon,
+        SceneryKind.steelWaves, SceneryKind.pineNight,
+        SceneryKind.duskOrange, SceneryKind.cocoaDunes,
+        SceneryKind.tealSandDunes, SceneryKind.navyGoldHills,
+        SceneryKind.wineNight, SceneryKind.graphiteWaves,
+        SceneryKind.jadePines, SceneryKind.sandDunes,
+        SceneryKind.skyHills, SceneryKind.mossPines,
+        SceneryKind.royalWaves, SceneryKind.starryDesert,
+        SceneryKind.turquoiseCoast, SceneryKind.dawnValley,
+        SceneryKind.oliveGrove, SceneryKind.moonlitDunes,
       }.contains(kind),
       _ => false,
     };
   }
 
-  Future<void> _previewBackground(
+  Future<void?> _previewBackground(
     BuildContext context,
     WallpaperBackground background,
   ) {
