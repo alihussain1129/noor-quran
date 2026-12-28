@@ -27,6 +27,7 @@ String _review({Map<String, Object?> extra = const {}}) => jsonEncode({
 });
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   late Database db;
 
