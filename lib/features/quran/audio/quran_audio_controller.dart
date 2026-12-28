@@ -190,6 +190,9 @@ class QuranAudioController extends ChangeNotifier {
     required String audioUrl,
     required String artist,
     required String reciterId,
+    int? surah,
+    int? startAyah,
+    AyahTimeline? ayahTimeline,
   }) async {
     final uri = Uri.tryParse(audioUrl);
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
@@ -203,14 +206,14 @@ class QuranAudioController extends ChangeNotifier {
     _positionSub = null;
     _positionSaveSub = null;
     _stateSub = null;
-    _playingSurah = 0;
+    _playingSurah = surah ?? 0;
     _playingReciterId = reciterId;
     _playingTitle = title;
     _externalPlayback = true;
-    _timeline = null;
+    _timeline = ayahTimeline;
     _wordTimeline = null;
     _currentWord = null;
-    _currentAyah = null;
+    _currentAyah = ayahTimeline?.spans.first.ayah ?? startAyah;
     _repeatAyah = false;
     _repeatSeekPending = false;
     notifyListeners();
@@ -229,6 +232,10 @@ class QuranAudioController extends ChangeNotifier {
       rethrow;
     }
     if (generation != _generation) return;
+    if (ayahTimeline != null) {
+      _positionSub = _player.positionStream.listen(_onPosition);
+      _onPosition(_player.player.position);
+    }
     _stateSub = _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed &&
           generation == _generation) {

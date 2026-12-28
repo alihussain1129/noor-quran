@@ -55,8 +55,9 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
     final color = theme.colorScheme.primary;
     final surah = audio.playingSurah!;
     final ayah = audio.currentAyah;
-    final title = surah == 0
-        ? (audio.playingTitle ?? 'Jamaat recitation')
+    final title = audio.isExternalPlayback
+        ? '${audio.playingTitle ?? 'Jamaat recitation'}'
+            '${ayah == null ? '' : ' · Ayah $ayah'}'
         : '${surahMetaData[surah - 1].english}'
             '${ayah == null ? '' : ' · Ayah $ayah'}';
 
