@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:noor/core/content/bundled_duas.dart';
 import 'package:noor/core/content/content_registry_repository.dart';
 import 'package:noor/core/database/app_database.dart';
@@ -15,6 +16,27 @@ String _pack({required String id, required String sourceId, required String titl
 
 void main() {
   sqfliteFfiInit();
+  test('the real bundled dua library contains Arabic, Urdu, English and exact references', () async {
+    final quran = jsonDecode(
+      await rootBundle.loadString(bundledQuranicDuasAsset),
+    ) as Map<String, dynamic>;
+    final hadith = jsonDecode(
+      await rootBundle.loadString(bundledHadithDuasAsset),
+    ) as Map<String, dynamic>;
+    final quranEntries = quran['entries'] as List<dynamic>;
+    final hadithEntries = hadith['entries'] as List<dynamic>;
+    expect(quranEntries.length, greaterThanOrEqualTo(18));
+    expect(hadithEntries.length, greaterThanOrEqualTo(13));
+    for (final entry in [...quranEntries, ...hadithEntries]) {
+      final item = entry as Map<String, dynamic>;
+      expect((item['arabic'] as String).trim(), isNotEmpty);
+      final translations = item['translations'] as Map<String, dynamic>;
+      expect((translations['ur'] as String?)?.trim(), isNotEmpty);
+      expect((translations['en'] as String?)?.trim(), isNotEmpty);
+      expect((item['reference'] as String?)?.trim(), isNotEmpty);
+    }
+  });
+
   test('bundled Quran and Hadith duas install automatically and remain pending', () async {
     final db = await AppDatabase.open(factory: databaseFactoryFfi, path: inMemoryDatabasePath);
     final assets = {
