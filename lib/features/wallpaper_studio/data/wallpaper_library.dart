@@ -13,7 +13,7 @@ class WallpaperImageEntry {
   const WallpaperImageEntry({
     required this.id, required this.name, required this.path,
     required this.enabled, required this.createdAt, required this.size,
-    this.sourceUrl, this.filePageUrl, this.license, this.artist,
+    this.sourceUrl, this.filePageUrl, this.license, this.licenseUrl, this.artist,
   });
   final String id;
   final String name;
