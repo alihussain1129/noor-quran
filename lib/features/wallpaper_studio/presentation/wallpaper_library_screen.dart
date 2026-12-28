@@ -244,6 +244,25 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   }
 
   Future<void> _previewOnlineImage(WallpaperOnlineImage image) async {
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
+    final rawAyah = snapshot['ayah'];
+    final ayah = rawAyah is Map
+        ? Map<String, Object?>.from(rawAyah)
+        : const <String, Object?>{};
+    final arabic = ayah['arabic'] is String ? ayah['arabic']! as String : '';
+    final translation = ayah['translation'] is String
+        ? ayah['translation']! as String
+        : '';
+    final reference = ayah['reference'] is String
+        ? ayah['reference']! as String
+        : '';
+    final settings = snapshot['settings'] is Map
+        ? Map<String, Object?>.from(snapshot['settings']! as Map)
+        : const <String, Object?>{};
+    final showArabic = settings['showArabic'] != false;
+
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog.fullscreen(
@@ -257,105 +276,100 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   maxScale: 4,
                   child: Center(
                     child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.network(
-                        image.thumbnailUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const ColoredBox(
-                          color: Color(0xFF172B29),
-                          child: Icon(Icons.broken_image_outlined,
-                            color: Colors.white, size: 56),
-                        ),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0x18000000),
-                              Color(0x30000000),
-                              Color(0xC9000000),
-                            ],
-                            stops: [0, 0.48, 1],
+                      fit: StackFit.expand,
+                      children: [
+                        Image.network(
+                          image.thumbnailUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const ColoredBox(
+                            color: Color(0xFF172B29),
+                            child: Icon(Icons.broken_image_outlined,
+                              color: Colors.white, size: 56),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: 28,
-                        right: 28,
-                        top: 48,
-                        child: Column(
-                          children: [
-                            const Icon(Icons.auto_awesome_rounded,
-                              color: Color(0xFFE7C77B), size: 25),
-                            const SizedBox(height: 14),
-                            Text(
-                              'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
-                              style: const TextStyle(
-                                color: Color(0xFFFFF1D1),
-                                fontSize: 23,
-                                height: 1.8,
-                                fontWeight: FontWeight.w600,
-                                shadows: [Shadow(color: Colors.black87, blurRadius: 12)],
-                              ),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0x18000000),
+                                Color(0x30000000),
+                                Color(0xD9000000),
+                              ],
+                              stops: [0, 0.48, 1],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        left: 28,
-                        right: 28,
-                        bottom: 112,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 54,
-                              height: 1,
-                              color: const Color(0xFFE7C77B),
-                            ),
-                            const SizedBox(height: 22),
-                            const Text(
-                              'وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ',
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 29,
-                                height: 2,
-                                shadows: [Shadow(color: Colors.black, blurRadius: 14)],
+                        Positioned(
+                          left: 28,
+                          right: 28,
+                          bottom: 150,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 54,
+                                height: 1,
+                                color: const Color(0xFFE7C77B),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'And He is with you wherever you are.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            const Text(
-                              'SURAH AL-HADID · 57:4',
-                              style: TextStyle(
-                                color: Color(0xFFFFE3A6),
-                                fontSize: 11,
-                                letterSpacing: 2,
-                                fontWeight: FontWeight.w700,
-                                shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                              ),
-                            ),
-                          ],
+                              if (showArabic && arabic.isNotEmpty) ...[
+                                const SizedBox(height: 22),
+                                Text(
+                                  arabic,
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 25,
+                                    height: 1.9,
+                                    shadows: [Shadow(color: Colors.black, blurRadius: 14)],
+                                  ),
+                                ),
+                              ],
+                              if (translation.isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  translation,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    height: 1.5,
+                                    shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                                  ),
+                                ),
+                              ],
+                              if (reference.isNotEmpty) ...[
+                                const SizedBox(height: 14),
+                                Text(
+                                  'QURAN · $reference',
+                                  style: const TextStyle(
+                                    color: Color(0xFFFFE3A6),
+                                    fontSize: 11,
+                                    letterSpacing: 2,
+                                    fontWeight: FontWeight.w700,
+                                    shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                                  ),
+                                ),
+                              ],
+                              if (reference.isEmpty) ...[
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Your saved content selection will be applied when this photo is used.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                   ),
                 ),
               ),
