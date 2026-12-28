@@ -15,6 +15,7 @@ String _pack({required String id, required String sourceId, required String titl
 });
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   test('the real bundled dua library contains Arabic, Urdu, English and exact references', () async {
     final quran = jsonDecode(
