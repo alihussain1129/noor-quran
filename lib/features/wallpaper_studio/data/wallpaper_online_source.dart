@@ -15,6 +15,7 @@ class WallpaperOnlineImage {
     required this.width,
     required this.height,
     required this.extension,
+    this.collection = 'Other',
   });
 
   final String title;
@@ -27,6 +28,7 @@ class WallpaperOnlineImage {
   final int width;
   final int height;
   final String extension;
+  final String collection;
 
   String get displayName => title
       .replaceFirst(RegExp(r'^File:', caseSensitive: false), '')
@@ -172,6 +174,7 @@ class WallpaperOnlineSource {
           width: width,
           height: height,
           extension: extension,
+          collection: collectionForQuery(term),
         ),
       );
     }
@@ -275,6 +278,19 @@ class WallpaperOnlineSource {
     return Uint8List.fromList(bytes);
   }
 
+
+  @visibleForTesting
+  static String collectionForQuery(String query) {
+    final value = query.toLowerCase();
+    if (value.contains('makkah') || value.contains('kaaba') || value.contains('haram')) return 'Makkah';
+    if (value.contains('madinah') || value.contains('medina') || value.contains('prophet mosque') || value.contains('nabawi')) return 'Madinah';
+    if (value.contains('ramadan') || value.contains('fanous') || value.contains('lantern')) return 'Ramadan';
+    if (value.contains('eid')) return 'Eid';
+    if (value.contains('nature') || value.contains('garden') || value.contains('landscape') || value.contains('desert') || value.contains('mountain') || value.contains('forest') || value.contains('ocean') || value.contains('waterfall') || value.contains('grove')) return 'Nature & Landscapes';
+    if (value.contains('architecture') || value.contains('mosaic') || value.contains('tilework') || value.contains('archway') || value.contains('courtyard')) return 'Islamic Architecture';
+    if (value.contains('mosque')) return 'Mosques';
+    return 'Islamic Places';
+  }
 
   /// Accept only licences that clearly permit reuse and adaptation.
   /// Non-commercial-only and no-derivatives licences are intentionally
