@@ -522,8 +522,8 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             child: _heading('Choose wallpapers for auto change'),
           ),
           const Text(
-            'Select the built-in scenes Noor may use. Your enabled personal photos '
-            'are also included; manage those in Wallpapers → My wallpapers.',
+            'Select the built-in scenes Noor may use. Saved photos are filtered by the '
+            'offline photo categories selected below.',
           ),
           const SizedBox(height: NoorSpacing.sm),
           Builder(builder: (context) {
@@ -637,6 +637,110 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             );
           }),
 
+          _heading('Offline photo categories'),
+          const Text(
+            'Choose which photo collections can appear in automatic rotation. '
+            'Your selected categories work alongside the 66 Classic wallpapers.',
+          ),
+          FutureBuilder<List<WallpaperImageEntry>>(
+            future: WallpaperLibraryStore(prefs).load(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+                  child: LinearProgressIndicator(),
+                );
+              }
+              final photos = snapshot.data ?? const <WallpaperImageEntry>[];
+              final groups = <String, List<WallpaperImageEntry>>{};
+              for (final photo in photos) {
+                (groups[photo.collection] ??= <WallpaperImageEntry>[]).add(photo);
+              }
+              final categories = groups.keys.toList()..sort();
+              final selected = settings.selectedPhotoCategories.toSet();
+              final allSelected = selected.isEmpty;
+              final noneSelected = selected.contains('__none__');
+              final activeCount = noneSelected
+                  ? 0
+                  : allSelected
+                      ? categories.length
+                      : categories.where(selected.contains).length;
+
+              Future<void> saveCategories(Set<String> next) async {
+                final value = next.length == categories.length &&
+                        categories.every(next.contains)
+                    ? const <String>[]
+                    : next.isEmpty
+                        ? const <String>['__none__']
+                        : next.toList()..sort();
+                await _set((current) =>
+                    current.copyWith(selectedPhotoCategories: value));
+                if (enabled && mounted) {
+                  await runAutoWallpaper(
+                    ProviderScope.containerOf(context),
+                    force: true,
+                  );
+                }
+              }
+
+              return ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  '$activeCount of ${categories.length} photo categories selected',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text('Select categories or manage each photo below'),
+                children: [
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: categories.isEmpty
+                            ? null
+                            : () => saveCategories(categories.toSet()),
+                        child: const Text('Select all'),
+                      ),
+                      TextButton(
+                        onPressed: categories.isEmpty
+                            ? null
+                            : () => saveCategories(<String>{}),
+                        child: const Text('Select none'),
+                      ),
+                    ],
+                  ),
+                  if (categories.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(NoorSpacing.sm),
+                      child: Text('No saved photo collections are available yet.'),
+                    ),
+                  for (final category in categories)
+                    CheckboxListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      value: !noneSelected &&
+                          (allSelected || selected.contains(category)),
+                      title: Text(category),
+                      subtitle: Text(
+                        '${groups[category]!.length} saved photo' +
+                        (groups[category]!.length == 1 ? '' : 's'),
+                      ),
+                      onChanged: (checked) {
+                        final next = allSelected
+                            ? categories.toSet()
+                            : noneSelected
+                                ? <String>{}
+                                : selected.toSet();
+                        if (checked == true) {
+                          next.add(category);
+                        } else {
+                          next.remove(category);
+                        }
+                        saveCategories(next);
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
           _heading('Choose downloaded wallpapers'),
           FutureBuilder<List<WallpaperImageEntry>>(
             future: WallpaperLibraryStore(prefs).load(),
