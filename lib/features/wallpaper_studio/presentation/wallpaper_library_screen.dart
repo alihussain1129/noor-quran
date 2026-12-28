@@ -77,6 +77,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       if (name == null || !mounted) return;
       await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importImage(File(picked.path), displayName: name);
       await _reload();
+      // Make the newly imported image eligible for the next scheduled slot
+      // immediately; do not wait for the next periodic background worker.
+      await _refreshSchedule();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Wallpaper added to your automatic collection.')));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not add wallpaper: $e')));
