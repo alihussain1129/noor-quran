@@ -16,6 +16,7 @@ import '../data/live_wallpaper_channel.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_auto_worker.dart';
 import '../data/wallpaper_backgrounds.dart';
+import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'wallpaper_library_screen.dart';
@@ -372,18 +373,15 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           ),
           const SizedBox(height: NoorSpacing.sm),
           Builder(builder: (context) {
-            final allIds = [
-              for (var i = 0; i < wallpaperBackgrounds.length; i++)
-                'gradient:$i',
-            ];
+            final allIds = autoBackgroundCandidates(settings.textColor);
             final selectedIds = settings.selectedBackgroundIds.toSet();
             final allSelected = selectedIds.isEmpty;
             return ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text(
                 allSelected
-                    ? 'All ${allIds.length} built-in wallpapers selected'
-                    : '${selectedIds.length} of ${allIds.length} built-in wallpapers selected',
+                    ? 'All ${allIds.length} readable built-in wallpapers selected'
+                    : '${selectedIds.intersection(allIds.toSet()).length} of ${allIds.length} readable built-in wallpapers selected',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               children: [
@@ -401,33 +399,88 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                     ),
                   ],
                 ),
-                for (var i = 0; i < wallpaperBackgrounds.length; i++)
-                  CheckboxListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    value: allSelected || selectedIds.contains('gradient:$i'),
-                    title: Text(
-                      wallpaperBackgrounds[i].scenery?.theme?.label ?? 'Noor wallpaper ${i + 1}',
-                    ),
-                    onChanged: (checked) {
-                      final next = allSelected
-                          ? allIds.toSet()
-                          : selectedIds.toSet();
-                      if (checked == true) {
-                        next.add('gradient:$i');
-                      } else if (next.length > 1) {
-                        next.remove('gradient:$i');
-                      }
-                      _set((x) => x.copyWith(
-                        selectedBackgroundIds: next.length == allIds.length
-                            ? const []
-                            : next.toList()..sort(),
-                      ));
-                    },
-                  ),
+                for (final id in allIds)
+                  Builder(builder: (context) {
+                    final index = backgroundIndexFor(id)!;
+                    return CheckboxListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      value: allSelected || selectedIds.contains(id),
+                      title: Text(
+                        wallpaperBackgrounds[index].scenery?.theme?.label ?? 'Noor wallpaper ${index + 1}',
+                      ),
+                      onChanged: (checked) {
+                        final next = allSelected
+                            ? allIds.toSet()
+                            : selectedIds.intersection(allIds.toSet());
+                        if (checked == true) {
+                          next.add(id);
+                        } else if (next.length > 1) {
+                          next.remove(id);
+                        }
+                        _set((x) => x.copyWith(
+                          selectedBackgroundIds: next.length == allIds.length
+                              ? const []
+                              : next.toList()..sort(),
+                        ));
+                      },
+                    );
+                  }),
               ],
             );
           }),
+          _heading('Choose your saved photo wallpapers'),
+          FutureBuilder<List<WallpaperImageEntry>>(
+            future: WallpaperLibraryStore(prefs).load(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+                  child: LinearProgressIndicator(),
+                );
+              }
+              final photos = snapshot.data ?? const <WallpaperImageEntry>[];
+              if (photos.isEmpty) {
+                return const Text(
+                  'No personal wallpapers yet. Add photos from Wallpapers → Add wallpaper or download licensed images.',
+                );
+              }
+              return Column(
+                children: [
+                  for (final photo in photos)
+                    CheckboxListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      value: photo.enabled,
+                      title: Text(photo.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(photo.sourceUrl == null ? 'From your gallery · saved offline' : 'Downloaded · saved offline'),
+                      secondary: const Icon(Icons.image_outlined),
+                      onChanged: _busy ? null : (checked) async {
+                        if (checked == null) return;
+                        try {
+                          await WallpaperLibraryStore(prefs).setEnabled(photo.id, checked);
+                          if (mounted) {
+                            setState(() {});
+                            if (enabled) {
+                              await runAutoWallpaper(
+                                ProviderScope.containerOf(context),
+                                force: true,
+                              );
+                            }
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Could not update wallpaper selection: $e')),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
           _heading('Scene'),
           Wrap(
             spacing: NoorSpacing.sm,
