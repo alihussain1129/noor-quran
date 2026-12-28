@@ -43,6 +43,10 @@ jobs:
         run: |
           flutter --version
           dart --version
+          node --version
+
+      - name: Validate self-hosted Quran sync gateway
+        run: node --check backend/quran-foundation-sync-gateway/server.mjs
 
       - name: Resolve dependencies
         run: flutter pub get
