@@ -26,7 +26,7 @@ Future<Uint8List> _splitWallpaper() async {
   final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()));
   canvas.drawColor(Colors.black, BlendMode.src);
   canvas.drawRect(
-    const Rect.fromLTWH(0, 390, width.toDouble(), 390),
+    Rect.fromLTWH(0, 390, width.toDouble(), 390),
     Paint()..color = Colors.white,
   );
   final picture = recorder.endRecording();
