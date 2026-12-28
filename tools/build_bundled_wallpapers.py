@@ -54,10 +54,10 @@ def is_usable_photo(name):
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
       "engraving","cartoon","comic","collage","infographic","chart","sticker",
-      "logo","lower class wedding","turn over he cried","mansa musa on his way","khalili collection","gartenlaube",
+      "logo","lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
       "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
       "biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
-      "dessert","cuisine","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","pikiwiki israel","art in stone","pisa opera","duomo",
+      "dessert","cuisine","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","qurbani","korban","pikiwiki israel","art in stone","pisa opera","duomo","islamicartandarchitecture","indosaracen","snapchat","rowerowy","iftar","buka bersama","breakfast fast",
       "birla temple","shuinanguan","flickr omar a img","bullet worry",
       "romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
       "court of the mosque of amroo",
@@ -144,8 +144,11 @@ def main():
     if args.verify_only and MANIFEST.exists():
         try:
             items=json.loads(MANIFEST.read_text(encoding="utf-8")).get("photos",[])
-            if len(items)==100 and all((ROOT/x["asset"]).is_file() for x in items):
-                print("Verified 100 bundled wallpaper photos from cache."); return 0
+            valid=[x for x in items if is_usable_photo(x.get("name","")) and (ROOT/x["asset"]).is_file()]
+            counts={}
+            for item in valid: counts[item.get("collection","")]=counts.get(item.get("collection",""),0)+1
+            if len(valid)==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
+                print("Verified 100 curated photographic wallpapers from cache."); return 0
         except (OSError,ValueError,KeyError,TypeError): pass
     PHOTOS.mkdir(parents=True,exist_ok=True)
     seen=set()
@@ -217,6 +220,10 @@ def main():
             print(f"ERROR: {collection} produced {count}/{PER_CATEGORY} licensed photos.",file=sys.stderr); return 2
     if len(records)!=100:
         print(f"ERROR: expected exactly 100 photos, got {len(records)}.",file=sys.stderr); return 3
+    expected_files={Path(item["asset"]).name for item in records}
+    for stale in PHOTOS.glob("photo_*"):
+        if stale.name not in expected_files:
+            stale.unlink()
     MANIFEST.write_text(json.dumps({"version":1,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     total=sum(x["bytes"] for x in records)
     print(f"SUCCESS: 100 licensed photographs staged ({total/1024/1024:.1f} MiB).")
