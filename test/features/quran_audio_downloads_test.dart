@@ -85,7 +85,10 @@ void main() {
 
     expect(result.path, destination.path);
     expect(await destination.readAsBytes(), [4, 5, 6, 7]);
-    expect(await downloads.listDownloaded(), [destination]);
+    expect(
+      (await downloads.listDownloaded()).map((file) => file.path),
+      [destination.path],
+    );
     expect((await root.list().toList()).length, 1);
   });
 }
