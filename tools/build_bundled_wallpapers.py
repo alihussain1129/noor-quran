@@ -67,7 +67,7 @@ def categories_for_term(term):
     if "madinah" in value or "medina" in value or "nabawi" in value or "prophet mosque" in value:
         return ["Category:Al-Masjid an-Nabawi","Category:Medina","Category:Exterior of Masjid an-Nabawi","Category:Interior of Masjid an-Nabawi","Category:Medina Haram Piazza","Category:Minarets of Al-Masjid an-Nabawi"]
     if "quran" in value or "prayer beads" in value:
-        return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Islamic lanterns","Category:Ramadan lanterns","Category:Lanterns","Category:Quran reading","Category:Quran recitation"]
+        return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Islamic lanterns","Category:Ramadan lanterns","Category:Lanterns","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Ramadan decorations","Category:Muslim prayer"]
     if "ramadan" in value or "fanous" in value or "lantern" in value:
         return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns"]
     if "eid al-fitr" in value or "eid prayer" in value:
