@@ -45,7 +45,7 @@ void main() {
     );
     await installBundledDuas(db, loadAsset: rootBundle.loadString);
     final repository = DuasRepository(db);
-    expect(await repository.count(), 41);
+    expect(await repository.count(), 56);
     expect(await repository.search('forgive'), isNotEmpty);
     expect(await repository.search('رَبَّنَا'), isNotEmpty);
     expect(await repository.search('معاف'), isNotEmpty);
