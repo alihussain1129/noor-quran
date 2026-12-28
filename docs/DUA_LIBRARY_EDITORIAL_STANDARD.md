@@ -10,7 +10,7 @@ The existing Dua tab is to become a built-in, searchable, category-based library
 
 The Hadith corpus will be compiled collection by collection. Each record must retain its collection, book/chapter where available, hadith number, Arabic matn, narrator/context, and grading with the grading authority. Include Sahih and Hasan narrations; do not silently upgrade disputed or weak reports. Repeated narrations with meaningful wording differences remain separately traceable.
 
-The bundled library currently contains an expanded curated set (18 Quranic supplications and 13 Prophetic supplications). This is a useful offline collection, but it is not yet a claim that the complete Quran-and-Hadith corpus is finished. Completeness requires a documented verse-by-verse Quran review and collection-by-collection Hadith audit.
+The bundled library currently contains an expanded curated set (25 Quranic supplications and 16 Prophetic supplications). This is a useful offline collection, but it is not yet a claim that the complete Quran-and-Hadith corpus is finished. Completeness requires a documented verse-by-verse Quran review and collection-by-collection Hadith audit.
 
 ## Text and translation rules
 
