@@ -80,7 +80,7 @@ def categories_for_term(term):
         return ["Category:Islamic gardens","Category:Persian gardens"]
     if "desert" in value or "landscape" in value or "mountain" in value or "forest" in value:
         return ["Category:Deserts","Category:Landscapes"]
-    return ["Category:Mosques","Category:Masjids"]
+    return ["Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques","Category:Water reflections of mosques","Category:Aerial photographs of mosques","Category:Black and white photographs of mosques","Category:Featured pictures of mosques","Category:Quality images of mosques"]
 
 def search(term):
     # Category members avoid the Commons full-text search service, which can
