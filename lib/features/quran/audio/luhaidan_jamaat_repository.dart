@@ -91,7 +91,13 @@ class LuhaidanJamaatRepository {
     }
 
     if (surahNumber == null && title.contains('|')) {
-      final arabicPart = title.split('|').skip(1).join('|');
+      final arabicPart = title
+          .split('|')
+          .skip(1)
+          .join('|')
+          .replaceAll(RegExp(r'\([^)]*\)'), '')
+          .replaceAll(RegExp(r'\s+-\s+.*$'), '')
+          .trim();
       final arabicKey = _arabicSurahKey(arabicPart);
       for (final meta in surahMetaData) {
         if (arabicKey.isNotEmpty &&

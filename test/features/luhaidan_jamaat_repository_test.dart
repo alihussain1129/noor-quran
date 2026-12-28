@@ -48,6 +48,10 @@ void main() {
             <enclosure url="https://media.example.org/ghafir.mp3"/></item>
           <item><title>Surah At-Tawbah | سوره التوبة (40) - محمد اللحيدان</title>
             <enclosure url="https://media.example.org/tawbah.mp3"/></item>
+          <item><title>Surah Al-Haqqah | سوره الحاقة (18-32) - محمد اللحيدان</title>
+            <enclosure url="https://media.example.org/haqqah.mp3"/></item>
+          <item><title>Surah Az-Zumar | سوره الزمر - وسيق الذين كفروا إلى جهنم زمرا (68-75) - محمد اللحيدان</title>
+            <enclosure url="https://media.example.org/zumar.mp3"/></item>
         </channel></rss>
       ''');
       expect(episodes[0].surahNumber, 17);
@@ -59,6 +63,12 @@ void main() {
       expect(episodes[2].surahNumber, 9);
       expect(episodes[2].startAyah, 40);
       expect(episodes[2].endAyah, 40);
+      expect(episodes[3].surahNumber, 69);
+      expect(episodes[3].startAyah, 18);
+      expect(episodes[3].endAyah, 32);
+      expect(episodes[4].surahNumber, 39);
+      expect(episodes[4].startAyah, 68);
+      expect(episodes[4].endAyah, 75);
     });
 
     test('does not guess an unspecified Quran passage', () {
