@@ -69,7 +69,7 @@ class WallpaperOnlineSource {
 
     Response<dynamic>? response;
     DioException? lastError;
-    for (var attempt = 0; attempt < 2 && response == null; attempt++) {
+    for (var attempt = 0; attempt < 3 && response == null; attempt++) {
       try {
         response = await _dio.get<dynamic>(
           _api,
@@ -91,11 +91,15 @@ class WallpaperOnlineSource {
       } on DioException catch (error) {
         lastError = error;
         final status = error.response?.statusCode;
-        final transient = status == null || status == 429 || status >= 500;
-        if (!transient || attempt == 1) rethrow;
-        await Future<void>.delayed(
-          Duration(milliseconds: 500 * (attempt + 1)),
+        final transient = status == null || status == 408 || status == 429 || status >= 500;
+        if (!transient || attempt == 2) rethrow;
+        final retryAfter = int.tryParse(
+          error.response?.headers.value('retry-after') ?? '',
         );
+        final delay = retryAfter == null
+            ? Duration(milliseconds: 900 * (attempt + 1))
+            : Duration(seconds: retryAfter.clamp(1, 8).toInt());
+        await Future<void>.delayed(delay);
       }
     }
     if (response == null) {
@@ -152,7 +156,7 @@ class WallpaperOnlineSource {
       }
       final width = _asInt(info['width']);
       final height = _asInt(info['height']);
-      if (width < 700 || height < 900) {
+      if (width < 700 || height < 700) {
         continue;
       }
 
@@ -206,7 +210,7 @@ class WallpaperOnlineSource {
     final cancelToken = CancelToken();
     Response<List<int>>? response;
     DioException? lastError;
-    for (var attempt = 0; attempt < 2 && response == null; attempt++) {
+    for (var attempt = 0; attempt < 3 && response == null; attempt++) {
       try {
         response = await _dio.get<List<int>>(
           image.downloadUrl,
@@ -229,10 +233,15 @@ class WallpaperOnlineSource {
         }
         lastError = error;
         final status = error.response?.statusCode;
-        if (attempt == 1 || (status != null && status < 500 && status != 429)) {
-          rethrow;
-        }
-        await Future<void>.delayed(const Duration(milliseconds: 700));
+        final transient = status == null || status == 408 || status == 429 || status >= 500;
+        if (!transient || attempt == 2) rethrow;
+        final retryAfter = int.tryParse(
+          error.response?.headers.value('retry-after') ?? '',
+        );
+        final delay = retryAfter == null
+            ? Duration(milliseconds: 900 * (attempt + 1))
+            : Duration(seconds: retryAfter.clamp(1, 8).toInt());
+        await Future<void>.delayed(delay);
       }
     }
     if (response == null) {
