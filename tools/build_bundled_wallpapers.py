@@ -155,7 +155,7 @@ def main():
             "source":"Wikimedia Commons",
             "count":len(records),
             "photos":records,
-        },ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+        },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     counts={}
     for item in records:
