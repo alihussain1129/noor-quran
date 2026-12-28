@@ -33,14 +33,23 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Cache bundled offline wallpaper photographs
-        uses: actions/cache@v4
+      - name: Restore partial bundled wallpaper photo downloads
+        uses: actions/cache/restore@v4
         with:
           path: assets/wallpapers
-          key: noor-offline-wallpapers-${{ hashFiles('tools/build_bundled_wallpapers.py') }}
+          key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
+          restore-keys: |
+            noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-
 
       - name: Fetch and verify 100 licensed offline wallpaper photographs
         run: python3 tools/build_bundled_wallpapers.py --verify-only
+
+      - name: Save wallpaper photo download progress
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: assets/wallpapers
+          key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
