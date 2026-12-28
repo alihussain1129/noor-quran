@@ -27,6 +27,36 @@ const prayerSceneIds = <PrayerKind, String>{
   PrayerKind.isha: 'gradient:19',
 };
 
+/// Occasion-specific visual collections. These are selected ahead of ordinary
+/// prayer scenes while the Hijri occasion is active; each slot remains stable
+/// when the three-day schedule is rebuilt.
+const occasionBackgroundIds = <WallpaperOccasionKind, List<String>>{
+  WallpaperOccasionKind.islamicNewYear: [
+    'gradient:63', 'gradient:49', 'gradient:56',
+  ],
+  WallpaperOccasionKind.ashura: [
+    'gradient:11', 'gradient:58', 'gradient:59',
+  ],
+  WallpaperOccasionKind.shabEBarat: [
+    'gradient:52', 'gradient:58', 'gradient:53',
+  ],
+  WallpaperOccasionKind.ramadan: [
+    'gradient:41', 'gradient:61', 'gradient:62', 'gradient:53',
+  ],
+  WallpaperOccasionKind.lastTenNights: [
+    'gradient:61', 'gradient:62', 'gradient:41', 'gradient:58',
+  ],
+  WallpaperOccasionKind.eidAlFitr: [
+    'gradient:40', 'gradient:45', 'gradient:51', 'gradient:63',
+  ],
+  WallpaperOccasionKind.dayOfArafah: [
+    'gradient:58', 'gradient:59', 'gradient:45',
+  ],
+  WallpaperOccasionKind.eidAlAdha: [
+    'gradient:58', 'gradient:59', 'gradient:45', 'gradient:40',
+  ],
+};
+
 /// One wallpaper to show. It starts at [start] and lasts until the next one.
 class AutoGeneration {
   const AutoGeneration({
@@ -256,6 +286,20 @@ AutoPlan planAutoGenerations({
 
   final firstBackgroundCounter = content.isEmpty ? 0 : content.first.counter;
   String bgFor(_Slot s) {
+    final hijri = _hijriDateAtWallpaperSlot(
+      s.start,
+      prayer,
+      offsetDays: settings.hijriOffset,
+    );
+    final occasion = wallpaperOccasionFor(hijri);
+    if (occasion != null) {
+      final themed = (occasionBackgroundIds[occasion.kind] ?? const <String>[])
+          .where(backgroundCandidates.contains)
+          .toList();
+      if (themed.isNotEmpty) {
+        return themed[s.counter.abs() % themed.length];
+      }
+    }
     if (rotation == RotationInterval.byPrayer &&
         prayerScenes &&
         s.prayer != null &&
