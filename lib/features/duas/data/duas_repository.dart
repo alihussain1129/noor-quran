@@ -135,6 +135,24 @@ class DuasRepository {
     return [for (final r in rows) DuaEntry.fromMap(r)];
   }
 
+  Future<List<DuaEntry>> search(String query) async {
+    final term = query.trim();
+    if (term.isEmpty) return const [];
+    final pattern = '%$term%';
+    final rows = await _db.rawQuery(
+      'SELECT $_cols FROM dua_entry '
+      'WHERE title LIKE ? COLLATE NOCASE '
+      'OR category LIKE ? COLLATE NOCASE '
+      'OR arabic LIKE ? '
+      'OR transliteration LIKE ? COLLATE NOCASE '
+      'OR reference LIKE ? COLLATE NOCASE '
+      'OR translations_json LIKE ? COLLATE NOCASE '
+      'ORDER BY category, pack_id, sort LIMIT 100',
+      [pattern, pattern, pattern, pattern, pattern, pattern],
+    );
+    return [for (final row in rows) DuaEntry.fromMap(row)];
+  }
+
   Future<DuaEntry?> entry(String packId, String entryId) async {
     final rows = await _db.rawQuery(
       'SELECT $_cols FROM dua_entry WHERE pack_id = ? AND entry_id = ?',
