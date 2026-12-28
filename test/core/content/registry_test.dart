@@ -107,7 +107,7 @@ void main() {
     expect(audio.licence?.offlineStorageAllowed, isNot(true));
     expect(audio.licence?.redistributionAllowed, isNot(true));
     expect(audio.canBundle, isFalse);
-    expect(audio.licence?.notes, contains('explicit owner review'));
+    expect(audio.licence?.notes, contains('not been approved'));
     await db.close();
   });
 
