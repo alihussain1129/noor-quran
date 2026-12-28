@@ -78,10 +78,29 @@ class QuranAudioController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final media = {
+        'mediaId': '${reciterId ?? 'quran'}:$surah',
+        'title': 'Surah $surah',
+        'artist': reciterId == 'mp3quran:luhaidan'
+            ? 'Sheikh Muhammad Al-Luhaidan'
+            : reciterId == 'mp3quran:123'
+                ? 'Mishary Alafasy'
+                : 'Quran recitation',
+      };
       if (audioUrl != null) {
-        await _player.playUrl(Uri.parse(audioUrl));
+        await _player.playUrl(
+          Uri.parse(audioUrl),
+          mediaId: media['mediaId']!,
+          title: media['title']!,
+          artist: media['artist']!,
+        );
       } else {
-        await _player.playFile(path);
+        await _player.playFile(
+          path,
+          mediaId: media['mediaId']!,
+          title: media['title']!,
+          artist: media['artist']!,
+        );
       }
     } catch (_) {
       if (generation == _generation) {
