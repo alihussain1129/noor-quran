@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -7,13 +8,17 @@ import 'package:path_provider/path_provider.dart';
 /// selected source and verify offline-storage permission in the content
 /// registry before invoking this class.
 class QuranAudioDownloads {
-  QuranAudioDownloads({Dio? dio}) : _dio = dio ?? Dio();
+  QuranAudioDownloads({Dio? dio, Directory? storageDirectory})
+      : _dio = dio ?? Dio(),
+        _storageDirectory = storageDirectory;
 
   final Dio _dio;
+  final Directory? _storageDirectory;
 
   Future<Directory> audioDirectory() async {
-    final support = await getApplicationSupportDirectory();
-    final dir = Directory('${support.path}/quran_audio');
+    final configured = _storageDirectory;
+    final dir = configured ??
+        Directory('${(await getApplicationSupportDirectory()).path}/quran_audio');
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
   }
@@ -91,7 +96,11 @@ class QuranAudioDownloads {
     final dir = await audioDirectory();
     final files = <File>[];
     await for (final entity in dir.list()) {
-      if (entity is File && !entity.path.endsWith('.part') && !entity.path.endsWith('.backup')) files.add(entity);
+      if (entity is File &&
+          !entity.path.endsWith('.part') &&
+          !entity.path.endsWith('.backup')) {
+        files.add(entity);
+      }
     }
     files.sort((a, b) => a.path.compareTo(b.path));
     return files;
