@@ -47,9 +47,14 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
       - name: Compile Android Kotlin sources without packaging an APK
         working-directory: android
-        run: ./gradlew :app:compileDebugKotlin
+        run: gradle :app:compileDebugKotlin
 
       - name: Analyze Dart and Flutter source
         run: flutter analyze --no-fatal-infos
