@@ -460,34 +460,63 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     Future<void> downloadStarterSet(StateSetter update) async {
       if (searching || downloadingId != null) return;
       const starterQueries = [
-        'Makkah Kaaba mosque',
-        'Madinah Prophet Mosque green dome',
-        'Prophet Mosque courtyard umbrellas',
-        'Sheikh Zayed Grand Mosque',
-        'Blue Mosque interior',
-        'mosque crescent moon night',
-        'mosque waterfront reflection',
-        'Islamic mosaic archway details',
-        'Islamic lantern crescent',
-        'Islamic archway courtyard',
-        'marble mosque courtyard',
-        'Ramadan mosque night',
-        'Mount Arafat',
-        'Kaaba night',
-        'Madinah mosque evening',
-        'Islamic geometric mosque interior',
+        'Makkah Kaaba mosque photography',
+        'Masjid al Haram Kaaba courtyard photography',
+        'Madinah Prophet Mosque green dome photography',
+        'Prophet Mosque courtyard umbrellas photography',
+        'Sheikh Zayed Grand Mosque photography',
+        'Blue Mosque Istanbul interior photography',
+        'Hassan II Mosque architecture photography',
+        'Sultan Qaboos Grand Mosque photography',
+        'Faisal Mosque Islamabad photography',
+        'Badshahi Mosque Lahore photography',
+        'mosque crescent moon night photography',
+        'mosque waterfront reflection photography',
+        'Islamic mosaic archway photography',
+        'Ramadan fanous lantern photography',
+        'Ramadan mosque night lights photography',
+        'Ramadan crescent moon skyline photography',
+        'Eid al Fitr mosque celebration photography',
+        'Eid al Adha mosque courtyard photography',
+        'Mount Arafat landscape photography',
+        'Jabal al Noor Makkah photography',
+        'Makkah city skyline photography',
+        'Madinah city skyline photography',
+        'Islamic geometric mosque interior photography',
+        'Ottoman mosque courtyard photography',
+        'Persian mosque tilework photography',
+        'Moroccan mosque architecture photography',
+        'Andalusian Islamic architecture photography',
+        'Islamic garden courtyard photography',
+        'Islamic gardens fountains photography',
+        'date palm oasis landscape photography',
+        'desert dunes golden hour photography',
+        'mountain valley sunrise landscape photography',
+        'forest lake reflection landscape photography',
+        'ocean coast sunset landscape photography',
+        'starry night desert landscape photography',
+        'crescent moon over mountains photography',
+        'moonlit sea landscape photography',
+        'olive grove landscape photography',
+        'rose garden morning photography',
+        'waterfall green landscape photography',
       ];
       const fallbackQueries = [
-        'Islamic mosque architecture',
-        'Kaaba Makkah photography',
-        'Madinah mosque photography',
-        'Islamic courtyard archway',
-        'crescent moon mosque night',
+        'Islamic mosque architecture high resolution photography',
+        'Kaaba Makkah high resolution photo',
+        'Madinah mosque high resolution photo',
+        'Islamic courtyard archway high resolution photo',
+        'crescent moon mosque night high resolution photo',
+        'Eid mosque architecture high resolution photo',
+        'Ramadan lantern high resolution photo',
+        'Islamic garden landscape high resolution photo',
+        'nature landscape portrait photography',
+        'mosque minaret sunset portrait photography',
       ];
       update(() {
         searching = true;
         error = null;
-        progressLabel = 'Searching for 16 reusable photographs…';
+        progressLabel = 'Searching for at least 100 reusable photographs…';
       });
       var added = 0;
       final failures = <String>[];
@@ -515,7 +544,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         if (!mounted || !sheetOpen) return;
         await collect(starterQueries[i], i + 1, starterQueries.length);
       }
-      if (candidates.length < 20) {
+      if (candidates.length < 100) {
         for (var i = 0; i < fallbackQueries.length; i++) {
           if (!mounted || !sheetOpen) return;
           await collect(
@@ -529,11 +558,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
       for (final image in candidates) {
         if (!mounted || !sheetOpen) return;
-        if (added >= 16) break;
+        if (added >= 100) break;
         update(() {
           downloadingId = image.title;
           progressLabel =
-              'Saving wallpaper ${added + 1} of 16 · ${candidates.length} available';
+              'Saving wallpaper ${added + 1} of 100 · ${candidates.length} available';
         });
         try {
           final bytes = await source.download(image);
@@ -563,22 +592,22 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         searching = false;
         downloadingId = null;
         progressLabel = null;
-        if (added == 16) {
-          error = 'All 16 starter wallpapers were saved for offline use.';
+        if (added >= 100) {
+          error = 'All 100 collection wallpapers were saved for offline use.';
         } else if (added == 0) {
-          error = '0 of 16 wallpapers were saved. Check your connection and retry. ${failures.take(2).join(' · ')}';
+          error = '0 of 100 wallpapers were saved. Check your connection and retry. ${failures.take(2).join(' · ')}';
         } else {
-          error = 'Saved $added of 16 wallpapers. ${16 - added} more could not be found or downloaded. ${failures.take(2).join(' · ')}';
+          error = 'Saved $added of 100 wallpapers. ${100 - added} more could not be found or downloaded. Retry to continue. ${failures.take(2).join(' · ')}';
         }
       });
       if (added == 16 && mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('All 16 licensed wallpapers were saved offline.')),
+          const SnackBar(content: Text('The 100-photo wallpaper collection is ready offline.')),
         );
       } else if (added > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved $added of 16 wallpapers. You can retry the remaining downloads.')),
+          SnackBar(content: Text('Saved $added of 100 wallpapers. Retry to continue the collection.')),
         );
       }
     }
@@ -705,7 +734,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                         : const Icon(Icons.collections_rounded),
                     label: Text(
                       downloadingId == null
-                          ? 'Download 16 starter wallpapers'
+                          ? 'Build 100-photo collection'
                           : 'Downloading licensed photos…',
                     ),
                   ),
