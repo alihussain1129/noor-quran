@@ -56,8 +56,10 @@ class _QuranPlanScreenState extends ConsumerState<QuranPlanScreen> {
         final decoded = jsonDecode(raw);
         if (decoded is Map) {
           for (final entry in decoded.entries) {
-            if (entry.key is String && entry.value is int && entry.value >= 0) {
-              _history[entry.key as String] = entry.value as int;
+            final key = entry.key;
+            final value = entry.value;
+            if (key is String && value is int && value >= 0) {
+              _history[key] = value;
             }
           }
         }
