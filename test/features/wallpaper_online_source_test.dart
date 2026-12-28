@@ -226,7 +226,8 @@ void main() {
     const image = WallpaperOnlineImage(
       title: 'File:Test.jpg',
       thumbnailUrl: 'https://upload.wikimedia.org/thumb.jpg',
-      downloadUrl: 'https://upload.wikimedia.org/test.jpg',
+      downloadUrl: 'https://upload.wikimedia.org/thumb/test.jpg',
+      sourceUrl: 'https://upload.wikimedia.org/test.jpg',
       filePageUrl: 'https://commons.wikimedia.org/wiki/File:Test.jpg',
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
@@ -258,6 +259,7 @@ void main() {
       title: 'File:Unsafe.jpg',
       thumbnailUrl: 'https://example.org/thumb.jpg',
       downloadUrl: 'https://example.org/unsafe.jpg',
+      sourceUrl: 'https://example.org/unsafe.jpg',
       filePageUrl: 'https://commons.wikimedia.org/wiki/File:Unsafe.jpg',
       license: 'CC BY-SA 4.0',
       licenseUrl: '',
