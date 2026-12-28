@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_library.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +23,21 @@ void main() {
   });
 
   test('APK bundles 100 licensed real-photo wallpaper assets by category', () async {
+    final bundleManifest = jsonDecode(
+      await rootBundle.loadString('assets/wallpapers/manifest.json'),
+    ) as Map<String, dynamic>;
+    final bundledPhotos = (bundleManifest['photos'] as List)
+        .cast<Map<String, dynamic>>();
+    final bundledAssetPaths = bundledPhotos
+        .map((photo) => photo['asset'] as String)
+        .toSet();
+    expect(bundleManifest['count'], 100);
+    expect(bundledPhotos, hasLength(100));
+    expect(bundledAssetPaths, hasLength(100));
+    for (final assetPath in bundledAssetPaths) {
+      expect((await rootBundle.load(assetPath)).lengthInBytes, greaterThan(0));
+    }
+
     final prefs = await SharedPreferences.getInstance();
     final store = WallpaperLibraryStore(prefs, directory: tempDirectory, seedBundledAssets: true);
     final entries = await store.load();
