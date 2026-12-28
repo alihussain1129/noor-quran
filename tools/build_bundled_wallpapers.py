@@ -50,7 +50,10 @@ def clean(value):
     raw=re.sub(r"<[^>]+>"," ",raw)
     return re.sub(r"\s+"," ",html.unescape(raw)).strip()
 def is_usable_photo(name):
-    normalized=re.sub(r"[^a-z0-9]+"," ",str(name or "").lower()).strip()
+    raw_name=str(name or "").lower()
+    if any(term in raw_name for term in ["কোরবানীর গরু","গরু কোরবানী"]):
+        return False
+    normalized=re.sub(r"[^a-z0-9]+"," ",raw_name).strip()
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
       "engraving","cartoon","comic","collage","infographic","chart","sticker",
@@ -60,7 +63,7 @@ def is_usable_photo(name):
       "dessert","cuisine","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","qurbani","korban","pikiwiki israel","art in stone","pisa opera","duomo","islamicartandarchitecture","indosaracen","snapchat","rowerowy","iftar","buka bersama","breakfast fast",
       "birla temple","shuinanguan","flickr omar a img","bullet worry",
       "romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
-      "court of the mosque of amroo",
+      "court of the mosque of amroo","sallah festival 2022 01","sallah festival 2022 02",\n      "azem palace light","amoenitatum exoticarum","washing place ibrahim agha",\n      "mosque of sultan hassan cairo david roberts",
     ]
     return not any(term in normalized for term in reject)
 def licence(meta):
