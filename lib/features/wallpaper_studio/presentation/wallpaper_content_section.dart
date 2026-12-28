@@ -14,6 +14,7 @@ import '../../quran/data/translation_providers.dart';
 import '../data/ayah_display_mode.dart';
 import '../data/wallpaper_ayah_bundle.dart';
 import '../data/wallpaper_settings.dart';
+import '../data/wallpaper_image_renderer.dart';
 
 /// Content, translation, Tafseer, text look, panel, presets and a live preview.
 /// It does not know how settings are stored: it reads [settings] and reports
@@ -381,9 +382,33 @@ class _AyahPreviewState extends State<_AyahPreview> {
     }
     final notices = <String>[];
     try {
+      final backgroundIndex = backgroundIndexFor(s.backgroundId);
+      Color adaptiveColor = Color(s.textColor);
+      if (backgroundIndex != null) {
+        final background = wallpaperBackgrounds[backgroundIndex];
+        if (background.scenery != null) {
+          final backgroundPng = await renderSceneryPng(
+            background.scenery!,
+            width: 540,
+            height: 1170,
+          );
+          adaptiveColor = await adaptiveWallpaperTextColor(
+            backgroundPng,
+            width: 540,
+            height: 1170,
+            blackOverlayOpacity: s.overlayOpacity,
+          );
+        } else {
+          adaptiveColor = adaptiveWallpaperTextColorForColor(
+            Color.lerp(background.top, background.bottom, 0.54)!,
+            blackOverlayOpacity: s.overlayOpacity,
+          );
+        }
+      }
+      final previewSettings = s.copyWith(textColor: adaptiveColor.toARGB32());
       final png = await renderAyahLayer(
         bundle: bundle,
-        settings: s,
+        settings: previewSettings,
         width: 540,
         height: 1170,
         onNotice: notices.add,
