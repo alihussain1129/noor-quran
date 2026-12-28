@@ -84,12 +84,14 @@ void main() {
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       artist: 'Example Photographer',
+      collection: 'Madinah',
     );
     final loaded = (await store.load()).single;
     expect(loaded.name, 'Madinah at night');
     expect(loaded.license, 'CC BY-SA 4.0');
     expect(loaded.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
     expect(loaded.artist, 'Example Photographer');
+    expect(loaded.collection, 'Madinah');
     expect(loaded.filePageUrl, contains('commons.wikimedia.org'));
     expect(await File(added.path).exists(), isTrue);
 
@@ -99,6 +101,20 @@ void main() {
     expect(paused.license, 'CC BY-SA 4.0');
     expect(paused.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
     await root.delete(recursive: true);
+  });
+
+  test('older wallpaper entries without a collection remain readable', () {
+    final entry = WallpaperImageEntry.fromJson({
+      'id': 'legacy-photo',
+      'name': 'Legacy photo',
+      'path': '/tmp/legacy-photo.jpg',
+      'enabled': true,
+      'createdAt': 1,
+      'size': 4,
+      'sourceUrl': 'https://upload.wikimedia.org/legacy.jpg',
+    });
+    expect(entry.collection, 'Imported');
+    expect(entry.toJson()['collection'], 'Imported');
   });
 
   test('downloaded wallpaper bytes enforce image type and size limits', () async {
