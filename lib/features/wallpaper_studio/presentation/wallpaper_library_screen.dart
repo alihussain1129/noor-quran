@@ -453,50 +453,89 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     final selectedUrls = <String>{};
     var searching = false;
     String? downloadingId;
+    String? progressLabel;
     String? error;
     var sheetOpen = true;
+
     Future<void> downloadStarterSet(StateSetter update) async {
       if (searching || downloadingId != null) return;
       const starterQueries = [
-        'Makkah Masjid al Haram Kaaba sunset photograph',
-        'Madinah Masjid an Nabawi green dome sunset photograph',
-        'Prophet Mosque courtyard umbrellas photograph',
-        'Sheikh Zayed Grand Mosque reflection night photograph',
-        'Sultan Ahmed Blue Mosque interior photograph',
-        'mosque minarets crescent moon starry night photograph',
-        'mosque waterfront golden hour reflection photograph',
-        'open Quran wooden rehal warm lantern photograph',
-        'Islamic brass lantern crescent dates photograph',
-        'ornate Islamic archway courtyard flowers photograph',
-        'grand marble mosque courtyard sunrise photograph',
-        'Ramadan mosque courtyard night lights photograph',
-        'Mount Arafat landscape sunset photograph',
-        'Makkah Kaaba night lights photograph',
-        'Madinah Prophet Mosque courtyard evening photograph',
-        'Islamic geometric mosque interior lantern photograph',
+        'Makkah Kaaba mosque',
+        'Madinah Prophet Mosque green dome',
+        'Prophet Mosque courtyard umbrellas',
+        'Sheikh Zayed Grand Mosque',
+        'Blue Mosque interior',
+        'mosque crescent moon night',
+        'mosque waterfront reflection',
+        'open Quran wooden rehal',
+        'Islamic lantern crescent',
+        'Islamic archway courtyard',
+        'marble mosque courtyard',
+        'Ramadan mosque night',
+        'Mount Arafat',
+        'Kaaba night',
+        'Madinah mosque evening',
+        'Islamic geometric mosque interior',
       ];
-      update(() { searching = true; error = null; });
+      update(() {
+        searching = true;
+        error = null;
+        progressLabel = 'Preparing 16 wallpaper searches…';
+      });
       var added = 0;
       var skipped = 0;
+      final failures = <String>[];
       final downloadedUrls = _items
           .map((item) => item.sourceUrl)
           .whereType<String>()
           .toSet();
+      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+
       for (var index = 0; index < starterQueries.length; index++) {
+        if (!mounted || !sheetOpen) return;
+        final query = starterQueries[index];
         try {
-          final found = await source.search(starterQueries[index]);
-          final image = found.cast<WallpaperOnlineImage?>().firstWhere(
-            (candidate) => candidate != null &&
-                !downloadedUrls.contains(candidate.downloadUrl),
-            orElse: () => null,
+          update(() {
+            progressLabel = 'Finding wallpaper ${index + 1} of 16 · $query';
+          });
+          final candidates = <WallpaperOnlineImage>[];
+          final fallbackTerms = <String>[
+            query,
+            query.replaceAll(' mosque', '').replaceAll(' interior', ''),
+            query.split(' ').take(2).join(' '),
+          ].toSet();
+          for (final term in fallbackTerms) {
+            if (candidates.length >= 8) break;
+            try {
+              final found = await source.search(term);
+              for (final image in found) {
+                if (!candidates.any((item) => item.downloadUrl == image.downloadUrl)) {
+                  candidates.add(image);
+                }
+              }
+            } catch (searchError) {
+              if (failures.length < 4) failures.add('$term: $searchError');
+            }
+            if (candidates.any((image) => !downloadedUrls.contains(image.downloadUrl))) {
+              break;
+            }
+          }
+          final available = candidates.where(
+            (image) => !downloadedUrls.contains(image.downloadUrl),
           );
+          final image = available.isEmpty ? null : available.first;
           if (image == null) {
             skipped++;
+            if (failures.length < 4) failures.add('$query: no reusable photo found');
             continue;
           }
-          update(() => downloadingId = image.title);
+
+          update(() {
+            downloadingId = image.title;
+            progressLabel = 'Downloading wallpaper ${index + 1} of 16 · $added saved';
+          });
           final bytes = await source.download(image);
-          await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importBytes(
+          await store.importBytes(
             bytes,
             fileExtension: image.extension,
             displayName: image.displayName,
@@ -508,30 +547,38 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           );
           downloadedUrls.add(image.downloadUrl);
           added++;
-        } catch (_) {
+        } catch (downloadError) {
           skipped++;
+          if (failures.length < 4) failures.add('$query: $downloadError');
         }
       }
+
       if (!mounted || !sheetOpen) return;
       await _reload();
       await _refreshSchedule();
       update(() {
         searching = false;
         downloadingId = null;
+        progressLabel = null;
         if (added == 0) {
-          error = 'No starter photos could be downloaded. Try the individual searches below.';
+          error = '0 of 16 wallpapers were saved. Check your internet connection and try again. '
+              '${failures.take(2).join(' · ')}';
+        } else if (skipped > 0) {
+          error = 'Saved $added of 16 wallpapers. $skipped searches/downloads need retry. '
+              '${failures.take(2).join(' · ')}';
+        } else {
+          error = 'All 16 starter wallpapers were saved for offline use.';
         }
       });
-      if (added > 0) {
-        if (mounted) Navigator.of(context).pop();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(
-              'Added $added licensed wallpapers for offline use'
-              '${skipped == 0 ? '.' : ' · $skipped could not be added.'}',
-            )),
-          );
-        }
+      if (added > 0 && skipped == 0 && mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All 16 licensed wallpapers were saved offline.')),
+        );
+      } else if (added > 0 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Saved $added of 16 wallpapers. Failed items remain available to retry.')),
+        );
       }
     }
 
@@ -540,14 +587,26 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       final chosen = results
           .where((image) => selectedUrls.contains(image.downloadUrl))
           .toList();
-      update(() { searching = true; error = null; });
+      update(() {
+        searching = true;
+        error = null;
+        progressLabel = 'Downloading selected wallpapers…';
+      });
       var added = 0;
       var skipped = 0;
-      for (final image in chosen) {
-        update(() => downloadingId = image.title);
+      final failures = <String>[];
+      final completedUrls = <String>{};
+      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+      for (var index = 0; index < chosen.length; index++) {
+        final image = chosen[index];
+        if (!mounted || !sheetOpen) return;
+        update(() {
+          downloadingId = image.title;
+          progressLabel = 'Downloading ${index + 1} of ${chosen.length} · $added saved';
+        });
         try {
           final bytes = await source.download(image);
-          await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importBytes(
+          await store.importBytes(
             bytes,
             fileExtension: image.extension,
             displayName: image.displayName,
@@ -557,9 +616,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             licenseUrl: image.licenseUrl,
             artist: image.artist,
           );
+          completedUrls.add(image.downloadUrl);
           added++;
-        } catch (_) {
+        } catch (downloadError) {
           skipped++;
+          if (failures.length < 4) failures.add('${image.displayName}: $downloadError');
         }
       }
       if (!mounted || !sheetOpen) return;
@@ -568,21 +629,24 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       update(() {
         searching = false;
         downloadingId = null;
-        selectedUrls.clear();
-        if (added == 0) {
-          error = 'Selected photos could not be downloaded. Check your connection and try again.';
+        progressLabel = null;
+        selectedUrls.removeAll(completedUrls);
+        if (skipped > 0) {
+          error = 'Saved $added; $skipped selected downloads failed. Failed items remain selected for retry. '
+              '${failures.take(2).join(' · ')}';
+        } else {
+          error = 'Saved $added selected wallpapers for offline use.';
         }
       });
-      if (added > 0) {
-        if (mounted) Navigator.of(context).pop();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(
-              'Downloaded $added selected wallpapers for offline use'
-              '${skipped == 0 ? '.' : ' · $skipped failed.'}',
-            )),
-          );
-        }
+      if (added > 0 && skipped == 0 && mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Downloaded $added selected wallpapers for offline use.')),
+        );
+      } else if (added > 0 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Saved $added wallpapers; $skipped failed and remain selected for retry.')),
+        );
       }
     }
 
@@ -645,7 +709,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                         : const Icon(Icons.collections_rounded),
                     label: Text(
                       downloadingId == null
-                          ? 'Download up to 16 starter wallpapers'
+                          ? 'Download 16 starter wallpapers'
                           : 'Downloading licensed photos…',
                     ),
                   ),
@@ -661,6 +725,12 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     label: Text('Download selected photos (${selectedUrls.length})'),
                   ),
                 ),
+                if (progressLabel != null) ...[
+                  const SizedBox(height: 6),
+                  Text(progressLabel!, style: Theme.of(sheetContext).textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  const LinearProgressIndicator(),
+                ],
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 6,
