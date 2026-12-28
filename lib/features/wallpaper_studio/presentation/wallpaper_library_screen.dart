@@ -447,7 +447,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
   Future<void> _fetchFromInternet() async {
     if (_busy) return;
-    final queryController = TextEditingController(text: 'Islamic mosque architecture');
+    final queryController = TextEditingController(text: 'Makkah Kaaba golden hour mosque architecture');
     final source = WallpaperOnlineSource();
     var results = <WallpaperOnlineImage>[];
     var searching = false;
@@ -502,16 +502,19 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   spacing: 6,
                   runSpacing: 4,
                   children: [
-                    'Makkah Kaaba',
-                    'Madinah Prophet Mosque',
-                    'Quran lantern',
-                    'Ramadan mosque',
-                    'Eid al-Fitr mosque',
+                    'Makkah Kaaba golden sunset',
+                    'Madinah Prophet Mosque golden hour',
+                    'Night mosque crescent moon reflection',
+                    'Open Quran and glowing lantern',
+                    'Ramadan mosque courtyard at night',
+                    'Eid al-Fitr mosque architecture',
                     'Eid al-Adha Kaaba',
-                    'Day of Arafah',
+                    'Day of Arafah Mount Arafat',
                     'Ashura Islamic architecture',
-                    'Islamic geometric architecture',
-                    'Islamic night sky',
+                    'Floral Islamic archway at sunset',
+                    'Ornate geometric mosque archway',
+                    'Grand marble mosque courtyard',
+                    'Desert sunset with palm trees',
                   ].map((term) => ActionChip(
                     label: Text(term),
                     onPressed: searching || downloadingId != null ? null : () {
