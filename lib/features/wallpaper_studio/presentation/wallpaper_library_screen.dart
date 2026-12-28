@@ -454,6 +454,73 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     String? downloadingId;
     String? error;
     var sheetOpen = true;
+    Future<void> downloadStarterSet(StateSetter update) async {
+      if (searching || downloadingId != null) return;
+      const starterQueries = [
+        'Makkah Kaaba golden hour',
+        'Madinah Prophet Mosque sunset',
+        'crescent moon mosque night reflection',
+        'open Quran glowing lantern',
+        'grand marble mosque courtyard',
+        'ornate Islamic archway',
+        'floral mosque arch at sunset',
+        'Ramadan mosque night lights',
+      ];
+      update(() { searching = true; error = null; });
+      var added = 0;
+      var skipped = 0;
+      for (var index = 0; index < starterQueries.length; index++) {
+        try {
+          final found = await source.search(starterQueries[index]);
+          final image = found.cast<WallpaperOnlineImage?>().firstWhere(
+            (candidate) => candidate != null &&
+                !_items.any((saved) => saved.sourceUrl == candidate.downloadUrl),
+            orElse: () => null,
+          );
+          if (image == null) {
+            skipped++;
+            continue;
+          }
+          update(() => downloadingId = image.title);
+          final bytes = await source.download(image);
+          await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importBytes(
+            bytes,
+            fileExtension: image.extension,
+            displayName: image.displayName,
+            sourceUrl: image.downloadUrl,
+            filePageUrl: image.filePageUrl,
+            license: image.license,
+            licenseUrl: image.licenseUrl,
+            artist: image.artist,
+          );
+          added++;
+        } catch (_) {
+          skipped++;
+        }
+      }
+      if (!mounted || !sheetOpen) return;
+      await _reload();
+      await _refreshSchedule();
+      update(() {
+        searching = false;
+        downloadingId = null;
+        if (added == 0) {
+          error = 'No starter photos could be downloaded. Try the individual searches below.';
+        }
+      });
+      if (added > 0) {
+        if (sheetContext.mounted) Navigator.pop(sheetContext);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(
+              'Added $added licensed wallpapers for offline use'
+              '${skipped == 0 ? '.' : ' · $skipped could not be added.'}',
+            )),
+          );
+        }
+      }
+    }
+
     Future<void> search(StateSetter update) async {
       final term = queryController.text.trim();
       if (term.length < 2) {
@@ -497,6 +564,27 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     icon: const Icon(Icons.close_rounded)),
                 ]),
                 const Text('Search Wikimedia Commons for reusable photographs. Downloaded images are saved on your phone and work offline.'),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: searching || downloadingId != null
+                        ? null
+                        : () => downloadStarterSet(update),
+                    icon: searching || downloadingId != null
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.collections_rounded),
+                    label: Text(
+                      downloadingId == null
+                          ? 'Download up to 8 starter wallpapers'
+                          : 'Downloading licensed photos…',
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 6,
