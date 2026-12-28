@@ -4,6 +4,7 @@ import 'tanzil_constants.dart';
 
 const tanzilEditionId = 'tanzil_uthmani_1_1';
 const qfIndopakEditionId = 'qf_indopak_nastaleeq_1';
+const qfIndopakTextVersionId = 'qf_indopak_text_quran_core_1';
 
 /// Registers the installed Tanzil Uthmani edition and the optional Quran
 /// Foundation IndoPak edition. The latter remains unavailable until its
