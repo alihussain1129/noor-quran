@@ -1399,6 +1399,9 @@ class _SettingsSheet extends ConsumerWidget {
     final indopakFontInstalled = ref
         .watch(indopakFontInstalledProvider)
         .maybeWhen(data: (v) => v, orElse: () => false);
+    final indopakTextSyncedAt = ref
+        .watch(indopakTextSyncedAtProvider)
+        .maybeWhen(data: (v) => v, orElse: () => null);
     final selectedEdition = indopakInstalled
         ? s.scriptEditionId
         : tanzilEditionId;
@@ -1438,6 +1441,7 @@ class _SettingsSheet extends ConsumerWidget {
           gatewayKey: config.key,
         );
         ref.invalidate(indopakEditionInstalledProvider);
+        ref.invalidate(indopakTextSyncedAtProvider);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Installed $count IndoPak Quran verses.')),
@@ -1495,22 +1499,31 @@ class _SettingsSheet extends ConsumerWidget {
                 padding: EdgeInsets.only(top: 6),
                 child: Text(qfFontCredit),
               ),
-            if (!indopakInstalled) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: syncIndopakText,
-                  icon: const Icon(Icons.cloud_download_rounded),
-                  label: const Text('Download IndoPak Quran text'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: syncIndopakText,
+                icon: const Icon(Icons.sync_rounded),
+                label: Text(
+                  indopakInstalled
+                      ? 'Refresh IndoPak Quran text'
+                      : 'Download IndoPak Quran text',
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10),
+            ),
+            if (indopakTextSyncedAt != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Connect your self-hosted Content Sync gateway once. After installation, IndoPak reading works offline.',
+                  'Last Content Sync: ${indopakTextSyncedAt.toLocal()}',
                 ),
               ),
-            ],
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: Text(
+                'Refresh at least every 7 days when internet is available. Installed Quran text remains readable offline.',
+              ),
+            ),
             const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)
