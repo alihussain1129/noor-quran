@@ -71,7 +71,7 @@ void main() {
     await expectLater(
       IndopakEditionInstaller(db).install(
         records: records.take(records.length - 1).toList(),
-        expectedSha256: '0' * 64,
+        expectedSha256: List.filled(64, '0').join(),
         compatibleFontInstalled: true,
       ),
       throwsA(isA<FormatException>()),
