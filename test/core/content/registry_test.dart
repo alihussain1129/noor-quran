@@ -53,6 +53,20 @@ void main() {
     await db.close();
   });
 
+  test('word timing metadata is verified under CC0 separately from audio', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await applyRegistryReviews(db);
+    final timing = (await ContentRegistryRepository(db).entries())
+        .firstWhere((e) => e.source.id == 'luhaidan_word_timings');
+    expect(timing.licence?.status, VerificationStatus.verified);
+    expect(timing.licence?.licenceName, 'Creative Commons CC0 1.0 Universal');
+    expect(timing.licence?.offlineStorageAllowed, isTrue);
+    expect(timing.licence?.redistributionAllowed, isTrue);
+    expect(timing.licence?.notes, contains('machine-aligned'));
+    await db.close();
+  });
+
   test('seeding twice does not duplicate rows', () async {
     final db = await open();
     await seedContentRegistry(db);

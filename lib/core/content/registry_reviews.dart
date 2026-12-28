@@ -24,6 +24,14 @@ const _tanzilReviewNote =
     'file (sha256 bf4f57b9...12c8) and tanzil.net. Scope: Arabic Quran '
     'text only. This clearance does not cover any translations.';
 
+const _luhaidanTimingReviewNote =
+    'Reviewed against the quran-word-timings repository README and its '
+    'CC0 1.0 dedication. Scope: word timing metadata for Muhammad Al-Luhaidan '
+    'recitations only; the dataset does not include audio or Quran text. '
+    'Timing is machine-aligned and may contain explicitly flagged uncertain '
+    'words. Keep those uncertainty flags visible and do not treat timestamps '
+    'as religious text or authoritative recitation content.';
+
 /// Licence decisions made by the project owner after reading the
 /// provider's terms. The initial review applies only to pending records.
 /// Narrow wording corrections below also update known older default text,
@@ -76,6 +84,34 @@ Future<void> applyRegistryReviews(Database db) async {
     },
     where: 'id = ?',
     whereArgs: ['mp3quran_audio'],
+  );
+
+  // Word timing metadata is dedicated to the public domain under CC0 1.0.
+  // This does not grant rights to the separately hosted recitation audio.
+  await db.update(
+    'content_licence',
+    {
+      'licence_name': 'Creative Commons CC0 1.0 Universal',
+      'licence_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'attribution': 'Word timing data: its3li/quran-word-timings (CC0 1.0).',
+      'redistribution_allowed': 1,
+      'offline_storage_allowed': 1,
+      'update_policy': 'CC0 1.0 public-domain dedication. Timing metadata may be copied, stored and redistributed. Keep this permission separate from recitation audio rights; preserve uncertainty flags and identify the dataset/version used.',
+      'verification_status': 'verified',
+      'verified_on': '2026-12-28',
+      'notes': _luhaidanTimingReviewNote,
+    },
+    where: 'id = ? AND verification_status = ?',
+    whereArgs: ['lic_luhaidan_word_timings', 'licence_pending'],
+  );
+
+  await db.update(
+    'content_source',
+    {
+      'notes': 'Word timing metadata only (CC0 1.0). Audio files are not included; recitation audio rights are reviewed separately. Machine-aligned timestamps may contain uncertainty flags.',
+    },
+    where: 'id = ?',
+    whereArgs: ['luhaidan_word_timings'],
   );
 
   // Upgrade only the original seeded source note. Preserve custom notes.
