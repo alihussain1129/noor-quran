@@ -336,7 +336,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               current: _ayah,
               size: settings.arabicSize,
               height: settings.lineHeight,
-              scriptEditionId: settings.scriptEditionId,
+              scriptEditionId: activeEditionId,
               bismillah: openingBismillah,
               header: header,
               marked: marked,
