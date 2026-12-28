@@ -213,6 +213,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     final uri = _audioUri(surah);
     int? bytes;
 
+    // HEAD is only an optional size hint. Some valid audio CDNs reject
+    // HEAD while allowing GET, so never block a real download on this probe.
+    // The downloader validates that the resulting file is non-empty.
     try {
       final head = await _dio.head<void>(
         uri.toString(),
@@ -220,6 +223,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
           sendTimeout: const Duration(seconds: 25),
           receiveTimeout: const Duration(seconds: 25),
           followRedirects: true,
+          validateStatus: (status) =>
+              status != null && status >= 200 && status < 500,
         ),
       );
       bytes = head.headers.value(Headers.contentLengthHeader) == null
@@ -227,14 +232,20 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
           : int.tryParse(head.headers.value(Headers.contentLengthHeader)!);
 
       final contentType = head.headers.value(Headers.contentTypeHeader) ?? '';
-      if (contentType.isNotEmpty &&
+      if (head.statusCode != null &&
+          head.statusCode! >= 200 &&
+          head.statusCode! < 300 &&
+          contentType.isNotEmpty &&
           !contentType.toLowerCase().contains('audio') &&
           !contentType.toLowerCase().contains('octet-stream')) {
         throw StateError('The provider did not return an audio content type.');
       }
       if (bytes != null && bytes <= 0) {
-        throw StateError('The provider reported an empty audio file.');
+        bytes = null;
       }
+    } on DioException {
+      // Proceed to GET; it is the authoritative download request.
+      bytes = null;
     } catch (error) {
       if (!mounted) return;
       _message('Could not verify this audio file: $error');

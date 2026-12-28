@@ -137,10 +137,10 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
           Text(
-            'Noor includes Quranic supplications and Prophetic duas for offline '
-            'reading. Each pack shows its source and licence status; pending '
-            'means available in this personal library but not cleared for '
-            'public redistribution.',
+            'Noor does not include any duas. A pack is installed only from a '
+            'file you obtained legally, and only counts as cleared once its '
+            'licence is verified in the registry. In release builds a pack '
+            'installs only when its licence is verified.',
             style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
           ),
           const SizedBox(height: NoorSpacing.md),
@@ -202,7 +202,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
           ],
           const SizedBox(height: NoorSpacing.lg),
           Text(
-            'Import an additional dua pack',
+            'Install from the import folder',
             style: TextStyle(
               color: cs.onSurfaceVariant,
               fontWeight: FontWeight.w700,
@@ -225,7 +225,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.download_rounded),
-              label: const Text('Import additional pack'),
+              label: const Text('Install from import folder'),
             ),
           ),
           if (_note != null)

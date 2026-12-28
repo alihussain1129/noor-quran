@@ -14,7 +14,6 @@ import 'core/content/registry_reviews.dart';
 import 'core/content/registry_seed.dart';
 import 'core/content/script_editions.dart';
 import 'core/content/bundled_content.dart';
-import 'core/content/bundled_duas.dart';
 import 'core/content/font_registry.dart';
 import 'core/content/tanzil_constants.dart';
 import 'core/database/app_database.dart';
@@ -54,16 +53,6 @@ Future<void> main() async {
   await seedScriptEditions(db);
   await applyRegistryReviews(db);
   debugPrint('NOORPERF seeds done ${sw.elapsedMilliseconds}ms');
-
-  // Install the built-in dua libraries before providers read the database.
-  // Pending source status is preserved; installation is not licence clearance.
-  final duaResults = await installBundledDuas(
-    db,
-    loadAsset: rootBundle.loadString,
-  );
-  for (final result in duaResults) {
-    if (!result.ok) debugPrint('Bundled dua install: ${result.message}');
-  }
 
   // Apply the small bundled licence-review records before the first screen
   // can request Tafseer. The larger content installation remains deferred.

@@ -77,8 +77,6 @@ flutter:
     - assets/content/translations/
     - assets/content/quranenc/
     - assets/hadith/
-    - assets/duas/quranic_duas.json
-    - assets/duas/hadith_duas.json
     - assets/content/tafseer/
     - assets/content/reviews/
     - assets/prebuilt_tafseer/

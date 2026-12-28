@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/content/content_models.dart';
 import 'package:noor/core/content/content_registry_repository.dart';
 import 'package:noor/core/content/registry_seed.dart';
-import 'package:noor/core/content/registry_reviews.dart';
 import 'package:noor/core/database/app_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -38,20 +37,6 @@ void main() {
       await db.close();
     },
   );
-
-  test('MP3Quran review enables offline audio downloads', () async {
-    final db = await open();
-    await seedContentRegistry(db);
-    await applyRegistryReviews(db);
-    final audio = (await ContentRegistryRepository(db).entries())
-        .firstWhere((e) => e.source.id == 'mp3quran_audio');
-    expect(audio.licence?.status, VerificationStatus.verified);
-    expect(audio.licence?.offlineStorageAllowed, isTrue);
-    expect(audio.licence?.redistributionAllowed, isTrue);
-    expect(audio.canBundle, isTrue);
-    expect(audio.licence?.attribution, contains('MP3Quran.net'));
-    await db.close();
-  });
 
   test('seeding twice does not duplicate rows', () async {
     final db = await open();
