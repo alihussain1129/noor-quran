@@ -73,7 +73,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       if (episode.hasQuranReference) {
         if (timeline == null) {
           _message(
-            'The publisher identifies the Quran passage, but this exact recording needs one-time Ayah timing calibration before automatic highlighting.',
+            'The publisher identifies this Quran passage, but this exact recording needs one-time Ayah timing calibration before automatic highlighting.',
           );
         }
         await context.push(
@@ -113,7 +113,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
               .firstWhere((duration) => duration != null)
               .timeout(const Duration(seconds: 15));
         } catch (_) {
-          // The episode's published duration remains a fallback.
+          // The feed duration remains a fallback for validating the marks.
         }
       }
 
@@ -126,15 +126,19 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, update) {
             final lastAyah = episode.endAyah!;
-            final isFinishing = marks.length == lastAyah - episode.startAyah! + 1;
+            final isFinishing =
+                marks.length == lastAyah - episode.startAyah! + 1;
             return AlertDialog(
-              title: Text('Sync ${surahMetaData[episode.surahNumber! - 1].transliteration}'),
+              title: Text(
+                'Sync ${surahMetaData[episode.surahNumber! - 1].transliteration}',
+              ),
               content: StreamBuilder<Duration>(
                 stream: player.positionStream,
                 builder: (context, snapshot) {
                   final position = snapshot.data ?? player.position;
                   final seconds = position.inSeconds;
-                  final clock = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+                  final clock =
+                      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,9 +148,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                       Text(
                         isFinishing
                             ? 'Let the final Ayah finish, then mark the end of the passage.'
-                            : marks.isEmpty
-                                ? 'Listen until Sheikh Al-Luhaidan begins Ayah $nextAyah, then mark its start.'
-                                : 'Listen until Ayah $nextAyah begins, then mark its start.',
+                            : 'Listen until Sheikh Al-Luhaidan begins Ayah $nextAyah, then mark its start.',
                       ),
                       const SizedBox(height: 10),
                       Text('Audio position: $clock'),
@@ -161,7 +163,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                       ],
                       const SizedBox(height: 10),
                       const Text(
-                        'These marks are saved for this exact Taraweeh episode. They are not copied from Al-Luhaidan’s separate studio Surah recordings.',
+                        'These marks are saved for this exact Taraweeh episode. They are not copied from the separate studio recitation.',
                         style: TextStyle(fontSize: 12),
                       ),
                     ],
@@ -187,7 +189,6 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                       update(() => calibrationError = null);
                       return;
                     }
-
                     if (positionMs <= marks.last) {
                       update(() => calibrationError =
                           'Finish after the last Ayah has ended.');
@@ -219,13 +220,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                     }
                   },
                   icon: Icon(isFinishing ? Icons.check_rounded : Icons.flag_rounded),
-                  label: Text(
-                    isFinishing
-                        ? 'Finish sync'
-                        : marks.isEmpty
-                            ? 'Mark Ayah $nextAyah'
-                            : 'Mark Ayah $nextAyah',
-                  ),
+                  label: Text(isFinishing ? 'Finish sync' : 'Mark Ayah $nextAyah'),
                 ),
               ],
             );
@@ -258,9 +253,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   }
 
   String _passageLabel(LuhaidanJamaatEpisode episode) {
-    if (!episode.hasQuranReference) {
-      return 'Surah/Ayah range not supplied';
-    }
+    if (!episode.hasQuranReference) return 'Surah/Ayah range not supplied';
     final meta = surahMetaData[episode.surahNumber! - 1];
     final range = episode.startAyah == episode.endAyah
         ? 'Ayah ${episode.startAyah}'
@@ -282,9 +275,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
               children: [
                 Text(
                   'Al-Luhaidan · Jamaat & Taraweeh',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 5),
                 Text(
@@ -294,9 +285,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 const SizedBox(height: 6),
                 Text(
                   'Where the publisher names the Surah and Ayah range, Noor opens that Quran passage. Each recording needs its own exact timing marks before automatic Ayah highlighting is enabled.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -322,23 +311,12 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                         children: [
                           const Icon(Icons.cloud_off_rounded, size: 36),
                           const SizedBox(height: 12),
-                          const Text(
-                            'Could not load the Taraweeh recordings.',
-                            textAlign: TextAlign.center,
-                          ),
+                          const Text('Could not load the Taraweeh recordings.', textAlign: TextAlign.center),
                           const SizedBox(height: 8),
-                          Text(
-                            snapshot.error.toString(),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall,
-                          ),
+                          Text(snapshot.error.toString(), textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
                           const SizedBox(height: 12),
                           FilledButton.icon(
-                            onPressed: () => setState(
-                              () => _episodes = _repository.fetchEpisodes(
-                                refresh: true,
-                              ),
-                            ),
+                            onPressed: () => setState(() => _episodes = _repository.fetchEpisodes(refresh: true)),
                             icon: const Icon(Icons.refresh_rounded),
                             label: const Text('Try again'),
                           ),
@@ -363,18 +341,14 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                           final isSynced = alignmentSnapshot.data != null;
                           final isCurrent = _audio.isExternalPlayback &&
                               _audio.playingTitle == episode.title;
-                          final passage = _passageLabel(episode);
                           return ListTile(
                             leading: CircleAvatar(
-                              child: Icon(
-                                isCurrent
-                                    ? Icons.graphic_eq_rounded
-                                    : Icons.mosque_rounded,
-                              ),
+                              child: Icon(isCurrent ? Icons.graphic_eq_rounded : Icons.mosque_rounded),
                             ),
                             title: Text(episode.title),
                             subtitle: Text(
-                              '$passage\n${_formatDate(episode.publishedAt)} · '
+                              '${_passageLabel(episode)}\n'
+                              '${_formatDate(episode.publishedAt)} · '
                               '${_formatDuration(episode.duration)} · '
                               '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : 'No verified passage range'}',
                             ),
@@ -385,28 +359,16 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                               children: [
                                 if (episode.hasQuranReference)
                                   IconButton(
-                                    tooltip: isSynced
-                                        ? 'Recalibrate Ayah sync'
-                                        : 'Calibrate Ayah sync',
-                                    onPressed: _calibratingId != null
-                                        ? null
-                                        : () => _calibrate(episode),
-                                    icon: Icon(
-                                      isSynced
-                                          ? Icons.sync_rounded
-                                          : Icons.timer_outlined,
-                                    ),
+                                    tooltip: isSynced ? 'Recalibrate Ayah sync' : 'Calibrate Ayah sync',
+                                    onPressed: _calibratingId != null ? null : () => _calibrate(episode),
+                                    icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
                                   ),
                                 StreamBuilder<PlayerState>(
-                                  stream: QuranAudioPlayer
-                                      .instance.player.playerStateStream,
+                                  stream: QuranAudioPlayer.instance.player.playerStateStream,
                                   builder: (context, playerSnapshot) {
-                                    final isPlaying = isCurrent &&
-                                        (playerSnapshot.data?.playing ?? false);
+                                    final isPlaying = isCurrent && (playerSnapshot.data?.playing ?? false);
                                     return IconButton.filledTonal(
-                                      tooltip: isCurrent
-                                          ? (isPlaying ? 'Pause' : 'Resume')
-                                          : 'Play',
+                                      tooltip: isCurrent ? (isPlaying ? 'Pause' : 'Resume') : 'Play',
                                       onPressed: _calibratingId != null
                                           ? null
                                           : () {
@@ -416,11 +378,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                                 _play(episode);
                                               }
                                             },
-                                      icon: Icon(
-                                        isPlaying
-                                            ? Icons.pause_rounded
-                                            : Icons.play_arrow_rounded,
-                                      ),
+                                      icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
                                     );
                                   },
                                 ),
