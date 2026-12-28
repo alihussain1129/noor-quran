@@ -40,7 +40,7 @@ class IndopakGatewaySyncService {
       sendTimeout: const Duration(seconds: 30),
     );
 
-    await _dio.post<void>(
+    await _dio.post<dynamic>(
       '$base/api/v1/quran/indopak/sync',
       options: options,
     );
