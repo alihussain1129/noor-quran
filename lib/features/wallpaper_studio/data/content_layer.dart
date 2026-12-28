@@ -23,6 +23,16 @@ List<String> tafseerFitCandidates(String text) {
   return out;
 }
 
+/// Keeps text readable on the panel that is actually drawn behind it.
+/// A dark translucent panel always needs light text; a cream panel uses the
+/// matching dark green. Other panels retain the wallpaper-adaptive colour.
+Color wallpaperContentForegroundColor(Color adaptiveColor, TextPanel panel) =>
+    switch (panel) {
+      TextPanel.dark => Colors.white,
+      TextPanel.cream => const Color(0xFF123D2F),
+      TextPanel.none || TextPanel.subtle => adaptiveColor,
+    };
+
 class _Item {
   const _Item(this.p, this.gap, {this.rule = false});
   final TextPainter p;
@@ -99,7 +109,7 @@ Future<Uint8List> renderContentLayerPng({
   final pad = panel == TextPanel.none ? 0.0 : 16 * k;
   final textWidth = band.width - 2 * pad;
   final avail = band.height - 2 * pad;
-  final c = panel == TextPanel.cream ? const Color(0xFF123D2F) : color;
+  final c = wallpaperContentForegroundColor(color, panel);
   final useShadow = shadow && panel != TextPanel.cream;
   final shadows = useShadow
       ? <Shadow>[
