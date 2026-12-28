@@ -23,6 +23,7 @@ class IndopakGatewaySyncService {
         uri.host.isEmpty ||
         uri.scheme != 'https' ||
         uri.userInfo.isNotEmpty ||
+        (uri.path.isNotEmpty && uri.path != '/') ||
         uri.query.isNotEmpty ||
         uri.fragment.isNotEmpty) {
       throw const FormatException(
