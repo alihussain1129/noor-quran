@@ -231,6 +231,90 @@
       },
       "reference": "Quran 23:118 · https://quran.com/23/118",
       "context": "A direct instruction to the Prophet ﷺ to ask for forgiveness and mercy."
+    },
+    {
+      "id": "quran_ali_imran_191_194",
+      "category": "Hereafter & Protection",
+      "title": "Protect us from the Fire and fulfil Your promise",
+      "arabic": "رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ ۝ رَبَّنَا إِنَّكَ مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ وَمَا لِلظَّالِمِينَ مِنْ أَنْصَارٍ ۝ رَبَّنَا إِنَّنَا سَمِعْنَا مُنَادِيًا يُنَادِي لِلْإِيمَانِ أَنْ آمِنُوا بِرَبِّكُمْ فَآمَنَّا رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الْأَبْرَارِ ۝ رَبَّنَا وَآتِنَا مَا وَعَدتَّنَا عَلَىٰ رُسُلِكَ وَلَا تُخْزِنَا يَوْمَ الْقِيَامَةِ إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ",
+      "translations": {
+        "en": "Our Lord, You did not create this without purpose; glory be to You, so protect us from the Fire. Do not disgrace those You admit to it. We have believed, so forgive our sins, erase our misdeeds, let us die among the righteous, and grant us what You promised through Your messengers. Do not disgrace us on the Day of Resurrection; You never break Your promise.",
+        "ur": "اے ہمارے رب! تو نے یہ سب بے مقصد پیدا نہیں کیا، تو پاک ہے، پس ہمیں آگ کے عذاب سے بچا۔ جنہیں تو آگ میں داخل کرے انہیں رسوا کیا، اور ظالموں کا کوئی مددگار نہیں۔ ہم ایمان لے آئے، ہمارے گناہ بخش دے، ہماری برائیاں مٹا دے، ہمیں نیک لوگوں کے ساتھ وفات دے، اور اپنے رسولوں کے ذریعے جو وعدہ فرمایا ہے وہ عطا فرما۔ قیامت کے دن ہمیں رسوا نہ کرنا، بے شک تو وعدہ خلافی نہیں کرتا۔"
+      },
+      "reference": "Quran 3:191–194 · https://quran.com/3/191-194",
+      "context": "A series of supplications made by people of understanding while reflecting on creation."
+    },
+    {
+      "id": "quran_maida_witnesses",
+      "category": "Guidance & Faith",
+      "title": "Count us among the witnesses",
+      "arabic": "رَبَّنَآ ءَامَنَّا فَٱكْتُبْنَا مَعَ ٱلشَّـٰهِدِينَ",
+      "translations": {
+        "en": "Our Lord, we believe, so include us among the witnesses.",
+        "ur": "اے ہمارے رب! ہم ایمان لے آئے، پس ہمیں حق کی گواہی دینے والوں میں لکھ لے۔"
+      },
+      "reference": "Quran 5:83 · https://quran.com/5/83",
+      "context": "The words of people who recognized the truth when it was recited to them."
+    },
+    {
+      "id": "quran_shuayb_judgement",
+      "category": "Justice & Reliance",
+      "title": "Judge between us and our people with truth",
+      "arabic": "رَبَّنَا ٱفْتَحْ بَيْنَنَا وَبَيْنَ قَوْمِنَا بِٱلْحَقِّ وَأَنتَ خَيْرُ ٱلْفَـٰتِحِينَ",
+      "translations": {
+        "en": "Our Lord, decide between us and our people in truth. You are the best of those who decide.",
+        "ur": "اے ہمارے رب! ہمارے اور ہماری قوم کے درمیان حق کے ساتھ فیصلہ فرما، اور تو سب فیصلہ کرنے والوں سے بہتر ہے۔"
+      },
+      "reference": "Quran 7:89 · https://quran.com/7/89",
+      "context": "The supplication of Prophet Shu'ayb and the believers with him."
+    },
+    {
+      "id": "quran_musa_death_submission",
+      "category": "Patience & Steadfastness",
+      "title": "Let us die in submission to You",
+      "arabic": "رَبَّنَآ أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",
+      "translations": {
+        "en": "Our Lord, pour patience upon us and let us die in a state of submission to You.",
+        "ur": "اے ہمارے رب! ہم پر صبر انڈیل دے اور ہمیں اس حال میں وفات دے کہ ہم تیرے فرمانبردار ہوں۔"
+      },
+      "reference": "Quran 7:126 · https://quran.com/7/126",
+      "context": "The prayer of the magicians who believed after witnessing the sign given to Musa."
+    },
+    {
+      "id": "quran_musa_protection",
+      "category": "Protection & Hardship",
+      "title": "Do not make us a trial for the oppressors",
+      "arabic": "عَلَى ٱللَّهِ تَوَكَّلْنَا رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِّلْقَوْمِ ٱلظَّـٰلِمِينَ ۝ وَنَجِّنَا بِرَحْمَتِكَ مِنَ ٱلْقَوْمِ ٱلْكَـٰفِرِينَ",
+      "translations": {
+        "en": "In Allah we place our trust. Our Lord, do not make us a target of persecution for the wrongdoing people, and save us by Your mercy from the disbelieving people.",
+        "ur": "ہم نے اللہ ہی پر بھروسا کیا۔ اے ہمارے رب! ہمیں ظالم قوم کے لیے آزمائش کا نشانہ نہ بنا، اور اپنی رحمت سے ہمیں کافر قوم سے نجات دے۔"
+      },
+      "reference": "Quran 10:85–86 · https://quran.com/10/85-86",
+      "context": "The supplication of Musa and the believers with him."
+    },
+    {
+      "id": "quran_ibrahim_makkah",
+      "category": "Family & Provision",
+      "title": "Make hearts incline towards our family and provide for them",
+      "arabic": "رَّبَّنَآ إِنِّىٓ أَسْكَنتُ مِن ذُرِّيَّتِى بِوَادٍ غَيْرِ ذِى زَرْعٍ عِندَ بَيْتِكَ ٱلْمُحَرَّمِ رَبَّنَا لِيُقِيمُواْ ٱلصَّلَوٰةَ فَٱجْعَلْ أَفْـِٔدَةً مِّنَ ٱلنَّاسِ تَهْوِىٓ إِلَيْهِمْ وَٱرْزُقْهُم مِّنَ ٱلثَّمَرَٰتِ لَعَلَّهُمْ يَشْكُرُونَ",
+      "translations": {
+        "en": "Our Lord, I have settled some of my descendants in a barren valley near Your Sacred House so that they may establish prayer. So make the hearts of people incline towards them and provide them with fruits, so that they may be grateful.",
+        "ur": "اے ہمارے رب! میں نے اپنی کچھ اولاد کو تیرے حرمت والے گھر کے پاس بے کھیتی کی وادی میں بسایا ہے تاکہ وہ نماز قائم کریں۔ پس لوگوں کے دل ان کی طرف مائل کر دے اور انہیں پھلوں کا رزق عطا فرما تاکہ وہ شکر ادا کریں۔"
+      },
+      "reference": "Quran 14:37 · https://quran.com/14/37",
+      "context": "Ibrahim's prayer concerning his family settled in the valley of Makkah."
+    },
+    {
+      "id": "quran_ibrahim_parents_believers",
+      "category": "Family & Community",
+      "title": "Forgive me, my parents and the believers",
+      "arabic": "رَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ ٱلْحِسَابُ",
+      "translations": {
+        "en": "Our Lord, forgive me, my parents and the believers on the Day the account is established.",
+        "ur": "اے ہمارے رب! مجھے، میرے والدین کو اور تمام مومنوں کو اس دن بخش دینا جب حساب قائم ہوگا۔"
+      },
+      "reference": "Quran 14:41 · https://quran.com/14/41",
+      "context": "Ibrahim's supplication for forgiveness for himself, his parents and the believers."
     }
   ]
 }
