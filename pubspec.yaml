@@ -59,6 +59,9 @@ flutter:
     - assets/content/reviews/
     - assets/prebuilt_tafseer/
     # Private personal-use offline Tafseer source; installed into the local DB
+    # on first Tafseer access without changing its licence record.
+    - tools/content_sources/tafseer/quranenc_urdu_saadi.json
+    # Private personal-use offline Tafseer source; installed into the local DB
     # on first Tafseer access. This does not clear or change its licence record.
     - tools/content_sources/tafseer/quranenc_urdu_saadi.json
 
