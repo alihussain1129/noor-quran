@@ -395,7 +395,10 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 await prefs.setBool(kAutoPrayerScenesKey, v);
                 if (mounted) {
                   setState(() {});
-                  _queueAutoRefresh();
+                  final container = ProviderScope.containerOf(context);
+                  if (prefs.getBool(kAutoEnabledKey) ?? false) {
+                    unawaited(runAutoWallpaper(container, force: true));
+                  }
                 }
               },
             ),
