@@ -104,8 +104,6 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         audioUrl: episode.audioUrl.toString(),
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
-        surah: episode.surahNumber,
-        startAyah: episode.startAyah,
       );
       final player = QuranAudioPlayer.instance.player;
       if (player.duration == null) {
