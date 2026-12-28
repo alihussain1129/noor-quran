@@ -9,6 +9,7 @@ class WallpaperOnlineImage {
     required this.downloadUrl,
     required this.filePageUrl,
     required this.license,
+    required this.licenseUrl,
     required this.artist,
     required this.width,
     required this.height,
@@ -20,6 +21,7 @@ class WallpaperOnlineImage {
   final String downloadUrl;
   final String filePageUrl;
   final String license;
+  final String licenseUrl;
   final String artist;
   final int width;
   final int height;
@@ -145,6 +147,7 @@ class WallpaperOnlineSource {
           downloadUrl: url,
           filePageUrl: filePage,
           license: license,
+          licenseUrl: _metadataValue(metadata, 'LicenseUrl'),
           artist: artist.isEmpty ? 'Not credited on source page' : artist,
           width: width,
           height: height,

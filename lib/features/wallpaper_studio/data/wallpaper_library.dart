@@ -24,13 +24,14 @@ class WallpaperImageEntry {
   final String? sourceUrl;
   final String? filePageUrl;
   final String? license;
+  final String? licenseUrl;
   final String? artist;
 
   Map<String, Object?> toJson() => {
     'id': id, 'name': name, 'path': path, 'enabled': enabled,
     'createdAt': createdAt, 'size': size,
     'sourceUrl': sourceUrl, 'filePageUrl': filePageUrl,
-    'license': license, 'artist': artist,
+    'license': license, 'licenseUrl': licenseUrl, 'artist': artist,
   };
 
   factory WallpaperImageEntry.fromJson(Map<String, Object?> json) =>
@@ -44,6 +45,7 @@ class WallpaperImageEntry {
         sourceUrl: json['sourceUrl'] as String?,
         filePageUrl: json['filePageUrl'] as String?,
         license: json['license'] as String?,
+        licenseUrl: json['licenseUrl'] as String?,
         artist: json['artist'] as String?,
       );
 }
@@ -123,6 +125,7 @@ class WallpaperLibraryStore {
     String? sourceUrl,
     String? filePageUrl,
     String? license,
+    String? licenseUrl,
     String? artist,
   }) async {
     final ext = fileExtension.toLowerCase();
@@ -147,6 +150,7 @@ class WallpaperLibraryStore {
       sourceUrl: sourceUrl,
       filePageUrl: filePageUrl,
       license: license,
+      licenseUrl: licenseUrl,
       artist: artist,
     );
     final current = await load();
@@ -162,7 +166,7 @@ class WallpaperLibraryStore {
           WallpaperImageEntry(id: e.id, name: e.name, path: e.path,
             enabled: enabled, createdAt: e.createdAt, size: e.size,
             sourceUrl: e.sourceUrl, filePageUrl: e.filePageUrl,
-            license: e.license, artist: e.artist)
+            license: e.license, licenseUrl: e.licenseUrl, artist: e.artist)
         else e,
     ]);
   }

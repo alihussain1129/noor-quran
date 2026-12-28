@@ -56,11 +56,13 @@ void main() {
       sourceUrl: 'https://upload.wikimedia.org/example.jpg',
       filePageUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
       license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       artist: 'Example Photographer',
     );
     final loaded = (await store.load()).single;
     expect(loaded.name, 'Madinah at night');
     expect(loaded.license, 'CC BY-SA 4.0');
+    expect(loaded.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
     expect(loaded.artist, 'Example Photographer');
     expect(loaded.filePageUrl, contains('commons.wikimedia.org'));
     expect(await File(added.path).exists(), isTrue);
@@ -69,6 +71,7 @@ void main() {
     final paused = (await store.load()).single;
     expect(paused.enabled, isFalse);
     expect(paused.license, 'CC BY-SA 4.0');
+    expect(paused.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
     await root.delete(recursive: true);
   });
 

@@ -349,6 +349,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                             sourceUrl: image.downloadUrl,
                                             filePageUrl: image.filePageUrl,
                                             license: image.license,
+                                            licenseUrl: image.licenseUrl,
                                             artist: image.artist,
                                           );
                                           if (!mounted) return;
@@ -424,6 +425,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               const Text('Licence', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               SelectableText(item.license!),
+              if (item.licenseUrl != null && item.licenseUrl!.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                SelectableText(item.licenseUrl!),
+              ],
               const SizedBox(height: 12),
             ],
             if (item.filePageUrl != null) ...[
@@ -615,7 +620,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 secondary: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (item.filePageUrl != null || item.license != null || item.artist != null)
+                    if (item.filePageUrl != null || item.license != null || item.licenseUrl != null || item.artist != null)
                       IconButton(
                         tooltip: 'View image credits',
                         onPressed: () => _showAttribution(item),
