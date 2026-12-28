@@ -83,7 +83,8 @@ def main():
         count=0
         for term in terms:
             if count>=PER_CATEGORY: break
-            try: pages=search(term)
+            try:
+                pages=search(term)
                 print(f"Commons search [{collection}] {term!r}: {len(pages)} candidate pages")
             except Exception as exc:
                 print(f"Search warning [{collection}]: {exc}",file=sys.stderr); continue
