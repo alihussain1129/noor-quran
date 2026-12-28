@@ -17,6 +17,7 @@ import 'core/content/script_editions.dart';
 import 'core/content/bundled_content.dart';
 import 'core/content/bundled_duas.dart';
 import 'core/content/font_registry.dart';
+import 'core/fonts/indopak_font_download_service.dart';
 import 'core/content/tanzil_constants.dart';
 import 'core/database/app_database.dart';
 import 'core/backup/noor_backup_service.dart';
@@ -61,6 +62,16 @@ Future<void> main() async {
   await seedContentRegistry(db);
   await seedFontRegistry(db);
   await seedScriptEditions(db);
+  // Register a previously downloaded, checksum-verified IndoPak font before
+  // the reader can render the selected edition. No network request at startup.
+  try {
+    final indopakFont = IndopakFontDownloadService(database: db);
+    if (await indopakFont.isInstalled()) {
+      await indopakFont.loadCached();
+    }
+  } catch (e) {
+    debugPrint('Cached IndoPak font could not be loaded: $e');
+  }
   await applyRegistryReviews(db);
   debugPrint('NOORPERF seeds done ${sw.elapsedMilliseconds}ms');
 
