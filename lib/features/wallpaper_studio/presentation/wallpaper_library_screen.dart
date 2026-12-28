@@ -880,7 +880,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                           );
                                           Navigator.pop(sheetContext);
                                         } catch (downloadError) {
-                                          update(() => error = 'Could not download ${image.displayName}: $downloadError');
+                                          if (sheetContext.mounted) {
+                                            update(() => error = 'Could not download ${image.displayName}: $downloadError');
+                                          }
                                         } finally {
                                           if (sheetContext.mounted) update(() => downloadingId = null);
                                         }
