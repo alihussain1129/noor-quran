@@ -53,7 +53,7 @@ Example:
     curl http://localhost:8787/api/v1/quran/indopak/snapshot \
       -H "x-noor-sync-key: YOUR_GATEWAY_KEY"
 
-Put the service behind HTTPS before connecting a phone over the internet. Do not expose port 8787 publicly without TLS and gateway-key protection. For a local network test, put the gateway behind a trusted HTTPS reverse proxy, use the host's LAN address, and keep the firewall restricted to your devices.
+The Compose file binds port 8787 to `127.0.0.1` by default, so the gateway is reachable only from the Docker host. Put a trusted HTTPS reverse proxy on the host and proxy to `http://127.0.0.1:8787` before connecting a phone. For a reverse proxy running in another container, use a private shared Docker network and an internal service port rather than publishing 8787 on every host interface. Do not expose port 8787 publicly; TLS and the gateway key are both required for internet access. For a local-network phone test, use the HTTPS reverse-proxy hostname and restrict the firewall to your devices.
 
 ## Offline behavior
 
