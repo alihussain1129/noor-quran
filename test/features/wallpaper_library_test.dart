@@ -13,7 +13,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final root = await Directory.systemTemp.createTemp('noor-wallpapers-');
     final source = File('${root.path}/original.jpg');
-    await source.writeAsBytes([1, 2, 3, 4]);
+    await source.writeAsBytes([0xFF, 0xD8, 0xFF, 0xD9]);
     final store = WallpaperLibraryStore(prefs, directory: Directory('${root.path}/library'));
 
     final added = await store.importImage(source, displayName: 'Masjid at sunset');
@@ -50,7 +50,7 @@ void main() {
     final store = WallpaperLibraryStore(prefs, directory: Directory('${root.path}/library'));
 
     final added = await store.importBytes(
-      Uint8List.fromList([1, 2, 3, 4]),
+      Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
       fileExtension: '.jpg',
       displayName: 'Madinah at night',
       sourceUrl: 'https://upload.wikimedia.org/example.jpg',
@@ -86,6 +86,43 @@ void main() {
         fileExtension: '.jpg', displayName: 'Too large'),
       throwsFormatException,
     );
+    await root.delete(recursive: true);
+  });
+
+  test('wallpaper imports reject content that does not match its extension', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final root = await Directory.systemTemp.createTemp('noor-wallpaper-signature-');
+    final store = WallpaperLibraryStore(prefs, directory: root);
+
+    await expectLater(
+      store.importBytes(Uint8List.fromList([1, 2, 3, 4]),
+        fileExtension: '.jpg', displayName: 'Not really a photo'),
+      throwsFormatException,
+    );
+
+    final disguised = File('${root.path}/disguised.jpg')
+      ..writeAsBytesSync([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    await expectLater(store.importImage(disguised), throwsFormatException);
+    expect(await WallpaperLibraryStore(prefs, directory: root).load(), isEmpty);
+    await root.delete(recursive: true);
+  });
+
+  test('PNG and WebP image signatures are accepted only with matching extensions', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final root = await Directory.systemTemp.createTemp('noor-wallpaper-signatures-valid-');
+    final store = WallpaperLibraryStore(prefs, directory: root);
+
+    final png = await store.importBytes(
+      Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+      fileExtension: '.png', displayName: 'PNG wallpaper',
+    );
+    final webp = await store.importBytes(
+      Uint8List.fromList([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]),
+      fileExtension: '.webp', displayName: 'WebP wallpaper',
+    );
+    expect((await store.load()).map((entry) => entry.id), containsAll([png.id, webp.id]));
     await root.delete(recursive: true);
   });
 

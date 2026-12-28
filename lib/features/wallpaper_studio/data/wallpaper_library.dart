@@ -92,6 +92,14 @@ class WallpaperLibraryStore {
     if (size <= 0 || size > 25 * 1024 * 1024) {
       throw const FormatException('Image must be smaller than 25 MB.');
     }
+    final handle = await source.open();
+    late final Uint8List header;
+    try {
+      header = Uint8List.fromList(await handle.read(12));
+    } finally {
+      await handle.close();
+    }
+    _validateImageHeader(header, ext);
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
     final target = File(p.join(root.path, '$id$ext'));
@@ -124,6 +132,7 @@ class WallpaperLibraryStore {
     if (bytes.isEmpty || bytes.length > 25 * 1024 * 1024) {
       throw const FormatException('Image must be smaller than 25 MB.');
     }
+    _validateImageHeader(bytes, ext);
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
     final target = File(p.join(root.path, '$id$ext'));
@@ -164,6 +173,29 @@ class WallpaperLibraryStore {
       try { await File(entry.path).delete(); } catch (_) {}
     }
     await _save(current.where((e) => e.id != id).toList());
+  }
+
+
+  static void _validateImageHeader(Uint8List bytes, String extension) {
+    final isJpeg = bytes.length >= 3 &&
+        bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
+    final isPng = bytes.length >= 8 &&
+        bytes[0] == 0x89 && bytes[1] == 0x50 &&
+        bytes[2] == 0x4E && bytes[3] == 0x47 &&
+        bytes[4] == 0x0D && bytes[5] == 0x0A &&
+        bytes[6] == 0x1A && bytes[7] == 0x0A;
+    final isWebp = bytes.length >= 12 &&
+        String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+        String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
+    final matchesExtension = switch (extension) {
+      '.jpg' || '.jpeg' => isJpeg,
+      '.png' => isPng,
+      '.webp' => isWebp,
+      _ => false,
+    };
+    if (!matchesExtension) {
+      throw const FormatException('The selected file is not a valid image of its declared type.');
+    }
   }
 
   Future<void> _save(List<WallpaperImageEntry> entries) =>
