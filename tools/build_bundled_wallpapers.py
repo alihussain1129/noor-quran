@@ -52,14 +52,14 @@ def clean(value):
 def is_usable_photo(name):
     normalized=re.sub(r"[^a-z0-9]+"," ",str(name or "").lower()).strip()
     reject=[
-      "evolution","diversity","diagram","poster","illustration","drawing","sketch",
+      "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
       "engraving","cartoon","comic","collage","infographic","chart","sticker",
-      "logo","lower class wedding","turn over he cried","mansa musa on his way",
+      "logo","lower class wedding","turn over he cried","mansa musa on his way","khalili collection","gartenlaube",
       "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
       "biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
       "dessert","cuisine","pikiwiki israel","art in stone","pisa opera","duomo",
       "birla temple","shuinanguan","flickr omar a img","bullet worry",
-      "romanian rower","the mughal gardens","snapshot 2303804867724",
+      "romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
       "court of the mosque of amroo",
     ]
     return not any(term in normalized for term in reject)
