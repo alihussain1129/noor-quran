@@ -308,7 +308,7 @@ AutoPlan planAutoGenerations({
 
   final firstBackgroundCounter = content.isEmpty ? 0 : content.first.counter;
   String bgFor(_Slot s) {
-    final hijri = _hijriDateAtWallpaperSlot(
+    final hijri = hijriDateAtWallpaperSlot(
       s.start,
       prayer,
       offsetDays: settings.hijriOffset,
