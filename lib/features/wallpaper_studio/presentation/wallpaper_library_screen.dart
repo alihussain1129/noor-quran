@@ -466,7 +466,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         'Blue Mosque interior',
         'mosque crescent moon night',
         'mosque waterfront reflection',
-        'open Quran wooden rehal',
+        'Islamic mosaic archway details',
         'Islamic lantern crescent',
         'Islamic archway courtyard',
         'marble mosque courtyard',
@@ -735,7 +735,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     'Blue Mosque interior architecture',
                     'Night mosque crescent moon',
                     'Mosque waterfront reflection',
-                    'Open Quran wooden rehal',
+                    'Islamic mosaic archway details',
                     'Lantern crescent and dates',
                     'Floral Islamic archway',
                     'Grand marble mosque courtyard',
@@ -781,7 +781,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   child: searching && results.isEmpty
                     ? const Center(child: CircularProgressIndicator())
                     : results.isEmpty
-                      ? const Center(child: Text('Search for mosque, Kaaba, Madinah, Quran, lanterns or Islamic architecture.'))
+                      ? const Center(child: Text('Search for Kaaba, Madinah, mosque architecture, lanterns, gardens or Islamic patterns.'))
                       : ListView.separated(
                           itemCount: results.length,
                           separatorBuilder: (_, _) => const SizedBox(height: 8),
