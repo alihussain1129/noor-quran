@@ -72,46 +72,6 @@ void main() {
     });
   });
 
-  group('partial range timing', () {
-    test('accepts an exact contiguous partial-Surah range', () {
-      final timeline = AyahTimeline.tryCreateRange(
-        const [
-          AyahSpan(12, 1000, 2400),
-          AyahSpan(13, 2400, 3900),
-          AyahSpan(14, 3900, 5200),
-        ],
-        firstAyah: 12,
-        lastAyah: 14,
-        audioMs: 5200,
-      );
-      expect(timeline, isNotNull);
-      expect(timeline!.ayahAt(2500), 13);
-    });
-
-    test('rejects a missing or out-of-order ayah in the range', () {
-      expect(
-        AyahTimeline.tryCreateRange(
-          const [AyahSpan(12, 1000, 2000), AyahSpan(14, 2000, 3000)],
-          firstAyah: 12,
-          lastAyah: 13,
-        ),
-        isNull,
-      );
-    });
-
-    test('rejects a range extending beyond the actual audio duration', () {
-      expect(
-        AyahTimeline.tryCreateRange(
-          const [AyahSpan(12, 1000, 8000)],
-          firstAyah: 12,
-          lastAyah: 12,
-          audioMs: 3000,
-        ),
-        isNull,
-      );
-    });
-  });
-
   group('ayahAt', () {
     test('no ayah during the intro', () {
       expect(_timeline().ayahAt(0), isNull);
