@@ -287,7 +287,12 @@ class QuranAudioController extends ChangeNotifier {
     }
 
     if (timeline != null) {
-      final next = timeline.followAt(ms, _currentAyah);
+      // Taraweeh episode timings describe only the published Quran passage.
+      // Clear the live highlight outside that exact range instead of leaving
+      // the final Ayah highlighted through the rest of the recording.
+      final next = _externalPlayback
+          ? timeline.ayahAt(ms)
+          : timeline.followAt(ms, _currentAyah);
       if (next != _currentAyah) {
         _currentAyah = next;
         notifyListeners();
