@@ -75,7 +75,7 @@ def categories_for_term(term):
     if "eid al-adha" in value or "eid ul adha" in value:
         return ["Category:Eid al-Adha","Category:Eid","Category:Hajj"]
     if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
-        return ["Category:Islamic architecture","Category:Ottoman architecture"]
+        return ["Category:Islamic architecture","Category:Ottoman architecture","Category:Islamic architectural elements","Category:Islamic buildings","Category:Mughal architecture","Category:Safavid architecture","Category:Umayyad architecture","Category:Indo-Islamic architecture","Category:Qajar architecture"]
     if "islamic garden" in value or "mosque garden" in value:
         return ["Category:Islamic gardens","Category:Persian gardens"]
     if "desert" in value or "landscape" in value or "mountain" in value or "forest" in value:
