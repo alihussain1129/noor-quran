@@ -57,7 +57,7 @@ def is_usable_photo(name):
       "logo","lower class wedding","turn over he cried","mansa musa on his way","khalili collection","gartenlaube",
       "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
       "biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
-      "dessert","cuisine","pikiwiki israel","art in stone","pisa opera","duomo",
+      "dessert","cuisine","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","pikiwiki israel","art in stone","pisa opera","duomo",
       "birla temple","shuinanguan","flickr omar a img","bullet worry",
       "romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
       "court of the mosque of amroo",
@@ -87,7 +87,7 @@ def categories_for_term(term):
     if "eid al-fitr" in value or "eid prayer" in value:
         return ["Category:Eid al-Fitr","Category:Eid","Category:Eid prayers","Category:Eid al-Fitr decorations","Category:Laylat al-Jaiza","Category:Eid al-Fitr open houses"]
     if "eid al-adha" in value or "eid ul adha" in value:
-        return ["Category:Eid al-Adha","Category:Eid","Category:Hajj"]
+        return ["Category:Eid al-Adha","Category:Eid","Category:Hajj","Category:Eid al-Adha in Egypt","Category:Eid al-Adha 1447 AH","Category:Eid prayers","Category:Qurbani in Bangladesh","Category:Qurbani in Pakistan","Category:Muslim holidays","Category:Eidgah"]
     if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
         return ["Category:Islamic architecture","Category:Ottoman architecture","Category:Islamic architectural elements","Category:Islamic buildings","Category:Mughal architecture","Category:Safavid architecture","Category:Umayyad architecture","Category:Indo-Islamic architecture","Category:Qajar architecture"]
     if "islamic garden" in value or "mosque garden" in value:
