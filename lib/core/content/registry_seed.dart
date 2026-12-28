@@ -31,9 +31,9 @@ Future<void> seedContentRegistry(Database db) async {
       'url': 'https://www.mp3quran.net/eng/privacy/',
       'category': 'quran_audio',
       'notes':
-          'MP3Quran published permission allows visitors and developers to copy '
-          'site material or use site URLs. Audio-only review is recorded '
-          'separately; word timings are not covered by this source.',
+          'Configured recitation streaming source. Offline storage and '
+          'redistribution permissions are pending explicit owner review. '
+          'Word timing metadata is reviewed separately.',
     },
     {
       'id': 'luhaidan_word_timings',
