@@ -78,7 +78,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     };
   }
 
-  Future<void?> _previewBackground(
+  Future<void> _previewBackground(
     BuildContext context,
     WallpaperBackground background,
   ) {

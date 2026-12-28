@@ -68,9 +68,9 @@ class WallpaperOnlineSource {
       },
     );
     final data = response.data;
-    if (data is! Map) return const [];
+    if (data is! Map) { return const []; }
     final queryData = data['query'];
-    if (queryData is! Map || queryData['pages'] is! List) return const [];
+    if (queryData is! Map || queryData['pages'] is! List) { return const []; }
 
     final results = <WallpaperOnlineImage>[];
     for (final page in queryData['pages'] as List) {
@@ -162,9 +162,9 @@ class WallpaperOnlineSource {
   static int _asInt(dynamic value) =>
       value is int ? value : int.tryParse(value?.toString() ?? '') ?? 0;
 
-  static String _metadataValue(Map metadata, String key) {
+  static String _metadataValue(Map<dynamic, dynamic> metadata, String key) {
     final field = metadata[key];
-    if (field is! Map) return '';
+    if (field is! Map<dynamic, dynamic>) { return ''; }
     return (field['value']?.toString() ?? '')
         .replaceAll(RegExp(r'<[^>]*>'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
@@ -311,7 +311,7 @@ class WallpaperOnlineSource {
     if (field is! Map) return '';
     return (field['value']?.toString() ?? '')
         .replaceAll(RegExp(r'<[^>]*>'), ' ')
-        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
 }
