@@ -42,7 +42,7 @@ void main() {
       isTrue,
     );
 
-    final licence = await db.query(
+    final licences = await db.query(
       'content_licence',
       columns: [
         'verification_status',
@@ -51,8 +51,8 @@ void main() {
       ],
       where: 'source_id = ?',
       whereArgs: ['quranenc_urdu_saadi_ur'],
-      singleResult: true,
     );
+    final licence = licences.single;
     expect(licence['verification_status'], 'licence_pending');
     expect(licence['redistribution_allowed'], isNot(1));
     expect(licence['offline_storage_allowed'], isNot(1));
