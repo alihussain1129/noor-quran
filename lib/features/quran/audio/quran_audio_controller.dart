@@ -166,6 +166,7 @@ class QuranAudioController extends ChangeNotifier {
     if (initialPosition != null && initialPosition > Duration.zero) {
       await _player.seek(initialPosition);
       _onPosition(initialPosition);
+      await _savePlaybackPosition(initialPosition, force: true);
     } else if (startingAyah > 1) {
       await seekToAyah(startingAyah);
     } else {
