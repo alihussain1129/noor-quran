@@ -50,7 +50,7 @@ Future<Widget> _host(
       surahAyahsForEditionProvider.overrideWith(
         (ref, key) async => [
           for (var i = 1; i <= 3; i++)
-            Ayah(surah: key.surah, number: i, text: 'TEST-AYAH-$s-$i'),
+            Ayah(surah: key.surah, number: i, text: 'TEST-AYAH-${key.surah}-$i'),
         ],
       ),
       bismillahProvider.overrideWith((ref) async => 'TEST-BISMILLAH'),
