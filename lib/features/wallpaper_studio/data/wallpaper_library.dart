@@ -151,6 +151,12 @@ class WallpaperLibraryStore {
       throw const FormatException('Image must be smaller than 25 MB.');
     }
     _validateImageHeader(bytes, ext);
+    final current = await load();
+    if (sourceUrl != null) {
+      for (final existing in current) {
+        if (existing.sourceUrl == sourceUrl) return existing;
+      }
+    }
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
     final target = File(p.join(root.path, '$id$ext'));
@@ -170,7 +176,6 @@ class WallpaperLibraryStore {
         artist: artist,
         collection: collection,
       );
-      final current = await load();
       await _save([...current, entry]);
       return entry;
     } catch (_) {
@@ -189,7 +194,8 @@ class WallpaperLibraryStore {
           WallpaperImageEntry(id: e.id, name: e.name, path: e.path,
             enabled: enabled, createdAt: e.createdAt, size: e.size,
             sourceUrl: e.sourceUrl, filePageUrl: e.filePageUrl,
-            license: e.license, licenseUrl: e.licenseUrl, artist: e.artist)
+            license: e.license, licenseUrl: e.licenseUrl, artist: e.artist,
+            collection: e.collection)
         else e,
     ]);
   }
