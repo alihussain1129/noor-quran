@@ -601,7 +601,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           error = 'Saved $added of 100 wallpapers. ${100 - added} more could not be found or downloaded. Retry to continue. ${failures.take(2).join(' · ')}';
         }
       });
-      if (added == 16 && mounted) {
+      if (added >= 100 && mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('The 100-photo wallpaper collection is ready offline.')),
