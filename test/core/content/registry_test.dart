@@ -108,6 +108,7 @@ void main() {
     expect(audio.licence?.redistributionAllowed, isNot(true));
     expect(audio.canBundle, isFalse);
     expect(audio.licence?.notes, contains('not been approved'));
+    expect(audio.source.notes, contains('pending explicit owner review'));
     await db.close();
   });
 
@@ -144,6 +145,7 @@ void main() {
     expect(audio.licence?.redistributionAllowed, isNot(true));
     expect(audio.canBundle, isFalse);
     expect(audio.licence?.notes, contains('not been approved'));
+    expect(audio.source.notes, isNot(contains('expressly permits')));
     await db.close();
   });
 
