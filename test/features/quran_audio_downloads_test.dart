@@ -20,7 +20,7 @@ void main() {
     final downloads = QuranAudioDownloads(storageDirectory: root);
 
     for (final name in ['', ' ', '.', '..', '.hidden.mp3', '../escape.mp3',
-      'folder/audio.mp3', r'folder\audio.mp3', ' audio.mp3']) {
+      'folder/audio.mp3', r'folder\\audio.mp3', ' audio.mp3']) {
       await expectLater(
         downloads.download(
           source: Uri.https('audio.example', '/track.mp3'),
@@ -70,7 +70,7 @@ void main() {
     final dio = Dio()
       ..httpClientAdapter = _ResponseAdapter(
         (options) => ResponseBody.fromBytes(
-          [4, 5, 6, 7],
+          [0x49, 0x44, 0x33, 4, 5, 6, 7],
           200,
           headers: {Headers.contentTypeHeader: ['audio/mpeg']},
         ),
@@ -84,7 +84,7 @@ void main() {
     );
 
     expect(result.path, destination.path);
-    expect(await destination.readAsBytes(), [4, 5, 6, 7]);
+    expect(await destination.readAsBytes(), [0x49, 0x44, 0x33, 4, 5, 6, 7]);
     expect(
       (await downloads.listDownloaded()).map((file) => file.path),
       [destination.path],
