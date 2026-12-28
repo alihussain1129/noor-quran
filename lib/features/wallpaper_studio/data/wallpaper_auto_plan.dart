@@ -254,6 +254,7 @@ AutoPlan planAutoGenerations({
       : 'gradient:0';
   final n = backgroundCandidates.length;
 
+  final firstBackgroundCounter = content.isEmpty ? 0 : content.first.counter;
   String bgFor(_Slot s) {
     if (rotation == RotationInterval.byPrayer &&
         prayerScenes &&
@@ -263,7 +264,7 @@ AutoPlan planAutoGenerations({
       if (preferred != null && backgroundCandidates.contains(preferred)) {
         return preferred;
       }
-      return n == 0 ? fixedId : backgroundCandidates[s.counter % n];
+      return n == 0 ? fixedId : backgroundCandidates[(s.counter - firstBackgroundCounter) % n];
     }
     switch (settings.backgroundMode) {
       case BackgroundMode.fixed:

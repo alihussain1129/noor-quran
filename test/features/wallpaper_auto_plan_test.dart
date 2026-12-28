@@ -353,4 +353,21 @@ void main() {
     expect(occasion?.isDisputedObservance, isTrue);
   });
 
+  test('personal images enter the next sequential wallpaper slots first', () {
+    final plan = planAutoGenerations(
+      now: morning,
+      settings: const WallpaperSettings(
+        rotation: RotationInterval.byPrayer,
+        backgroundMode: BackgroundMode.sequential,
+      ),
+      prayer: _lahore,
+      ayahPool: _ayat(),
+      hadithPool: const [],
+      backgroundCandidates: const ['photo:personal-one', 'gradient:0'],
+    );
+    expect(plan.generations.length, greaterThan(1));
+    expect(plan.generations.first.background, 'photo:personal-one');
+    expect(plan.generations[1].background, 'gradient:0');
+  });
+
 }

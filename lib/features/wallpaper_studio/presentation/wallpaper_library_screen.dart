@@ -38,6 +38,27 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         source: ImageSource.gallery, maxWidth: 2160, maxHeight: 3840, imageQuality: 92,
       );
       if (picked == null || !mounted) return;
+      final previewAccepted = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Preview wallpaper crop'),
+          content: SizedBox(
+            width: 240,
+            child: AspectRatio(
+              aspectRatio: 9 / 13,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.file(File(picked.path), fit: BoxFit.cover),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Choose another')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Use wallpaper')),
+          ],
+        ),
+      );
+      if (previewAccepted != true || !mounted) return;
       final name = await showDialog<String>(
         context: context,
         builder: (ctx) {

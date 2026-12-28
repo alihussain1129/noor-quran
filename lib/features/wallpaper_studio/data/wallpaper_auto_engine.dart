@@ -178,8 +178,8 @@ Future<AutoRunResult> _run(
     for (final entry in wallpaperEntries.where((e) => e.enabled)) entry.id: entry,
   };
   final candidates = [
-    ...autoBackgroundCandidates(settings.textColor),
     for (final entry in photoEntries.values) 'photo:${entry.id}',
+    ...autoBackgroundCandidates(settings.textColor),
   ];
 
   final plan = planAutoGenerations(
