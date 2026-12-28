@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -400,6 +401,63 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     await _refreshSchedule();
   }
 
+  Future<void> _showAttribution(WallpaperImageEntry item) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.name, style: Theme.of(sheetContext).textTheme.titleLarge),
+            const SizedBox(height: 14),
+            if (item.artist != null) ...[
+              const Text('Photographer / creator', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              SelectableText(item.artist!),
+              const SizedBox(height: 12),
+            ],
+            if (item.license != null) ...[
+              const Text('Licence', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              SelectableText(item.license!),
+              const SizedBox(height: 12),
+            ],
+            if (item.filePageUrl != null) ...[
+              const Text('Original source page', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              SelectableText(item.filePageUrl!),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: item.filePageUrl!));
+                    if (sheetContext.mounted) {
+                      ScaffoldMessenger.of(sheetContext).showSnackBar(
+                        const SnackBar(content: Text('Source link copied.')),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.copy_rounded),
+                  label: const Text('Copy source link'),
+                ),
+              ),
+            ],
+            if (item.sourceUrl != null)
+              Text('Downloaded image: saved offline on this device.',
+                style: Theme.of(sheetContext).textTheme.bodySmall),
+            if (item.license == null && item.artist == null && item.filePageUrl == null)
+              const Text('This image was added from your phone gallery. No online attribution was supplied.'),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _remove(WallpaperImageEntry item) async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Remove wallpaper?'),
@@ -554,7 +612,22 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   if (item.license != null) 'License: ${item.license}',
                   if (item.artist != null) 'Credit: ${item.artist}',
                 ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
-                secondary: IconButton(tooltip: 'Remove from Noor', onPressed: () => _remove(item), icon: const Icon(Icons.delete_outline_rounded)),
+                secondary: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (item.filePageUrl != null || item.license != null || item.artist != null)
+                      IconButton(
+                        tooltip: 'View image credits',
+                        onPressed: () => _showAttribution(item),
+                        icon: const Icon(Icons.info_outline_rounded),
+                      ),
+                    IconButton(
+                      tooltip: 'Remove from Noor',
+                      onPressed: () => _remove(item),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
+                  ],
+                ),
               ),
             ])),
         const SizedBox(height: NoorSpacing.sm),
