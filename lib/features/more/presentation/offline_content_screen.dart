@@ -11,6 +11,7 @@ class OfflineContentScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final summary = ref.watch(offlineContentSummaryProvider);
+    final wallpapers = ref.watch(offlineWallpaperSummaryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -114,6 +115,29 @@ class OfflineContentScreen extends ConsumerWidget {
               subtitle: 'Content packs recorded as installed in the local registry',
               count: data.installedPackCount,
             ),
+            const SizedBox(height: NoorSpacing.sm),
+            wallpapers.when(
+              loading: () => const Card(
+                child: ListTile(
+                  leading: Icon(Icons.wallpaper_rounded),
+                  title: Text('Wallpaper library'),
+                  subtitle: Text('Checking saved wallpapers…'),
+                ),
+              ),
+              error: (_, _) => const Card(
+                child: ListTile(
+                  leading: Icon(Icons.wallpaper_rounded),
+                  title: Text('Wallpaper library'),
+                  subtitle: Text('Saved wallpapers are stored separately.'),
+                ),
+              ),
+              data: (wallpaper) => _CountTile(
+                icon: Icons.wallpaper_rounded,
+                title: 'Saved wallpapers',
+                subtitle: '${wallpaper.builtInCount} built-in scenes · ${(wallpaper.savedBytes / (1024 * 1024)).toStringAsFixed(1)} MB in ${wallpaper.savedCount} imported/downloaded images',
+                count: wallpaper.savedCount,
+              ),
+            ),
             const SizedBox(height: NoorSpacing.lg),
             Text(
               'Works offline after saving',
@@ -145,7 +169,7 @@ class OfflineContentScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(NoorRadius.card),
               ),
               child: Text(
-                'This page currently reports database-backed Quran and audio counts. Wallpaper files, gallery imports, and some other app-private content are stored separately and are not yet included in a unified storage total. A refresh here checks local records only; it does not use the internet or start a download.',
+                'A refresh here checks local records only; it does not use the internet or start a download. Wallpaper storage reports the app-managed imported/downloaded collection and built-in scene count; generated wallpaper layers and other private files are not included in that size.',
                 style: TextStyle(color: cs.onSurfaceVariant, height: 1.45),
               ),
             ),
