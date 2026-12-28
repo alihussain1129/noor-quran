@@ -65,19 +65,20 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         audioUrl: episode.audioUrl.toString(),
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
-        surah: episode.surahNumber,
-        startAyah: episode.startAyah,
+        // Do not show a static false highlight before this exact episode has
+        // its own saved Ayah timing map.
+        surah: timeline == null ? null : episode.surahNumber,
+        startAyah: timeline == null ? null : episode.startAyah,
         ayahTimeline: timeline,
       );
       if (!mounted) return;
-      if (episode.hasQuranReference) {
-        if (timeline == null) {
-          _message(
-            'The publisher identifies this Quran passage, but this exact recording needs one-time Ayah timing calibration before automatic highlighting.',
-          );
-        }
+      if (episode.hasQuranReference && timeline != null) {
         await context.push(
           '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
+        );
+      } else if (episode.hasQuranReference) {
+        _message(
+          'This authentic recording is playing. Tap the clock icon beside it to calibrate its Ayah boundaries; then Noor will open the Quran with live highlighting.',
         );
       } else {
         _message(
@@ -229,7 +230,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
 
       if (saved == true && mounted) {
-        _message('Exact Ayah timings saved for this Taraweeh recording.');
+        _message('Ayah sync timings saved for this Taraweeh recording.');
         await _play(episode);
       }
     } catch (error) {
@@ -284,7 +285,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Where the publisher names the Surah and Ayah range, Noor opens that Quran passage. Each recording needs its own exact timing marks before automatic Ayah highlighting is enabled.',
+                  'Where the publisher names the Surah and Ayah range, Noor opens that Quran passage. Each recording needs its own one-time timing calibration before live Ayah highlighting is enabled.',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 6),
