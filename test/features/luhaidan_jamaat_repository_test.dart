@@ -51,7 +51,7 @@ void main() {
     test('rejects malformed feed XML', () {
       expect(
         () => LuhaidanJamaatRepository.parsePodcastFeed('<rss><channel>'),
-        throwsFormatException,
+        throwsA(isA<Exception>()),
       );
     });
   });

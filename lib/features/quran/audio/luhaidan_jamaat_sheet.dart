@@ -150,13 +150,11 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
                     itemCount: episodes.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final episode = episodes[index];
                       final isCurrent = _audio.isExternalPlayback &&
                           _audio.playingTitle == episode.title;
-                      final isPlaying = isCurrent &&
-                          QuranAudioPlayer.instance.player.playing;
                       return ListTile(
                         leading: CircleAvatar(
                           child: Icon(
@@ -170,23 +168,30 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                           '${_formatDate(episode.publishedAt)} · '
                           '${_formatDuration(episode.duration)}',
                         ),
-                        trailing: IconButton.filledTonal(
-                          tooltip: isCurrent
-                              ? (isPlaying ? 'Pause' : 'Resume')
-                              : 'Play',
-                          onPressed: () {
-                            if (isCurrent) {
-                              _audio.togglePlay();
-                              setState(() {});
-                            } else {
-                              _play(episode);
-                            }
+                        trailing: StreamBuilder<PlayerState>(
+                          stream: QuranAudioPlayer
+                              .instance.player.playerStateStream,
+                          builder: (context, playerSnapshot) {
+                            final isPlaying =
+                                isCurrent && (playerSnapshot.data?.playing ?? false);
+                            return IconButton.filledTonal(
+                              tooltip: isCurrent
+                                  ? (isPlaying ? 'Pause' : 'Resume')
+                                  : 'Play',
+                              onPressed: () {
+                                if (isCurrent) {
+                                  _audio.togglePlay();
+                                } else {
+                                  _play(episode);
+                                }
+                              },
+                              icon: Icon(
+                                isPlaying
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                              ),
+                            );
                           },
-                          icon: Icon(
-                            isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                          ),
                         ),
                       );
                     },
