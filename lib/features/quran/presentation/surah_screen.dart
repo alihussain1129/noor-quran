@@ -15,6 +15,7 @@ import '../audio/quran_mini_player.dart';
 import '../audio/word_timeline.dart';
 import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
+import '../../../core/content/script_editions.dart';
 import '../data/quran_providers.dart';
 import '../data/quran_structure.dart';
 import '../data/reader_settings.dart';
@@ -168,11 +169,13 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final l = AppLocalizations.of(context);
     final meta = surahMetaData[n - 1];
     final settings = ref.watch(readerSettingsProvider);
-    final ayahs = ref.watch(surahAyahsProvider(n));
+    final ayahs = ref.watch(
+      surahAyahsForEditionProvider((surah: n, editionId: settings.scriptEditionId)),
+    );
     // The canonical Bismillah is used to identify the exact prefix in each
     // surah's own first ayah; surahs 95 and 97 have a distinct idgham form.
     final bismillah = ref
-        .watch(bismillahProvider)
+        .watch(bismillahForEditionProvider(settings.scriptEditionId))
         .maybeWhen(data: (v) => v, orElse: () => null);
     final continuous = settings.mode == ReadingMode.continuous;
     final bookmarks = ref
@@ -281,7 +284,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 ),
               );
             }
-            final openingBismillah = bismillah == null
+            final openingBismillah =
+                bismillah == null || settings.scriptEditionId != tanzilEditionId
                 ? null
                 : tanzilOpeningBismillah(
                     surah: n,
@@ -301,6 +305,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 current: _ayah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
+                scriptEditionId: settings.scriptEditionId,
                 wordHighlightEnabled: settings.wordHighlightEnabled,
                 bismillah: openingBismillah,
                 credit: l.quranCredit,
@@ -315,6 +320,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               current: _ayah,
               size: settings.arabicSize,
               height: settings.lineHeight,
+              scriptEditionId: settings.scriptEditionId,
               bismillah: openingBismillah,
               header: header,
               marked: marked,
@@ -509,6 +515,7 @@ class _ContinuousView extends StatefulWidget {
     required this.current,
     required this.size,
     required this.height,
+    required this.scriptEditionId,
     required this.wordHighlightEnabled,
     required this.bismillah,
     required this.credit,
@@ -519,6 +526,7 @@ class _ContinuousView extends StatefulWidget {
   final int current;
   final double size;
   final double height;
+  final String scriptEditionId;
   final bool wordHighlightEnabled;
   final String? bismillah;
   final String credit;
@@ -665,7 +673,8 @@ class _ContinuousViewState extends State<_ContinuousView> {
   @override
   Widget build(BuildContext context) {
     final p = NoorReaderPalette.of(context);
-    final style = uthmaniQuranStyle(
+    final style = quranTextStyle(
+      editionId: widget.scriptEditionId,
       size: widget.size,
       height: widget.height,
     ).copyWith(color: p.parchmentText);
@@ -1008,6 +1017,7 @@ class _AyahView extends StatelessWidget {
     required this.current,
     required this.size,
     required this.height,
+    required this.scriptEditionId,
     required this.bismillah,
     required this.header,
     required this.marked,
@@ -1025,6 +1035,7 @@ class _AyahView extends StatelessWidget {
   final int current;
   final double size;
   final double height;
+  final String scriptEditionId;
   final String? bismillah;
   final Widget header;
   final bool marked;
@@ -1051,7 +1062,8 @@ class _AyahView extends StatelessWidget {
     final audio = QuranAudioController.instance;
     final count = ayahs.length;
     final ayah = ayahs[(current.clamp(1, count)) - 1];
-    final style = uthmaniQuranStyle(
+    final style = quranTextStyle(
+      editionId: scriptEditionId,
       size: size,
       height: height,
     ).copyWith(color: p.parchmentText);
@@ -1364,6 +1376,35 @@ class _SettingsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            final indopakInstalled = ref
+                .watch(indopakEditionInstalledProvider)
+                .maybeWhen(data: (v) => v, orElse: () => false);
+            final selectedEdition = indopakInstalled
+                ? s.scriptEditionId
+                : tanzilEditionId;
+            DropdownButtonFormField<String>(
+              value: selectedEdition,
+              decoration: const InputDecoration(labelText: 'Quran script'),
+              items: [
+                const DropdownMenuItem(
+                  value: tanzilEditionId,
+                  child: Text('Uthmani'),
+                ),
+                DropdownMenuItem(
+                  value: qfIndopakEditionId,
+                  enabled: indopakInstalled,
+                  child: Text(
+                    indopakInstalled
+                        ? 'IndoPak Nastaleeq'
+                        : 'IndoPak Nastaleeq · download required',
+                  ),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) n.setScriptEdition(value);
+              },
+            ),
+            const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)
                   .readerArabicSize(s.arabicSize.round()),
