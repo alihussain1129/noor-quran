@@ -9,6 +9,7 @@ import '../../../core/storage/prefs.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_backgrounds.dart';
 import '../data/wallpaper_library.dart';
+import '../data/wallpaper_online_source.dart';
 import 'scenery_painter.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
@@ -225,6 +226,163 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     }
   }
 
+  Future<void> _fetchFromInternet() async {
+    if (_busy) return;
+    final queryController = TextEditingController(text: 'Islamic mosque architecture');
+    final source = WallpaperOnlineSource();
+    var results = <WallpaperOnlineImage>[];
+    var searching = false;
+    String? downloadingId;
+    String? error;
+    Future<void> search(StateSetter update) async {
+      final term = queryController.text.trim();
+      if (term.length < 2) {
+        update(() => error = 'Enter at least two characters.');
+        return;
+      }
+      update(() { searching = true; error = null; });
+      try {
+        final found = await source.search(term);
+        update(() {
+          results = found;
+          searching = false;
+          if (found.isEmpty) error = 'No suitably licensed, high-resolution images found. Try another search.';
+        });
+      } catch (_) {
+        update(() {
+          searching = false;
+          error = 'Could not reach Wikimedia Commons. Check your internet connection and try again.';
+        });
+      }
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, update) => SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * 0.88,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.viewInsetsOf(sheetContext).bottom + 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Expanded(child: Text('Fetch Islamic wallpapers',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+                  IconButton(onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close_rounded)),
+                ]),
+                const Text('Search Wikimedia Commons for reusable photographs. Downloaded images are saved on your phone and work offline.'),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: TextField(
+                    controller: queryController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => search(update),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. Madinah mosque at night',
+                      prefixIcon: Icon(Icons.search_rounded),
+                      border: OutlineInputBorder(),
+                    ),
+                  )),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: searching ? null : () => search(update),
+                    child: searching
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Search'),
+                  ),
+                ]),
+                if (error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(error!, style: TextStyle(color: Theme.of(sheetContext).colorScheme.error)),
+                ],
+                const SizedBox(height: 8),
+                Expanded(
+                  child: searching && results.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : results.isEmpty
+                      ? const Center(child: Text('Search for mosque, Kaaba, Madinah, Quran, lanterns or Islamic architecture.'))
+                      : ListView.separated(
+                          itemCount: results.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final image = results[index];
+                            final busy = downloadingId == image.title;
+                            return Card(
+                              clipBehavior: Clip.antiAlias,
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                SizedBox(width: 112, height: 154,
+                                  child: Image.network(image.thumbnailUrl, fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => const ColoredBox(
+                                      color: Color(0xFFE8E1D5),
+                                      child: Icon(Icons.image_not_supported_outlined),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(child: Padding(
+                                  padding: const EdgeInsets.all(10),
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text(image.displayName, maxLines: 3, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                                    const SizedBox(height: 5),
+                                    Text('${image.width} × ${image.height}', style: Theme.of(context).textTheme.bodySmall),
+                                    Text('License: ${image.license}', style: Theme.of(context).textTheme.bodySmall),
+                                    Text('Credit: ${image.artist}', maxLines: 2, overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.bodySmall),
+                                    const SizedBox(height: 8),
+                                    Align(alignment: Alignment.centerRight, child: FilledButton.tonalIcon(
+                                      onPressed: downloadingId != null ? null : () async {
+                                        update(() { downloadingId = image.title; error = null; });
+                                        try {
+                                          final bytes = await source.download(image);
+                                          await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importBytes(
+                                            bytes,
+                                            fileExtension: image.extension,
+                                            displayName: image.displayName,
+                                            sourceUrl: image.downloadUrl,
+                                            filePageUrl: image.filePageUrl,
+                                            license: image.license,
+                                            artist: image.artist,
+                                          );
+                                          if (!mounted) return;
+                                          await _reload();
+                                          await _refreshSchedule();
+                                          if (sheetContext.mounted) Navigator.pop(sheetContext);
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Wallpaper downloaded and added to automatic rotation.')),
+                                          );
+                                        } catch (_) {
+                                          update(() => error = 'Download failed. Try another image or check your connection.');
+                                        } finally {
+                                          if (sheetContext.mounted) update(() => downloadingId = null);
+                                        }
+                                      },
+                                      icon: busy
+                                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                        : const Icon(Icons.download_rounded),
+                                      label: Text(busy ? 'Downloading' : 'Download'),
+                                    )),
+                                  ]),
+                                )),
+                              ]),
+                            );
+                          },
+                        ),
+                ),
+                Text('Images are sourced from Wikimedia Commons. Check each file page for full licence terms and attribution.',
+                  style: Theme.of(sheetContext).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    queryController.dispose();
+  }
+
   Future<void> _refreshSchedule() async {
     final prefs = ref.read(sharedPrefsProvider);
     if (!(prefs.getBool(kAutoEnabledKey) ?? false)) return;
@@ -352,6 +510,18 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             },
           );
         }),
+        const SizedBox(height: NoorSpacing.md),
+        FilledButton.icon(
+          onPressed: _busy ? null : _fetchFromInternet,
+          icon: const Icon(Icons.cloud_download_outlined),
+          label: const Text('Fetch from internet'),
+        ),
+        const SizedBox(height: NoorSpacing.sm),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _add,
+          icon: const Icon(Icons.add_photo_alternate_outlined),
+          label: const Text('Add from phone gallery'),
+        ),
         const SizedBox(height: NoorSpacing.lg),
         Row(children: [Expanded(child: Text('My wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), Text('${_items.length} saved')]),
         const SizedBox(height: NoorSpacing.sm),
@@ -378,12 +548,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 secondary: IconButton(tooltip: 'Remove from Noor', onPressed: () => _remove(item), icon: const Icon(Icons.delete_outline_rounded)),
               ),
             ])),
-        const SizedBox(height: NoorSpacing.md),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _add,
-          icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('Add from phone gallery'),
-        ),
         const SizedBox(height: NoorSpacing.sm),
         Text('Built-in scenes remain available automatically. Personal wallpapers are stored on this device and work offline.', style: Theme.of(context).textTheme.bodySmall),
       ]),
