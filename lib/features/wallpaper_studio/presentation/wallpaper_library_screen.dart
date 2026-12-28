@@ -1459,4 +1459,3 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 }
-}
