@@ -97,17 +97,53 @@ void main() {
     },
   );
 
-  test('MP3Quran review enables offline audio downloads', () async {
+  test('MP3Quran offline permission stays pending without owner approval', () async {
     final db = await open();
     await seedContentRegistry(db);
     await applyRegistryReviews(db);
     final audio = (await ContentRegistryRepository(db).entries())
         .firstWhere((e) => e.source.id == 'mp3quran_audio');
-    expect(audio.licence?.status, VerificationStatus.verified);
-    expect(audio.licence?.offlineStorageAllowed, isTrue);
-    expect(audio.licence?.redistributionAllowed, isTrue);
-    expect(audio.canBundle, isTrue);
-    expect(audio.licence?.attribution, contains('MP3Quran.net'));
+    expect(audio.licence?.status, VerificationStatus.licencePending);
+    expect(audio.licence?.offlineStorageAllowed, isNot(true));
+    expect(audio.licence?.redistributionAllowed, isNot(true));
+    expect(audio.canBundle, isFalse);
+    expect(audio.licence?.notes, contains('explicit owner review'));
+    await db.close();
+  });
+
+  test('legacy automatic MP3Quran approval is revoked on startup', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await db.update(
+      'content_licence',
+      {
+        'licence_name': 'MP3Quran.net published permission',
+        'redistribution_allowed': 1,
+        'offline_storage_allowed': 1,
+        'verification_status': 'verified',
+        'verified_on': '2026-12-28',
+        'notes': 'Reviewed against MP3Quran.net published copyright statement at https://www.mp3quran.net/eng/privacy/ and its contact page.',
+      },
+      where: 'id = ?',
+      whereArgs: ['lic_mp3quran_audio'],
+    );
+    await db.update(
+      'content_source',
+      {
+        'notes': 'MP3Quran.net expressly permits visitors and developers to copy site material or use site URLs.',
+      },
+      where: 'id = ?',
+      whereArgs: ['mp3quran_audio'],
+    );
+
+    await applyRegistryReviews(db);
+    final audio = (await ContentRegistryRepository(db).entries())
+        .firstWhere((e) => e.source.id == 'mp3quran_audio');
+    expect(audio.licence?.status, VerificationStatus.licencePending);
+    expect(audio.licence?.offlineStorageAllowed, isNot(true));
+    expect(audio.licence?.redistributionAllowed, isNot(true));
+    expect(audio.canBundle, isFalse);
+    expect(audio.licence?.notes, contains('not been approved'));
     await db.close();
   });
 
