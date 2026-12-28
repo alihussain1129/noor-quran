@@ -118,7 +118,7 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  test('wallpaper imports reject content that does not match its extension', () async {
+  test('gallery imports detect the actual image format instead of trusting its filename', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final root = await Directory.systemTemp.createTemp('noor-wallpaper-signature-');
@@ -130,10 +130,15 @@ void main() {
       throwsFormatException,
     );
 
-    final disguised = File('${root.path}/disguised.jpg')
-      ..writeAsBytesSync([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-    await expectLater(store.importImage(disguised), throwsFormatException);
-    expect(await WallpaperLibraryStore(prefs, directory: root).load(), isEmpty);
+    final disguised = File('${root.path}/gallery-export.jpg')
+      ..writeAsBytesSync([
+        0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+      ]);
+    final imported = await store.importImage(disguised);
+    expect(imported.path, endsWith('.webp'));
+    expect(await File(imported.path).exists(), isTrue);
+    expect((await store.load()).single.name, 'gallery-export');
+    expect(await disguised.exists(), isTrue);
     await root.delete(recursive: true);
   });
 
