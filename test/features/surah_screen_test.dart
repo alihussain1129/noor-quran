@@ -65,9 +65,9 @@ Future<Widget> _host(
             Ayah(
               surah: key.surah,
               number: i,
-              text: i == 1 && s != 1 && s != 9
-                  ? '$_bismillah TEST-AYAH-$s-$i'
-                  : 'TEST-AYAH-$s-$i',
+              text: i == 1 && surah != 1 && surah != 9
+                  ? '$_bismillah TEST-AYAH-$surah-$i'
+                  : 'TEST-AYAH-$surah-$i',
             ),
         ],
       ),
