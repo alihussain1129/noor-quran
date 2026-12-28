@@ -71,15 +71,15 @@ jobs:
       - name: Run Flutter tests
         run: flutter test --reporter expanded
 
-      - name: Build test-only release-mode APK (debug signed)
-        if: github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true
+      - name: Build personal offline release-mode APK (debug signed)
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true) || (github.event_name == 'push' && github.ref == 'refs/heads/feature/al-luhaidan-word-sync')
         run: ALLOW_DEBUG_SIGNING=1 flutter build apk --release
 
-      - name: Upload test APK (not for distribution)
-        if: github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true
+      - name: Upload personal offline APK
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true) || (github.event_name == 'push' && github.ref == 'refs/heads/feature/al-luhaidan-word-sync')
         uses: actions/upload-artifact@v4
         with:
-          name: noor-android-test-release-not-for-distribution
+          name: noor-quran-personal-offline-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
