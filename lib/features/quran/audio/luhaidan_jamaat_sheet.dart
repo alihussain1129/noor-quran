@@ -314,7 +314,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Authentic published Taraweeh recitations from Sheikh Muhammad Al-Luhaidan.',
+                  'Published Jamaat and Taraweeh recordings attributed to Sheikh Muhammad Al-Luhaidan.',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 6),
