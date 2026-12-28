@@ -55,7 +55,9 @@ class IndopakGatewaySyncService {
 
     final rawRecords = payload['records'];
     final checksum = payload['checksumSha256'];
-    if (rawRecords is! List || checksum is! String) {
+    final syncedAtRaw = payload['syncedAt'];
+    final syncedAt = syncedAtRaw is String ? DateTime.tryParse(syncedAtRaw) : null;
+    if (rawRecords is! List || checksum is! String || syncedAt == null) {
       throw const FormatException('The sync gateway returned an incomplete Quran package.');
     }
 
@@ -86,6 +88,7 @@ class IndopakGatewaySyncService {
       records: records,
       expectedSha256: checksum,
       compatibleFontInstalled: fontInstalled,
+      retrievedAtUtc: syncedAt,
     );
     return records.length;
   }
