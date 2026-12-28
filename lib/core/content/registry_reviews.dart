@@ -24,10 +24,10 @@ const _luhaidanTimingReviewNote =
     'words. Keep those uncertainty flags visible and do not treat timestamps '
     'as religious text or authoritative recitation content.';
 
-/// Licence decisions made by the project owner after reading the
-/// provider's terms. The initial review applies only to pending records.
-/// Narrow wording corrections below also update known older default text,
-/// without overwriting custom notes or changing an existing review status.
+/// Applies narrowly scoped seed-source reviews and wording corrections.
+/// Provider audio permissions are never approved automatically. The legacy
+/// MP3Quran auto-review is revoked only when its exact generated note remains,
+/// preserving any separately edited owner decision.
 Future<void> applyRegistryReviews(Database db) async {
   await db.update(
     'content_licence',
