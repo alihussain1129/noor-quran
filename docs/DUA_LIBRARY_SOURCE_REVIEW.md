@@ -9,7 +9,7 @@
 
 ## Review status
 
-The bundled offline library currently contains 18 Quranic supplications and 13 Prophetic supplications. Each entry has Arabic, original Noor English and Urdu meanings, and an exact Quran verse or Hadith collection/number reference. Hadith grading text is included in the displayed reference string so it survives the current database schema. This is an expanded curated collection, not yet a claim of an exhaustive corpus; Quranic entries still require verse-by-verse completeness review and Hadith entries require collection-by-collection auditing.
+The bundled offline library currently contains 25 Quranic supplications and 16 Prophetic supplications. Each entry has Arabic, original Noor English and Urdu meanings, and an exact Quran verse or Hadith collection/number reference. Hadith grading text is included in the displayed reference string so it survives the current database schema. This is an expanded curated collection, not yet a claim of an exhaustive corpus; Quranic entries still require verse-by-verse completeness review and Hadith entries require collection-by-collection auditing.
 
 ## Technical status
 
