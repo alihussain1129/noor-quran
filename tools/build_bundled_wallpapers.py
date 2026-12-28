@@ -88,7 +88,7 @@ def search(term):
     collected=[]
     for category in categories_for_term(term):
         params={"action":"query","generator":"categorymembers","gcmtitle":category,
-          "gcmnamespace":6,"gcmtype":"file","gcmlimit":50,"prop":"imageinfo",
+          "gcmnamespace":6,"gcmtype":"file","gcmlimit":500,"prop":"imageinfo",
           "iiprop":"url|size|extmetadata","iiurlwidth":1200,
           "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
           "format":"json","formatversion":2}
