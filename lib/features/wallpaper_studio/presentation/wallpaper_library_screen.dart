@@ -1408,9 +1408,21 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   }
 
   Widget _myWallpapersTab() {
-    const photoCollections = ['All', 'Makkah', 'Madinah', 'Mosques', 'Islamic Architecture', 'Ramadan', 'Eid', 'Nature & Landscapes', 'Islamic Places', 'Imported', 'Other'];
-    final downloaded = _items.where((item) => item.sourceUrl != null && (_selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection)).toList();
-    final imported = _items.where((item) => item.sourceUrl == null && (_selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection)).toList();
+    const photoCollections = [
+      'All', 'Makkah', 'Madinah', 'Mosques', 'Islamic Architecture',
+      'Ramadan', 'Eid', 'Eid-ul-Fitr', 'Eid-ul-Adha', 'Islamic Gardens',
+      'Nature & Landscapes', 'Quran & Lanterns', 'Islamic Places', 'Imported', 'Other',
+    ];
+    final matchesCollection = (WallpaperImageEntry item) =>
+        _selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection;
+    final bundled = _items.where((item) =>
+        item.id.startsWith('bundled-photo-') && matchesCollection(item)).toList();
+    final downloaded = _items.where((item) =>
+        item.sourceUrl != null &&
+        !item.id.startsWith('bundled-photo-') &&
+        matchesCollection(item)).toList();
+    final imported = _items.where((item) =>
+        item.sourceUrl == null && matchesCollection(item)).toList();
     return ListView(
     padding: const EdgeInsets.all(NoorSpacing.md),
     children: [
@@ -1424,7 +1436,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             onSelected: (selected) { if (selected) setState(() => _selectedPhotoCollection = collection); }),
       ]),
       const SizedBox(height: NoorSpacing.md),
-      _savedWallpaperSection('Downloaded photographs', downloaded),
+      _savedWallpaperSection('Photographs included in this APK', bundled),
+      const SizedBox(height: NoorSpacing.lg),
+      _savedWallpaperSection('Additional downloaded photographs', downloaded),
       const SizedBox(height: NoorSpacing.lg),
       _savedWallpaperSection('Imported from your gallery', imported),
       const SizedBox(height: NoorSpacing.md),
@@ -1469,10 +1483,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         label: const Text('Import from phone gallery'),
       ),
       const SizedBox(height: NoorSpacing.lg),
-      Text('Saved online photographs · ${_items.where((item) => item.sourceUrl != null).length}',
+      Text('Offline photographs · ${_items.where((item) => item.sourceUrl != null).length}',
         style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       const SizedBox(height: NoorSpacing.xs),
-      const Text('Open My Wallpapers to manage downloaded images, attribution and automatic-rotation selection.'),
+      const Text('The 100 bundled photographs are available without internet. Open My Wallpapers to browse categories, review credits and manage automatic rotation.'),
     ],
   );
 
