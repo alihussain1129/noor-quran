@@ -21,9 +21,9 @@ The compatible font is:
 
 Quran Foundation permits font caching/bundling when the Developer Console account is active and Quran Foundation is credited. The font must not be distributed separately from the app.
 
-## Required Content Sync gateway
+## Self-hosted Content Sync gateway
 
-The Flutter app must not contain the Quran Foundation client secret. Content Sync uses a confidential backend client and the content.sync.read scope. The self-hosted gateway must:
+A self-hosted Node.js gateway is included at backend/quran-foundation-sync-gateway. It uses the Content Sync client-credentials flow and the content.sync.read scope. The Flutter app connects to it over HTTPS using a separate gateway access key. The Quran Foundation client secret stays on the gateway server only. The gateway:
 
 1. Keep QF_CLIENT_ID and QF_CLIENT_SECRET in server environment configuration only.
 2. Obtain and cache OAuth Client Credentials tokens; never log tokens or credentials.
@@ -34,6 +34,6 @@ The Flutter app must not contain the Quran Foundation client secret. Content Syn
 
 Use Production for the complete 114-surah dataset. Prelive contains only Surahs 1 and 2 and cannot satisfy the complete Quran package requirement.
 
-## Not yet enabled
+## Deployment still required
 
-The app-side storage, installer, reader selection, and font download are in place. IndoPak text remains unavailable in the selector until the self-hosted Content Sync gateway supplies and validates the complete resource. This is intentional: the app must never display partial or unverified Quran text.
+The app-side storage, installer, reader selection, font download, gateway client, and self-hosted gateway source are in place. IndoPak text remains unavailable in the selector until the gateway is deployed with the private Production credentials, a first Content Sync run succeeds, and the complete package is installed on the phone. This is intentional: the app must never display partial or unverified Quran text.
