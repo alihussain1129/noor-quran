@@ -28,7 +28,7 @@ void noorBackgroundDispatcher() {
       final prefs = await SharedPreferences.getInstance();
       await prefs.reload();
       if (task == kPrayerAlarmRefreshTaskName) {
-        return rebuildPrayerAlarmsInBackground(
+        return await rebuildPrayerAlarmsInBackground(
           preferences: prefs,
           requestId: inputData?['request_id'] as String?,
         );
