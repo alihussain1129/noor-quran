@@ -40,9 +40,9 @@ def get_bytes(url, timeout=45):
     raise RuntimeError(f"request failed: {last}")
 def clean(value):
     raw=str(value or "")
-    raw=re.sub(r"<br\\s*/?>"," ",raw,flags=re.I)
+    raw=re.sub(r"<br\s*/?>"," ",raw,flags=re.I)
     raw=re.sub(r"<[^>]+>"," ",raw)
-    return re.sub(r"\\s+"," ",html.unescape(raw)).strip()
+    return re.sub(r"\s+"," ",html.unescape(raw)).strip()
 def licence(meta):
     label=clean((meta.get("LicenseShortName") or {}).get("value"))
     url=clean((meta.get("LicenseUrl") or {}).get("value"))
@@ -52,7 +52,7 @@ def licence(meta):
     if "creativecommons.org/licenses/" not in url.lower(): return None
     if any(x in low for x in ("noncommercial","non-commercial","no derivatives","no-derivatives")): return None
     if not any(x in low for x in ("cc by","cc-by","cc by-sa","cc-by-sa")): return None
-    if re.search(r"/(by|by-sa)/(2\\.0|2\\.5|3\\.0|4\\.0)(/|$)",url.lower()) is None: return None
+    if re.search(r"/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)(/|$)",url.lower()) is None: return None
     return label,url
 def search(term):
     params={"action":"query","generator":"search","gsrsearch":term,"gsrnamespace":6,"gsrlimit":35,
@@ -62,8 +62,8 @@ def search(term):
     pages=payload.get("query",{}).get("pages",[])
     return pages if isinstance(pages,list) else []
 def signature(data):
-    if data.startswith(b"\\xff\\xd8\\xff"): return ".jpg"
-    if data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"): return ".png"
+    if data.startswith(b"\xff\xd8\xff"): return ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"): return ".png"
     if len(data)>=12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP": return ".webp"
     return None
 def main():
@@ -114,7 +114,7 @@ def main():
             print(f"ERROR: {collection} produced {count}/{PER_CATEGORY} licensed photos.",file=sys.stderr); return 2
     if len(records)!=100:
         print(f"ERROR: expected exactly 100 photos, got {len(records)}.",file=sys.stderr); return 3
-    MANIFEST.write_text(json.dumps({"version":1,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    MANIFEST.write_text(json.dumps({"version":1,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     total=sum(x["bytes"] for x in records)
     print(f"SUCCESS: 100 licensed photographs staged ({total/1024/1024:.1f} MiB).")
     return 0
