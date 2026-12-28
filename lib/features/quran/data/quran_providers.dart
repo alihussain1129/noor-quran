@@ -54,3 +54,16 @@ final indopakFontInstalledProvider = FutureProvider<bool>(
     database: ref.watch(databaseProvider),
   ).isInstalled(),
 );
+
+final indopakTextSyncedAtProvider = FutureProvider<DateTime?>((ref) async {
+  final rows = await ref.watch(databaseProvider).query(
+    'content_version',
+    columns: ['retrieved_on'],
+    where: 'id = ? AND installed = 1',
+    whereArgs: ['qf_indopak_text_quran_core_1'],
+    limit: 1,
+  );
+  if (rows.isEmpty) return null;
+  final value = rows.single['retrieved_on'];
+  return value is String ? DateTime.tryParse(value) : null;
+});
