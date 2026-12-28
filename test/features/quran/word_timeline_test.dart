@@ -88,6 +88,23 @@ void main() {
       expect(timeline.wordCountForAyah(7), isNull);
     });
 
+    test('exposes source flags as uncertain timing metadata', () {
+      final certain = WordTimeline.tryParse(_payload())!;
+      expect(certain.words.first.isTimingUncertain, isFalse);
+
+      final flagged = WordTimeline.tryParse(_payload(words: [
+        {
+          'ayah': '1:1',
+          'position': 1,
+          'start': 5.4,
+          'end': 5.76,
+          'flags': ['aligner unsure'],
+        },
+      ]))!;
+      expect(flagged.words.first.isTimingUncertain, isTrue);
+      expect(flagged.words.first.flags, ['aligner unsure']);
+    });
+
     test('keeps repeated words as separate ordered occurrences', () {
       final timeline = WordTimeline.tryParse(_payload(words: [
         {'ayah': '1:7', 'position': 9, 'start': 33.3, 'end': 34.0},
