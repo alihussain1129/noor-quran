@@ -16,3 +16,7 @@ final contentRegistryRepositoryProvider = Provider<ContentRegistryRepository>(
 final contentRegistryProvider = FutureProvider<List<RegistryEntry>>(
   (ref) => ref.watch(contentRegistryRepositoryProvider).entries(),
 );
+
+final offlineContentSummaryProvider = FutureProvider<OfflineContentSummary>(
+  (ref) => ref.watch(contentRegistryRepositoryProvider).offlineSummary(),
+);

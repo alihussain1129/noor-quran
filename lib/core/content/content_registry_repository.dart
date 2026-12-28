@@ -2,11 +2,46 @@ import 'package:sqflite/sqflite.dart';
 
 import 'content_models.dart';
 
+class OfflineContentSummary {
+  const OfflineContentSummary({
+    required this.quranAyahCount,
+    required this.downloadedAudioCount,
+    required this.installedPackCount,
+  });
+
+  final int quranAyahCount;
+  final int downloadedAudioCount;
+  final int installedPackCount;
+}
+
 class ContentRegistryRepository {
   ContentRegistryRepository(this._db);
   final Database _db;
 
   static bool? _bool(Object? v) => v == null ? null : (v as int) != 0;
+
+  Future<OfflineContentSummary> offlineSummary() async {
+    Future<int> count(String sql) async {
+      final rows = await _db.rawQuery(sql);
+      return (rows.first['total'] as int?) ?? 0;
+    }
+
+    final results = await Future.wait([
+      count('SELECT COUNT(*) AS total FROM quran_ayah'),
+      count("""
+        SELECT COUNT(*) AS total
+        FROM quran_audio_download
+        WHERE status = 'downloaded' AND local_path IS NOT NULL
+      """),
+      count('SELECT COUNT(*) AS total FROM content_version WHERE installed = 1'),
+    ]);
+
+    return OfflineContentSummary(
+      quranAyahCount: results[0],
+      downloadedAudioCount: results[1],
+      installedPackCount: results[2],
+    );
+  }
 
   Future<List<RegistryEntry>> entries() async {
     final rows = await _db.rawQuery('''

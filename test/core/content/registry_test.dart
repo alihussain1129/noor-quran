@@ -12,6 +12,47 @@ void main() {
   Future<Database> open() =>
       AppDatabase.open(factory: databaseFactoryFfi, path: inMemoryDatabasePath);
 
+  test('offline summary counts only locally installed content', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await db.insert('quran_ayah', {
+      'surah': 1,
+      'ayah': 1,
+      'text': 'بِسْمِ اللَّهِ',
+      'source_id': 'tanzil',
+    });
+    await db.insert('content_version', {
+      'id': 'installed-test-pack',
+      'source_id': 'tanzil',
+      'resource_kind': 'translation',
+      'installed': 1,
+    });
+    await db.insert('quran_audio_download', {
+      'reciter_id': 'test-reciter',
+      'surah': 1,
+      'reciter_name': 'Test Reciter',
+      'status': 'downloaded',
+      'local_path': '/local/audio/001.mp3',
+      'created_at': '2026-12-28T00:00:00.000Z',
+      'updated_at': '2026-12-28T00:00:00.000Z',
+    });
+    await db.insert('quran_audio_download', {
+      'reciter_id': 'test-reciter',
+      'surah': 2,
+      'reciter_name': 'Test Reciter',
+      'status': 'downloading',
+      'local_path': '/local/audio/002.mp3.part',
+      'created_at': '2026-12-28T00:00:00.000Z',
+      'updated_at': '2026-12-28T00:00:00.000Z',
+    });
+
+    final summary = await ContentRegistryRepository(db).offlineSummary();
+    expect(summary.quranAyahCount, 1);
+    expect(summary.downloadedAudioCount, 1);
+    expect(summary.installedPackCount, 1);
+    await db.close();
+  });
+
   test(
     'seed records all declared sources without assuming permission',
     () async {

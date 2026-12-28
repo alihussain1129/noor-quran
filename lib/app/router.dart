@@ -17,6 +17,7 @@ import '../features/more/presentation/dhikr_screen.dart';
 import '../features/duas/presentation/duas_screen.dart';
 import '../features/quran/presentation/tafseer_search_screen.dart';
 import '../features/more/presentation/more_screen.dart';
+import '../features/more/presentation/offline_content_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
 import '../features/qibla/presentation/qibla_screen.dart';
@@ -166,6 +167,10 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'sources',
                   builder: (_, _) => const SourcesScreen(),
+                ),
+                GoRoute(
+                  path: 'offline',
+                  builder: (_, _) => const OfflineContentScreen(),
                 ),
               ],
             ),
