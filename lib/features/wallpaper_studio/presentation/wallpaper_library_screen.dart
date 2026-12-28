@@ -508,32 +508,45 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             } catch (searchError) {
               if (failures.length < 4) failures.add('$term: $searchError');
             }
-            if (candidates.any((image) => !downloadedUrls.contains(image.downloadUrl))) break;
           }
-          final available = candidates.where((image) => !downloadedUrls.contains(image.downloadUrl));
-          final image = available.isEmpty ? null : available.first;
-          if (image == null) {
+          final available = candidates
+              .where((image) => !downloadedUrls.contains(image.downloadUrl))
+              .take(6)
+              .toList();
+          if (available.isEmpty) {
             skipped++;
             if (failures.length < 4) failures.add('$query: no reusable photo found');
             continue;
           }
-          update(() {
-            downloadingId = image.title;
-            progressLabel = 'Downloading wallpaper ${index + 1} of 16 · $added saved';
-          });
-          final bytes = await source.download(image);
-          await store.importBytes(
-            bytes,
-            fileExtension: image.extension,
-            displayName: image.displayName,
-            sourceUrl: image.downloadUrl,
-            filePageUrl: image.filePageUrl,
-            license: image.license,
-            licenseUrl: image.licenseUrl,
-            artist: image.artist,
-          );
-          downloadedUrls.add(image.downloadUrl);
-          added++;
+          var savedThisSlot = false;
+          for (final image in available) {
+            if (savedThisSlot) break;
+            update(() {
+              downloadingId = image.title;
+              progressLabel = 'Downloading wallpaper ${index + 1} of 16 · $added saved';
+            });
+            try {
+              final bytes = await source.download(image);
+              await store.importBytes(
+                bytes,
+                fileExtension: image.extension,
+                displayName: image.displayName,
+                sourceUrl: image.downloadUrl,
+                filePageUrl: image.filePageUrl,
+                license: image.license,
+                licenseUrl: image.licenseUrl,
+                artist: image.artist,
+              );
+              downloadedUrls.add(image.downloadUrl);
+              added++;
+              savedThisSlot = true;
+            } catch (downloadError) {
+              if (failures.length < 4) {
+                failures.add('${image.displayName}: $downloadError');
+              }
+            }
+          }
+          if (!savedThisSlot) skipped++;
         } catch (downloadError) {
           skipped++;
           if (failures.length < 4) failures.add('$query: $downloadError');
