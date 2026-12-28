@@ -7,6 +7,16 @@ import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_engine.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('timezone changes invalidate local wallpaper schedules', () {
+    final lahore = wallpaperTimeZoneKey('PKT', 300);
+    final utc = wallpaperTimeZoneKey('UTC', 0);
+    final daylight = wallpaperTimeZoneKey('PDT', -420);
+
+    expect(lahore, isNot(utc));
+    expect(utc, isNot(daylight));
+    expect(wallpaperTimeZoneKey('PKT', 300), lahore);
+  });
+
   test('clearing automatic rotation preserves the active wallpaper files', () async {
     final root = await Directory.systemTemp.createTemp('noor-auto-schedule-');
     addTearDown(() => root.delete(recursive: true));

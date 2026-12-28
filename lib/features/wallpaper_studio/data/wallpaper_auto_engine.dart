@@ -46,6 +46,11 @@ const autoHorizonDays = 3;
 void _log(String m) => debugPrint('NoorAuto: $m');
 const _refreshWhenBelow = Duration(hours: 36);
 
+/// Changes to the device timezone must invalidate precomputed prayer-time
+/// wallpaper slots so the next offline refresh replans them in local time.
+String wallpaperTimeZoneKey(String name, int offsetMinutes) =>
+    '${name.trim()}:$offsetMinutes';
+
 class AutoRunResult {
   const AutoRunResult(
     this.ok,
@@ -225,6 +230,10 @@ Future<AutoRunResult> _run(
               prayer.latitude,
               prayer.longitude,
             ],
+            'timezone': wallpaperTimeZoneKey(
+              now.timeZoneName,
+              now.timeZoneOffset.inMinutes,
+            ),
             'ps': prayerScenes,
             'w': width,
             'h': height,
