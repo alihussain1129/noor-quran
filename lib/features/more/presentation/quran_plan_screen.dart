@@ -118,6 +118,10 @@ class _QuranPlanScreenState extends ConsumerState<QuranPlanScreen> {
     final progress = _completed / 604;
     final todayDate = DateFormat('EEEE, d MMMM y').format(_today);
     final targetLabel = DateFormat('d MMM y').format(_targetDate);
+    final recentDays = List<DateTime>.generate(
+      7,
+      (index) => _today.subtract(Duration(days: 6 - index)),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Quran reading plan')),
       body: ListView(
@@ -212,6 +216,25 @@ class _QuranPlanScreenState extends ConsumerState<QuranPlanScreen> {
             onPressed: _todayPages == 0 ? null : () => _recordPages(-1),
             icon: const Icon(Icons.undo_rounded),
             label: const Text('Undo 1 page'),
+          ),
+          const SizedBox(height: NoorSpacing.lg),
+          Text('Last 7 days', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: NoorSpacing.xs),
+          Card(
+            child: Column(
+              children: [
+                for (final day in recentDays)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(DateFormat('EEE, d MMM').format(day)),
+                    trailing: Text(
+                      '${_history[_key(day)] ?? 0} pages',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: NoorSpacing.md),
           Text(
