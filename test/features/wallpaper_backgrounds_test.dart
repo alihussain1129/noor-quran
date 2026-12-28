@@ -11,7 +11,7 @@ double _contrast(Color a, Color b) {
 
 void main() {
   test('there are 52 backgrounds', () {
-    expect(wallpaperBackgrounds, hasLength(46));
+    expect(wallpaperBackgrounds, hasLength(52));
   });
 
   test('the original 9 keep their exact order and values', () {
