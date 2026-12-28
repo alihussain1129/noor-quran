@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ Future<Uint8List> _solidWallpaper(Color color) async {
   const width = 360;
   const height = 780;
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()));
+  final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()));
   canvas.drawColor(color, BlendMode.src);
   final picture = recorder.endRecording();
   final image = await picture.toImage(width, height);
