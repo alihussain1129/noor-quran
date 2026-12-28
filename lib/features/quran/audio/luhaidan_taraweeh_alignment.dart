@@ -16,8 +16,10 @@ class LuhaidanTaraweehAlignmentStore {
 
   final SharedPreferences? _providedPreferences;
 
-  Future<SharedPreferences> get _preferences async =>
-      _providedPreferences ?? SharedPreferences.getInstance();
+  Future<SharedPreferences> get _preferences async {
+    final provided = _providedPreferences;
+    return provided ?? await SharedPreferences.getInstance();
+  }
 
   Future<AyahTimeline?> load(
     LuhaidanJamaatEpisode episode, {
