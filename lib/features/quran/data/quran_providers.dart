@@ -39,11 +39,15 @@ final bismillahForEditionProvider = FutureProvider.family<String?, String>(
       .bismillahForEdition(editionId),
 );
 
-final indopakEditionInstalledProvider = FutureProvider<bool>(
-  (ref) => ref
+final indopakEditionInstalledProvider = FutureProvider<bool>((ref) async {
+  final editionInstalled = await ref
       .watch(quranRepositoryProvider)
-      .isEditionInstalled('qf_indopak_nastaleeq_1'),
-);
+      .isEditionInstalled('qf_indopak_nastaleeq_1');
+  if (!editionInstalled) return false;
+  return IndopakFontDownloadService(
+    database: ref.watch(databaseProvider),
+  ).isInstalled();
+});
 
 final indopakFontInstalledProvider = FutureProvider<bool>(
   (ref) => IndopakFontDownloadService(
