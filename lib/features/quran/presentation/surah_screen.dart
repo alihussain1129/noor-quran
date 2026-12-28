@@ -869,6 +869,7 @@ Widget _timedArabicText({
           activeWord.ayah == ayah
       ? activeWord.position - 1
       : -1;
+  final isTimingUncertain = activeWord?.isTimingUncertain ?? false;
   return Text.rich(
     TextSpan(
       children: [
@@ -877,7 +878,7 @@ Widget _timedArabicText({
             text: i == tokens.length - 1 ? tokens[i] : '${tokens[i]} ',
             style: i == activeIndex
                 ? style.copyWith(
-                    backgroundColor: activeWord!.isTimingUncertain
+                    backgroundColor: isTimingUncertain
                         ? const Color(0xFFFFD98A).withValues(alpha: 0.55)
                         : _recitedGreen.withValues(alpha: 0.28),
                     color: activeWord!.isTimingUncertain
