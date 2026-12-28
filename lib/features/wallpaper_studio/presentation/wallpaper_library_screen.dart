@@ -275,7 +275,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 Row(children: [
                   const Expanded(child: Text('Fetch Islamic wallpapers',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
-                  IconButton(onPressed: () => Navigator.pop(sheetContext),
+                  IconButton(onPressed: downloadingId == null ? () => Navigator.pop(sheetContext) : null,
                     icon: const Icon(Icons.close_rounded)),
                 ]),
                 const Text('Search Wikimedia Commons for reusable photographs. Downloaded images are saved on your phone and work offline.'),
@@ -351,7 +351,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                             license: image.license,
                                             artist: image.artist,
                                           );
-                                          if (!mounted || !sheetContext.mounted) return;
+                                          if (!mounted) return;
                                           await _reload();
                                           await _refreshSchedule();
                                           if (!mounted) return;
