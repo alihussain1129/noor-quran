@@ -179,8 +179,15 @@ Future<AutoRunResult> _run(
   final hadithPool =
       hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
   final wallpaperEntries = await WallpaperLibraryStore(prefs).load();
+  final selectedPhotoCategories = settings.selectedPhotoCategories.toSet();
+  final allPhotoCategories = selectedPhotoCategories.isEmpty;
+  final noPhotoCategories = selectedPhotoCategories.contains('__none__');
   final photoEntries = {
-    for (final entry in wallpaperEntries.where((e) => e.enabled)) entry.id: entry,
+    for (final entry in wallpaperEntries.where((e) =>
+        e.enabled &&
+        !noPhotoCategories &&
+        (allPhotoCategories || selectedPhotoCategories.contains(e.collection))))
+      entry.id: entry,
   };
   final allBuiltInCandidates = autoBackgroundCandidates(settings.textColor);
   final selectedBuiltIns = settings.selectedBackgroundIds.toSet();
