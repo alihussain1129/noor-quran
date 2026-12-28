@@ -667,6 +667,21 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                   'Stream any Surah or save it for personal offline listening.',
                   style: TextStyle(fontSize: 12),
                 ),
+                if (_playingSurah == null && _savedPlaybackSurah != null) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: _resumeLastPlayback,
+                      icon: const Icon(Icons.play_circle_outline_rounded),
+                      label: Text(
+                        'Resume ${surahMetaData[_savedPlaybackSurah! - 1].english}'
+                        ' · ${Duration(milliseconds: _savedPlaybackPositionMs).inMinutes}:'
+                        '${(Duration(milliseconds: _savedPlaybackPositionMs).inSeconds % 60).toString().padLeft(2, '0')}',
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerLeft,
