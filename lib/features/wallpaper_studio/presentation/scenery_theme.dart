@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum WallpaperSceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns }
+enum WallpaperSceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns, mosqueWaterfront, quranStillLife, floralMosqueArch }
 
 enum SceneBody { moon, sun, none }
 

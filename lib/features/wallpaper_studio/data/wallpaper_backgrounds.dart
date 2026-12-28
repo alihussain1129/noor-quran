@@ -329,4 +329,13 @@ const wallpaperBackgrounds = <WallpaperBackground>[
   WallpaperBackground(Color(0xFF101C36), Color(0xFF3E526D), Color(0xFFFFF4E6), Color(0xFFE6C98A), SceneryKind.moonlitDunes),
   WallpaperBackground(Color(0xFFE8E9E3), Color(0xFFB8C9C1), Color(0xFF24332D), Color(0xFF92713A), SceneryKind.pearlMosque),
 
+
+  // 52-57: cinematic Islamic scenes inspired by the user's visual references.
+  WallpaperBackground(Color(0xFF35244D), Color(0xFFE4774F), Color(0xFFFFF0DD), Color(0xFFFFD08A), SceneryKind.sunsetMosque),
+  WallpaperBackground(Color(0xFF101827), Color(0xFF53331F), Color(0xFFFFF0D8), Color(0xFFFFC96D), SceneryKind.quranLantern),
+  WallpaperBackground(Color(0xFF27334A), Color(0xFFB76C70), Color(0xFFFFF0E8), Color(0xFFFFD9A0), SceneryKind.floralMosque),
+  WallpaperBackground(Color(0xFF07172D), Color(0xFF174D66), Color(0xFFFFF1D8), Color(0xFFEBD49B), SceneryKind.moonlitWaterfront),
+  WallpaperBackground(Color(0xFF23423A), Color(0xFFB28B65), Color(0xFFFFF2DE), Color(0xFFE9D19A), SceneryKind.minaretGarden),
+  WallpaperBackground(Color(0xFF102B3A), Color(0xFF276B68), Color(0xFFFFF1D8), Color(0xFFE5C27A), SceneryKind.geometricSanctuary),
+
 ];

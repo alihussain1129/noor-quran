@@ -10,8 +10,8 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('there are 52 backgrounds', () {
-    expect(wallpaperBackgrounds, hasLength(52));
+  test('there are 58 backgrounds', () {
+    expect(wallpaperBackgrounds, hasLength(58));
   });
 
   test('the original 9 keep their exact order and values', () {
@@ -55,6 +55,9 @@ void main() {
       SceneryKind.starryDesert, SceneryKind.turquoiseCoast,
       SceneryKind.dawnValley, SceneryKind.oliveGrove,
       SceneryKind.moonlitDunes, SceneryKind.pearlMosque,
+      SceneryKind.sunsetMosque, SceneryKind.quranLantern,
+      SceneryKind.floralMosque, SceneryKind.moonlitWaterfront,
+      SceneryKind.minaretGarden, SceneryKind.geometricSanctuary,
     ]));
   });
 
@@ -66,8 +69,8 @@ void main() {
 
   test('ids map to positions and unknown ids are rejected', () {
     expect(backgroundIdFor(0), 'gradient:0');
-    expect(backgroundIndexFor('gradient:51'), 51);
-    expect(backgroundIndexFor('gradient:52'), isNull);
+    expect(backgroundIndexFor('gradient:57'), 57);
+    expect(backgroundIndexFor('gradient:58'), isNull);
     expect(backgroundIndexFor('gradient:-1'), isNull);
     expect(backgroundIndexFor('file:/x.png'), isNull);
     expect(backgroundIndexFor('gradient:abc'), isNull);

@@ -539,6 +539,12 @@ enum SceneryKind {
       light: false,
     ),
   ),
+  sunsetMosque,
+  quranLantern,
+  floralMosque,
+  moonlitWaterfront,
+  minaretGarden,
+  geometricSanctuary,
   pearlMosque(
     SceneTheme(
       'Pearl mosque',
@@ -571,6 +577,12 @@ extension SceneryKindLabel on SceneryKind {
     SceneryKind.camelCrescent => 'Camel beneath the crescent',
     SceneryKind.windowAtSunset => 'Mosque through the window',
     SceneryKind.goldenCourtyard => 'Golden mosque courtyard',
+    SceneryKind.sunsetMosque => 'Mosque at sunset',
+    SceneryKind.quranLantern => 'Quran and lantern',
+    SceneryKind.floralMosque => 'Floral mosque arch',
+    SceneryKind.moonlitWaterfront => 'Moonlit mosque waterfront',
+    SceneryKind.minaretGarden => 'Minaret garden',
+    SceneryKind.geometricSanctuary => 'Geometric sanctuary',
     _ => theme?.label ?? '',
   };
 }
@@ -589,6 +601,12 @@ class SceneryPainter extends CustomPainter {
       SceneryKind.camelCrescent => const SceneTheme('Camel beneath the crescent', Color(0xFF31294A), Color(0xFFB96D57), Color(0xFFFFD58A), WallpaperSceneStyle.camelSilhouette, SceneBody.moon, bodyX: 0.8, bodyY: 0.17),
       SceneryKind.windowAtSunset => const SceneTheme('Mosque through the window', Color(0xFF252B54), Color(0xFFB65F45), Color(0xFFFFD08A), WallpaperSceneStyle.windowMosque, SceneBody.sun, bodyX: 0.53, bodyY: 0.52),
       SceneryKind.goldenCourtyard => const SceneTheme('Golden mosque courtyard', Color(0xFF17253B), Color(0xFF94613E), Color(0xFFECCB87), WallpaperSceneStyle.courtyardColumns, SceneBody.none),
+      SceneryKind.sunsetMosque => const SceneTheme('Mosque at sunset', Color(0xFF35244D), Color(0xFFE4774F), Color(0xFFFFD08A), WallpaperSceneStyle.mosqueWaterfront, SceneBody.sun, bodyX: 0.5, bodyY: 0.46),
+      SceneryKind.quranLantern => const SceneTheme('Quran and lantern', Color(0xFF101827), Color(0xFF53331F), Color(0xFFFFC96D), WallpaperSceneStyle.quranStillLife, SceneBody.none),
+      SceneryKind.floralMosque => const SceneTheme('Floral mosque arch', Color(0xFF27334A), Color(0xFFB76C70), Color(0xFFFFD9A0), WallpaperSceneStyle.floralMosqueArch, SceneBody.sun, bodyX: 0.5, bodyY: 0.36),
+      SceneryKind.moonlitWaterfront => const SceneTheme('Moonlit mosque waterfront', Color(0xFF07172D), Color(0xFF174D66), Color(0xFFEBD49B), WallpaperSceneStyle.mosqueWaterfront, SceneBody.moon, bodyX: 0.78, bodyY: 0.16),
+      SceneryKind.minaretGarden => const SceneTheme('Minaret garden', Color(0xFF23423A), Color(0xFFB28B65), Color(0xFFE9D19A), WallpaperSceneStyle.pines, SceneBody.sun, bodyX: 0.25, bodyY: 0.3),
+      SceneryKind.geometricSanctuary => const SceneTheme('Geometric sanctuary', Color(0xFF102B3A), Color(0xFF276B68), Color(0xFFE5C27A), WallpaperSceneStyle.mosqueArch, SceneBody.none),
       _ => null,
     };
     if (theme != null) {
