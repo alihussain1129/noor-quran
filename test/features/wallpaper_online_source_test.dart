@@ -123,6 +123,20 @@ void main() {
     );
     expect(
       WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY 2.5',
+        'https://creativecommons.org/licenses/by/2.5/',
+      ),
+      isTrue,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
+        'CC BY-SA 2.0',
+        'https://creativecommons.org/licenses/by-sa/2.0/',
+      ),
+      isTrue,
+    );
+    expect(
+      WallpaperOnlineSource.isReuseCompatibleLicense(
         'CC0 1.0 Universal',
         'https://creativecommons.org/publicdomain/zero/1.0/',
       ),
