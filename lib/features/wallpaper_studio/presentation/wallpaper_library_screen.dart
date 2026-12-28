@@ -241,7 +241,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   maxScale: 4,
                   child: Center(
                     child: Image.network(
-                      image.downloadUrl,
+                      image.thumbnailUrl,
                       fit: BoxFit.contain,
                       errorBuilder: (_, _, _) => const Icon(
                         Icons.broken_image_outlined,

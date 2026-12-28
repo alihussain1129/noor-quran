@@ -172,14 +172,29 @@ class WallpaperOnlineSource {
       throw const FormatException('This image source is not allowed.');
     }
 
-    final response = await _dio.get<List<int>>(
-      image.downloadUrl,
-      options: Options(
-        responseType: ResponseType.bytes,
-        followRedirects: false,
-        headers: const {'Accept': 'image/jpeg,image/png,image/webp'},
-      ),
-    );
+    final cancelToken = CancelToken();
+    late final Response<List<int>> response;
+    try {
+      response = await _dio.get<List<int>>(
+        image.downloadUrl,
+        cancelToken: cancelToken,
+        onReceiveProgress: (received, total) {
+          if (received > maxImageBytes || total > maxImageBytes) {
+            cancelToken.cancel('Wallpaper exceeds the 25 MB download limit.');
+          }
+        },
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: false,
+          headers: const {'Accept': 'image/jpeg,image/png,image/webp'},
+        ),
+      );
+    } on DioException catch (error) {
+      if (cancelToken.isCancelled) {
+        throw const FormatException('The image is larger than the 25 MB download limit.');
+      }
+      rethrow;
+    }
     final bytes = response.data;
     if (bytes == null || bytes.isEmpty || bytes.length > maxImageBytes) {
       throw const FormatException('The image is empty or larger than 25 MB.');
