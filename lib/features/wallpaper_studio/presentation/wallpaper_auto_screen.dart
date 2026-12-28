@@ -407,7 +407,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                     contentPadding: EdgeInsets.zero,
                     value: allSelected || selectedIds.contains('gradient:$i'),
                     title: Text(
-                      wallpaperBackgrounds[i].scenery?.label ?? 'Noor wallpaper ${i + 1}',
+                      wallpaperBackgrounds[i].scenery?.theme?.label ?? 'Noor wallpaper ${i + 1}',
                     ),
                     onChanged: (checked) {
                       final next = allSelected
