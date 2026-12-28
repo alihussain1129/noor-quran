@@ -338,14 +338,14 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             spacing: NoorSpacing.sm,
             runSpacing: NoorSpacing.sm,
             children: [
-              for (final m in BackgroundMode.values)
+              for (final m in const [BackgroundMode.sequential, BackgroundMode.random])
                 ChoiceChip(
                   label: Text(switch (m) {
                     BackgroundMode.fixed => 'Fixed',
                     BackgroundMode.random => 'Random',
                     BackgroundMode.sequential => 'One after another',
                   }),
-                  selected: settings.backgroundMode == m,
+                  selected: (settings.backgroundMode == BackgroundMode.fixed ? BackgroundMode.sequential : settings.backgroundMode) == m,
                   onSelected: (_) => _set((x) => x.copyWith(backgroundMode: m)),
                 ),
             ],

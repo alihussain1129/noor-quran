@@ -314,4 +314,11 @@ const wallpaperBackgrounds = <WallpaperBackground>[
     Color(0xFFFFD98A),
     SceneryKind.royalWaves,
   ), // royal blue
+
+  WallpaperBackground(Color(0xFF5C3B36), Color(0xFFD68A43), Color(0xFFFFF2DE), Color(0xFFFFD58A), SceneryKind.nabawiCanopies),
+  WallpaperBackground(Color(0xFF151B35), Color(0xFF4C2D3D), Color(0xFFFFF0D8), Color(0xFFFFC66E), SceneryKind.ramadanLantern),
+  WallpaperBackground(Color(0xFF081D2B), Color(0xFF1C5260), Color(0xFFFFF1D8), Color(0xFFE8BD72), SceneryKind.mosqueArchInterior),
+  WallpaperBackground(Color(0xFF31294A), Color(0xFFB96D57), Color(0xFFFFF0DD), Color(0xFFFFD58A), SceneryKind.camelCrescent),
+  WallpaperBackground(Color(0xFF252B54), Color(0xFFDB805C), Color(0xFFFFF0DD), Color(0xFFFFD08A), SceneryKind.windowAtSunset),
+  WallpaperBackground(Color(0xFF17253B), Color(0xFF94613E), Color(0xFFFFF0D8), Color(0xFFECCB87), SceneryKind.goldenCourtyard),
 ];

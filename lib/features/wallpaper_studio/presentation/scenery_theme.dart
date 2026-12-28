@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum SceneStyle { hills, dunes, pines, waves }
+enum SceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns }
 
 enum SceneBody { moon, sun, none }
 
@@ -206,3 +206,54 @@ void paintSceneTheme(Canvas c, Size s, SceneTheme t) {
       );
   }
 }
+    case SceneStyle.umbrellaCourtyard:
+      _layers(c, s, t, const [0.74, 0.86], const [0.02, 0.015], freq: 0.5, rough: 0.2);
+      for (var i = 0; i < 4; i++) {
+        final x = s.width * (0.12 + i * 0.25);
+        final y = s.height * (0.25 + (i % 2) * 0.06);
+        final r = s.width * 0.19;
+        final canopy = Path()..moveTo(x-r,y+r*0.2)..quadraticBezierTo(x,y-r*0.75,x+r,y+r*0.2)..close();
+        c.drawPath(canopy, Paint()..color = Color.lerp(t.top,t.accent,0.45)!);
+        c.drawPath(canopy, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = t.accent);
+        c.drawLine(Offset(x,y+r*0.15),Offset(x,s.height*0.78),Paint()..color = Color.lerp(t.top,Colors.black,0.55)!..strokeWidth = s.width*0.025);
+      }
+      c.drawRect(Rect.fromLTWH(0,s.height*0.78,s.width,s.height*0.22),Paint()..color=Color.lerp(t.bottom,Colors.black,0.3)!);
+    case SceneStyle.lanternStillLife:
+      c.drawRect(Rect.fromLTWH(0,s.height*0.72,s.width,s.height*0.28),Paint()..color=Color.lerp(t.bottom,Colors.black,0.45)!);
+      final glow = Paint()..color=t.accent.withValues(alpha:0.4)..maskFilter=MaskFilter.blur(BlurStyle.normal,s.width*0.12);
+      c.drawCircle(Offset(s.width*0.5,s.height*0.58),s.width*0.16,glow);
+      final lantern=Path()..moveTo(s.width*0.39,s.height*0.37)..lineTo(s.width*0.61,s.height*0.37)..lineTo(s.width*0.65,s.height*0.68)..lineTo(s.width*0.5,s.height*0.73)..lineTo(s.width*0.35,s.height*0.68)..close();
+      c.drawPath(lantern,Paint()..color=Color.lerp(t.top,Colors.black,0.4)!);
+      c.drawPath(lantern,Paint()..style=PaintingStyle.stroke..strokeWidth=4..color=t.accent);
+      c.drawRect(Rect.fromLTWH(s.width*0.43,s.height*0.45,s.width*0.14,s.height*0.16),Paint()..color=t.accent.withValues(alpha:0.75));
+      c.drawLine(Offset(s.width*0.5,s.height*0.24),Offset(s.width*0.5,s.height*0.37),Paint()..color=t.accent..strokeWidth=3);
+    case SceneStyle.mosqueArch:
+      final arch=Path()..moveTo(s.width*0.1,s.height)..lineTo(s.width*0.1,s.height*0.35)..cubicTo(s.width*0.1,s.height*0.02,s.width*0.9,s.height*0.02,s.width*0.9,s.height*0.35)..lineTo(s.width*0.9,s.height)..close();
+      c.drawPath(arch,Paint()..color=Color.lerp(t.bottom,Colors.black,0.5)!);
+      final inner=Path()..moveTo(s.width*0.28,s.height)..lineTo(s.width*0.28,s.height*0.42)..cubicTo(s.width*0.28,s.height*0.18,s.width*0.72,s.height*0.18,s.width*0.72,s.height*0.42)..lineTo(s.width*0.72,s.height)..close();
+      c.drawPath(inner,Paint()..shader=LinearGradient(colors:[t.accent,t.bottom]).createShader(rect));
+      c.drawPath(arch,Paint()..style=PaintingStyle.stroke..strokeWidth=s.width*0.035..color=t.accent);
+    case SceneStyle.camelSilhouette:
+      final ground=s.height*0.78;
+      final dark=Paint()..color=const Color(0xFF17151A);
+      c.drawRect(Rect.fromLTWH(0,ground,s.width,s.height-ground),dark);
+      c.drawOval(Rect.fromCenter(center:Offset(s.width*0.43,ground*0.87),width:s.width*0.45,height:s.height*0.13),dark);
+      c.drawLine(Offset(s.width*0.58,ground*0.82),Offset(s.width*0.68,ground*0.52),Paint()..color=dark.color..strokeWidth=s.width*0.05..strokeCap=StrokeCap.round);
+      c.drawCircle(Offset(s.width*0.7,ground*0.51),s.width*0.035,dark);
+      for(final x in [0.28,0.4,0.53,0.61]) { c.drawLine(Offset(s.width*x,ground*0.9),Offset(s.width*(x-0.02),s.height*0.97),Paint()..color=dark.color..strokeWidth=s.width*0.025); }
+      c.drawCircle(Offset(s.width*0.83,ground*0.7),s.width*0.025,dark);
+      c.drawLine(Offset(s.width*0.83,ground*0.74),Offset(s.width*0.83,s.height*0.96),Paint()..color=dark.color..strokeWidth=s.width*0.03);
+    case SceneStyle.windowMosque:
+      final sky=Rect.fromLTWH(s.width*0.12,s.height*0.12,s.width*0.76,s.height*0.62);
+      c.drawRect(sky,Paint()..shader=LinearGradient(colors:[t.top,t.accent,t.bottom]).createShader(sky));
+      c.drawCircle(Offset(s.width*0.52,s.height*0.48),s.width*0.13,Paint()..color=t.accent);
+      final dark=Paint()..color=const Color(0xFF121A2A);
+      for(var i=0;i<4;i++){final x=s.width*(0.18+i*0.18);c.drawRect(Rect.fromLTWH(x,s.height*0.64,s.width*0.08,s.height*0.1),dark);c.drawArc(Rect.fromLTWH(x,s.height*0.57,s.width*0.08,s.height*0.14),math.pi,math.pi,false,dark);}
+      final frame=Paint()..color=Color.lerp(t.top,Colors.black,0.7)!;
+      c.drawRect(Rect.fromLTWH(0,0,s.width*0.12,s.height),frame);c.drawRect(Rect.fromLTWH(s.width*0.88,0,s.width*0.12,s.height),frame);c.drawRect(Rect.fromLTWH(0,0,s.width,s.height*0.12),frame);c.drawRect(Rect.fromLTWH(0,s.height*0.74,s.width,s.height*0.26),frame);
+    case SceneStyle.courtyardColumns:
+      final floor=s.height*0.78;
+      c.drawRect(Rect.fromLTWH(0,floor,s.width,s.height-floor),Paint()..color=Color.lerp(t.bottom,Colors.black,0.3)!);
+      for(var i=0;i<5;i++){final x=s.width*(0.08+i*0.22);final top=s.height*(0.16+(i%2)*0.07);final w=s.width*0.075;c.drawRect(Rect.fromLTWH(x,top,w,floor-top),Paint()..color=Color.lerp(t.top,Colors.black,0.5)!);c.drawRect(Rect.fromLTWH(x-w*0.2,top,w*1.4,w*0.4),Paint()..color=t.accent);c.drawRect(Rect.fromLTWH(x-w*0.2,floor-w*0.25,w*1.4,w*0.25),Paint()..color=t.accent.withValues(alpha:0.7));}
+      for(var i=0;i<8;i++){final y=floor+i*s.height*0.025;c.drawLine(Offset(0,y),Offset(s.width,y),Paint()..color=t.accent.withValues(alpha:0.12)..strokeWidth=1);}
+

@@ -469,6 +469,13 @@ enum SceneryKind {
     ),
   );
 
+
+  nabawiCanopies(SceneTheme('Nabawi canopy courtyard', Color(0xFF5C3B36), Color(0xFFD68A43), Color(0xFFFFD58A), SceneStyle.umbrellaCourtyard, SceneBody.sun, bodyX: 0.16, bodyY: 0.36)),
+  ramadanLantern(SceneTheme('Ramadan lantern glow', Color(0xFF151B35), Color(0xFF4C2D3D), Color(0xFFFFC66E), SceneStyle.lanternStillLife, SceneBody.moon)),
+  mosqueArchInterior(SceneTheme('Mosque arch interior', Color(0xFF081D2B), Color(0xFF1C5260), Color(0xFFE8BD72), SceneStyle.mosqueArch, SceneBody.none)),
+  camelCrescent(SceneTheme('Camel beneath the crescent', Color(0xFF31294A), Color(0xFFB96D57), Color(0xFFFFD58A), SceneStyle.camelSilhouette, SceneBody.moon, bodyX: 0.8, bodyY: 0.17)),
+  windowAtSunset(SceneTheme('Mosque through the window', Color(0xFF252B54), Color(0xFFDB805C), Color(0xFFFFD08A), SceneStyle.windowMosque, SceneBody.sun, bodyX: 0.53, bodyY: 0.52)),
+  goldenCourtyard(SceneTheme('Golden mosque courtyard', Color(0xFF17253B), Color(0xFF94613E), Color(0xFFECCB87), SceneStyle.courtyardColumns, SceneBody.none)),
   const SceneryKind([this.theme]);
 
   final SceneTheme? theme;
