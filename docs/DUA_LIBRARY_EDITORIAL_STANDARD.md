@@ -10,7 +10,7 @@ The existing Dua tab is to become a built-in, searchable, category-based library
 
 The Hadith corpus will be compiled collection by collection. Each record must retain its collection, book/chapter where available, hadith number, Arabic matn, narrator/context, and grading with the grading authority. Include Sahih and Hasan narrations; do not silently upgrade disputed or weak reports. Repeated narrations with meaningful wording differences remain separately traceable.
 
-The initial source files in this commit are a reviewed starter set, not a claim that the complete corpus is finished.
+The bundled library currently contains an expanded curated set (18 Quranic supplications and 13 Prophetic supplications). This is a useful offline collection, but it is not yet a claim that the complete Quran-and-Hadith corpus is finished. Completeness requires a documented verse-by-verse Quran review and collection-by-collection Hadith audit.
 
 ## Text and translation rules
 
@@ -44,9 +44,9 @@ Sahih al-Bukhari and Sahih Muslim reports are identified as such. For other coll
 - Bundled assets remain recoverable from the APK and repository; backup exclusions must be explicit and tested.
 - A missing or invalid bundled pack must never silently erase an existing local library.
 
-## Current starter content
+## Current expanded offline content
 
 - `assets/duas/quranic_duas.json`: selected Quranic supplications.
 - `assets/duas/hadith_duas.json`: selected Prophetic supplications with source references.
 
-These files are the canonical source content for this starter stage. The production offline installer, richer grade/context metadata, full corpus audit and tests are subsequent implementation work.
+These files are the canonical source content for this starter stage. The production offline installer is wired into startup and the library can be searched locally in Arabic, Urdu, English and references. The full corpus audit and a dedicated visible grading/context model remain subsequent work.
