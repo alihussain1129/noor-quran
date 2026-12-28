@@ -20,10 +20,130 @@ class WallpaperLibraryScreen extends ConsumerStatefulWidget {
 
 class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen> {
   bool _busy = false;
+  String _selectedCategory = 'All';
   List<WallpaperImageEntry> _items = const [];
 
   @override
   void initState() { super.initState(); _reload(); }
+
+  bool _matchesCategory(SceneryKind kind, String category) {
+    if (category == 'All') return true;
+    return switch (category) {
+      'Mosques' => const {
+        SceneryKind.mosque, SceneryKind.mosqueArchInterior,
+        SceneryKind.goldenCourtyard, SceneryKind.sunsetMosque,
+        SceneryKind.moonlitWaterfront, SceneryKind.minaretGarden,
+        SceneryKind.pearlMosque, SceneryKind.kaabaNight,
+        SceneryKind.nabawiGreenDome,
+      }.contains(kind),
+      'Makkah & Madinah' => const {
+        SceneryKind.kaabaNight, SceneryKind.nabawiGreenDome,
+        SceneryKind.nabawiCanopies,
+      }.contains(kind),
+      'Quran & Lanterns' => const {
+        SceneryKind.quranLantern, SceneryKind.ramadanLantern,
+        SceneryKind.ramadanCourtyard,
+      }.contains(kind),
+      'Islamic Architecture' => const {
+        SceneryKind.geometricSanctuary, SceneryKind.geometricTileArch,
+        SceneryKind.floralMosque, SceneryKind.mosqueArchInterior,
+        SceneryKind.windowAtSunset,
+      }.contains(kind),
+      'Ramadan' => const {
+        SceneryKind.ramadanLantern, SceneryKind.ramadanCourtyard,
+        SceneryKind.quranLantern,
+      }.contains(kind),
+      'Nature & Sky' => const {
+        SceneryKind.starryDesert,
+      }.contains(kind),
+      _ => false,
+    };
+  }
+
+  Future<void> _previewBackground(
+    BuildContext context,
+    WallpaperBackground background,
+  ) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SafeArea(
+        child: Container(
+          height: MediaQuery.sizeOf(context).height * 0.82,
+          margin: const EdgeInsets.all(12),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                child: Stack(fit: StackFit.expand, children: [
+                  CustomPaint(painter: SceneryPainter(background.scenery!)),
+                  Align(
+                    alignment: const Alignment(0, -0.25),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: background.text,
+                              fontSize: 23,
+                              fontWeight: FontWeight.w600,
+                              shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Your selected Ayat or Hadith appears here automatically',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: background.text,
+                              fontSize: 15,
+                              shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(background.scenery!.label,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 3),
+                      Text('Preview only · your saved content settings are used on the live wallpaper',
+                        style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close preview',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 
   Future<void> _reload() async {
     final items = await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).load();
@@ -137,39 +257,84 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           ]),
         ),
         const SizedBox(height: NoorSpacing.lg),
-        Text('New built-in scenes', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text('Explore collections', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: NoorSpacing.sm),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: wallpaperBackgrounds.length - 40,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: NoorSpacing.sm,
-            mainAxisSpacing: NoorSpacing.sm,
-            childAspectRatio: 0.62,
-          ),
-          itemBuilder: (context, index) {
-            final background = wallpaperBackgrounds[index + 40];
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Stack(fit: StackFit.expand, children: [
-                CustomPaint(painter: SceneryPainter(background.scenery!)),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    color: Colors.black.withValues(alpha: 0.42),
-                    child: Text(background.scenery!.label,
-                      maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: const [
+            'All',
+            'Mosques',
+            'Makkah & Madinah',
+            'Quran & Lanterns',
+            'Islamic Architecture',
+            'Ramadan',
+            'Nature & Sky',
+          ].map((category) => ChoiceChip(
+            label: Text(category),
+            selected: _selectedCategory == category,
+            onSelected: (selected) {
+              if (selected) setState(() => _selectedCategory = category);
+            },
+          )).toList(),
+        ),
+        const SizedBox(height: NoorSpacing.md),
+        Builder(builder: (context) {
+          final entries = wallpaperBackgrounds.asMap().entries
+              .where((entry) => entry.value.scenery != null)
+              .where((entry) => entry.key >= 40)
+              .where((entry) => _matchesCategory(entry.value.scenery!, _selectedCategory))
+              .toList();
+          if (entries.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Center(child: Text('More wallpapers are coming to this collection.')),
+            );
+          }
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: entries.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: NoorSpacing.sm,
+              mainAxisSpacing: NoorSpacing.sm,
+              childAspectRatio: 0.62,
+            ),
+            itemBuilder: (context, index) {
+              final background = entries[index].value;
+              return Semantics(
+                button: true,
+                label: 'Preview ${background.scenery!.label}',
+                child: GestureDetector(
+                  onTap: () => _previewBackground(context, background),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Stack(fit: StackFit.expand, children: [
+                      CustomPaint(painter: SceneryPainter(background.scenery!)),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          color: Colors.black.withValues(alpha: 0.48),
+                          child: Row(children: [
+                            Expanded(
+                              child: Text(background.scenery!.label,
+                                maxLines: 2, overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                            ),
+                            const Icon(Icons.zoom_in_rounded, color: Colors.white),
+                          ]),
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
-              ]),
-            );
-          },
-        ),
+              );
+            },
+          );
+        }),
         const SizedBox(height: NoorSpacing.lg),
         Row(children: [Expanded(child: Text('My wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), Text('${_items.length} saved')]),
         const SizedBox(height: NoorSpacing.sm),
