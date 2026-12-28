@@ -134,10 +134,37 @@ def main():
                 print("Verified 100 bundled wallpaper photos from cache."); return 0
         except (OSError,ValueError,KeyError,TypeError): pass
     PHOTOS.mkdir(parents=True,exist_ok=True)
-    for old in PHOTOS.glob("photo_*"): old.unlink()
-    seen=set(); records=[]
+    seen=set()
+    records=[]
+    if MANIFEST.exists():
+        try:
+            previous=json.loads(MANIFEST.read_text(encoding="utf-8"))
+            for item in previous.get("photos",[]):
+                asset=item.get("asset","")
+                source=item.get("sourceUrl","")
+                if asset and source and (ROOT/asset).is_file() and source not in seen:
+                    records.append(item)
+                    seen.add(source)
+            print(f"Resuming from {len(records)} previously downloaded photos.")
+        except (OSError,ValueError,TypeError,AttributeError):
+            records=[]; seen=set()
+
+    def write_manifest():
+        MANIFEST.write_text(json.dumps({
+            "version":1,
+            "source":"Wikimedia Commons",
+            "count":len(records),
+            "photos":records,
+        },ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+
+    counts={}
+    for item in records:
+        counts[item["collection"]]=counts.get(item["collection"],0)+1
+
     for collection,terms in COLLECTIONS:
-        count=0
+        count=counts.get(collection,0)
+        if count>=PER_CATEGORY:
+            continue
         for term in terms:
             if count>=PER_CATEGORY: break
             try:
@@ -166,7 +193,8 @@ def main():
                 records.append({"asset":f"assets/wallpapers/photos/{filename}","name":title,"collection":collection,
                   "sourceUrl":original,"filePageUrl":page_url,"license":lic[0],"licenseUrl":lic[1],"artist":artist,
                   "width":int(info.get("width",0)),"height":int(info.get("height",0)),"bytes":len(data)})
-                seen.add(original); count+=1
+                seen.add(original); count+=1; counts[collection]=count
+                write_manifest()
                 print(f"[{len(records):03d}/100] {collection}: {filename} ({len(data):,} bytes)")
                 time.sleep(1.5)
         if count<PER_CATEGORY:
