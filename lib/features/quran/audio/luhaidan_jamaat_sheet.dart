@@ -122,6 +122,11 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           surah: episode.surahNumber,
           startAyah: episode.startAyah,
         );
+        if (mounted) {
+          unawaited(context.push(
+            '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
+          ));
+        }
       }
       final player = QuranAudioPlayer.instance.player;
       if (player.duration == null) {
