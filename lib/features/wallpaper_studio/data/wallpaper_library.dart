@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +13,7 @@ class WallpaperImageEntry {
   const WallpaperImageEntry({
     required this.id, required this.name, required this.path,
     required this.enabled, required this.createdAt, required this.size,
+    this.sourceUrl, this.filePageUrl, this.license, this.artist,
   });
   final String id;
   final String name;
@@ -19,10 +21,16 @@ class WallpaperImageEntry {
   final bool enabled;
   final int createdAt;
   final int size;
+  final String? sourceUrl;
+  final String? filePageUrl;
+  final String? license;
+  final String? artist;
 
   Map<String, Object?> toJson() => {
     'id': id, 'name': name, 'path': path, 'enabled': enabled,
     'createdAt': createdAt, 'size': size,
+    'sourceUrl': sourceUrl, 'filePageUrl': filePageUrl,
+    'license': license, 'artist': artist,
   };
 
   factory WallpaperImageEntry.fromJson(Map<String, Object?> json) =>
@@ -33,6 +41,10 @@ class WallpaperImageEntry {
         enabled: json['enabled'] as bool? ?? true,
         createdAt: json['createdAt'] as int? ?? 0,
         size: json['size'] as int? ?? 0,
+        sourceUrl: json['sourceUrl'] as String?,
+        filePageUrl: json['filePageUrl'] as String?,
+        license: json['license'] as String?,
+        artist: json['artist'] as String?,
       );
 }
 
@@ -96,13 +108,52 @@ class WallpaperLibraryStore {
     return entry;
   }
 
+  Future<WallpaperImageEntry> importBytes(
+    Uint8List bytes, {
+    required String fileExtension,
+    required String displayName,
+    String? sourceUrl,
+    String? filePageUrl,
+    String? license,
+    String? artist,
+  }) async {
+    final ext = fileExtension.toLowerCase();
+    if (!const ['.jpg', '.jpeg', '.png', '.webp'].contains(ext)) {
+      throw const FormatException('Choose a JPG, PNG or WebP image.');
+    }
+    if (bytes.isEmpty || bytes.length > 25 * 1024 * 1024) {
+      throw const FormatException('Image must be smaller than 25 MB.');
+    }
+    final root = await _root();
+    final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
+    final target = File(p.join(root.path, '$id$ext'));
+    await target.writeAsBytes(bytes, flush: true);
+    final entry = WallpaperImageEntry(
+      id: id,
+      name: displayName.trim().isEmpty ? 'Downloaded wallpaper' : displayName.trim(),
+      path: target.path,
+      enabled: true,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      size: bytes.length,
+      sourceUrl: sourceUrl,
+      filePageUrl: filePageUrl,
+      license: license,
+      artist: artist,
+    );
+    final current = await load();
+    await _save([...current, entry]);
+    return entry;
+  }
+
   Future<void> setEnabled(String id, bool enabled) async {
     final current = await load();
     await _save([
       for (final e in current)
         if (e.id == id)
           WallpaperImageEntry(id: e.id, name: e.name, path: e.path,
-            enabled: enabled, createdAt: e.createdAt, size: e.size)
+            enabled: enabled, createdAt: e.createdAt, size: e.size,
+            sourceUrl: e.sourceUrl, filePageUrl: e.filePageUrl,
+            license: e.license, artist: e.artist)
         else e,
     ]);
   }
