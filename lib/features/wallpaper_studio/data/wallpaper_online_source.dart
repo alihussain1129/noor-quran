@@ -257,13 +257,17 @@ class WallpaperOnlineSource {
         normalized == 'cc0 1.0 universal') {
       return url && uri!.path.toLowerCase().contains('/publicdomain/zero/1.0');
     }
-    if (normalized == 'cc by 4.0' || normalized == 'cc by-sa 4.0') {
-      return url && uri!.path.toLowerCase().contains('/licenses/') &&
-          uri.path.toLowerCase().contains('/4.0');
+    if (normalized == 'cc by 4.0') {
+      return url && uri!.path.toLowerCase() == '/licenses/by/4.0/';
     }
-    if (normalized == 'cc by 3.0' || normalized == 'cc by-sa 3.0') {
-      return url && uri!.path.toLowerCase().contains('/licenses/') &&
-          uri.path.toLowerCase().contains('/3.0');
+    if (normalized == 'cc by-sa 4.0') {
+      return url && uri!.path.toLowerCase() == '/licenses/by-sa/4.0/';
+    }
+    if (normalized == 'cc by 3.0') {
+      return url && uri!.path.toLowerCase() == '/licenses/by/3.0/';
+    }
+    if (normalized == 'cc by-sa 3.0') {
+      return url && uri!.path.toLowerCase() == '/licenses/by-sa/3.0/';
     }
     return normalized == 'public domain' ||
         normalized == 'public domain mark';
