@@ -19,6 +19,24 @@ Future<Uint8List> _solidWallpaper(Color color) async {
   return data!.buffer.asUint8List();
 }
 
+Future<Uint8List> _splitWallpaper() async {
+  const width = 360;
+  const height = 780;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()));
+  canvas.drawColor(Colors.black, BlendMode.src);
+  canvas.drawRect(
+    const Rect.fromLTWH(0, 390, width.toDouble(), 390),
+    Paint()..color = Colors.white,
+  );
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(width, height);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  return data!.buffer.asUint8List();
+}
+
 void main() {
   testWidgets('bright wallpaper area automatically selects dark text', (tester) async {
     await tester.runAsync(() async {
@@ -33,6 +51,26 @@ void main() {
       final png = await _solidWallpaper(const Color(0xFF101820));
       final color = await adaptiveWallpaperTextColor(png, width: 360, height: 780);
       expect(color.computeLuminance(), greaterThan(0.9));
+    });
+  });
+
+  testWidgets('each text region chooses contrast from its own wallpaper area', (tester) async {
+    await tester.runAsync(() async {
+      final png = await _splitWallpaper();
+      final upper = await adaptiveWallpaperTextColor(
+        png,
+        width: 360,
+        height: 780,
+        sampleRegion: const Rect.fromLTRB(0.08, 0.08, 0.92, 0.40),
+      );
+      final lower = await adaptiveWallpaperTextColor(
+        png,
+        width: 360,
+        height: 780,
+        sampleRegion: const Rect.fromLTRB(0.08, 0.60, 0.92, 0.92),
+      );
+      expect(upper.computeLuminance(), greaterThan(0.9));
+      expect(lower.computeLuminance(), lessThan(0.1));
     });
   });
 
