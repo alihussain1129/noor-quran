@@ -561,7 +561,11 @@ enum SceneryKind {
   kaabaNight,
   nabawiGreenDome,
   geometricTileArch,
-  ramadanCourtyard;
+  ramadanCourtyard,
+  ramadanSkyline,
+  quranAtDawn,
+  grandCourtyard,
+  sacredArchway;
 
   const SceneryKind([this.theme]);
 
@@ -591,6 +595,10 @@ extension SceneryKindLabel on SceneryKind {
     SceneryKind.nabawiGreenDome => 'Green dome at dawn',
     SceneryKind.geometricTileArch => 'Blue geometric arch',
     SceneryKind.ramadanCourtyard => 'Ramadan courtyard lanterns',
+    SceneryKind.ramadanSkyline => 'Ramadan skyline at night',
+    SceneryKind.quranAtDawn => 'Quran at the first light',
+    SceneryKind.grandCourtyard => 'Grand marble courtyard',
+    SceneryKind.sacredArchway => 'Ornate sacred archway',
     _ => theme?.label ?? '',
   };
 }
@@ -619,6 +627,10 @@ class SceneryPainter extends CustomPainter {
       SceneryKind.nabawiGreenDome => const SceneTheme('Green dome at dawn', Color(0xFF263B55), Color(0xFFB77D65), Color(0xFF4D9A70), WallpaperSceneStyle.nabawiDome, SceneBody.sun, bodyX: 0.2, bodyY: 0.32),
       SceneryKind.geometricTileArch => const SceneTheme('Blue geometric arch', Color(0xFF102A48), Color(0xFF246A83), Color(0xFFE2C47A), WallpaperSceneStyle.geometricTilework, SceneBody.none),
       SceneryKind.ramadanCourtyard => const SceneTheme('Ramadan courtyard lanterns', Color(0xFF111B36), Color(0xFF3D3154), Color(0xFFFFCB70), WallpaperSceneStyle.lanternCourtyard, SceneBody.moon),
+      SceneryKind.ramadanSkyline => const SceneTheme('Ramadan skyline at night', Color(0xFF101A35), Color(0xFF51405B), Color(0xFFFFD58A), WallpaperSceneStyle.mosqueWaterfront, SceneBody.moon, bodyX: 0.76, bodyY: 0.16),
+      SceneryKind.quranAtDawn => const SceneTheme('Quran at the first light', Color(0xFF34465C), Color(0xFFB77B60), Color(0xFFE8C98A), WallpaperSceneStyle.quranStillLife, SceneBody.sun, bodyX: 0.22, bodyY: 0.3),
+      SceneryKind.grandCourtyard => const SceneTheme('Grand marble courtyard', Color(0xFF233C4A), Color(0xFF9A8066), Color(0xFFE8D3A4), WallpaperSceneStyle.courtyardColumns, SceneBody.sun, bodyX: 0.5, bodyY: 0.24, light: true),
+      SceneryKind.sacredArchway => const SceneTheme('Ornate sacred archway', Color(0xFF0D263B), Color(0xFF276A70), Color(0xFFE7C77F), WallpaperSceneStyle.geometricTilework, SceneBody.none),
       _ => null,
     };
     if (theme != null) {

@@ -343,4 +343,9 @@ const wallpaperBackgrounds = <WallpaperBackground>[
   WallpaperBackground(Color(0xFF102A48), Color(0xFF246A83), Color(0xFFFFF3DC), Color(0xFFE2C47A), SceneryKind.geometricTileArch),
   WallpaperBackground(Color(0xFF111B36), Color(0xFF3D3154), Color(0xFFFFF1D9), Color(0xFFFFCB70), SceneryKind.ramadanCourtyard),
 
+  // New scenes are appended so saved gradient:N wallpaper IDs never change.
+  WallpaperBackground(Color(0xFF101A35), Color(0xFF51405B), Color(0xFFFFF2DE), Color(0xFFFFD58A), SceneryKind.ramadanSkyline),
+  WallpaperBackground(Color(0xFF34465C), Color(0xFFB77B60), Color(0xFFFFF2E4), Color(0xFFE8C98A), SceneryKind.quranAtDawn),
+  WallpaperBackground(Color(0xFF233C4A), Color(0xFF9A8066), Color(0xFF24332D), Color(0xFFE8D3A4), SceneryKind.grandCourtyard),
+  WallpaperBackground(Color(0xFF0D263B), Color(0xFF276A70), Color(0xFFFFF3DC), Color(0xFFE7C77F), SceneryKind.sacredArchway),
 ];
