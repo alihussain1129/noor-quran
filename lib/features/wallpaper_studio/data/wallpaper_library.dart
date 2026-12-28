@@ -14,6 +14,7 @@ class WallpaperImageEntry {
     required this.id, required this.name, required this.path,
     required this.enabled, required this.createdAt, required this.size,
     this.sourceUrl, this.filePageUrl, this.license, this.licenseUrl, this.artist,
+    this.collection = 'Imported',
   });
   final String id;
   final String name;
@@ -26,12 +27,14 @@ class WallpaperImageEntry {
   final String? license;
   final String? licenseUrl;
   final String? artist;
+  final String collection;
 
   Map<String, Object?> toJson() => {
     'id': id, 'name': name, 'path': path, 'enabled': enabled,
     'createdAt': createdAt, 'size': size,
     'sourceUrl': sourceUrl, 'filePageUrl': filePageUrl,
     'license': license, 'licenseUrl': licenseUrl, 'artist': artist,
+    'collection': collection,
   };
 
   factory WallpaperImageEntry.fromJson(Map<String, Object?> json) =>
@@ -47,6 +50,7 @@ class WallpaperImageEntry {
         license: json['license'] as String?,
         licenseUrl: json['licenseUrl'] as String?,
         artist: json['artist'] as String?,
+        collection: json['collection'] as String? ?? 'Imported',
       );
 }
 
@@ -137,6 +141,7 @@ class WallpaperLibraryStore {
     String? license,
     String? licenseUrl,
     String? artist,
+    String collection = 'Other',
   }) async {
     final ext = fileExtension.toLowerCase();
     if (!const ['.jpg', '.jpeg', '.png', '.webp'].contains(ext)) {
@@ -163,6 +168,7 @@ class WallpaperLibraryStore {
         license: license,
         licenseUrl: licenseUrl,
         artist: artist,
+        collection: collection,
       );
       final current = await load();
       await _save([...current, entry]);
