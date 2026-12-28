@@ -87,6 +87,26 @@ class MainActivity : AudioServiceActivity() {
     }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.noor.noor/wallpaper_browser")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "openUrl" -> {
+                        val rawUrl = call.argument<String>("url")
+                        val uri = rawUrl?.let { android.net.Uri.parse(it) }
+                        if (uri == null || uri.scheme != "https" || uri.host.isNullOrBlank()) {
+                            result.error("invalid_url", "Only secure HTTPS source pages can be opened.", null)
+                        } else {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                result.success(true)
+                            } catch (error: Exception) {
+                                result.error("browser_unavailable", error.message ?: "No browser can open this page.", null)
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.noor.noor/backup")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
