@@ -54,10 +54,47 @@ def licence(meta):
     if not any(x in low for x in ("cc by","cc-by","cc by-sa","cc-by-sa")): return None
     if re.search(r"/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)(/|$)",url.lower()) is None: return None
     return label,url
+def categories_for_term(term):
+    value=term.lower()
+    if "makkah" in value or "kaaba" in value or "mecca" in value:
+        return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca"]
+    if "madinah" in value or "medina" in value or "nabawi" in value or "prophet mosque" in value:
+        return ["Category:Al-Masjid an-Nabawi","Category:Medina"]
+    if "ramadan" in value or "fanous" in value or "lantern" in value:
+        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns"]
+    if "eid al-fitr" in value or "eid prayer" in value:
+        return ["Category:Eid al-Fitr","Category:Eid"]
+    if "eid al-adha" in value or "eid ul adha" in value:
+        return ["Category:Eid al-Adha","Category:Eid"]
+    if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
+        return ["Category:Islamic architecture","Category:Ottoman architecture"]
+    if "islamic garden" in value or "mosque garden" in value:
+        return ["Category:Islamic gardens","Category:Persian gardens"]
+    if "desert" in value or "landscape" in value or "mountain" in value or "forest" in value:
+        return ["Category:Deserts","Category:Landscapes"]
+    if "quran" in value or "prayer beads" in value:
+        return ["Category:Qurans","Category:Quran"]
+    return ["Category:Mosques","Category:Masjids"]
+
 def search(term):
-    # Use list=search first, then request imageinfo for the returned file pages.
-    # This is more compatible with Commons than generator=search on some API
-    # deployments and makes an empty search response distinguishable.
+    # Category members avoid the Commons full-text search service, which can
+    # temporarily return cirrussearch-too-busy-error during high traffic.
+    collected=[]
+    for category in categories_for_term(term):
+        params={"action":"query","generator":"categorymembers","gcmtitle":category,
+          "gcmnamespace":6,"gcmtype":"file","gcmlimit":50,"prop":"imageinfo",
+          "iiprop":"url|size|extmetadata","iiurlwidth":1200,
+          "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
+          "format":"json","formatversion":2}
+        payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
+        if "error" in payload:
+            print(f"Commons category warning [{category}]: {payload['error'].get('info','unknown API error')}",file=sys.stderr)
+            continue
+        pages=payload.get("query",{}).get("pages",[])
+        if isinstance(pages,list): collected.extend(pages)
+        elif isinstance(pages,dict): collected.extend(pages.values())
+    # Fall back to text search only when category membership returned nothing.
+    if collected: return collected
     params={"action":"query","list":"search","srsearch":term,"srnamespace":6,
       "srlimit":35,"srwhat":"text","format":"json","formatversion":2}
     payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
