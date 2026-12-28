@@ -1464,6 +1464,7 @@ class _SettingsSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               value: selectedEdition,
               decoration: const InputDecoration(labelText: 'Quran script'),
               items: [
