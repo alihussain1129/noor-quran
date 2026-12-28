@@ -210,6 +210,7 @@ Future<Uint8List> renderHadithLayerPng({
               shadows: localShadows,
             ),
           );
+          painter.layout(minWidth: textWidth, maxWidth: textWidth);
         }
         sampleY += painter.height + gap;
       }
