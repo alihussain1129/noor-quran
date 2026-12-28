@@ -213,7 +213,7 @@ async function syncQuranCore() {
 function makeIndopakPackage(state) {
   const verses = new Map();
   for (const row of state.records) {
-    if (row.record_type !== "word" || typeof row.text_indopak_nastaleeq !== "string") continue;
+    if (row.record_type !== "word" || row.char_type_name === "end" || typeof row.text_indopak_nastaleeq !== "string") continue;
     const match = /^(\d{1,3}):(\d{1,3})$/.exec(String(row.verse_key ?? ""));
     if (!match || !Number.isInteger(Number(row.position))) continue;
     const surah = Number(match[1]);
