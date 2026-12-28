@@ -27,6 +27,7 @@ void main() {
         'content_licence',
         'content_version',
         'quran_ayah',
+        'quran_ayah_edition',
       ]),
     );
     expect(await db.getVersion(), latestVersion(appMigrations));
