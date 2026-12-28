@@ -557,7 +557,11 @@ enum SceneryKind {
       bodyY: 0.3,
       light: true,
     ),
-  );
+  ),
+  kaabaNight,
+  nabawiGreenDome,
+  geometricTileArch,
+  ramadanCourtyard;
 
   const SceneryKind([this.theme]);
 
@@ -583,6 +587,10 @@ extension SceneryKindLabel on SceneryKind {
     SceneryKind.moonlitWaterfront => 'Moonlit mosque waterfront',
     SceneryKind.minaretGarden => 'Minaret garden',
     SceneryKind.geometricSanctuary => 'Geometric sanctuary',
+    SceneryKind.kaabaNight => 'Kaaba beneath the night sky',
+    SceneryKind.nabawiGreenDome => 'Green dome at dawn',
+    SceneryKind.geometricTileArch => 'Blue geometric arch',
+    SceneryKind.ramadanCourtyard => 'Ramadan courtyard lanterns',
     _ => theme?.label ?? '',
   };
 }
@@ -607,6 +615,10 @@ class SceneryPainter extends CustomPainter {
       SceneryKind.moonlitWaterfront => const SceneTheme('Moonlit mosque waterfront', Color(0xFF07172D), Color(0xFF174D66), Color(0xFFEBD49B), WallpaperSceneStyle.mosqueWaterfront, SceneBody.moon, bodyX: 0.78, bodyY: 0.16),
       SceneryKind.minaretGarden => const SceneTheme('Minaret garden', Color(0xFF23423A), Color(0xFFB28B65), Color(0xFFE9D19A), WallpaperSceneStyle.pines, SceneBody.sun, bodyX: 0.25, bodyY: 0.3),
       SceneryKind.geometricSanctuary => const SceneTheme('Geometric sanctuary', Color(0xFF102B3A), Color(0xFF276B68), Color(0xFFE5C27A), WallpaperSceneStyle.mosqueArch, SceneBody.none),
+      SceneryKind.kaabaNight => const SceneTheme('Kaaba beneath the night sky', Color(0xFF08162C), Color(0xFF1B3551), Color(0xFFD9B65B), WallpaperSceneStyle.kaabaCourtyard, SceneBody.moon, bodyX: 0.78, bodyY: 0.16),
+      SceneryKind.nabawiGreenDome => const SceneTheme('Green dome at dawn', Color(0xFF263B55), Color(0xFFB77D65), Color(0xFF4D9A70), WallpaperSceneStyle.nabawiDome, SceneBody.sun, bodyX: 0.2, bodyY: 0.32),
+      SceneryKind.geometricTileArch => const SceneTheme('Blue geometric arch', Color(0xFF102A48), Color(0xFF246A83), Color(0xFFE2C47A), WallpaperSceneStyle.floralMosqueArch, SceneBody.none),
+      SceneryKind.ramadanCourtyard => const SceneTheme('Ramadan courtyard lanterns', Color(0xFF111B36), Color(0xFF3D3154), Color(0xFFFFCB70), WallpaperSceneStyle.lanternStillLife, SceneBody.moon),
       _ => null,
     };
     if (theme != null) {

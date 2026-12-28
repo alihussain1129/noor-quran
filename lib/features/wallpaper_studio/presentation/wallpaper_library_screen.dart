@@ -133,7 +133,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             const SizedBox(height: 8),
             Text('${wallpaperBackgrounds.length} built-in illustrated scenes and $enabled personal images are available for rotation.'),
             const SizedBox(height: 6),
-            const Text('Your selected prayer-time or daily schedule changes the background and Ayat or Hadith together.'),
+            const Text('At each scheduled change, Noor displays one selected Ayat or one Hadith with the new background.'),
           ]),
         ),
         const SizedBox(height: NoorSpacing.lg),

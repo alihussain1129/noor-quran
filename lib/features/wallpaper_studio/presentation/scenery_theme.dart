@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum WallpaperSceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns, mosqueWaterfront, quranStillLife, floralMosqueArch }
+enum WallpaperSceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns, mosqueWaterfront, quranStillLife, floralMosqueArch, kaabaCourtyard, nabawiDome }
 
 enum SceneBody { moon, sun, none }
 
@@ -408,6 +408,38 @@ void paintSceneTheme(Canvas c, Size s, SceneTheme t) {
       c.drawRect(Rect.fromLTWH(0,floor,s.width,s.height-floor),Paint()..color=Color.lerp(t.bottom,Colors.black,0.3)!);
       for(var i=0;i<5;i++){final x=s.width*(0.08+i*0.22);final top=s.height*(0.16+(i%2)*0.07);final w=s.width*0.075;c.drawRect(Rect.fromLTWH(x,top,w,floor-top),Paint()..color=Color.lerp(t.top,Colors.black,0.5)!);c.drawRect(Rect.fromLTWH(x-w*0.2,top,w*1.4,w*0.4),Paint()..color=t.accent);c.drawRect(Rect.fromLTWH(x-w*0.2,floor-w*0.25,w*1.4,w*0.25),Paint()..color=t.accent.withValues(alpha:0.7));}
       for(var i=0;i<8;i++){final y=floor+i*s.height*0.025;c.drawLine(Offset(0,y),Offset(s.width,y),Paint()..color=t.accent.withValues(alpha:0.12)..strokeWidth=1);}
-
-  }
+    case WallpaperSceneStyle.kaabaCourtyard:
+      final floor = s.height * 0.68;
+      c.drawRect(Rect.fromLTWH(0, floor, s.width, s.height - floor),
+        Paint()..shader = LinearGradient(colors: [Color.lerp(t.bottom, Colors.white, 0.12)!, Color.lerp(t.bottom, Colors.black, 0.28)!]).createShader(Rect.fromLTWH(0, floor, s.width, s.height-floor)));
+      for (var i = 0; i < 7; i++) {
+        final y = floor + i * s.height * 0.035;
+        c.drawLine(Offset(0, y), Offset(s.width, y), Paint()..color = t.accent.withValues(alpha: 0.14)..strokeWidth = 1.5);
+      }
+      final cube = Rect.fromLTWH(s.width * 0.31, s.height * 0.37, s.width * 0.38, s.height * 0.31);
+      c.drawRect(cube, Paint()..color = const Color(0xFF101216));
+      c.drawRect(Rect.fromLTWH(cube.left, cube.top + cube.height * 0.2, cube.width, cube.height * 0.075), Paint()..color = t.accent);
+      c.drawRect(Rect.fromLTWH(cube.left + cube.width * 0.72, cube.top, cube.width * 0.28, cube.height), Paint()..color = const Color(0xFF24252A).withValues(alpha: 0.75));
+      c.drawRect(cube, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.5..color = t.accent.withValues(alpha: 0.75));
+      for (final x in [0.12, 0.88]) {
+        final minaret = Rect.fromLTWH(s.width*x-s.width*0.018, s.height*0.24, s.width*0.036, s.height*0.44);
+        c.drawRect(minaret, Paint()..color = const Color(0xFF172337));
+        c.drawCircle(Offset(s.width*x, s.height*0.23), s.width*0.035, Paint()..color = t.accent);
+        c.drawPath(Path()..moveTo(s.width*x-s.width*0.035,s.height*0.2)..lineTo(s.width*x,s.height*0.13)..lineTo(s.width*x+s.width*0.035,s.height*0.2)..close(), Paint()..color = const Color(0xFF172337));
+      }
+    case WallpaperSceneStyle.nabawiDome:
+      final floor = s.height * 0.72;
+      c.drawRect(Rect.fromLTWH(0, floor, s.width, s.height-floor), Paint()..color = Color.lerp(t.bottom, Colors.black, 0.3)!);
+      final domeRect = Rect.fromLTWH(s.width*0.28, s.height*0.38, s.width*0.44, s.height*0.34);
+      final dome = Path()..moveTo(domeRect.left,domeRect.bottom)..quadraticBezierTo(domeRect.center.dx,domeRect.top-s.height*0.14,domeRect.right,domeRect.bottom)..close();
+      c.drawPath(dome, Paint()..color = const Color(0xFF287B55));
+      c.drawPath(dome, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..color = t.accent);
+      c.drawRect(Rect.fromLTWH(s.width*0.46,s.height*0.28,s.width*0.08,s.height*0.1), Paint()..color = t.accent);
+      c.drawCircle(Offset(s.width*0.5,s.height*0.26),s.width*0.018,Paint()..color=t.accent);
+      for (final x in [0.12,0.82]) {
+        c.drawRect(Rect.fromLTWH(s.width*x,s.height*0.3,s.width*0.055,s.height*0.42),Paint()..color=const Color(0xFF34465A));
+        c.drawCircle(Offset(s.width*(x+0.0275),s.height*0.29),s.width*0.045,Paint()..color=t.accent);
+        c.drawPath(Path()..moveTo(s.width*(x-0.01),s.height*0.26)..lineTo(s.width*(x+0.0275),s.height*0.17)..lineTo(s.width*(x+0.065),s.height*0.26)..close(),Paint()..color=const Color(0xFF34465A));
+      }
+\n  }
 }

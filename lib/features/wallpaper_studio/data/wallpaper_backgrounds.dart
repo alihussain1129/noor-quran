@@ -337,5 +337,10 @@ const wallpaperBackgrounds = <WallpaperBackground>[
   WallpaperBackground(Color(0xFF07172D), Color(0xFF174D66), Color(0xFFFFF1D8), Color(0xFFEBD49B), SceneryKind.moonlitWaterfront),
   WallpaperBackground(Color(0xFF23423A), Color(0xFF806044), Color(0xFFFFF2DE), Color(0xFFE9D19A), SceneryKind.minaretGarden),
   WallpaperBackground(Color(0xFF102B3A), Color(0xFF276B68), Color(0xFFFFF1D8), Color(0xFFE5C27A), SceneryKind.geometricSanctuary),
+  // 58-61: additional sacred-architecture and Ramadan designs.
+  WallpaperBackground(Color(0xFF08162C), Color(0xFF1B3551), Color(0xFFFFF2D9), Color(0xFFD9B65B), SceneryKind.kaabaNight),
+  WallpaperBackground(Color(0xFF263B55), Color(0xFFB77D65), Color(0xFFFFF2E4), Color(0xFF4D9A70), SceneryKind.nabawiGreenDome),
+  WallpaperBackground(Color(0xFF102A48), Color(0xFF246A83), Color(0xFFFFF3DC), Color(0xFFE2C47A), SceneryKind.geometricTileArch),
+  WallpaperBackground(Color(0xFF111B36), Color(0xFF3D3154), Color(0xFFFFF1D9), Color(0xFFFFCB70), SceneryKind.ramadanCourtyard),
 
 ];
