@@ -52,6 +52,7 @@ Future<Color> adaptiveWallpaperTextColor(
   required int width,
   required int height,
   double blackOverlayOpacity = 0,
+  Rect? sampleRegion,
 }) async {
   final codec = await ui.instantiateImageCodec(
     png,
@@ -68,12 +69,19 @@ Future<Color> adaptiveWallpaperTextColor(
         data.offsetInBytes,
         data.lengthInBytes,
       );
-      final x0 = (width * 0.08).round().clamp(0, width - 1).toInt();
-      final x1 = (width * 0.92).round().clamp(x0 + 1, width).toInt();
-      final y0 = (height * 0.34).round().clamp(0, height - 1).toInt();
-      final y1 = (height * 0.74).round().clamp(y0 + 1, height).toInt();
-      final stepX = (width / 72).ceil().clamp(1, width).toInt();
-      final stepY = (height / 64).ceil().clamp(1, height).toInt();
+      final region = sampleRegion ?? const Rect.fromLTRB(0.08, 0.34, 0.92, 0.74);
+      final left = region.left.clamp(0.0, 1.0).toDouble();
+      final top = region.top.clamp(0.0, 1.0).toDouble();
+      final right = region.right.clamp(left + 0.001, 1.0).toDouble();
+      final bottom = region.bottom.clamp(top + 0.001, 1.0).toDouble();
+      final x0 = (width * left).round().clamp(0, width - 1).toInt();
+      final x1 = (width * right).round().clamp(x0 + 1, width).toInt();
+      final y0 = (height * top).round().clamp(0, height - 1).toInt();
+      final y1 = (height * bottom).round().clamp(y0 + 1, height).toInt();
+      // Sample each small text block densely enough to work even when a
+      // reference or translation occupies only a short vertical band.
+      final stepX = ((x1 - x0) / 24).ceil().clamp(1, width).toInt();
+      final stepY = ((y1 - y0) / 8).ceil().clamp(1, height).toInt();
       final luminances = <double>[];
       final overlay = blackOverlayOpacity.clamp(0.0, 0.8).toDouble();
       for (var y = y0; y < y1; y += stepY) {
