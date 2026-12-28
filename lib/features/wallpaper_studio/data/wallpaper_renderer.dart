@@ -163,7 +163,7 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
         fontFamily: wallpaperFontFamily,
         fontFamilyFallback: const <String>[],
         fontSize: size,
-        height: 2.0,
+        height: 1.75,
         color: s.text,
         shadows: [
           Shadow(
@@ -178,13 +178,22 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
     textAlign: TextAlign.center,
   )..layout(minWidth: textWidth, maxWidth: textWidth);
 
+  // Fit the complete ayah into the available area. Smaller half-step
+  // adjustments avoid the visibly abrupt size jumps caused by whole pixels.
+  final safeAvailHeight = availHeight > 1 * k ? availHeight : 1 * k;
   var size = 30 * k;
   var tp = arabic(size);
-  while (tp.height > availHeight && size > 10 * k) {
-    size -= 1 * k;
+  while (tp.height > safeAvailHeight && size > 8 * k) {
+    size = (size - 0.5 * k).clamp(8 * k, 30 * k);
     tp = arabic(size);
   }
-  tp.paint(canvas, Offset(left, topInner + (availHeight - tp.height) / 2));
+
+  // Keep the full Quranic text; center it when it fits and anchor it to the
+  // top of its reserved area on unusually long passages.
+  final textTop = tp.height <= safeAvailHeight
+      ? topInner + (safeAvailHeight - tp.height) / 2
+      : topInner;
+  tp.paint(canvas, Offset(left, textTop));
   ref.paint(canvas, Offset(left, refTop));
 
   final picture = recorder.endRecording();
