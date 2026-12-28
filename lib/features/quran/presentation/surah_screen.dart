@@ -1459,9 +1459,10 @@ class _SettingsSheet extends ConsumerWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(NoorSpacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DropdownButtonFormField<String>(
               isExpanded: true,
@@ -1555,6 +1556,7 @@ class _SettingsSheet extends ConsumerWidget {
             const TranslationToggles(),
             const TafseerToggles(),
           ],
+          ),
         ),
       ),
     );
