@@ -143,6 +143,73 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     setState(() {});
   }
 
+  Future<void> _loadSavedPlayback() async {
+    final prefs = ref.read(sharedPrefsProvider);
+    final surah = prefs.getInt('quran_audio.last_surah');
+    if (surah == null || surah < 1 || surah > 114 || !mounted) return;
+    setState(() {
+      _savedPlaybackSurah = surah;
+      _savedPlaybackPositionMs =
+          prefs.getInt('quran_audio.last_position_ms') ?? 0;
+      _savedPlaybackReciter =
+          prefs.getString('quran_audio.last_reciter') ?? '';
+      _savedPlaybackPath =
+          prefs.getString('quran_audio.last_path') ?? '';
+      _savedPlaybackUrl =
+          prefs.getString('quran_audio.last_url') ?? '';
+    });
+  }
+
+  Future<void> _resumeLastPlayback() async {
+    final surah = _savedPlaybackSurah;
+    if (surah == null) return;
+    final isLuhaidan = _savedPlaybackReciter == _luhaidanReciterId;
+    setState(() => _useLuhaidan = isLuhaidan);
+
+    final savedFile = _savedPlaybackPath.isEmpty
+        ? null
+        : File(_savedPlaybackPath);
+    final hasLocalFile = savedFile != null && await savedFile.exists();
+    final streamUrl = _savedPlaybackUrl.isNotEmpty
+        ? _savedPlaybackUrl
+        : _audioUriForReciter(surah, isLuhaidan).toString();
+
+    try {
+      final synced = await _audio.play(
+        surah: surah,
+        path: hasLocalFile ? savedFile.path : '',
+        db: _db,
+        startingAyah: 1,
+        initialPosition: Duration(milliseconds: _savedPlaybackPositionMs),
+        reciterId: _savedPlaybackReciter.isEmpty
+            ? _reciterId
+            : _savedPlaybackReciter,
+        audioUrl: hasLocalFile ? null : streamUrl,
+        wordTimingUrl: isLuhaidan ? _wordTimingUrlFor(surah) : null,
+      );
+      if (!mounted) return;
+      if (synced) {
+        Navigator.of(context).pop();
+      } else {
+        _message('Recitation resumed, but synchronized timing is unavailable.');
+      }
+    } catch (error) {
+      if (mounted) _message('Could not resume the last recitation: $error');
+    }
+  }
+
+  Uri _audioUriForReciter(int surah, bool luhaidan) {
+    final server = luhaidan ? _luhaidanAudioServer : _misharyAudioServer;
+    return Uri.parse(
+      '$server${surah.toString().padLeft(3, '0')}.mp3',
+    );
+  }
+
+  String? _wordTimingUrlFor(int surah) => luhaidanTimingUrl(surah);
+
+  String luhaidanTimingUrl(int surah) =>
+      '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json';
+
   Future<void> _loadFiles() async {
     try {
       final files = await _downloads.listDownloaded();
