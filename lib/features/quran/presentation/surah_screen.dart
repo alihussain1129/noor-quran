@@ -16,6 +16,9 @@ import '../audio/word_timeline.dart';
 import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
 import '../../../core/content/script_editions.dart';
+import '../../../core/content/font_registry.dart';
+import '../../../core/content/content_providers.dart';
+import '../../../core/fonts/indopak_font_download_service.dart';
 import '../data/quran_providers.dart';
 import '../data/quran_structure.dart';
 import '../data/reader_settings.dart';
@@ -1372,9 +1375,34 @@ class _SettingsSheet extends ConsumerWidget {
     final indopakInstalled = ref
         .watch(indopakEditionInstalledProvider)
         .maybeWhen(data: (v) => v, orElse: () => false);
+    final indopakFontInstalled = ref
+        .watch(indopakFontInstalledProvider)
+        .maybeWhen(data: (v) => v, orElse: () => false);
     final selectedEdition = indopakInstalled
         ? s.scriptEditionId
         : tanzilEditionId;
+
+    Future<void> downloadIndopakFont() async {
+      try {
+        await IndopakFontDownloadService(
+          database: ref.read(databaseProvider),
+        ).downloadAndLoad();
+        ref.invalidate(indopakFontInstalledProvider);
+        ref.invalidate(indopakEditionInstalledProvider);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('IndoPak font downloaded and verified.')),
+          );
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Font download failed: $error')),
+          );
+        }
+      }
+    }
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(NoorSpacing.md),
@@ -1404,6 +1432,27 @@ class _SettingsSheet extends ConsumerWidget {
                 if (value != null) n.setScriptEdition(value);
               },
             ),
+            if (!indopakFontInstalled)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: downloadIndopakFont,
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text('Download IndoPak font for offline use'),
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('IndoPak font installed · Quran Foundation'),
+              ),
+            if (!indopakInstalled)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'IndoPak Quran text is not installed yet. Uthmani remains available offline.',
+                ),
+              ),
             const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)
