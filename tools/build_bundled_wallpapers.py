@@ -46,9 +46,23 @@ def get_bytes(url, timeout=45):
     raise RuntimeError(f"request failed: {last}")
 def clean(value):
     raw=str(value or "")
-    raw=re.sub(r"<br\s*/?>"," ",raw,flags=re.I)
+    raw=re.sub(r"<br\\s*/?>"," ",raw,flags=re.I)
     raw=re.sub(r"<[^>]+>"," ",raw)
-    return re.sub(r"\s+"," ",html.unescape(raw)).strip()
+    return re.sub(r"\\s+"," ",html.unescape(raw)).strip()
+def is_usable_photo(name):
+    normalized=re.sub(r"[^a-z0-9]+"," ",str(name or "").lower()).strip()
+    reject=[
+      "evolution","diversity","diagram","poster","illustration","drawing","sketch",
+      "engraving","cartoon","comic","collage","infographic","chart","sticker",
+      "logo","lower class wedding","turn over he cried","mansa musa on his way",
+      "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
+      "biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
+      "dessert","cuisine","pikiwiki israel","art in stone","pisa opera","duomo",
+      "birla temple","shuinanguan","flickr omar a img","bullet worry",
+      "romanian rower","the mughal gardens","snapshot 2303804867724",
+      "court of the mosque of amroo",
+    ]
+    return not any(term in normalized for term in reject)
 def licence(meta):
     label=clean((meta.get("LicenseShortName") or {}).get("value"))
     url=clean((meta.get("LicenseUrl") or {}).get("value"))
@@ -142,7 +156,7 @@ def main():
             for item in previous.get("photos",[]):
                 asset=item.get("asset","")
                 source=item.get("sourceUrl","")
-                if asset and source and (ROOT/asset).is_file() and source not in seen:
+                if asset and source and is_usable_photo(item.get("name","")) and (ROOT/asset).is_file() and source not in seen:
                     records.append(item)
                     seen.add(source)
             print(f"Resuming from {len(records)} previously downloaded photos.")
@@ -190,6 +204,8 @@ def main():
                 (PHOTOS/filename).write_bytes(data)
                 artist=clean((meta.get("Artist") or {}).get("value")) or clean((meta.get("Credit") or {}).get("value")) or "Not credited on file page"
                 title=clean(page.get("title","Islamic photograph")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
+                if not is_usable_photo(title):
+                    continue
                 records.append({"asset":f"assets/wallpapers/photos/{filename}","name":title,"collection":collection,
                   "sourceUrl":original,"filePageUrl":page_url,"license":lic[0],"licenseUrl":lic[1],"artist":artist,
                   "width":int(info.get("width",0)),"height":int(info.get("height",0)),"bytes":len(data)})
