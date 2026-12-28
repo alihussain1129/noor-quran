@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database;
+import 'package:workmanager/workmanager.dart';
 
 import 'app/app.dart';
 import 'app/noor_splash.dart';
@@ -32,6 +33,14 @@ Future<void> main() async {
   // Branded first frame while the databases open; replaced by runApp below.
   runApp(const NoorSplash());
   final prefs = await SharedPreferences.getInstance();
+  // Persist the background Dart entry point even when automatic wallpapers
+  // are disabled; Android uses it to rebuild prayer alarms after system time
+  // and timezone broadcasts without opening the UI.
+  try {
+    await Workmanager().initialize(noorBackgroundDispatcher);
+  } catch (e) {
+    debugPrint('Noor background dispatcher initialization skipped: $e');
+  }
   try {
     await NoorBackupService.cleanupStaleTemporaryFiles();
   } catch (e) {

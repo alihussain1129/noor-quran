@@ -47,6 +47,10 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Compile Android Kotlin sources without packaging an APK
+        working-directory: android
+        run: ./gradlew :app:compileDebugKotlin
+
       - name: Analyze Dart and Flutter source
         run: flutter analyze --no-fatal-infos
 

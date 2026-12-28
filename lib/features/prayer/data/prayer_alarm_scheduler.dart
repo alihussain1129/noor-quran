@@ -1,12 +1,83 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../more/data/ramadan.dart';
 import 'prayer_calc.dart';
 import 'prayer_settings.dart';
+import '../../wallpaper_studio/data/wallpaper_settings_store.dart';
 
 const _channel = MethodChannel('com.noor.noor/prayer_alarms');
+
+const kPrayerAlarmRefreshTaskName = 'noor.prayer.refresh';
+const _backgroundScheduleKey = 'noor.prayer.background_schedule_json';
+const _backgroundRequestIdKey = 'noor.prayer.background_request_id';
+
+/// Rebuilds the native alarm payload in a WorkManager Flutter isolate.
+/// The native follow-up worker arms it after this task succeeds.
+Future<bool> rebuildPrayerAlarmsInBackground({
+  SharedPreferences? preferences,
+  DateTime? now,
+  String? requestId,
+}) async {
+  final prefs = preferences ?? await SharedPreferences.getInstance();
+  await prefs.reload();
+
+  final latitude = prefs.getDouble('prayer.lat');
+  final longitude = prefs.getDouble('prayer.lon');
+  final hasLocation =
+      latitude != null &&
+      longitude != null &&
+      latitude.isFinite &&
+      longitude.isFinite &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      longitude >= -180 &&
+      longitude <= 180;
+  final enabled = prefs.getBool('prayer.alarms.enabled') ?? false;
+
+  var alarms = <Map<String, Object>>[];
+  if (enabled && hasLocation) {
+    final methodName = prefs.getString('prayer.method');
+    final method = PrayerMethod.values.firstWhere(
+      (value) => value.name == methodName,
+      orElse: () => PrayerMethod.karachi,
+    );
+    final disabled =
+        (prefs.getStringList('prayer.alarms.disabled') ?? const <String>[])
+            .toSet();
+    final settings = PrayerSettings(
+      method: method,
+      hanafi: prefs.getBool('prayer.hanafi') ?? true,
+      alarmsEnabled: true,
+      disabledPrayers: disabled,
+      latitude: latitude,
+      longitude: longitude,
+      suhoorLeadMinutes:
+          (prefs.getInt('prayer.alarms.suhoor_lead') ?? 30)
+              .clamp(5, 120)
+              .toInt(),
+      ringPrayers: prefs.getBool('prayer.alarms.ring') ?? false,
+    );
+    alarms = buildPrayerAlarmSchedule(
+      settings,
+      now ?? DateTime.now(),
+      ramadanAlarms: true,
+      hijriOffset: WallpaperSettingsStore(prefs).load().hijriOffset,
+    );
+  }
+
+  final saved = await prefs.setString(
+    _backgroundScheduleKey,
+    jsonEncode(alarms),
+  );
+  if (!saved) return false;
+  if (requestId != null) {
+    return prefs.setString(_backgroundRequestIdKey, requestId);
+  }
+  return true;
+}
 
 /// Build a rolling schedule. Android stores this list and arms only the next
 /// event; the receiver advances to the next timestamp after each alarm.
