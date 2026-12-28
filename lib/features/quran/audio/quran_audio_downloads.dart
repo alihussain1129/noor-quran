@@ -71,6 +71,11 @@ class QuranAudioDownloads {
       if (!await partial.exists() || await partial.length() == 0) {
         throw StateError('Downloaded audio file is empty.');
       }
+      if (!await _hasMpegAudioHeader(partial)) {
+        throw StateError(
+          'The download is not a valid MP3 stream. The previous audio file was kept.',
+        );
+      }
 
       var preservedExistingFile = false;
       if (await destination.exists()) {
@@ -93,6 +98,24 @@ class QuranAudioDownloads {
         await backup.rename(destination.path);
       }
       rethrow;
+    }
+  }
+
+  /// Rejects HTML error pages and other non-audio responses saved with an
+  /// .mp3 extension. MP3 streams normally begin with an ID3 tag or an MPEG
+  /// audio frame sync word.
+  Future<bool> _hasMpegAudioHeader(File file) async {
+    final handle = await file.open();
+    try {
+      final bytes = await handle.read(3);
+      if (bytes.length < 3) return false;
+      final hasId3 = bytes[0] == 0x49 &&
+          bytes[1] == 0x44 &&
+          bytes[2] == 0x33;
+      final hasMpegFrame = bytes[0] == 0xFF && (bytes[1] & 0xE0) == 0xE0;
+      return hasId3 || hasMpegFrame;
+    } finally {
+      await handle.close();
     }
   }
 
