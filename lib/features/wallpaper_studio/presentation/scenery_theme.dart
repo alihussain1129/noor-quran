@@ -256,4 +256,5 @@ void paintSceneTheme(Canvas c, Size s, SceneTheme t) {
       c.drawRect(Rect.fromLTWH(0,floor,s.width,s.height-floor),Paint()..color=Color.lerp(t.bottom,Colors.black,0.3)!);
       for(var i=0;i<5;i++){final x=s.width*(0.08+i*0.22);final top=s.height*(0.16+(i%2)*0.07);final w=s.width*0.075;c.drawRect(Rect.fromLTWH(x,top,w,floor-top),Paint()..color=Color.lerp(t.top,Colors.black,0.5)!);c.drawRect(Rect.fromLTWH(x-w*0.2,top,w*1.4,w*0.4),Paint()..color=t.accent);c.drawRect(Rect.fromLTWH(x-w*0.2,floor-w*0.25,w*1.4,w*0.25),Paint()..color=t.accent.withValues(alpha:0.7));}
       for(var i=0;i<8;i++){final y=floor+i*s.height*0.025;c.drawLine(Offset(0,y),Offset(s.width,y),Paint()..color=t.accent.withValues(alpha:0.12)..strokeWidth=1);}
-
+  }
+}
