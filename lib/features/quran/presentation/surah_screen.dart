@@ -19,6 +19,7 @@ import '../../../core/content/script_editions.dart';
 import '../../../core/content/font_registry.dart';
 import '../../../core/content/content_providers.dart';
 import '../../../core/fonts/indopak_font_download_service.dart';
+import '../../../core/content/indopak_gateway_sync_service.dart';
 import '../data/quran_providers.dart';
 import '../data/quran_structure.dart';
 import '../data/reader_settings.dart';
@@ -1416,6 +1417,34 @@ class _SettingsSheet extends ConsumerWidget {
       }
     }
 
+    Future<void> syncIndopakText() async {
+      final config = await showDialog<({String url, String key})>(
+        context: context,
+        builder: (_) => const _IndopakGatewayDialog(),
+      );
+      if (config == null || !context.mounted) return;
+      try {
+        final count = await IndopakGatewaySyncService(
+          database: ref.read(databaseProvider),
+        ).syncAndInstall(
+          gatewayUrl: config.url,
+          gatewayKey: config.key,
+        );
+        ref.invalidate(indopakEditionInstalledProvider);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Installed $count IndoPak Quran verses.')),
+          );
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('IndoPak sync failed: $error')),
+          );
+        }
+      }
+    }
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(NoorSpacing.md),
@@ -1459,13 +1488,22 @@ class _SettingsSheet extends ConsumerWidget {
                 padding: EdgeInsets.only(top: 6),
                 child: Text(qfFontCredit),
               ),
-            if (!indopakInstalled)
+            if (!indopakInstalled) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: syncIndopakText,
+                  icon: const Icon(Icons.cloud_download_rounded),
+                  label: const Text('Download IndoPak Quran text'),
+                ),
+              ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: Text(
-                  'IndoPak Quran text is not installed yet. Uthmani remains available offline.',
+                  'Connect your self-hosted Content Sync gateway once. After installation, IndoPak reading works offline.',
                 ),
               ),
+            ],
             const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)
@@ -1498,6 +1536,96 @@ class _SettingsSheet extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _IndopakGatewayDialog extends StatefulWidget {
+  const _IndopakGatewayDialog();
+
+  @override
+  State<_IndopakGatewayDialog> createState() => _IndopakGatewayDialogState();
+}
+
+class _IndopakGatewayDialogState extends State<_IndopakGatewayDialog> {
+  final _url = TextEditingController();
+  final _key = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _key.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final url = _url.text.trim();
+    final key = _key.text.trim();
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      setState(() => _error = 'Enter a valid HTTPS gateway address.');
+      return;
+    }
+    if (key.length < 32) {
+      setState(() => _error = 'Enter the gateway key from your private server configuration.');
+      return;
+    }
+    Navigator.pop(context, (url: url, key: key));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Connect Quran Sync Gateway'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _url,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Gateway HTTPS address',
+                hintText: 'https://quran-sync.example.com',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _key,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(
+                labelText: 'Gateway access key',
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 8),
+            const Text(
+              'This is your self-hosted gateway key, not your Quran Foundation Client Secret. Never enter the Client Secret here.',
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Connect and download'),
+        ),
+      ],
     );
   }
 }
