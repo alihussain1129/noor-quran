@@ -120,7 +120,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             decoration: BoxDecoration(border: Border.all(color: cs.outlineVariant), borderRadius: BorderRadius.circular(18)),
             child: Column(children: const [
               Icon(Icons.photo_library_outlined, size: 42), SizedBox(height: 10),
-              Text('Add your own wallpapers', style: TextStyle(fontWeight: FontWeight.w800)),
+              const Text('Add your own wallpapers', style: TextStyle(fontWeight: FontWeight.w800)),
               SizedBox(height: 6),
               Text('Choose photos or artwork from your phone. Noor keeps a private offline copy and can include it in automatic rotation.'),
             ]),
