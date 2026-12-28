@@ -71,6 +71,14 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
                 '${ayah == null ? '' : ' · Ayah $ayah'}',
                 style: theme.textTheme.labelLarge,
               ),
+              if (audio.currentWord?.isTimingUncertain == true)
+                Text(
+                  'This word timing needs review',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: const Color(0xFF9A6500),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               StreamBuilder<Duration?>(
                 stream: _player.durationStream,
                 builder: (context, durationSnap) {

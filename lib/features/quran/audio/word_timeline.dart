@@ -22,6 +22,9 @@ class WordSpan {
   final List<String> flags;
 
   String get key => ayah == 0 ? 'basmala:$position' : '$ayah:$position';
+
+  /// The source marks these alignments for manual listening review.
+  bool get isTimingUncertain => flags.isNotEmpty;
 }
 
 /// Word-level timing bound to one exact audio recording.

@@ -877,8 +877,16 @@ Widget _timedArabicText({
             text: i == tokens.length - 1 ? tokens[i] : '${tokens[i]} ',
             style: i == activeIndex
                 ? style.copyWith(
-                    backgroundColor: _recitedGreen.withValues(alpha: 0.28),
-                    color: _recitedGreen,
+                    backgroundColor: activeWord!.isTimingUncertain
+                        ? const Color(0xFFFFD98A).withValues(alpha: 0.55)
+                        : _recitedGreen.withValues(alpha: 0.28),
+                    color: activeWord.isTimingUncertain
+                        ? const Color(0xFF8A5200)
+                        : _recitedGreen,
+                    decoration: activeWord.isTimingUncertain
+                        ? TextDecoration.underline
+                        : TextDecoration.none,
+                    decorationColor: const Color(0xFFB87912),
                   )
                 : style,
           ),
