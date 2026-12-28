@@ -467,9 +467,7 @@ enum SceneryKind {
       bodyY: 0.2,
       light: false,
     ),
-  );
-
-
+  ),
   nabawiCanopies(SceneTheme('Nabawi canopy courtyard', Color(0xFF5C3B36), Color(0xFFD68A43), Color(0xFFFFD58A), SceneStyle.umbrellaCourtyard, SceneBody.sun, bodyX: 0.16, bodyY: 0.36)),
   ramadanLantern(SceneTheme('Ramadan lantern glow', Color(0xFF151B35), Color(0xFF4C2D3D), Color(0xFFFFC66E), SceneStyle.lanternStillLife, SceneBody.moon)),
   mosqueArchInterior(SceneTheme('Mosque arch interior', Color(0xFF081D2B), Color(0xFF1C5260), Color(0xFFE8BD72), SceneStyle.mosqueArch, SceneBody.none)),
