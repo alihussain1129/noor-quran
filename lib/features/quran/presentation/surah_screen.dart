@@ -881,10 +881,10 @@ Widget _timedArabicText({
                     backgroundColor: isTimingUncertain
                         ? const Color(0xFFFFD98A).withValues(alpha: 0.55)
                         : _recitedGreen.withValues(alpha: 0.28),
-                    color: activeWord!.isTimingUncertain
+                    color: isTimingUncertain
                         ? const Color(0xFF8A5200)
                         : _recitedGreen,
-                    decoration: activeWord!.isTimingUncertain
+                    decoration: isTimingUncertain
                         ? TextDecoration.underline
                         : TextDecoration.none,
                     decorationColor: const Color(0xFFB87912),
