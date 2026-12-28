@@ -73,6 +73,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
 
   bool _loading = true;
   bool _useLuhaidan = false;
+  bool _downloadingAll = false;
   double _playbackSpeed = 1.0;
 
   String get _reciterId => _useLuhaidan
@@ -182,7 +183,10 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _startDownload(int surah) async {
+  Future<void> _startDownload(
+    int surah, {
+    bool confirmDownload = true,
+  }) async {
     if (_cancellations.containsKey(surah)) return;
 
     final bool offlineStorageApproved;
@@ -253,29 +257,32 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     }
 
     if (!mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Download ${surahMetaData[surah - 1].english}?'),
-        content: Text(
-          '$_reciterName · Hafs an Asim\n'
-          'File size: ${bytes == null ? 'Not supplied by server' : _formatBytes(bytes)}\n\n'
-          'The file will be saved in Noor private storage for offline playback.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Download'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
+    var confirmed = true;
+    if (confirmDownload) {
+      confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text('Download ${surahMetaData[surah - 1].english}?'),
+              content: Text(
+                '$_reciterName · Hafs an Asim\n'
+                'File size: ${bytes == null ? 'Not supplied by server' : _formatBytes(bytes)}\n\n'
+                'The file will be saved in Noor private storage for personal offline listening.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('Download'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    if (!confirmed || !mounted) return;
 
     final token = CancelToken();
     setState(() {
@@ -357,6 +364,60 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     } finally {
       _cancellations.remove(surah);
       if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _downloadAll() async {
+    if (_downloadingAll || _loading || _cancellations.isNotEmpty) return;
+    final missing = [
+      for (var surah = 1; surah <= 114; surah++)
+        if (_files[surah] == null || !_files[surah]!.existsSync()) surah,
+    ];
+    if (missing.isEmpty) {
+      _message('All 114 Surahs are already downloaded.');
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Download complete recitation?'),
+        content: Text(
+          'Download ${missing.length} remaining Surahs by $_reciterName '
+          'for personal offline listening? Downloads use Wi-Fi or mobile data '
+          'and are stored privately on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Download all'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _downloadingAll = true);
+    var completed = 0;
+    try {
+      for (final surah in missing) {
+        if (!mounted) return;
+        await _startDownload(surah, confirmDownload: false);
+        if (_files[surah] != null) completed++;
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _downloadingAll = false);
+        _message(
+          completed == missing.length
+              ? 'Complete recitation downloaded: all 114 Surahs are available offline.'
+              : 'Downloaded $completed of ${missing.length} remaining Surahs. '
+                  'You can retry the remaining downloads.',
+        );
+      }
     }
   }
 
@@ -530,8 +591,29 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Stream any Surah. Offline downloads require the audio source permission review.',
+                  'Stream any Surah or save it for personal offline listening.',
                   style: TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    onPressed: _downloadingAll || _loading
+                        ? null
+                        : _downloadAll,
+                    icon: _downloadingAll
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.download_for_offline_rounded),
+                    label: Text(
+                      _downloadingAll
+                          ? 'Downloading complete recitation…'
+                          : 'Download all 114 Surahs',
+                    ),
+                  ),
                 ),
               ],
             ),
