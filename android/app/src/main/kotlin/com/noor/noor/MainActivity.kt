@@ -4,7 +4,7 @@ import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.graphics.BitmapFactory
@@ -31,7 +31,7 @@ import java.security.SecureRandom
 import android.provider.DocumentsContract
 import android.content.pm.PackageManager
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private var backupResult: MethodChannel.Result? = null
     private var backupMode: String? = null
     private var backupSourcePath: String? = null
