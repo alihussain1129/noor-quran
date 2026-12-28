@@ -526,6 +526,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           .map((item) => item.sourceUrl)
           .whereType<String>()
           .toSet();
+      final alreadySaved = downloadedUrls.length;
+      final remaining = alreadySaved >= 100 ? 0 : 100 - alreadySaved;
+      if (remaining == 0) {
+        update(() {
+          searching = false;
+          progressLabel = null;
+          error = 'Your 100-photo collection is already saved for offline use.';
+        });
+        return;
+      }
       final seenUrls = <String>{...downloadedUrls};
       final candidates = <WallpaperOnlineImage>[];
 
@@ -546,7 +556,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         if (!mounted || !sheetOpen) return;
         await collect(starterQueries[i], i + 1, starterQueries.length);
       }
-      if (candidates.length < 100) {
+      if (candidates.length < remaining) {
         for (var i = 0; i < fallbackQueries.length; i++) {
           if (!mounted || !sheetOpen) return;
           await collect(
@@ -560,11 +570,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
       for (final image in candidates) {
         if (!mounted || !sheetOpen) return;
-        if (added >= 100) break;
+        if (added >= remaining) break;
         update(() {
           downloadingId = image.title;
           progressLabel =
-              'Saving wallpaper ${added + 1} of 100 · ${candidates.length} available';
+              'Saving wallpaper ${alreadySaved + added + 1} of 100 · ${candidates.length} available';
         });
         try {
           final bytes = await source.download(image);
@@ -595,22 +605,23 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         searching = false;
         downloadingId = null;
         progressLabel = null;
-        if (added >= 100) {
-          error = 'All 100 collection wallpapers were saved for offline use.';
+        final totalSaved = alreadySaved + added;
+        if (totalSaved >= 100) {
+          error = 'All 100 collection wallpapers are saved for offline use.';
         } else if (added == 0) {
-          error = '0 of 100 wallpapers were saved. Check your connection and retry. ${failures.take(2).join(' · ')}';
+          error = 'Your collection has $totalSaved of 100 photos. Check your connection and retry. ${failures.take(2).join(' · ')}';
         } else {
-          error = 'Saved $added of 100 wallpapers. ${100 - added} more could not be found or downloaded. Retry to continue. ${failures.take(2).join(' · ')}';
+          error = 'Your collection has $totalSaved of 100 photos. ${100 - totalSaved} more could not be found or downloaded. Retry to continue. ${failures.take(2).join(' · ')}';
         }
       });
-      if (added >= 100 && mounted) {
+      if (alreadySaved + added >= 100 && mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('The 100-photo wallpaper collection is ready offline.')),
         );
       } else if (added > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved $added of 100 wallpapers. Retry to continue the collection.')),
+          SnackBar(content: Text('Collection progress: ${alreadySaved + added} of 100 wallpapers saved. Retry to continue.')),
         );
       }
     }
