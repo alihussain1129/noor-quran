@@ -105,17 +105,24 @@ class WallpaperLibraryStore {
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
     final target = File(p.join(root.path, '$id$ext'));
-    await source.copy(target.path);
-    final entry = WallpaperImageEntry(
-      id: id,
-      name: (displayName == null || displayName.trim().isEmpty)
-          ? p.basenameWithoutExtension(source.path) : displayName.trim(),
-      path: target.path, enabled: true,
-      createdAt: DateTime.now().millisecondsSinceEpoch, size: size,
-    );
-    final current = await load();
-    await _save([...current, entry]);
-    return entry;
+    try {
+      await source.copy(target.path);
+      final entry = WallpaperImageEntry(
+        id: id,
+        name: (displayName == null || displayName.trim().isEmpty)
+            ? p.basenameWithoutExtension(source.path) : displayName.trim(),
+        path: target.path, enabled: true,
+        createdAt: DateTime.now().millisecondsSinceEpoch, size: size,
+      );
+      final current = await load();
+      await _save([...current, entry]);
+      return entry;
+    } catch (_) {
+      // Only remove Noor's private copy. The selected gallery original is
+      // never modified or deleted when a library write fails.
+      if (await target.exists()) await target.delete();
+      rethrow;
+    }
   }
 
   Future<WallpaperImageEntry> importBytes(
@@ -139,23 +146,30 @@ class WallpaperLibraryStore {
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
     final target = File(p.join(root.path, '$id$ext'));
-    await target.writeAsBytes(bytes, flush: true);
-    final entry = WallpaperImageEntry(
-      id: id,
-      name: displayName.trim().isEmpty ? 'Downloaded wallpaper' : displayName.trim(),
-      path: target.path,
-      enabled: true,
-      createdAt: DateTime.now().millisecondsSinceEpoch,
-      size: bytes.length,
-      sourceUrl: sourceUrl,
-      filePageUrl: filePageUrl,
-      license: license,
-      licenseUrl: licenseUrl,
-      artist: artist,
-    );
-    final current = await load();
-    await _save([...current, entry]);
-    return entry;
+    try {
+      await target.writeAsBytes(bytes, flush: true);
+      final entry = WallpaperImageEntry(
+        id: id,
+        name: displayName.trim().isEmpty ? 'Downloaded wallpaper' : displayName.trim(),
+        path: target.path,
+        enabled: true,
+        createdAt: DateTime.now().millisecondsSinceEpoch,
+        size: bytes.length,
+        sourceUrl: sourceUrl,
+        filePageUrl: filePageUrl,
+        license: license,
+        licenseUrl: licenseUrl,
+        artist: artist,
+      );
+      final current = await load();
+      await _save([...current, entry]);
+      return entry;
+    } catch (_) {
+      // Roll back an unregistered download so failed metadata writes do not
+      // leave untracked files in the private wallpaper directory.
+      if (await target.exists()) await target.delete();
+      rethrow;
+    }
   }
 
   Future<void> setEnabled(String id, bool enabled) async {
@@ -173,10 +187,20 @@ class WallpaperLibraryStore {
 
   Future<void> remove(String id) async {
     final current = await load();
-    for (final entry in current.where((e) => e.id == id)) {
-      try { await File(entry.path).delete(); } catch (_) {}
-    }
+    final removed = current.where((e) => e.id == id).toList();
+    if (removed.isEmpty) return;
+
+    // Commit the library change first. If preferences cannot be written,
+    // keep the image files intact so the user's saved wallpapers survive.
     await _save(current.where((e) => e.id != id).toList());
+    for (final entry in removed) {
+      try {
+        await File(entry.path).delete();
+      } on FileSystemException {
+        // The entry is already removed from the library. A leftover private
+        // file is safer than reporting failure after deleting the metadata.
+      }
+    }
   }
 
 
@@ -202,6 +226,13 @@ class WallpaperLibraryStore {
     }
   }
 
-  Future<void> _save(List<WallpaperImageEntry> entries) =>
-      prefs.setString(wallpaperLibraryKey, jsonEncode(entries.map((e) => e.toJson()).toList()));
+  Future<void> _save(List<WallpaperImageEntry> entries) async {
+    final saved = await prefs.setString(
+      wallpaperLibraryKey,
+      jsonEncode(entries.map((e) => e.toJson()).toList()),
+    );
+    if (!saved) {
+      throw StateError('Could not save the wallpaper library. Your existing wallpapers were kept.');
+    }
+  }
 }
