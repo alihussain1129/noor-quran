@@ -364,6 +364,7 @@ Future<Uint8List> renderContentLayerPng({
             shadows: localShadows,
           ),
         );
+        item.p.layout(minWidth: textWidth, maxWidth: textWidth);
       }
       sampleY += item.p.height;
     }
