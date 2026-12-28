@@ -315,6 +315,150 @@
       },
       "reference": "Quran 14:41 · https://quran.com/14/41",
       "context": "Ibrahim's supplication for forgiveness for himself, his parents and the believers."
+    },
+    {
+      "id": "quran_increase_knowledge",
+      "category": "Knowledge & Guidance",
+      "title": "Ask Allah to increase your knowledge",
+      "arabic": "رَبِّ زِدْنِي عِلْمًا",
+      "transliteration": "Rabbi zidni ilma.",
+      "translations": {
+        "en": "My Lord, increase me in knowledge.",
+        "ur": "اے میرے رب! میرے علم میں اضافہ فرما۔"
+      },
+      "reference": "Quran 20:114 · https://quran.com/20/114"
+    },
+    {
+      "id": "quran_refuge_from_whispers",
+      "category": "Protection & Refuge",
+      "title": "Seek refuge from the whispers of devils",
+      "arabic": "وَقُلْ رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ ۝ وَأَعُوذُ بِكَ رَبِّ أَنْ يَحْضُرُونِ",
+      "transliteration": "Wa qul rabbi a'udhu bika min hamazatish-shayatin. Wa a'udhu bika rabbi an yahdurun.",
+      "translations": {
+        "en": "And say: My Lord, I seek refuge in You from the whispers and incitements of the devils, and I seek refuge in You, my Lord, lest they come near me.",
+        "ur": "اور کہیے: اے میرے رب! میں شیطانوں کے وسوسوں سے تیری پناہ مانگتا ہوں، اور اے میرے رب! اس بات سے بھی تیری پناہ مانگتا ہوں کہ وہ میرے پاس آئیں۔"
+      },
+      "reference": "Quran 23:97–98 · https://quran.com/23/97-98"
+    },
+    {
+      "id": "quran_truthful_entry",
+      "category": "Guidance & Steadfastness",
+      "title": "Ask for truthful beginnings and endings",
+      "arabic": "رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا",
+      "transliteration": "Rabbi adkhilni mudkhala sidqin wa akhrijni mukhraja sidqin waj'al li min ladunka sultanan nasira.",
+      "translations": {
+        "en": "My Lord, cause me to enter a sound entrance and to exit a sound exit, and grant me from Yourself a supporting authority.",
+        "ur": "اے میرے رب! مجھے سچائی کے ساتھ داخل فرما اور سچائی کے ساتھ نکال، اور اپنے پاس سے میرے لیے مددگار قوت عطا فرما۔"
+      },
+      "reference": "Quran 17:80 · https://quran.com/17/80"
+    },
+    {
+      "id": "quran_good_offspring",
+      "category": "Family & Children",
+      "title": "Ask for righteous offspring",
+      "arabic": "رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ",
+      "transliteration": "Rabbi hab li min ladunka dhurriyyatan tayyibatan innaka sami'ud-du'a.",
+      "translations": {
+        "en": "My Lord, grant me from Yourself good offspring. Indeed, You are the Hearer of supplication.",
+        "ur": "اے میرے رب! مجھے اپنے پاس سے پاکیزہ اولاد عطا فرما، بے شک تو دعا سننے والا ہے۔"
+      },
+      "reference": "Quran 3:38 · https://quran.com/3/38"
+    },
+    {
+      "id": "quran_forgive_my_wrong",
+      "category": "Forgiveness & Mercy",
+      "title": "Confess a wrong and ask forgiveness",
+      "arabic": "رَبِّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي",
+      "transliteration": "Rabbi inni zalamtu nafsi faghfir li.",
+      "translations": {
+        "en": "My Lord, I have wronged myself, so forgive me.",
+        "ur": "اے میرے رب! میں نے اپنی جان پر ظلم کیا، پس مجھے بخش دے۔"
+      },
+      "reference": "Quran 28:16 · https://quran.com/28/16"
+    },
+    {
+      "id": "quran_count_among_witnesses",
+      "category": "Faith & Acceptance",
+      "title": "Ask to be counted among the witnesses",
+      "arabic": "رَبَّنَا آمَنَّا بِمَا أَنْزَلْتَ وَاتَّبَعْنَا الرَّسُولَ فَاكْتُبْنَا مَعَ الشَّاهِدِينَ",
+      "transliteration": "Rabbana amanna bima anzalta wattaba'nar-rasula faktubna ma'ash-shahidin.",
+      "translations": {
+        "en": "Our Lord, we believe in what You have revealed and have followed the Messenger, so register us among the witnesses.",
+        "ur": "اے ہمارے رب! ہم اس پر ایمان لائے جو تو نے نازل فرمایا اور ہم نے رسول کی پیروی کی، پس ہمیں گواہی دینے والوں میں لکھ لے۔"
+      },
+      "reference": "Quran 3:53 · https://quran.com/3/53"
+    },
+    {
+      "id": "quran_protect_from_hellfire",
+      "category": "Protection from the Fire",
+      "title": "Ask to be turned away from Hellfire",
+      "arabic": "رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ إِنَّ عَذَابَهَا كَانَ غَرَامًا",
+      "transliteration": "Rabbana isrif 'anna 'adhaba jahannama inna 'adhabaha kana gharama.",
+      "translations": {
+        "en": "Our Lord, avert from us the punishment of Hell. Indeed, its punishment is inseparable and lasting.",
+        "ur": "اے ہمارے رب! ہم سے جہنم کا عذاب پھیر دے، بے شک اس کا عذاب چمٹ جانے والا ہے۔"
+      },
+      "reference": "Quran 25:65 · https://quran.com/25/65"
+    },
+    {
+      "id": "quran_complete_our_light",
+      "category": "Forgiveness & Light",
+      "title": "Ask Allah to complete our light and forgive us",
+      "arabic": "رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+      "transliteration": "Rabbana atmim lana nurana waghfir lana innaka 'ala kulli shay'in qadir.",
+      "translations": {
+        "en": "Our Lord, perfect for us our light and forgive us. Indeed, You are over all things competent.",
+        "ur": "اے ہمارے رب! ہمارے لیے ہمارا نور کامل فرما اور ہمیں بخش دے، بے شک تو ہر چیز پر قادر ہے۔"
+      },
+      "reference": "Quran 66:8 · https://quran.com/66/8"
+    },
+    {
+      "id": "quran_thankfulness_and_righteous_deeds",
+      "category": "Gratitude & Family",
+      "title": "Ask to be grateful and raise righteous children",
+      "arabic": "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَصْلِحْ لِي فِي ذُرِّيَّتِي إِنِّي تُبْتُ إِلَيْكَ وَإِنِّي مِنَ الْمُسْلِمِينَ",
+      "transliteration": "Rabbi awzi'ni an ashkura ni'mataka allati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardahu wa aslih li fi dhurriyyati inni tubtu ilayka wa inni minal-muslimin.",
+      "translations": {
+        "en": "My Lord, enable me to be grateful for Your favour which You have bestowed upon me and my parents, and to do righteous deeds that please You. Make my offspring righteous for me. I have repented to You, and I am among the Muslims.",
+        "ur": "اے میرے رب! مجھے توفیق دے کہ میں تیری اس نعمت کا شکر ادا کروں جو تو نے مجھ پر اور میرے والدین پر فرمائی، اور ایسا نیک عمل کروں جسے تو پسند کرے، اور میری اولاد کو میرے لیے صالح بنا دے۔ میں تیری طرف رجوع کرتا ہوں اور مسلمانوں میں سے ہوں۔"
+      },
+      "reference": "Quran 46:15 · https://quran.com/46/15"
+    },
+    {
+      "id": "quran_trust_and_return",
+      "category": "Trust & Reliance",
+      "title": "Place your trust in Allah and return to Him",
+      "arabic": "رَبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ الْمَصِيرُ",
+      "transliteration": "Rabbana 'alayka tawakkalna wa ilayka anabna wa ilaykal-masir.",
+      "translations": {
+        "en": "Our Lord, upon You we have relied, and to You we have returned, and to You is the destination.",
+        "ur": "اے ہمارے رب! ہم نے تجھ ہی پر بھروسا کیا، تیری ہی طرف رجوع کیا اور تیری ہی طرف لوٹ کر آنا ہے۔"
+      },
+      "reference": "Quran 60:4 · https://quran.com/60/4"
+    },
+    {
+      "id": "quran_protect_from_disbelievers_trial",
+      "category": "Protection & Forgiveness",
+      "title": "Ask not to be made a trial for the disbelieving people",
+      "arabic": "رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِلَّذِينَ كَفَرُوا وَاغْفِرْ لَنَا رَبَّنَا إِنَّكَ أَنْتَ الْعَزِيزُ الْحَكِيمُ",
+      "transliteration": "Rabbana la taj'alna fitnatan lilladhina kafaru waghfir lana rabbana innaka antal-'azizul-hakim.",
+      "translations": {
+        "en": "Our Lord, do not make us a trial for those who disbelieve, and forgive us, our Lord. Indeed, You are the Exalted in Might, the Wise.",
+        "ur": "اے ہمارے رب! ہمیں کافروں کے لیے آزمائش نہ بنا، اور ہمیں بخش دے۔ اے ہمارے رب! بے شک تو غالب، حکمت والا ہے۔"
+      },
+      "reference": "Quran 60:5 · https://quran.com/60/5"
+    },
+    {
+      "id": "quran_forgive_early_believers",
+      "category": "Forgiveness & Community",
+      "title": "Ask forgiveness for yourself and earlier believers",
+      "arabic": "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوفٌ رَحِيمٌ",
+      "transliteration": "Rabbana-ghfir lana wa li-ikhwanina alladhina sabaquna bil-imani wa la taj'al fi qulubina ghillan lilladhina amanu rabbana innaka ra'ufur-rahim.",
+      "translations": {
+        "en": "Our Lord, forgive us and our brothers who preceded us in faith, and place no resentment in our hearts toward those who believe. Our Lord, You are Kind and Merciful.",
+        "ur": "اے ہمارے رب! ہمیں اور ہمارے ان بھائیوں کو بخش دے جو ایمان میں ہم سے پہلے گزر چکے، اور ہمارے دلوں میں ایمان والوں کے لیے کوئی کینہ نہ رکھ۔ اے ہمارے رب! بے شک تو نہایت شفقت کرنے والا، مہربان ہے۔"
+      },
+      "reference": "Quran 59:10 · https://quran.com/59/10"
     }
   ]
 }
