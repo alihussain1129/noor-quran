@@ -84,6 +84,7 @@ def main():
         for term in terms:
             if count>=PER_CATEGORY: break
             try: pages=search(term)
+                print(f"Commons search [{collection}] {term!r}: {len(pages)} candidate pages")
             except Exception as exc:
                 print(f"Search warning [{collection}]: {exc}",file=sys.stderr); continue
             for page in pages:
@@ -91,7 +92,7 @@ def main():
                 infos=page.get("imageinfo") or []
                 if not infos: continue
                 info=infos[0]; original=info.get("url",""); thumb=info.get("thumburl",original); page_url=info.get("descriptionurl","")
-                if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/File:")): continue
+                if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/")): continue
                 if original in seen or int(info.get("width",0))<900 or int(info.get("height",0))<900: continue
                 meta=info.get("extmetadata") or {}; lic=licence(meta)
                 if lic is None: continue
