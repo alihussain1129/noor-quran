@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/fonts/indopak_font_download_service.dart';
+
 import '../../../core/content/content_providers.dart';
 import 'quran_models.dart';
 import 'quran_repository.dart';
@@ -41,4 +43,10 @@ final indopakEditionInstalledProvider = FutureProvider<bool>(
   (ref) => ref
       .watch(quranRepositoryProvider)
       .isEditionInstalled('qf_indopak_nastaleeq_1'),
+);
+
+final indopakFontInstalledProvider = FutureProvider<bool>(
+  (ref) => IndopakFontDownloadService(
+    database: ref.watch(databaseProvider),
+  ).isInstalled(),
 );
