@@ -19,7 +19,10 @@ class OfflineContentScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Refresh local status',
-            onPressed: () => ref.invalidate(offlineContentSummaryProvider),
+            onPressed: () {
+            ref.invalidate(offlineContentSummaryProvider);
+            ref.invalidate(offlineWallpaperSummaryProvider);
+          },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
