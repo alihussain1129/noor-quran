@@ -10,6 +10,7 @@ import '../features/more/presentation/my_info_screen.dart';
 import '../features/more/presentation/begin_screen.dart';
 import '../features/more/presentation/calendar_screen.dart';
 import '../features/more/presentation/ramadan_screen.dart';
+import '../features/more/presentation/quran_plan_screen.dart';
 import '../features/more/presentation/tafseer_packs_screen.dart';
 import '../features/more/presentation/all_bookmarks_screen.dart';
 import '../features/more/presentation/dhikr_screen.dart';
@@ -139,6 +140,10 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'ramadan',
                   builder: (_, _) => const RamadanScreen(),
+                ),
+                GoRoute(
+                  path: 'quran-plan',
+                  builder: (_, _) => const QuranPlanScreen(),
                 ),
                 GoRoute(
                   path: 'tafseer',
