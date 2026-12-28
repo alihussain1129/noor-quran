@@ -1147,13 +1147,13 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           icon: Icons.photo_library_outlined,
           title: 'My Wallpapers',
           subtitle: 'Manage saved photos and choose what rotates.',
-          onTap: () => DefaultTabController.of(tabContext).animateTo(2),
+          onTap: () => DefaultTabController.of(tabContext).animateTo(3),
         ),
         _homeAction(
           icon: Icons.public_rounded,
           title: 'Discover photographs',
           subtitle: 'Browse reusable real photos and download them offline.',
-          onTap: () => DefaultTabController.of(tabContext).animateTo(3),
+          onTap: () => DefaultTabController.of(tabContext).animateTo(4),
         ),
         _homeAction(
           icon: Icons.tune_rounded,
@@ -1295,6 +1295,46 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 
+  Widget _collectionsTab(BuildContext tabContext) {
+    const categories = [
+      'Mosques',
+      'Makkah & Madinah',
+      'Quran & Lanterns',
+      'Islamic Architecture',
+      'Ramadan',
+      'Eid & Sacred Days',
+      'Hijri Nights',
+      'Grand Courtyards',
+      'Sacred Arches',
+      'Nature & Sky',
+    ];
+    return ListView(
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      children: [
+        Text('Wallpaper Collections',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        const Text('Browse the original Noor scenes by subject. Collections are virtual categories; they do not create folders in your phone gallery.'),
+        const SizedBox(height: NoorSpacing.md),
+        for (final category in categories)
+          Card(
+            margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
+            child: ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(category, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('${wallpaperBackgrounds.where((background) =>
+                background.scenery != null && _matchesCategory(background.scenery!, category)).length} classic scenes'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () {
+                setState(() => _selectedCategory = category);
+                DefaultTabController.of(tabContext).animateTo(1);
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _myWallpapersTab() => ListView(
     padding: const EdgeInsets.all(NoorSpacing.md),
     children: [
@@ -1380,7 +1420,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Wallpaper Studio', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -1396,6 +1436,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             tabs: [
               Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
               Tab(icon: Icon(Icons.collections_bookmark_outlined), text: 'Classic 66'),
+              Tab(icon: Icon(Icons.grid_view_rounded), text: 'Collections'),
               Tab(icon: Icon(Icons.photo_library_outlined), text: 'My Wallpapers'),
               Tab(icon: Icon(Icons.public_rounded), text: 'Discover'),
               Tab(icon: Icon(Icons.tune_rounded), text: 'Live Settings'),
@@ -1407,6 +1448,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             children: [
               _homeTab(tabContext),
               _classicTab(),
+              _collectionsTab(tabContext),
               _myWallpapersTab(),
               _discoverTab(),
               _liveSettingsTab(),
