@@ -817,13 +817,24 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               final background = entries[index].value;
               return Semantics(
                 button: true,
-                label: 'Preview ${background.scenery!.label}',
+                label: 'Preview ${background.scenery?.label ?? 'Noor wallpaper ${entries[index].key + 1}'}',
                 child: GestureDetector(
                   onTap: () => _previewBackground(context, background),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(fit: StackFit.expand, children: [
-                      CustomPaint(painter: SceneryPainter(background.scenery!)),
+                      if (background.scenery != null)
+                        CustomPaint(painter: SceneryPainter(background.scenery!))
+                      else
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [background.top, background.bottom],
+                            ),
+                          ),
+                        ),
                       Align(
                         alignment: Alignment.bottomCenter,
                         child: Container(
@@ -832,7 +843,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                           color: Colors.black.withValues(alpha: 0.48),
                           child: Row(children: [
                             Expanded(
-                              child: Text(background.scenery!.label,
+                              child: Text(background.scenery?.label ?? 'Noor wallpaper ${entries[index].key + 1}',
                                 maxLines: 2, overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                             ),
