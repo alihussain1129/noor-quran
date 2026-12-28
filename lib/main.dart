@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database;
 import 'package:workmanager/workmanager.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import 'app/app.dart';
 import 'app/noor_splash.dart';
@@ -31,6 +32,11 @@ import 'features/quran/data/search_repository.dart';
 Future<void> main() async {
   final sw = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.noor.noor.channel.quran_audio',
+    androidNotificationChannelName: 'Quran recitation',
+    androidNotificationOngoing: true,
+  );
   // Branded first frame while the databases open; replaced by runApp below.
   runApp(const NoorSplash());
   final prefs = await SharedPreferences.getInstance();
