@@ -111,7 +111,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
   }) async {
     final ayahText = tanzilAyahBodyForDisplay(ayah.text, openingBismillah);
     final sourceCredit = editionId == qfIndopakEditionId
-        ? 'Quran text: Quran Foundation (Content Sync)'
+        ? 'Quran text: Quran Foundation (Content Sync)\n$qfFontCredit'
         : 'Quran text: Tanzil Project (tanzil.net)';
     final text =
         '$ayahText\n\n'
