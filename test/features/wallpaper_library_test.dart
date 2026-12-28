@@ -31,6 +31,32 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test('failed library writes remove private copies but preserve gallery originals', () async {
+    final root = await Directory.systemTemp.createTemp('noor-wallpaper-write-failure-');
+    addTearDown(() => root.delete(recursive: true));
+    final source = File('${root.path}/gallery-original.jpg')
+      ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xD9]);
+    final library = Directory('${root.path}/library');
+    final store = WallpaperLibraryStore(
+      _FailingWallpaperPreferences(),
+      directory: library,
+    );
+
+    await expectLater(store.importImage(source), throwsA(isA<StateError>()));
+    expect(await source.exists(), isTrue);
+    expect(library.listSync(), isEmpty);
+
+    await expectLater(
+      store.importBytes(
+        Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+        fileExtension: '.jpg',
+        displayName: 'Downloaded image',
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect(library.listSync(), isEmpty);
+  });
+
   test('unsupported and oversized images are rejected', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -129,4 +155,15 @@ void main() {
     await root.delete(recursive: true);
   });
 
+}
+
+class _FailingWallpaperPreferences implements SharedPreferences {
+  @override
+  String? getString(String key) => null;
+
+  @override
+  Future<bool> setString(String key, String value) async => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
