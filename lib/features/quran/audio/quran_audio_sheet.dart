@@ -628,7 +628,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                 DropdownMenuItem(value: true, child: Text('Sheikh Muhammad Al-Luhaidan')),
                 DropdownMenuItem(value: false, child: Text('Mishary Alafasi')),
               ],
-              onChanged: _cancellations.isNotEmpty || _playingSurah != null
+              onChanged: _downloadingAll || _cancellations.isNotEmpty || _playingSurah != null
                   ? null
                   : (value) async {
                       if (value == null || value == _useLuhaidan) return;
