@@ -441,5 +441,6 @@ void paintSceneTheme(Canvas c, Size s, SceneTheme t) {
         c.drawCircle(Offset(s.width*(x+0.0275),s.height*0.29),s.width*0.045,Paint()..color=t.accent);
         c.drawPath(Path()..moveTo(s.width*(x-0.01),s.height*0.26)..lineTo(s.width*(x+0.0275),s.height*0.17)..lineTo(s.width*(x+0.065),s.height*0.26)..close(),Paint()..color=const Color(0xFF34465A));
       }
-\n  }
+
+  }
 }
