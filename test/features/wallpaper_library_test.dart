@@ -95,9 +95,24 @@ void main() {
     expect(loaded.filePageUrl, contains('commons.wikimedia.org'));
     expect(await File(added.path).exists(), isTrue);
 
+    final duplicate = await store.importBytes(
+      Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+      fileExtension: '.jpg',
+      displayName: 'Duplicate Madinah photo',
+      sourceUrl: 'https://upload.wikimedia.org/example.jpg',
+      filePageUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      artist: 'Example Photographer',
+      collection: 'Madinah',
+    );
+    expect(duplicate.id, added.id);
+    expect(await store.load(), hasLength(1));
+
     await store.setEnabled(added.id, false);
     final paused = (await store.load()).single;
     expect(paused.enabled, isFalse);
+    expect(paused.collection, 'Madinah');
     expect(paused.license, 'CC BY-SA 4.0');
     expect(paused.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
     await root.delete(recursive: true);
