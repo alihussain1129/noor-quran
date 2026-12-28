@@ -98,6 +98,9 @@ void main() {
     final results = await source.search('Madinah mosque');
     expect(results, hasLength(1));
     expect(results.single.displayName, 'Madinah');
+    expect(results.single.downloadUrl, contains('/thumb/'));
+    expect(results.single.sourceUrl,
+        'https://upload.wikimedia.org/wikipedia/commons/a/a1/Madinah.jpg');
     expect(results.single.license, 'CC BY-SA 4.0');
     expect(results.single.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
     expect(results.single.artist, 'Example Photographer');
