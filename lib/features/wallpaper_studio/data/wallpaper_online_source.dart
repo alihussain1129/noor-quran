@@ -175,28 +175,39 @@ class WallpaperOnlineSource {
     }
 
     final cancelToken = CancelToken();
-    late final Response<List<int>> response;
-    try {
-      response = await _dio.get<List<int>>(
-        image.downloadUrl,
-        cancelToken: cancelToken,
-        onReceiveProgress: (received, total) {
-          if (received > maxImageBytes || total > maxImageBytes) {
-            cancelToken.cancel('Wallpaper exceeds the 25 MB download limit.');
-          }
-        },
-        options: Options(
-          responseType: ResponseType.bytes,
-          followRedirects: true,
-        maxRedirects: 5,
-          headers: const {'Accept': 'image/jpeg,image/png,image/webp'},
-        ),
-      );
-    } on DioException {
-      if (cancelToken.isCancelled) {
-        throw const FormatException('The image is larger than the 25 MB download limit.');
+    Response<List<int>>? response;
+    DioException? lastError;
+    for (var attempt = 0; attempt < 2 && response == null; attempt++) {
+      try {
+        response = await _dio.get<List<int>>(
+          image.downloadUrl,
+          cancelToken: cancelToken,
+          onReceiveProgress: (received, total) {
+            if (received > maxImageBytes || total > maxImageBytes) {
+              cancelToken.cancel('Wallpaper exceeds the 25 MB download limit.');
+            }
+          },
+          options: Options(
+            responseType: ResponseType.bytes,
+            followRedirects: true,
+            maxRedirects: 5,
+            headers: const {'Accept': 'image/jpeg,image/png,image/webp'},
+          ),
+        );
+      } on DioException catch (error) {
+        if (cancelToken.isCancelled) {
+          throw const FormatException('The image is larger than the 25 MB download limit.');
+        }
+        lastError = error;
+        final status = error.response?.statusCode;
+        if (attempt == 1 || (status != null && status < 500 && status != 429)) {
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 700));
       }
-      rethrow;
+    }
+    if (response == null) {
+      throw lastError ?? StateError('Wallpaper download did not return a response.');
     }
     if (response.statusCode != 200 ||
         response.realUri.scheme != 'https' ||

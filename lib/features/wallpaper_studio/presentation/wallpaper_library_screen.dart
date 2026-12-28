@@ -1048,20 +1048,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             },
           );
         }),
-        const SizedBox(height: NoorSpacing.md),
-        FilledButton.icon(
-          onPressed: _busy ? null : _fetchFromInternet,
-          icon: const Icon(Icons.cloud_download_outlined),
-          label: const Text('Fetch from internet'),
-        ),
-        const SizedBox(height: NoorSpacing.sm),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _add,
-          icon: const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('Add from phone gallery'),
-        ),
-        const SizedBox(height: NoorSpacing.lg),
-        Row(children: [Expanded(child: Text('My wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), Text('${_items.length} saved')]),
+        const SizedBox(height: NoorSpacing.lg),        Row(children: [Expanded(child: Text('My wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), Text('${_items.length} saved')]),
         const SizedBox(height: NoorSpacing.sm),
         if (_items.isEmpty)
           Container(

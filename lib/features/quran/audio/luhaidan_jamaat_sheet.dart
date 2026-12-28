@@ -55,10 +55,9 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
-      final durationMs = QuranAudioPlayer.instance.player.duration?.inMilliseconds;
       final timeline = await _alignmentStore.load(
         episode,
-        actualDurationMs: durationMs,
+        actualDurationMs: episode.duration?.inMilliseconds,
       );
       await _audio.playExternal(
         id: episode.id,
