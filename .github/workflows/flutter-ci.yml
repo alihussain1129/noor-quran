@@ -18,6 +18,12 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest CI run for a branch/PR. Rapid feature commits should not
+# leave dozens of obsolete builds queued ahead of the current test APK.
+concurrency:
+  group: noor-quran-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze-test-build:
     runs-on: ubuntu-latest
