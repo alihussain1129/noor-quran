@@ -85,13 +85,13 @@ void main() {
     await _host(t);
     expect(find.text('No duas are installed.'), findsOneWidget);
     expect(find.textContaining('SYNTHETIC'), findsNothing);
-    expect(find.text('Install from import folder'), findsOneWidget);
+    expect(find.text('Import additional pack'), findsOneWidget);
   });
 
   testWidgets('it says Noor includes no duas and the release rule', (t) async {
     await _host(t);
-    expect(find.textContaining('does not include any duas'), findsOneWidget);
-    expect(find.textContaining('In release builds'), findsOneWidget);
+    expect(find.textContaining('Noor includes Quranic supplications'), findsOneWidget);
+    expect(find.textContaining('licence status'), findsOneWidget);
   });
 
   testWidgets('categories are listed with their counts', (t) async {
@@ -130,7 +130,7 @@ void main() {
 
   testWidgets('a missing import folder gives an honest note', (t) async {
     await _host(t, dir: Directory('/definitely/not/here'));
-    await t.tap(find.text('Install from import folder'));
+    await t.tap(find.text('Import additional pack'));
     await t.pumpAndSettle();
     expect(find.textContaining('Import folder not found'), findsOneWidget);
   });

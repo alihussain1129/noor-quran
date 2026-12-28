@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
 
 void main() {
-  test('new defaults: Quran only, Arabic shown, daily, fixed background', () {
+  test('new defaults: Quran only, Arabic shown, daily, sequential background', () {
     const s = WallpaperSettings();
     expect(s.contentMode, ContentMode.quran);
     expect(s.showArabic, isTrue);
     expect(s.rotation, RotationInterval.daily);
-    expect(s.backgroundMode, BackgroundMode.fixed);
+    expect(s.backgroundMode, BackgroundMode.sequential);
   });
 
   test('new fields survive a JSON round trip', () {
@@ -42,6 +42,6 @@ void main() {
     expect(s.contentMode, ContentMode.quran);
     expect(s.showArabic, isTrue);
     expect(s.rotation, RotationInterval.daily);
-    expect(s.backgroundMode, BackgroundMode.fixed);
+    expect(s.backgroundMode, BackgroundMode.sequential);
   });
 }
