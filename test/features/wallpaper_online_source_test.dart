@@ -106,6 +106,16 @@ void main() {
     dio.close(force: true);
   });
 
+  test('search assigns photos to virtual subject collections', () {
+    expect(WallpaperOnlineSource.collectionForQuery('Makkah Kaaba photography'), 'Makkah');
+    expect(WallpaperOnlineSource.collectionForQuery('Madinah Prophet Mosque'), 'Madinah');
+    expect(WallpaperOnlineSource.collectionForQuery('Ramadan lantern night'), 'Ramadan');
+    expect(WallpaperOnlineSource.collectionForQuery('Eid al Fitr mosque'), 'Eid');
+    expect(WallpaperOnlineSource.collectionForQuery('Islamic mosaic architecture'), 'Islamic Architecture');
+    expect(WallpaperOnlineSource.collectionForQuery('forest lake landscape'), 'Nature & Landscapes');
+    expect(WallpaperOnlineSource.collectionForQuery('mosque crescent moon'), 'Mosques');
+  });
+
   test('only explicitly reuse-compatible licences are accepted', () {
     expect(
       WallpaperOnlineSource.isReuseCompatibleLicense(
