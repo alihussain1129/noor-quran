@@ -70,6 +70,20 @@ Future<void> main() async {
       await indopakFont.loadCached();
     }
   } catch (e) {
+    // Do not leave a stale "installed" flag that could enable a script whose
+    // runtime font registration failed.
+    await db.update(
+      'content_version',
+      {'installed': 0},
+      where: 'id = ?',
+      whereArgs: [qfIndopakFontVersionId],
+    );
+    await db.update(
+      'script_edition',
+      {'installed': 0},
+      where: 'id = ?',
+      whereArgs: [qfIndopakEditionId],
+    );
     debugPrint('Cached IndoPak font could not be loaded: $e');
   }
   await applyRegistryReviews(db);
