@@ -210,6 +210,7 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   final safeAvailHeight = availHeight > 1 * k ? availHeight : 1 * k;
   final arabicBase = hasTranslation ? 22 * k : 30 * k;
   final translationBase = s.urdu ? 16 * k : 14 * k;
+  final minimumScale = hasTranslation ? 0.55 : 8 / 30;
   var scale = 1.0;
   var arabicPainter = arabic(arabicBase);
   var translationPainter = hasTranslation
@@ -218,8 +219,8 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   double contentHeight() =>
       arabicPainter.height +
       (translationPainter == null ? 0 : 8 * k + translationPainter.height);
-  while (contentHeight() > safeAvailHeight && scale > 0.4) {
-    scale = (scale - 0.025).clamp(0.4, 1.0);
+  while (contentHeight() > safeAvailHeight && scale > minimumScale) {
+    scale = (scale - 0.025).clamp(minimumScale, 1.0).toDouble();
     arabicPainter = arabic(arabicBase * scale);
     translationPainter = hasTranslation
         ? translation(translationBase * scale)
