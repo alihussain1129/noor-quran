@@ -46,6 +46,7 @@ class WallpaperSettings {
     this.showArabic = true,
     this.rotation = RotationInterval.daily,
     this.backgroundMode = BackgroundMode.sequential,
+    this.selectedBackgroundIds = const [],
     this.showTafseer = false,
     this.translationPackId = '',
     this.tafseerPackId = '',
@@ -95,6 +96,10 @@ class WallpaperSettings {
   final bool showArabic;
   final RotationInterval rotation;
   final BackgroundMode backgroundMode;
+
+  /// Empty means every available built-in scene is eligible for auto rotation.
+  /// Otherwise only these built-in wallpaper IDs are used.
+  final List<String> selectedBackgroundIds;
 
   /// Tafseer under the ayah. Off unless the user turns it on.
   final bool showTafseer;
@@ -154,6 +159,7 @@ class WallpaperSettings {
     bool? showArabic,
     RotationInterval? rotation,
     BackgroundMode? backgroundMode,
+    List<String>? selectedBackgroundIds,
     bool? showTafseer,
     String? translationPackId,
     String? tafseerPackId,
@@ -201,6 +207,9 @@ class WallpaperSettings {
       showArabic: showArabic ?? this.showArabic,
       rotation: rotation ?? this.rotation,
       backgroundMode: backgroundMode ?? this.backgroundMode,
+      selectedBackgroundIds: selectedBackgroundIds == null
+          ? this.selectedBackgroundIds
+          : List<String>.unmodifiable(selectedBackgroundIds.toSet()),
       showTafseer: showTafseer ?? this.showTafseer,
       translationPackId: translationPackId ?? this.translationPackId,
       tafseerPackId: tafseerPackId ?? this.tafseerPackId,
@@ -271,6 +280,7 @@ class WallpaperSettings {
     'showArabic': showArabic,
     'rotation': rotation.name,
     'backgroundMode': backgroundMode.name,
+    'selectedBackgroundIds': selectedBackgroundIds,
     'showTafseer': showTafseer,
     'translationPackId': translationPackId,
     'tafseerPackId': tafseerPackId,
@@ -341,6 +351,13 @@ class WallpaperSettings {
         BackgroundMode.values,
         d.backgroundMode,
       ),
+      selectedBackgroundIds: j['selectedBackgroundIds'] is List
+          ? (j['selectedBackgroundIds'] as List)
+              .whereType<String>()
+              .where((id) => id.startsWith('gradient:'))
+              .toSet()
+              .toList(growable: false)
+          : d.selectedBackgroundIds,
       showTafseer: b('showTafseer', d.showTafseer),
       translationPackId: j['translationPackId'] is String
           ? j['translationPackId']! as String
