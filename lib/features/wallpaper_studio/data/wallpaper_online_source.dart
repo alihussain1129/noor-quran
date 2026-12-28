@@ -27,7 +27,7 @@ class WallpaperOnlineImage {
 
   String get displayName => title
       .replaceFirst(RegExp(r'^File:', caseSensitive: false), '')
-      .replaceAll(RegExp(r'\.[^.]+), '')
+      .replaceAll(RegExp(r'\.[^.]+$'), '')
       .replaceAll('_', ' ')
       .trim();
 }
