@@ -217,6 +217,45 @@
       },
       "reference": "Riyad as-Salihin 1493 · Al-Hakim · https://sunnah.com/riyadussalihin:1493 · Grade: Al-Hakim stated it is Sahih according to the conditions of Muslim",
       "grade": "Al-Hakim stated it is Sahih according to the conditions of Muslim"
+    },
+    {
+      "id": "hadith_help_remembrance",
+      "category": "Prayer · Gratitude & Worship",
+      "title": "Ask for help remembering and worshipping Allah",
+      "arabic": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+      "transliteration": "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik.",
+      "translations": {
+        "en": "O Allah, help me to remember You, thank You and worship You in the best manner.",
+        "ur": "اے اللہ! اپنے ذکر، اپنے شکر اور بہترین طریقے سے اپنی عبادت کرنے میں میری مدد فرما۔"
+      },
+      "reference": "Sunan Abi Dawud 1522 · https://sunnah.com/abudawud:1522 · Grade: Sahih (Al-Albani)",
+      "grade": "Sahih (Al-Albani)"
+    },
+    {
+      "id": "hadith_beneficial_knowledge_provision",
+      "category": "Knowledge · Rizq · Morning",
+      "title": "Ask for beneficial knowledge and good provision",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+      "transliteration": "Allahumma inni as'aluka 'ilman nafi'an wa rizqan tayyiban wa 'amalan mutaqabbalan.",
+      "translations": {
+        "en": "O Allah, I ask You for beneficial knowledge, good provision and deeds that are accepted.",
+        "ur": "اے اللہ! میں تجھ سے نفع دینے والا علم، پاکیزہ رزق اور قبول ہونے والے اعمال مانگتا ہوں۔"
+      },
+      "reference": "Sunan Ibn Majah 925 · https://sunnah.com/ibnmajah:925 · Grade: Sahih (Darussalam)",
+      "grade": "Sahih (Darussalam)"
+    },
+    {
+      "id": "hadith_firm_heart",
+      "category": "Faith · Steadfastness",
+      "title": "Ask Allah to keep your heart firm upon faith",
+      "arabic": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+      "transliteration": "Ya Muqallibal-qulubi, thabbit qalbi 'ala dinik.",
+      "translations": {
+        "en": "O Turner of the hearts, keep my heart firm upon Your religion.",
+        "ur": "اے دلوں کو پھیرنے والے! میرے دل کو اپنے دین پر ثابت قدم رکھ۔"
+      },
+      "reference": "Jami at-Tirmidhi 2140 · https://sunnah.com/tirmidhi:2140 · Grade: Hasan (at-Tirmidhi)",
+      "grade": "Hasan (at-Tirmidhi)"
     }
   ]
 }
