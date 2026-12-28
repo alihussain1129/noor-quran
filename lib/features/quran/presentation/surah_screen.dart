@@ -172,15 +172,22 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final l = AppLocalizations.of(context);
     final meta = surahMetaData[n - 1];
     final settings = ref.watch(readerSettingsProvider);
+    final indopakReady = ref
+        .watch(indopakEditionInstalledProvider)
+        .maybeWhen(data: (v) => v, orElse: () => false);
+    final activeEditionId =
+        settings.scriptEditionId == qfIndopakEditionId && indopakReady
+        ? qfIndopakEditionId
+        : tanzilEditionId;
     final ayahs = ref.watch(
-      surahAyahsForEditionProvider((surah: n, editionId: settings.scriptEditionId)),
+      surahAyahsForEditionProvider((surah: n, editionId: activeEditionId)),
     );
     // The canonical Bismillah is used to identify the exact prefix in each
     // surah's own first ayah; surahs 95 and 97 have a distinct idgham form.
     // The split Bismillah behavior is specific to the bundled Tanzil
     // edition. IndoPak text is rendered as supplied, without duplicating its
     // first verse as a separate opening line.
-    final bismillah = settings.scriptEditionId == tanzilEditionId
+    final bismillah = activeEditionId == tanzilEditionId
         ? ref.watch(bismillahProvider).maybeWhen(
             data: (v) => v,
             orElse: () => null,
@@ -314,7 +321,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 current: _ayah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
-                scriptEditionId: settings.scriptEditionId,
+                scriptEditionId: activeEditionId,
                 wordHighlightEnabled: settings.wordHighlightEnabled,
                 bismillah: openingBismillah,
                 credit: l.quranCredit,
