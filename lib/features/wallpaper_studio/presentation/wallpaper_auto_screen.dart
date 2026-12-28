@@ -353,10 +353,11 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           if (byPrayer)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Scene follows the prayer'),
+              title: const Text('Prayer-specific built-in scenes'),
               subtitle: const Text(
-                'Dawn at Fajr, day at Dhuhr and Asr, dusk at Maghrib, '
-                'night at Isha.',
+                'When no personal photos are enabled: dawn at Fajr, daytime at Dhuhr/Asr, '
+                'dusk at Maghrib and night at Isha. Personal images rotate '
+                'through the full collection.',
               ),
               value: prayerScenes,
               onChanged: (v) async {
