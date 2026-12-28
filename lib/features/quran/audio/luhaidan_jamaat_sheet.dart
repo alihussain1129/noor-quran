@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 
 import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
