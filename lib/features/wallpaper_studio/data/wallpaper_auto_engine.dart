@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show Random;
 import 'dart:ui' show Color;
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,8 @@ import 'wallpaper_auto_plan.dart';
 import 'wallpaper_occasion.dart';
 import 'wallpaper_backgrounds.dart';
 import 'wallpaper_generation_store.dart';
+import 'wallpaper_library.dart';
+import 'wallpaper_image_renderer.dart';
 import 'wallpaper_planner.dart';
 import 'wallpaper_settings.dart';
 import 'wallpaper_settings_store.dart';
@@ -150,7 +153,10 @@ Future<AutoRunResult> _run(
   if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
     return const AutoRunResult(true, 'Auto change is off.');
   }
-  final settings = container.read(wallpaperSettingsProvider);
+  final savedSettings = container.read(wallpaperSettingsProvider);
+  final settings = savedSettings.backgroundMode == BackgroundMode.fixed
+      ? savedSettings.copyWith(backgroundMode: BackgroundMode.sequential)
+      : savedSettings;
   final prayer = container.read(prayerSettingsProvider);
   if (settings.rotation == RotationInterval.manual) {
     return const AutoRunResult(
@@ -168,7 +174,14 @@ Future<AutoRunResult> _run(
   final HadithLibrary? hadith = await loadHadithLibrary();
   final hadithPool =
       hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
-  final candidates = autoBackgroundCandidates(settings.textColor);
+  final wallpaperEntries = await WallpaperLibraryStore(prefs).load();
+  final photoEntries = {
+    for (final entry in wallpaperEntries.where((e) => e.enabled)) entry.id: entry,
+  };
+  final candidates = [
+    ...autoBackgroundCandidates(settings.textColor),
+    for (final entry in photoEntries.values) 'photo:${entry.id}',
+  ];
 
   final plan = planAutoGenerations(
     now: now,
@@ -202,6 +215,9 @@ Future<AutoRunResult> _run(
             'w': width,
             'h': height,
             'occasionPolicy': wallpaperOccasionPolicyVersion,
+            'personalWallpapers': photoEntries.values
+                .map((e) => [e.id, e.size, e.createdAt])
+                .toList(),
             'hadithPool': sha256
                 .convert(
                   utf8.encode(hadithPool.map((item) => item.key).join('|')),
@@ -362,6 +378,7 @@ Future<AutoRunResult> _publishPlan({
           settings: settings,
           prayer: prayer,
           hadith: hadith,
+          photoEntries: photoEntries,
           g: g,
           width: width,
           height: height,
@@ -413,6 +430,7 @@ Future<AutoRunResult> _publishPlan({
       settings: settings,
       prayer: prayer,
       hadith: hadith,
+      photoEntries: photoEntries,
       hadithPool: hadithPool,
       candidates: candidates,
       prayerScenes: prayerScenes,
@@ -529,6 +547,7 @@ Future<_Advance> _advanceNow({
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
+  required Map<String, WallpaperImageEntry> photoEntries,
   required List<ContentRef> hadithPool,
   required List<String> candidates,
   required bool prayerScenes,
@@ -610,6 +629,7 @@ Future<_Advance> _advanceNow({
     settings: settings,
     prayer: prayer,
     hadith: hadith,
+    photoEntries: photoEntries,
     g: AutoGeneration(start: now, content: chosen, background: bg),
     width: width,
     height: height,
@@ -635,6 +655,7 @@ Future<String?> _buildGeneration({
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
+  required Map<String, WallpaperImageEntry> photoEntries,
   required AutoGeneration g,
   required int width,
   required int height,
@@ -735,14 +756,23 @@ Future<String?> _buildGeneration({
     }
 
     Uint8List? background;
-    final index = backgroundIndexFor(g.background);
-    final scene = index == null ? null : wallpaperBackgrounds[index].scenery;
-    if (scene != null) {
-      background = scenes[g.background] ??= await renderSceneryPng(
-        scene,
-        width: width,
-        height: height,
+    if (g.background.startsWith('photo:')) {
+      final id = g.background.substring('photo:'.length);
+      final entry = photoEntries[id];
+      if (entry == null) return null;
+      final imageFile = File(entry.path);
+      if (!await imageFile.exists()) return null;
+      background = await renderWallpaperImagePng(
+        await imageFile.readAsBytes(), width: width, height: height,
       );
+    } else {
+      final index = backgroundIndexFor(g.background);
+      final scene = index == null ? null : wallpaperBackgrounds[index].scenery;
+      if (scene != null) {
+        background = scenes[g.background] ??= await renderSceneryPng(
+          scene, width: width, height: height,
+        );
+      }
     }
     return await store.publish(
       snapshotJson: jsonEncode(snapshot),

@@ -45,7 +45,7 @@ class WallpaperSettings {
     this.contentMode = ContentMode.quran,
     this.showArabic = true,
     this.rotation = RotationInterval.daily,
-    this.backgroundMode = BackgroundMode.fixed,
+    this.backgroundMode = BackgroundMode.sequential,
     this.showTafseer = false,
     this.translationPackId = '',
     this.tafseerPackId = '',
