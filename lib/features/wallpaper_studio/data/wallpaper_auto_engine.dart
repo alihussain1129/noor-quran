@@ -197,9 +197,16 @@ Future<AutoRunResult> _run(
   final photoEntries = {
     for (final entry in wallpaperEntries.where((e) => e.enabled)) entry.id: entry,
   };
+  final allBuiltInCandidates = autoBackgroundCandidates(settings.textColor);
+  final selectedBuiltIns = settings.selectedBackgroundIds.toSet();
+  final eligibleBuiltIns = selectedBuiltIns.isEmpty
+      ? allBuiltInCandidates
+      : allBuiltInCandidates
+          .where(selectedBuiltIns.contains)
+          .toList(growable: false);
   final candidates = [
     for (final entry in photoEntries.values) 'photo:${entry.id}',
-    ...autoBackgroundCandidates(settings.textColor),
+    ...eligibleBuiltIns,
   ];
 
   final plan = planAutoGenerations(
