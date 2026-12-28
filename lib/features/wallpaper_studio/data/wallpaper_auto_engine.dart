@@ -720,9 +720,59 @@ Future<String?> _buildGeneration({
   required int height,
 }) async {
   try {
+    // Render the selected background first so the text colour is chosen from
+    // the actual pixels behind the ayah, rather than a fixed user preference.
+    Uint8List? background;
+    Color adaptiveColor;
+    if (g.background.startsWith('photo:')) {
+      final id = g.background.substring('photo:'.length);
+      final entry = photoEntries[id];
+      if (entry == null) return null;
+      final imageFile = File(entry.path);
+      if (!await imageFile.exists()) return null;
+      background = await renderWallpaperImagePng(
+        await imageFile.readAsBytes(),
+        width: width,
+        height: height,
+      );
+      adaptiveColor = await adaptiveWallpaperTextColor(
+        background,
+        width: width,
+        height: height,
+      );
+    } else {
+      final index = backgroundIndexFor(g.background);
+      if (index == null) {
+        adaptiveColor = Color(settings.textColor);
+      } else {
+        final selected = wallpaperBackgrounds[index];
+        final scene = selected.scenery;
+        if (scene != null) {
+          background = scenes[g.background] ??= await renderSceneryPng(
+            scene,
+            width: width,
+            height: height,
+          );
+          adaptiveColor = await adaptiveWallpaperTextColor(
+            background,
+            width: width,
+            height: height,
+          );
+        } else {
+          // Text sits around the middle of the screen, so sample the
+          // corresponding point of a simple top-to-bottom gradient.
+          final bandColor = Color.lerp(selected.top, selected.bottom, 0.54)!;
+          adaptiveColor = adaptiveWallpaperTextColorForColor(bandColor);
+        }
+      }
+    }
+
+    final slotSettings = settings.copyWith(
+      backgroundId: g.background,
+      textColor: adaptiveColor.toARGB32(),
+    );
+    final color = adaptiveColor;
     final slotDay = DateTime(g.start.year, g.start.month, g.start.day);
-    final slotSettings = settings.copyWith(backgroundId: g.background);
-    final color = Color(settings.textColor);
     final Map<String, Object?> snapshot;
     Uint8List? layer;
 
@@ -730,9 +780,8 @@ Future<String?> _buildGeneration({
       final parts = g.content.id.split(':');
       final surah = parts.length == 2 ? int.tryParse(parts[0]) : null;
       final number = parts.length == 2 ? int.tryParse(parts[1]) : null;
-      if (surah == null || number == null) {
-        return null;
-      }
+      if (surah == null || number == null) return null;
+
       final ayahs = await container.read(surahAyahsProvider(surah).future);
       final bismillah = await container.read(bismillahProvider.future);
       Ayah? found;
@@ -742,12 +791,11 @@ Future<String?> _buildGeneration({
           break;
         }
       }
-      if (found == null) {
-        return null;
-      }
+      if (found == null) return null;
+
       final bundle = await loadAyahBundle(
         container: container,
-        settings: settings,
+        settings: slotSettings,
         surah: found.surah,
         ayah: found.number,
         arabic: wallpaperAyahText(
@@ -758,41 +806,35 @@ Future<String?> _buildGeneration({
         ),
       );
       final content = bundle.content;
-      if (!content.isValid) {
-        return null;
-      }
+      if (!content.isValid) return null;
+
       snapshot = buildWallpaperSnapshot(
         settings: slotSettings,
         prayer: prayer,
         now: slotDay,
         ayah: content,
       );
-      if (settings.showAyah) {
-        // Arabic, Tarjuma and Tafseer all belong to this same ayah. If
-        // nothing asked for is available, the Arabic is drawn instead.
+      if (slotSettings.showAyah) {
         layer = await renderAyahLayer(
           bundle: bundle,
-          settings: settings,
+          settings: slotSettings,
           width: width,
           height: height,
         );
       }
     } else {
       final lib = hadith;
-      if (lib == null) {
-        return null;
-      }
+      if (lib == null) return null;
       final content = hadithContentFromLibrary(
         library: lib,
         id: g.content.id,
-        lang: settings.translationLang,
-        showArabic: settings.showArabic,
-        showTranslation: settings.showTranslation,
-        arabicFallback: lib.arabicOnlyFor(settings.translationLang),
+        lang: slotSettings.translationLang,
+        showArabic: slotSettings.showArabic,
+        showTranslation: slotSettings.showTranslation,
+        arabicFallback: lib.arabicOnlyFor(slotSettings.translationLang),
       );
-      if (content == null) {
-        return null;
-      }
+      if (content == null) return null;
+
       final base = buildWallpaperSnapshot(
         settings: slotSettings,
         prayer: prayer,
@@ -809,37 +851,18 @@ Future<String?> _buildGeneration({
         grade: content['grade']! as String,
         attribution: content['attribution']! as String,
         color: color,
-        shadow: settings.shadow,
-        shadowStrength: settings.shadowStrength,
+        shadow: slotSettings.shadow,
+        shadowStrength: slotSettings.shadowStrength,
       );
     }
 
-    Uint8List? background;
-    if (g.background.startsWith('photo:')) {
-      final id = g.background.substring('photo:'.length);
-      final entry = photoEntries[id];
-      if (entry == null) return null;
-      final imageFile = File(entry.path);
-      if (!await imageFile.exists()) return null;
-      background = await renderWallpaperImagePng(
-        await imageFile.readAsBytes(), width: width, height: height,
-      );
-    } else {
-      final index = backgroundIndexFor(g.background);
-      final scene = index == null ? null : wallpaperBackgrounds[index].scenery;
-      if (scene != null) {
-        background = scenes[g.background] ??= await renderSceneryPng(
-          scene, width: width, height: height,
-        );
-      }
-    }
     return await store.publish(
       snapshotJson: jsonEncode(snapshot),
       layer: layer,
       background: background,
     );
   } catch (e, st) {
-    _log('generation failed: $e\n$st');
+    _log('generation failed: $e\\n$st');
     return null;
   }
 }
