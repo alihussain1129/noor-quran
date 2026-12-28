@@ -165,6 +165,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     if (surah == null) return;
     final isLuhaidan = _savedPlaybackReciter == _luhaidanReciterId;
     setState(() => _useLuhaidan = isLuhaidan);
+    await _loadFiles();
 
     final savedFile = _savedPlaybackPath.isEmpty
         ? null
