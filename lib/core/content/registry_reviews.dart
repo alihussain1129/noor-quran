@@ -72,6 +72,18 @@ Future<void> applyRegistryReviews(Database db) async {
     ],
   );
 
+  await db.update(
+    'content_source',
+    {
+      'notes': 'MP3Quran.net is the configured streaming source. Offline storage and redistribution permissions are pending explicit owner review.',
+    },
+    where: 'id = ? AND notes LIKE ?',
+    whereArgs: [
+      'mp3quran_audio',
+      '%expressly permits visitors and developers to copy site material%',
+    ],
+  );
+
   // Word timing metadata is dedicated to the public domain under CC0 1.0.
   // This does not grant rights to the separately hosted recitation audio.
   await db.update(
