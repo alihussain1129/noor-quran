@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_library.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
