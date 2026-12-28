@@ -663,8 +663,6 @@ Future<_Advance> _advanceNow({
     bg = nextPlanned.background;
   } else if (settings.backgroundMode == BackgroundMode.fixed) {
     bg = fixedId;
-  } else if (plan.rotation == RotationInterval.byPrayer && prayerScenes) {
-    bg = curBg;
   } else {
     final others = candidates.where((b) => b != curBg).toList();
     bg = others.isEmpty ? curBg : others[Random(nowMs).nextInt(others.length)];
