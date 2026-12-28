@@ -67,12 +67,12 @@ Future<Color> adaptiveWallpaperTextColor(
         data.offsetInBytes,
         data.lengthInBytes,
       );
-      final x0 = (width * 0.08).round().clamp(0, width - 1);
-      final x1 = (width * 0.92).round().clamp(x0 + 1, width);
-      final y0 = (height * 0.34).round().clamp(0, height - 1);
-      final y1 = (height * 0.74).round().clamp(y0 + 1, height);
-      final stepX = (width / 72).ceil().clamp(1, width);
-      final stepY = (height / 64).ceil().clamp(1, height);
+      final x0 = (width * 0.08).round().clamp(0, width - 1).toInt();
+      final x1 = (width * 0.92).round().clamp(x0 + 1, width).toInt();
+      final y0 = (height * 0.34).round().clamp(0, height - 1).toInt();
+      final y1 = (height * 0.74).round().clamp(y0 + 1, height).toInt();
+      final stepX = (width / 72).ceil().clamp(1, width).toInt();
+      final stepY = (height / 64).ceil().clamp(1, height).toInt();
       var total = 0.0;
       var count = 0;
       for (var y = y0; y < y1; y += stepY) {
