@@ -35,6 +35,8 @@ Future<Uint8List> renderHadithLayerPng({
   required Color color,
   bool shadow = true,
   double shadowStrength = 0.6,
+  Uint8List? backgroundPng,
+  double backgroundOverlayOpacity = 0,
 }) async {
   if (width <= 0 || height <= 0) {
     throw const HadithLayerException('The screen size is not valid.');
@@ -174,6 +176,45 @@ Future<Uint8List> renderHadithLayerPng({
   }
 
   try {
+    var sampleY = band.top + (band.height - totalOf(chosen)) / 2;
+    if (backgroundPng != null) {
+      for (final painter in chosen) {
+        final span = painter.text;
+        if (span is TextSpan && span.text != null && span.style != null) {
+          final localColor = await adaptiveWallpaperTextColor(
+            backgroundPng,
+            width: width,
+            height: height,
+            blackOverlayOpacity: backgroundOverlayOpacity,
+            sampleRegion: Rect.fromLTRB(
+              band.left / w,
+              sampleY / h,
+              band.right / w,
+              (sampleY + painter.height) / h,
+            ),
+          );
+          final originalStyle = span.style!;
+          final alpha = originalStyle.color?.a ?? 1.0;
+          final localShadows = originalStyle.shadows
+              ?.map((shadow) => Shadow(
+                    color: adaptiveWallpaperShadowColor(localColor)
+                        .withValues(alpha: shadow.color.a),
+                    blurRadius: shadow.blurRadius,
+                    offset: shadow.offset,
+                  ))
+              .toList(growable: false);
+          painter.text = TextSpan(
+            text: span.text,
+            style: originalStyle.copyWith(
+              color: localColor.withValues(alpha: alpha),
+              shadows: localShadows,
+            ),
+          );
+        }
+        sampleY += painter.height + gap;
+      }
+    }
+
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
     var y = band.top + (band.height - totalOf(chosen)) / 2;
