@@ -634,9 +634,17 @@ Future<_Advance> _advanceNow({
   // jump between the same two or three precomputed schedule entries. Keep the
   // Quran/Hadith kind selected by the next occasion-aware slot, but choose a
   // new item from that complete eligible pool and avoid recent schedule items.
-  final pool = nextPlanned.content.kind == ContentKind.ayah
-      ? ayahPool
-      : hadithPool;
+  final slotHijri = hijriDateAtWallpaperSlot(
+    nextPlanned.start,
+    prayer,
+    offsetDays: settings.hijriOffset,
+  );
+  final occasion = wallpaperOccasionFor(slotHijri);
+  final pool = occasion == null
+      ? (nextPlanned.content.kind == ContentKind.ayah ? ayahPool : hadithPool)
+      : (nextPlanned.content.kind == ContentKind.ayah
+            ? occasionAwareAyahPool(occasion, ayahPool)
+            : occasionAwareHadithPool(occasion, hadithPool));
   final recentKeys = <String>{curKey};
   if (raw is List) {
     final recentSlots = raw
