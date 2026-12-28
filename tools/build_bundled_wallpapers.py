@@ -57,7 +57,7 @@ def licence(meta):
 def categories_for_term(term):
     value=term.lower()
     if "makkah" in value or "kaaba" in value or "mecca" in value:
-        return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca"]
+        return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca","Category:Hajj"]
     if "madinah" in value or "medina" in value or "nabawi" in value or "prophet mosque" in value:
         return ["Category:Al-Masjid an-Nabawi","Category:Medina"]
     if "ramadan" in value or "fanous" in value or "lantern" in value:
@@ -145,7 +145,7 @@ def main():
                 if not infos: continue
                 info=infos[0]; original=info.get("url",""); thumb=info.get("thumburl",original); page_url=info.get("descriptionurl","")
                 if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/")): continue
-                if original in seen or int(info.get("width",0))<900 or int(info.get("height",0))<900: continue
+                if original in seen or min(int(info.get("width",0)),int(info.get("height",0)))<700: continue
                 meta=info.get("extmetadata") or {}; lic=licence(meta)
                 if lic is None: continue
                 try: data=get_bytes(thumb)
