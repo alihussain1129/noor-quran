@@ -3,11 +3,13 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const wallpaperLibraryKey = 'wallpaper.library.v1';
+const _bundledWallpaperSeededKey = 'wallpaper.bundled.photos.seeded.v1';
 
 class WallpaperImageEntry {
   const WallpaperImageEntry({
@@ -69,6 +71,7 @@ class WallpaperLibraryStore {
   }
 
   Future<List<WallpaperImageEntry>> load() async {
+    await _seedBundledPhotos();
     final raw = prefs.getString(wallpaperLibraryKey);
     if (raw == null) return const [];
     try {
@@ -85,6 +88,104 @@ class WallpaperLibraryStore {
       return entries;
     } catch (_) {
       return const [];
+    }
+  }
+
+  /// Copies the 100 build-time photo assets into Noor's private wallpaper
+  /// library once. After this first copy, all photos remain available offline
+  /// and use the same enable/category/rotation controls as imported photos.
+  Future<void> _seedBundledPhotos() async {
+    if (prefs.getBool(_bundledWallpaperSeededKey) ?? false) return;
+    final createdFiles = <File>[];
+    try {
+      final decoded = jsonDecode(
+        await rootBundle.loadString('assets/wallpapers/manifest.json'),
+      );
+      if (decoded is! Map || decoded['photos'] is! List) return;
+      final photos = decoded['photos'] as List;
+      if (photos.length != 100) {
+        throw const FormatException('The bundled wallpaper manifest must contain exactly 100 photos.');
+      }
+
+      final raw = prefs.getString(wallpaperLibraryKey);
+      final current = <WallpaperImageEntry>[];
+      if (raw != null) {
+        final saved = jsonDecode(raw);
+        if (saved is List) {
+          for (final item in saved) {
+            if (item is Map) {
+              try {
+                current.add(WallpaperImageEntry.fromJson(
+                  Map<String, Object?>.from(item),
+                ));
+              } catch (_) {
+                // Keep valid saved entries; skip malformed legacy metadata.
+              }
+            }
+          }
+        }
+      }
+      final knownSources = current.map((entry) => entry.sourceUrl).toSet();
+      final root = await _root();
+      final seeded = <WallpaperImageEntry>[];
+      for (var index = 0; index < photos.length; index++) {
+        final item = photos[index];
+        if (item is! Map) {
+          throw const FormatException('A bundled wallpaper record is invalid.');
+        }
+        final asset = item['asset']?.toString() ?? '';
+        final sourceUrl = item['sourceUrl']?.toString() ?? '';
+        final extension = p.extension(asset).toLowerCase();
+        if (!asset.startsWith('assets/wallpapers/photos/') ||
+            !const ['.jpg', '.jpeg', '.png', '.webp'].contains(extension) ||
+            sourceUrl.isEmpty) {
+          throw const FormatException('A bundled wallpaper record has invalid asset metadata.');
+        }
+        if (knownSources.contains(sourceUrl)) continue;
+        final data = await rootBundle.load(asset);
+        final bytes = Uint8List.view(
+          data.buffer,
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        _validateImageHeader(bytes, extension);
+        final filename = 'bundled_photo_${(index + 1).toString().padLeft(3, '0')}$extension';
+        final target = File(p.join(root.path, filename));
+        if (!await target.exists()) {
+          await target.writeAsBytes(bytes, flush: true);
+          createdFiles.add(target);
+        }
+        seeded.add(WallpaperImageEntry(
+          id: 'bundled-photo-${(index + 1).toString().padLeft(3, '0')}',
+          name: item['name']?.toString() ?? 'Islamic photograph',
+          path: target.path,
+          enabled: true,
+          createdAt: 0,
+          size: bytes.length,
+          sourceUrl: sourceUrl,
+          filePageUrl: item['filePageUrl']?.toString(),
+          license: item['license']?.toString(),
+          licenseUrl: item['licenseUrl']?.toString(),
+          artist: item['artist']?.toString(),
+          collection: item['collection']?.toString() ?? 'Mosques',
+        ));
+        knownSources.add(sourceUrl);
+      }
+      await _save([...current, ...seeded]);
+      final marked = await prefs.setBool(_bundledWallpaperSeededKey, true);
+      if (!marked) {
+        throw StateError('Could not save the bundled wallpaper setup state.');
+      }
+    } catch (_) {
+      for (final file in createdFiles) {
+        try {
+          if (await file.exists()) await file.delete();
+        } on FileSystemException {
+          // Preserve the original error path and retry seeding next time.
+        }
+      }
+      // Asset bundles are absent in isolated unit tests and development
+      // previews. The normal Android release build always stages the manifest.
     }
   }
 
