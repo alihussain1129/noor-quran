@@ -162,6 +162,22 @@ class WallpaperAutoScreen extends ConsumerStatefulWidget {
 }
 
 class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
+  final _overviewSectionKey = GlobalKey();
+  final _contentSectionKey = GlobalKey();
+  final _scheduleSectionKey = GlobalKey();
+  final _wallpapersSectionKey = GlobalKey();
+
+  void _scrollToSection(GlobalKey key) {
+    final target = key.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeInOutCubic,
+      alignment: 0.04,
+    );
+  }
+
   bool _busy = false;
   bool _failed = false;
   String? _message;
@@ -387,11 +403,30 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           'Live wallpaper settings',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
+        bottom: TabBar(
+          isScrollable: true,
+          tabs: const [
+            Tab(icon: Icon(Icons.dashboard_outlined), text: 'Overview'),
+            Tab(icon: Icon(Icons.text_fields_rounded), text: 'Content'),
+            Tab(icon: Icon(Icons.schedule_rounded), text: 'Schedule'),
+            Tab(icon: Icon(Icons.wallpaper_rounded), text: 'Wallpapers'),
+          ],
+          onTap: (index) {
+            final keys = [
+              _overviewSectionKey,
+              _contentSectionKey,
+              _scheduleSectionKey,
+              _wallpapersSectionKey,
+            ];
+            _scrollToSection(keys[index]);
+          },
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
           Container(
+            key: _overviewSectionKey,
             padding: const EdgeInsets.all(NoorSpacing.md),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.secondaryContainer,
@@ -435,7 +470,10 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               );
             },
           ),
-          _heading('What to show'),
+          KeyedSubtree(
+            key: _contentSectionKey,
+            child: _heading('What to show'),
+          ),
           SegmentedButton<ContentMode>(
             showSelectedIcon: false,
             segments: const [
@@ -453,7 +491,10 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             settings: settings,
             onChanged: (v) => _set((_) => v),
           ),
-          _heading('When to change'),
+          KeyedSubtree(
+            key: _scheduleSectionKey,
+            child: _heading('When to change'),
+          ),
           Wrap(
             spacing: NoorSpacing.sm,
             runSpacing: NoorSpacing.sm,
@@ -474,7 +515,10 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 'Set your location in the Prayer tab.',
               ),
             ),
-          _heading('Choose wallpapers for auto change'),
+          KeyedSubtree(
+            key: _wallpapersSectionKey,
+            child: _heading('Choose wallpapers for auto change'),
+          ),
           const Text(
             'Select the built-in scenes Noor may use. Your enabled personal photos '
             'are also included; manage those in Wallpapers → My wallpapers.',
