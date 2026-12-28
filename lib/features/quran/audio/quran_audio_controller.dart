@@ -137,7 +137,7 @@ class QuranAudioController extends ChangeNotifier {
       }
       if (state.processingState == ProcessingState.completed &&
           generation == _generation) {
-        unawaited(stop());
+        unawaited(_finishCompletedPlayback());
       }
     });
 
@@ -300,6 +300,19 @@ class QuranAudioController extends ChangeNotifier {
     await _player.stop();
     _reset();
     notifyListeners();
+  }
+
+  /// Keep the last Surah available for replay, but never offer a resume
+  /// position at the end of a recording after natural completion.
+  Future<void> _finishCompletedPlayback() async {
+    await stop();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('quran_audio.last_position_ms', 0);
+      await prefs.setInt('quran_audio.last_ayah', 1);
+    } catch (_) {
+      // Completion cleanup must not affect audio playback.
+    }
   }
 
   Future<void> _savePlaybackIdentity({
