@@ -19,3 +19,26 @@ final surahAyahsProvider = FutureProvider.family<List<Ayah>, int>(
 final bismillahProvider = FutureProvider<String?>(
   (ref) => ref.watch(quranRepositoryProvider).bismillah(),
 );
+
+/// Edition-aware reader data. Existing consumers of the original providers
+/// remain on the built-in Uthmani edition.
+final surahAyahsForEditionProvider = FutureProvider.family<
+    List<Ayah>,
+    ({int surah, String editionId})
+>(
+  (ref, key) => ref
+      .watch(quranRepositoryProvider)
+      .ayahsForEdition(key.surah, key.editionId),
+);
+
+final bismillahForEditionProvider = FutureProvider.family<String?, String>(
+  (ref, editionId) => ref
+      .watch(quranRepositoryProvider)
+      .bismillahForEdition(editionId),
+);
+
+final indopakEditionInstalledProvider = FutureProvider<bool>(
+  (ref) => ref
+      .watch(quranRepositoryProvider)
+      .isEditionInstalled('qf_indopak_nastaleeq_1'),
+);
