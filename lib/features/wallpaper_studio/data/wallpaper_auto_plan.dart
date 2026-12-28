@@ -100,7 +100,7 @@ int _dayNumber(DateTime d) =>
 /// Islamic dates begin at sunset. When a location is available, a scheduled
 /// wallpaper at or after Maghrib belongs to the following Hijri date. Without
 /// a location, fall back to the same civil-midnight date used by the calendar.
-HijriDate _hijriDateAtWallpaperSlot(
+HijriDate hijriDateAtWallpaperSlot(
   DateTime instant,
   PrayerSettings prayer, {
   required int offsetDays,
@@ -217,7 +217,7 @@ AutoPlan planAutoGenerations({
   // Plan earlier slots too, even though they are not returned. They seed the
   // same recent-content history when this schedule is rebuilt later.
   for (final slot in scheduledSlots) {
-    final hijri = _hijriDateAtWallpaperSlot(
+    final hijri = hijriDateAtWallpaperSlot(
       slot.start,
       prayer,
       offsetDays: settings.hijriOffset,
