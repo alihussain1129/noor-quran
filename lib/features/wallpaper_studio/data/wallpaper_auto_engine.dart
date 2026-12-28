@@ -605,32 +605,29 @@ Future<_Advance> _advanceNow({
   }
   _log('advance: current=$curKey bg=$curBg');
 
-  final picked = buildPlan(
-    from: now,
-    slots: 1,
-    rotation: plan.rotation,
-    mode: settings.contentMode,
-    ayahPool: _ayahPool(),
-    hadithPool: hadithPool,
-    recentContent: [curKey],
-    backgrounds: const [],
-    backgroundMode: BackgroundMode.fixed,
-    seed: (nowMs ~/ 1000) & 0x7fffffff,
-    recentWindow: 1,
-    startsOverride: [now],
-  );
-  if (picked.isEmpty) {
-    return _Advance(
-      failure: plan.note ?? 'No other content is available for these settings.',
-    );
+  // Reuse the next already-planned slot for a manual "Update now".
+  // The planner has already applied the Hijri occasion override, the
+  // Quran/Hadith one-source rule, prayer-time date boundary, and stable slot
+  // counter. Rebuilding from settings.contentMode here would silently bypass
+  // those rules during Ramadan and other occasions.
+  AutoGeneration? nextPlanned;
+  for (final generation in plan.generations) {
+    if (generation.start.isAfter(now) &&
+        (generation.content.key != curKey || generation.background != curBg)) {
+      nextPlanned = generation;
+      break;
+    }
   }
-  final chosen = picked.first.content;
+  nextPlanned ??= fallback;
+  final chosen = nextPlanned.content;
 
   final fixedId = backgroundIndexFor(settings.backgroundId) != null
       ? settings.backgroundId
       : 'gradient:0';
   final String bg;
-  if (settings.backgroundMode == BackgroundMode.fixed) {
+  if (nextPlanned.background != curBg) {
+    bg = nextPlanned.background;
+  } else if (settings.backgroundMode == BackgroundMode.fixed) {
     bg = fixedId;
   } else if (plan.rotation == RotationInterval.byPrayer && prayerScenes) {
     bg = curBg;
