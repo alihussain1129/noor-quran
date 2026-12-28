@@ -59,6 +59,12 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         episode,
         actualDurationMs: episode.duration?.inMilliseconds,
       );
+      if (episode.hasQuranReference && timeline == null) {
+        // First play guides the user through a one-time recording-specific
+        // calibration. Later plays go straight to live Quran highlighting.
+        await _calibrate(episode);
+        return;
+      }
       await _audio.playExternal(
         id: episode.id,
         title: episode.title,
@@ -78,7 +84,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         );
       } else if (episode.hasQuranReference) {
         _message(
-          'This authentic recording is playing. Tap the clock icon beside it to calibrate its Ayah boundaries; then Noor will open the Quran with live highlighting.',
+          'This recording is playing without verse highlighting. Use the clock icon to calibrate its Ayah boundaries.',
         );
       } else {
         _message(
