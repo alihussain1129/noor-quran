@@ -544,7 +544,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               SwitchListTile(
                 value: item.enabled, onChanged: (v) => _toggle(item, v),
                 title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(item.enabled ? 'Included in automatic rotation' : 'Paused — not used automatically'),
+                subtitle: Text([
+                  item.enabled ? 'Included in automatic rotation' : 'Paused — not used automatically',
+                  if (item.license != null) 'License: ${item.license}',
+                  if (item.artist != null) 'Credit: ${item.artist}',
+                ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
                 secondary: IconButton(tooltip: 'Remove from Noor', onPressed: () => _remove(item), icon: const Icon(Icons.delete_outline_rounded)),
               ),
             ])),
