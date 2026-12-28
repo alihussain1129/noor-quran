@@ -107,12 +107,16 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     Ayah ayah,
     SurahMeta meta, {
     String? openingBismillah,
+    String editionId = tanzilEditionId,
   }) async {
     final ayahText = tanzilAyahBodyForDisplay(ayah.text, openingBismillah);
+    final sourceCredit = editionId == qfIndopakEditionId
+        ? 'Quran text: Quran Foundation (Content Sync)'
+        : 'Quran text: Tanzil Project (tanzil.net)';
     final text =
         '$ayahText\n\n'
         '${meta.transliteration} ${ayah.surah}:${ayah.number}\n'
-        'Quran text: Tanzil Project (tanzil.net)';
+        '$sourceCredit';
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
       _note(
@@ -325,7 +329,9 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 scriptEditionId: activeEditionId,
                 wordHighlightEnabled: settings.wordHighlightEnabled,
                 bismillah: openingBismillah,
-                credit: l.quranCredit,
+                credit: activeEditionId == qfIndopakEditionId
+                    ? 'Quran text: Quran Foundation (Content Sync)'
+                    : l.quranCredit,
                 header: header,
                 onVisibleAyah: _setAyah,
               );
@@ -349,6 +355,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   list[index - 1],
                   meta,
                   openingBismillah: index == 1 ? openingBismillah : null,
+                  editionId: activeEditionId,
                 ),
               ),
               onPlay: () => showQuranAudioSheet(
