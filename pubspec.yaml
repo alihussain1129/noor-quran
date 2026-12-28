@@ -77,7 +77,7 @@ flutter:
         - asset: assets/fonts/NotoNaskhArabic.ttf
     - family: KFGQPCUthmanicHafs
       fonts:
-        - asset: assets/fonts/KFGQPC-UthmanicHafs.ttf
+        - asset: assets/fonts/KFGQPC-UthmanicHafs-V22.ttf
     - family: NotoNastaliqUrdu
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu.ttf
