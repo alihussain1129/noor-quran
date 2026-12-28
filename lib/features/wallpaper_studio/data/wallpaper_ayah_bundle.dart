@@ -194,6 +194,8 @@ Future<Uint8List> renderAyahLayer({
   required WallpaperSettings settings,
   required int width,
   required int height,
+  Uint8List? backgroundPng,
+  double backgroundOverlayOpacity = 0,
   void Function(String code)? onNotice,
 }) {
   final tr = bundle.content.translation?.trim();
@@ -227,6 +229,8 @@ Future<Uint8List> renderAyahLayer({
     contentSpacing: settings.contentSpacing,
     align: settings.contentAlign,
     panel: settings.panel,
+    backgroundPng: backgroundPng,
+    backgroundOverlayOpacity: backgroundOverlayOpacity,
     onNotice: onNotice,
   );
 }
