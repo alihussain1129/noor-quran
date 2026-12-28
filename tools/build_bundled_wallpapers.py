@@ -27,16 +27,22 @@ COLLECTIONS=[
 def get_bytes(url, timeout=45):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})
     last=None
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             with urllib.request.urlopen(req,timeout=timeout) as res:
                 data=res.read(MAX_BYTES+1)
                 if len(data)>MAX_BYTES: raise ValueError("image exceeds 8 MiB")
                 return data
+        except urllib.error.HTTPError as exc:
+            last=exc
+            if exc.code not in (429, 500, 502, 503, 504) or attempt==5:
+                break
+            retry_after=int(exc.headers.get("Retry-After","0") or 0)
+            time.sleep(min(30,max(5,retry_after,5*(attempt+1))))
         except (urllib.error.URLError,TimeoutError,OSError) as exc:
             last=exc
-            if attempt==3: break
-            time.sleep(1.5*(attempt+1))
+            if attempt==5: break
+            time.sleep(2.5*(attempt+1))
     raise RuntimeError(f"request failed: {last}")
 def clean(value):
     raw=str(value or "")
@@ -162,7 +168,7 @@ def main():
                   "width":int(info.get("width",0)),"height":int(info.get("height",0)),"bytes":len(data)})
                 seen.add(original); count+=1
                 print(f"[{len(records):03d}/100] {collection}: {filename} ({len(data):,} bytes)")
-                time.sleep(.2)
+                time.sleep(1.5)
         if count<PER_CATEGORY:
             print(f"ERROR: {collection} produced {count}/{PER_CATEGORY} licensed photos.",file=sys.stderr); return 2
     if len(records)!=100:
