@@ -65,7 +65,7 @@ def categories_for_term(term):
     if "makkah" in value or "kaaba" in value or "mecca" in value:
         return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca","Category:Hajj"]
     if "madinah" in value or "medina" in value or "nabawi" in value or "prophet mosque" in value:
-        return ["Category:Al-Masjid an-Nabawi","Category:Medina"]
+        return ["Category:Al-Masjid an-Nabawi","Category:Medina","Category:Exterior of Masjid an-Nabawi","Category:Interior of Masjid an-Nabawi","Category:Medina Haram Piazza","Category:Minarets of Al-Masjid an-Nabawi"]
     if "quran" in value or "prayer beads" in value:
         return ["Category:Qurans","Category:Quran","Category:Lanterns"]
     if "ramadan" in value or "fanous" in value or "lantern" in value:
