@@ -38,7 +38,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         SceneryKind.goldenCourtyard, SceneryKind.sunsetMosque,
         SceneryKind.moonlitWaterfront, SceneryKind.minaretGarden,
         SceneryKind.pearlMosque, SceneryKind.kaabaNight,
-        SceneryKind.nabawiGreenDome,
+        SceneryKind.nabawiGreenDome, SceneryKind.grandCourtyard,
+        SceneryKind.sacredArchway,
       }.contains(kind),
       'Makkah & Madinah' => const {
         SceneryKind.kaabaNight, SceneryKind.nabawiGreenDome,
@@ -51,7 +52,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       'Islamic Architecture' => const {
         SceneryKind.geometricSanctuary, SceneryKind.geometricTileArch,
         SceneryKind.floralMosque, SceneryKind.mosqueArchInterior,
-        SceneryKind.windowAtSunset,
+        SceneryKind.windowAtSunset, SceneryKind.grandCourtyard,
+        SceneryKind.sacredArchway,
       }.contains(kind),
       'Ramadan' => const {
         SceneryKind.ramadanLantern, SceneryKind.ramadanCourtyard,
@@ -68,6 +70,14 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         SceneryKind.starryDesert, SceneryKind.moonlitWaterfront,
         SceneryKind.moonlitDunes, SceneryKind.indigoNight,
         SceneryKind.ramadanSkyline,
+      }.contains(kind),
+      'Grand Courtyards' => const {
+        SceneryKind.grandCourtyard, SceneryKind.goldenCourtyard,
+        SceneryKind.nabawiCanopies, SceneryKind.pearlMosque,
+      }.contains(kind),
+      'Sacred Arches' => const {
+        SceneryKind.sacredArchway, SceneryKind.geometricTileArch,
+        SceneryKind.geometricSanctuary, SceneryKind.mosqueArchInterior,
       }.contains(kind),
       'Nature & Sky' => const {
         SceneryKind.emeraldHills, SceneryKind.ivoryDunes,
@@ -764,6 +774,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             'Ramadan',
             'Eid & Sacred Days',
             'Hijri Nights',
+            'Grand Courtyards',
+            'Sacred Arches',
             'Nature & Sky',
           ].map((category) => ChoiceChip(
             label: Text(category),
@@ -775,9 +787,12 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         ),
         const SizedBox(height: NoorSpacing.md),
         Builder(builder: (context) {
+          // "All" must include every built-in gradient and illustrated scene,
+          // not only entries that have a dedicated scenery painter.
           final entries = wallpaperBackgrounds.asMap().entries
-              .where((entry) => entry.value.scenery != null)
-              .where((entry) => _matchesCategory(entry.value.scenery!, _selectedCategory))
+              .where((entry) => _selectedCategory == 'All' ||
+                  (entry.value.scenery != null &&
+                      _matchesCategory(entry.value.scenery!, _selectedCategory)))
               .toList();
           if (entries.isEmpty) {
             return Padding(
