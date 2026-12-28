@@ -327,6 +327,6 @@ const wallpaperBackgrounds = <WallpaperBackground>[
   WallpaperBackground(Color(0xFF4B536B), Color(0xFFE7A77A), Color(0xFFFFF4E6), Color(0xFFFFE6B5), SceneryKind.dawnValley),
   WallpaperBackground(Color(0xFF26351D), Color(0xFF71804A), Color(0xFFFFF4E6), Color(0xFFE8D49A), SceneryKind.oliveGrove),
   WallpaperBackground(Color(0xFF101C36), Color(0xFF3E526D), Color(0xFFFFF4E6), Color(0xFFE6C98A), SceneryKind.moonlitDunes),
-  WallpaperBackground(Color(0xFFE8E9E3), Color(0xFFB8C9C1), Color(0xFFFFF4E6), Color(0xFF92713A), SceneryKind.pearlMosque),
+  WallpaperBackground(Color(0xFFE8E9E3), Color(0xFFB8C9C1), Color(0xFF24332D), Color(0xFF92713A), SceneryKind.pearlMosque),
 
 ];
