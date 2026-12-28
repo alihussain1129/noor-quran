@@ -903,6 +903,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                             license: image.license,
                                             licenseUrl: image.licenseUrl,
                                             artist: image.artist,
+                                            collection: image.collection,
                                           );
                                           if (!mounted) return;
                                           await _reload();
