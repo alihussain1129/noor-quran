@@ -160,6 +160,7 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   final refTop = bottomInner - ref.height;
 
   final availHeight = refTop - topInner - 12 * k;
+  final hasArabic = s.arabic.trim().isNotEmpty;
   final translationText = s.translation?.trim();
   final hasTranslation =
       translationText != null && translationText.isNotEmpty;
@@ -208,20 +209,23 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   // Reserve space for both Arabic and its translation. Keep both complete;
   // reduce their type scale together instead of clipping one of the texts.
   final safeAvailHeight = availHeight > 1 * k ? availHeight : 1 * k;
-  final arabicBase = hasTranslation ? 22 * k : 30 * k;
-  final translationBase = s.urdu ? 16 * k : 14 * k;
+  final arabicBase = hasTranslation && hasArabic ? 22 * k : 30 * k;
+  final translationBase = hasArabic
+      ? (s.urdu ? 16.0 : 14.0) * k
+      : (s.urdu ? 20.0 : 18.0) * k;
   final minimumScale = hasTranslation ? 0.55 : 8 / 30;
   var scale = 1.0;
-  var arabicPainter = arabic(arabicBase);
+  TextPainter? arabicPainter = hasArabic ? arabic(arabicBase) : null;
   var translationPainter = hasTranslation
       ? translation(translationBase)
       : null;
   double contentHeight() =>
-      arabicPainter.height +
-      (translationPainter == null ? 0 : 8 * k + translationPainter.height);
+      (arabicPainter?.height ?? 0) +
+      (arabicPainter != null && translationPainter != null ? 8 * k : 0) +
+      (translationPainter?.height ?? 0);
   while (contentHeight() > safeAvailHeight && scale > minimumScale) {
     scale = (scale - 0.025).clamp(minimumScale, 1.0).toDouble();
-    arabicPainter = arabic(arabicBase * scale);
+    arabicPainter = hasArabic ? arabic(arabicBase * scale) : null;
     translationPainter = hasTranslation
         ? translation(translationBase * scale)
         : null;
@@ -233,11 +237,12 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   final textTop = groupHeight <= safeAvailHeight
       ? topInner + (safeAvailHeight - groupHeight) / 2
       : topInner;
-  arabicPainter.paint(canvas, Offset(left, textTop));
-  translationPainter?.paint(
-    canvas,
-    Offset(left, textTop + arabicPainter.height + 8 * k),
-  );
+  arabicPainter?.paint(canvas, Offset(left, textTop));
+  final translationTop =
+      textTop +
+      (arabicPainter?.height ?? 0) +
+      (arabicPainter != null && translationPainter != null ? 8 * k : 0);
+  translationPainter?.paint(canvas, Offset(left, translationTop));
   ref.paint(canvas, Offset(left, refTop));
 
   final picture = recorder.endRecording();
