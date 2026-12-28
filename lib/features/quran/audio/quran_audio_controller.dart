@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ayah_timeline.dart';
 import 'quran_audio_player.dart';
@@ -36,7 +37,10 @@ class QuranAudioController extends ChangeNotifier {
   bool _repeatSeekPending = false;
   int _generation = 0;
   StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration>? _positionSaveSub;
   StreamSubscription<PlayerState>? _stateSub;
+  int _lastPositionSaveSecond = -1;
+  bool _savingPosition = false;
 
   int? get playingSurah => _playingSurah;
   String? get playingReciterId => _playingReciterId;
@@ -58,6 +62,7 @@ class QuranAudioController extends ChangeNotifier {
     required String path,
     required Database db,
     int startingAyah = 1,
+    Duration? initialPosition,
     String? reciterId,
     String? audioUrl,
     String? wordTimingUrl,
@@ -65,9 +70,12 @@ class QuranAudioController extends ChangeNotifier {
     final generation = ++_generation;
     _playbackSession++;
     await _positionSub?.cancel();
+    await _positionSaveSub?.cancel();
     await _stateSub?.cancel();
     _positionSub = null;
+    _positionSaveSub = null;
     _stateSub = null;
+    _lastPositionSaveSecond = -1;
     _playingSurah = surah;
     _playingReciterId = reciterId;
     _timeline = null;
@@ -111,7 +119,22 @@ class QuranAudioController extends ChangeNotifier {
     }
     if (generation != _generation) return false;
 
+    await _savePlaybackIdentity(
+      surah: surah,
+      path: path,
+      audioUrl: audioUrl,
+      reciterId: reciterId,
+      wordTimingUrl: wordTimingUrl,
+    );
+    _positionSaveSub = _player.positionStream.listen((position) {
+      if (position.inSeconds > 0 && position.inSeconds % 5 == 0) {
+        unawaited(_savePlaybackPosition(position));
+      }
+    });
     _stateSub = _player.playerStateStream.listen((state) {
+      if (!state.playing && state.processingState == ProcessingState.ready) {
+        unawaited(_savePlaybackPosition(_player.player.position, force: true));
+      }
       if (state.processingState == ProcessingState.completed &&
           generation == _generation) {
         unawaited(stop());
@@ -140,7 +163,10 @@ class QuranAudioController extends ChangeNotifier {
     _timeline = timeline;
     _wordTimeline = wordTimeline;
     _positionSub = _player.positionStream.listen(_onPosition);
-    if (startingAyah > 1) {
+    if (initialPosition != null && initialPosition > Duration.zero) {
+      await _player.seek(initialPosition);
+      _onPosition(initialPosition);
+    } else if (startingAyah > 1) {
       await seekToAyah(startingAyah);
     } else {
       _onPosition(_player.player.position);
@@ -263,13 +289,71 @@ class QuranAudioController extends ChangeNotifier {
 
   Future<void> stop() async {
     _generation++;
+    await _savePlaybackPosition(_player.player.position, force: true);
     await _positionSub?.cancel();
+    await _positionSaveSub?.cancel();
     await _stateSub?.cancel();
     _positionSub = null;
+    _positionSaveSub = null;
     _stateSub = null;
     await _player.stop();
     _reset();
     notifyListeners();
+  }
+
+  Future<void> _savePlaybackIdentity({
+    required int surah,
+    required String path,
+    required String? audioUrl,
+    required String? reciterId,
+    required String? wordTimingUrl,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('quran_audio.last_surah', surah);
+      await prefs.setString('quran_audio.last_path', path);
+      await prefs.setString('quran_audio.last_url', audioUrl ?? '');
+      await prefs.setString('quran_audio.last_reciter', reciterId ?? '');
+      await prefs.setString(
+        'quran_audio.last_word_timing_url',
+        wordTimingUrl ?? '',
+      );
+      await prefs.setInt('quran_audio.last_position_ms', 0);
+      await prefs.setInt('quran_audio.last_ayah', 1);
+    } catch (_) {
+      // Playback must remain available if preference storage is unavailable.
+    }
+  }
+
+  Future<void> _savePlaybackPosition(
+    Duration position, {
+    bool force = false,
+  }) async {
+    if (_savingPosition || _playingSurah == null) return;
+    final second = position.inSeconds;
+    if (!force &&
+        (second <= 0 ||
+            second % 5 != 0 ||
+            second == _lastPositionSaveSecond)) {
+      return;
+    }
+    _savingPosition = true;
+    _lastPositionSaveSecond = second;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(
+        'quran_audio.last_position_ms',
+        position.inMilliseconds,
+      );
+      final ayah = _currentAyah;
+      if (ayah != null) {
+        await prefs.setInt('quran_audio.last_ayah', ayah);
+      }
+    } catch (_) {
+      // A transient storage failure must not interrupt recitation.
+    } finally {
+      _savingPosition = false;
+    }
   }
 
   void _reset() {
