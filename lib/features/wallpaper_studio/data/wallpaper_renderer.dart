@@ -216,7 +216,7 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
     text: TextSpan(
       text: s.reference,
       style: TextStyle(
-        color: s.accent,
+        color: adaptiveText,
         fontSize: 20 * k,
         fontWeight: FontWeight.w700,
         shadows: [
