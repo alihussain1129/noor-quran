@@ -105,15 +105,6 @@ Future<void> applyRegistryReviews(Database db) async {
     whereArgs: ['lic_luhaidan_word_timings', 'licence_pending'],
   );
 
-  await db.update(
-    'content_source',
-    {
-      'notes': 'Word timing metadata only (CC0 1.0). Audio files are not included; recitation audio rights are reviewed separately. Machine-aligned timestamps may contain uncertainty flags.',
-    },
-    where: 'id = ?',
-    whereArgs: ['luhaidan_word_timings'],
-  );
-
   // Upgrade only the original seeded source note. Preserve custom notes.
   await db.update(
     'content_source',

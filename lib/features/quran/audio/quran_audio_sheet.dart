@@ -518,6 +518,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                   '$_reciterName · $_recordingName',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
+                const SizedBox(height: 3),
+                Text(
+                  'Audio source: MP3Quran.net',
+                  style: theme.textTheme.bodySmall,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   '${_files.length}/114 Surahs downloaded · ${_formatBytes(totalBytes)} stored',
