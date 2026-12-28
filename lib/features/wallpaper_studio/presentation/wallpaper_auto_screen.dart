@@ -656,7 +656,18 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               for (final photo in photos) {
                 (groups[photo.collection] ??= <WallpaperImageEntry>[]).add(photo);
               }
-              final categories = groups.keys.toList()..sort();
+              final categories = <String>{
+                'Makkah',
+                'Madinah',
+                'Mosques',
+                'Ramadan',
+                'Eid-ul-Fitr',
+                'Eid-ul-Adha',
+                'Islamic Architecture',
+                'Islamic Gardens',
+                'Nature & Landscapes',
+                ...groups.keys,
+              }.toList()..sort();
               final selected = settings.selectedPhotoCategories.toSet();
               final allSelected = selected.isEmpty;
               final noneSelected = selected.contains('__none__');
@@ -720,8 +731,8 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                           (allSelected || selected.contains(category)),
                       title: Text(category),
                       subtitle: Text(
-                        '${groups[category]!.length} saved photo' +
-                        (groups[category]!.length == 1 ? '' : 's'),
+                        '${groups[category]?.length ?? 0} saved photo' +
+                        ((groups[category]?.length ?? 0) == 1 ? '' : 's'),
                       ),
                       onChanged: (checked) {
                         final next = allSelected
