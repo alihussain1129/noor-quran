@@ -1450,7 +1450,7 @@ class _SettingsSheet extends ConsumerWidget {
             else
               const Padding(
                 padding: EdgeInsets.only(top: 6),
-                child: Text('IndoPak font installed · Quran Foundation'),
+                child: Text(qfFontCredit),
               ),
             if (!indopakInstalled)
               const Padding(
