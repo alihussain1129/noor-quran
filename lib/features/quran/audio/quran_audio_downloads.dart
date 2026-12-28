@@ -36,6 +36,17 @@ class QuranAudioDownloads {
     final dir = await audioDirectory();
     final destination = File('${dir.path}/$fileName');
     final partial = File('${destination.path}.part');
+    final backup = File('${destination.path}.backup');
+
+    // Recover a previous file if the app was interrupted between the two
+    // same-directory renames used for replacement.
+    if (await backup.exists()) {
+      if (await destination.exists()) {
+        await backup.delete();
+      } else {
+        await backup.rename(destination.path);
+      }
+    }
 
     try {
       await _dio.download(
@@ -51,11 +62,27 @@ class QuranAudioDownloads {
       if (!await partial.exists() || await partial.length() == 0) {
         throw StateError('Downloaded audio file is empty.');
       }
-      if (await destination.exists()) await destination.delete();
-      await partial.rename(destination.path);
+
+      var preservedExistingFile = false;
+      if (await destination.exists()) {
+        await destination.rename(backup.path);
+        preservedExistingFile = true;
+      }
+      try {
+        await partial.rename(destination.path);
+      } catch (_) {
+        if (preservedExistingFile && await backup.exists()) {
+          await backup.rename(destination.path);
+        }
+        rethrow;
+      }
+      if (await backup.exists()) await backup.delete();
       return destination;
     } catch (_) {
       if (await partial.exists()) await partial.delete();
+      if (await backup.exists() && !await destination.exists()) {
+        await backup.rename(destination.path);
+      }
       rethrow;
     }
   }
@@ -64,7 +91,7 @@ class QuranAudioDownloads {
     final dir = await audioDirectory();
     final files = <File>[];
     await for (final entity in dir.list()) {
-      if (entity is File && !entity.path.endsWith('.part')) files.add(entity);
+      if (entity is File && !entity.path.endsWith('.part') && !entity.path.endsWith('.backup')) files.add(entity);
     }
     files.sort((a, b) => a.path.compareTo(b.path));
     return files;

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/content/content_models.dart';
 import 'package:noor/core/content/content_registry_repository.dart';
@@ -27,12 +29,26 @@ void main() {
       'resource_kind': 'translation',
       'installed': 1,
     });
+    final audioDirectory = await Directory.systemTemp.createTemp(
+      'noor-offline-audio-test-',
+    );
+    final existingAudio = File('${audioDirectory.path}/001.mp3');
+    await existingAudio.writeAsBytes([1, 2, 3], flush: true);
     await db.insert('quran_audio_download', {
       'reciter_id': 'test-reciter',
       'surah': 1,
       'reciter_name': 'Test Reciter',
       'status': 'downloaded',
-      'local_path': '/local/audio/001.mp3',
+      'local_path': existingAudio.path,
+      'created_at': '2026-12-28T00:00:00.000Z',
+      'updated_at': '2026-12-28T00:00:00.000Z',
+    });
+    await db.insert('quran_audio_download', {
+      'reciter_id': 'test-reciter',
+      'surah': 3,
+      'reciter_name': 'Test Reciter',
+      'status': 'downloaded',
+      'local_path': '${audioDirectory.path}/missing.mp3',
       'created_at': '2026-12-28T00:00:00.000Z',
       'updated_at': '2026-12-28T00:00:00.000Z',
     });
@@ -51,6 +67,7 @@ void main() {
     expect(summary.downloadedAudioCount, 1);
     expect(summary.installedPackCount, 1);
     await db.close();
+    await audioDirectory.delete(recursive: true);
   });
 
   test(
