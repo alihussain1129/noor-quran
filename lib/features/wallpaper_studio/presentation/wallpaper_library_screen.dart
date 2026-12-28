@@ -26,6 +26,7 @@ class WallpaperLibraryScreen extends ConsumerStatefulWidget {
 class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen> {
   bool _busy = false;
   String _selectedCategory = 'All';
+  String _selectedPhotoCollection = 'All';
   List<WallpaperImageEntry> _items = const [];
 
   @override
@@ -576,6 +577,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             license: image.license,
             licenseUrl: image.licenseUrl,
             artist: image.artist,
+            collection: image.collection,
           );
           downloadedUrls.add(image.downloadUrl);
           added++;
@@ -644,6 +646,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             license: image.license,
             licenseUrl: image.licenseUrl,
             artist: image.artist,
+            collection: image.collection,
           );
           completedUrls.add(image.downloadUrl);
           added++;
@@ -1335,16 +1338,26 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 
-  Widget _myWallpapersTab() => ListView(
+  Widget _myWallpapersTab() {
+    const photoCollections = ['All', 'Makkah', 'Madinah', 'Mosques', 'Islamic Architecture', 'Ramadan', 'Eid', 'Nature & Landscapes', 'Islamic Places'];
+    final downloaded = _items.where((item) => item.sourceUrl != null && (_selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection)).toList();
+    final imported = _items.where((item) => item.sourceUrl == null && (_selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection)).toList();
+    return ListView(
     padding: const EdgeInsets.all(NoorSpacing.md),
     children: [
       Text('My Wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
       const Text('Your downloaded and imported photographs are stored privately on this device and remain available offline.'),
       const SizedBox(height: NoorSpacing.md),
-      _savedWallpaperSection('Downloaded photographs', _items.where((item) => item.sourceUrl != null).toList()),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final collection in photoCollections)
+          ChoiceChip(label: Text(collection), selected: _selectedPhotoCollection == collection,
+            onSelected: (selected) { if (selected) setState(() => _selectedPhotoCollection = collection); }),
+      ]),
+      const SizedBox(height: NoorSpacing.md),
+      _savedWallpaperSection('Downloaded photographs', downloaded),
       const SizedBox(height: NoorSpacing.lg),
-      _savedWallpaperSection('Imported from your gallery', _items.where((item) => item.sourceUrl == null).toList()),
+      _savedWallpaperSection('Imported from your gallery', imported),
       const SizedBox(height: NoorSpacing.md),
       OutlinedButton.icon(
         onPressed: _busy ? null : _add,
@@ -1353,6 +1366,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       ),
     ],
   );
+  }
 
   Widget _discoverTab() => ListView(
     padding: const EdgeInsets.all(NoorSpacing.md),
