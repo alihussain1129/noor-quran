@@ -78,19 +78,56 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
     );
   }
 
+  // A restrained edge vignette keeps the scenery visible while helping
+  // light Quranic text remain readable over bright skies and architecture.
+  if (s.scenery != null) {
+    canvas.drawRect(
+      full,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, 0),
+          Offset(0, h),
+          [
+            Colors.black.withValues(alpha: 0.12),
+            Colors.transparent,
+            Colors.black.withValues(alpha: 0.34),
+          ],
+          const [0, 0.46, 1],
+        ),
+    );
+  }
+
   final frame = Rect.fromLTRB(28 * k, 28 * k, w - 28 * k, h - 28 * k);
+  final frameRRect = RRect.fromRectAndRadius(frame, Radius.circular(24 * k));
   if (s.scenery != null) {
     canvas.drawRRect(
-      RRect.fromRectAndRadius(frame, Radius.circular(24 * k)),
-      Paint()..color = Colors.black.withValues(alpha: 0.38),
+      frameRRect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(frame.left, frame.top),
+          Offset(frame.left, frame.bottom),
+          [
+            Colors.black.withValues(alpha: 0.30),
+            Colors.black.withValues(alpha: 0.48),
+            Colors.black.withValues(alpha: 0.36),
+          ],
+          const [0, 0.58, 1],
+        ),
+    );
+    canvas.drawRRect(
+      frameRRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.75 * k
+        ..color = Colors.white.withValues(alpha: 0.20),
     );
   }
   canvas.drawRRect(
-    RRect.fromRectAndRadius(frame, Radius.circular(24 * k)),
+    frameRRect,
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5 * k
-      ..color = s.accent.withValues(alpha: 0.5),
+      ..color = s.accent.withValues(alpha: 0.78),
   );
 
   final textWidth = frame.width - 2 * 28 * k;
@@ -105,6 +142,13 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
         color: s.accent,
         fontSize: 20 * k,
         fontWeight: FontWeight.w700,
+        shadows: [
+          Shadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 5 * k,
+            offset: Offset(0, 1 * k),
+          ),
+        ],
       ),
     ),
     textDirection: TextDirection.ltr,
@@ -121,6 +165,13 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
         fontSize: size,
         height: 2.0,
         color: s.text,
+        shadows: [
+          Shadow(
+            color: Colors.black.withValues(alpha: 0.42),
+            blurRadius: 7 * k,
+            offset: Offset(0, 2 * k),
+          ),
+        ],
       ),
     ),
     textDirection: TextDirection.rtl,
