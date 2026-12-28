@@ -96,6 +96,20 @@ Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
   return Directory(p.join(p.dirname(dbDir), 'files', 'noor_wallpaper'));
 }
 
+/// Removes future rotation slots while preserving the currently active
+/// generation and all wallpaper files. Android then keeps showing that image.
+Future<void> clearAutoWallpaperSchedule(SharedPreferences prefs) async {
+  final root = await resolveGenerationRoot(prefs);
+  final schedule = File(p.join(root.path, 'schedule.json'));
+  if (await schedule.exists()) {
+    await schedule.delete();
+  }
+  final pending = File(p.join(root.path, 'schedule.json.tmp'));
+  if (await pending.exists()) {
+    await pending.delete();
+  }
+}
+
 List<ContentRef> _ayahPool() => [
   for (final s in surahMetaData)
     for (var a = 1; a <= s.ayahs; a++)
@@ -158,9 +172,10 @@ Future<AutoRunResult> _run(
       : savedSettings;
   final prayer = container.read(prayerSettingsProvider);
   if (settings.rotation == RotationInterval.manual) {
+    await clearAutoWallpaperSchedule(prefs);
     return const AutoRunResult(
       true,
-      'Rotation is set to manual, so nothing is scheduled.',
+      'Rotation is set to manual. The current wallpaper will stay in place.',
     );
   }
   final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;

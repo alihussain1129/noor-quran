@@ -95,8 +95,9 @@ Future<void> disableAutoWallpaper(SharedPreferences prefs) async {
   } catch (_) {
     // It was not registered.
   }
-  // Preserve generated wallpapers and schedule files. Disabling Auto only
-  // stops future background work; it must never recursively delete app data.
+  // Freeze the currently active generation instead of leaving old future
+  // prayer-time slots in schedule.json.
+  await clearAutoWallpaperSchedule(prefs);
 }
 
 /// Called once when the app opens: keeps the schedule topped up.

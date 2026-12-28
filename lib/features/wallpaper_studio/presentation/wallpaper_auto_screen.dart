@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/storage/prefs.dart';
 import '../../prayer/data/prayer_settings.dart';
+import '../../more/data/islamic_calendar.dart';
 import '../data/hadith_library.dart';
 import '../data/hadith_source.dart';
 import '../data/live_wallpaper_channel.dart';
@@ -37,8 +39,37 @@ class WallpaperStudioWithAuto extends ConsumerStatefulWidget {
 
 class _WallpaperStudioWithAutoState
     extends ConsumerState<WallpaperStudioWithAuto> {
+  Timer? _autoRefreshTimer;
+
+  void _queueAutoRefresh() {
+    _autoRefreshTimer?.cancel();
+    _autoRefreshTimer = Timer(const Duration(milliseconds: 700), () {
+      if (!mounted) return;
+      final container = ProviderScope.containerOf(context);
+      final prefs = container.read(sharedPrefsProvider);
+      if (prefs.getBool(kAutoEnabledKey) ?? false) {
+        unawaited(runAutoWallpaper(container, force: true));
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen<WallpaperSettings>(wallpaperSettingsProvider, (previous, next) {
+      if (previous != null) _queueAutoRefresh();
+    });
+    ref.listen<PrayerSettings>(prayerSettingsProvider, (previous, next) {
+      if (previous != null) _queueAutoRefresh();
+    });
+    ref.listen<int>(hijriOffsetProvider, (previous, next) {
+      if (previous != null && previous != next) _queueAutoRefresh();
+    });
     final prefs = ref.watch(sharedPrefsProvider);
     final enabled = prefs.getBool(kAutoEnabledKey) ?? false;
     final cs = Theme.of(context).colorScheme;
@@ -364,6 +395,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 await prefs.setBool(kAutoPrayerScenesKey, v);
                 if (mounted) {
                   setState(() {});
+                  _queueAutoRefresh();
                 }
               },
             ),
@@ -374,7 +406,10 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             label: const Text('Update now'),
           ),
           const SizedBox(height: NoorSpacing.sm),
-          const Text('After you change a setting above, press Update now.'),
+          const Text(
+            'Your settings are saved automatically. When Auto change is on, '
+            'the upcoming wallpaper schedule refreshes after a change.',
+          ),
           if (_message != null) ...[
             const SizedBox(height: NoorSpacing.md),
             Text(
