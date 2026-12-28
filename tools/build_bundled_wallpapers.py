@@ -55,12 +55,26 @@ def licence(meta):
     if re.search(r"/(by|by-sa)/(2\.0|2\.5|3\.0|4\.0)(/|$)",url.lower()) is None: return None
     return label,url
 def search(term):
-    params={"action":"query","generator":"search","gsrsearch":term,"gsrnamespace":6,"gsrlimit":35,
-      "prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
-      "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl","format":"json","formatversion":2}
+    # Use list=search first, then request imageinfo for the returned file pages.
+    # This is more compatible with Commons than generator=search on some API
+    # deployments and makes an empty search response distinguishable.
+    params={"action":"query","list":"search","srsearch":term,"srnamespace":6,
+      "srlimit":35,"srwhat":"text","format":"json","formatversion":2}
     payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
-    pages=payload.get("query",{}).get("pages",[])
-    return pages if isinstance(pages,list) else []
+    if "error" in payload:
+        raise RuntimeError("Commons search API error: "+json.dumps(payload["error"],ensure_ascii=False))
+    hits=payload.get("query",{}).get("search",[])
+    titles=[hit.get("title","") for hit in hits if isinstance(hit,dict) and hit.get("title")]
+    if not titles: return []
+    info_params={"action":"query","titles":"|".join(titles),"prop":"imageinfo",
+      "iiprop":"url|size|extmetadata","iiurlwidth":1200,
+      "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
+      "format":"json","formatversion":2}
+    info_payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(info_params)).decode("utf-8"))
+    if "error" in info_payload:
+        raise RuntimeError("Commons image metadata API error: "+json.dumps(info_payload["error"],ensure_ascii=False))
+    pages=info_payload.get("query",{}).get("pages",[])
+    return pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else []
 def signature(data):
     if data.startswith(b"\xff\xd8\xff"): return ".jpg"
     if data.startswith(b"\x89PNG\r\n\x1a\n"): return ".png"
