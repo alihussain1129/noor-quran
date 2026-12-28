@@ -9,6 +9,8 @@ import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/storage/prefs.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_backgrounds.dart';
+import '../data/wallpaper_content.dart';
+import '../data/wallpaper_renderer.dart';
 import '../data/wallpaper_library.dart';
 import '../data/wallpaper_online_source.dart';
 import 'scenery_painter.dart';
@@ -82,86 +84,100 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   Future<void> _previewBackground(
     BuildContext context,
     WallpaperBackground background,
-  ) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => SafeArea(
-        child: Container(
-          height: MediaQuery.sizeOf(context).height * 0.82,
-          margin: const EdgeInsets.all(12),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                child: Stack(fit: StackFit.expand, children: [
-                  CustomPaint(painter: SceneryPainter(background.scenery!)),
-                  Align(
-                    alignment: const Alignment(0, -0.25),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: background.text,
-                              fontSize: 23,
-                              fontWeight: FontWeight.w600,
-                              shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Your selected Ayat or Hadith appears here automatically',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: background.text,
-                              fontSize: 15,
-                              shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
-                            ),
-                          ),
-                        ],
-                      ),
+  ) async {
+    try {
+      final now = DateTime.now();
+      final day = DateTime(now.year, now.month, now.day);
+      final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
+      final rawAyah = snapshot['ayah'];
+      final ayah = rawAyah is Map
+          ? Map<String, Object?>.from(rawAyah)
+          : const <String, Object?>{};
+      final arabic = ayah['arabic'] is String
+          ? ayah['arabic']! as String
+          : '';
+      final reference = ayah['reference'] is String
+          ? ayah['reference']! as String
+          : '';
+      final png = await renderWallpaperPng(
+        WallpaperSpec(
+          width: 720,
+          height: 1560,
+          top: background.top,
+          bottom: background.bottom,
+          text: background.text,
+          accent: background.accent,
+          arabic: arabic,
+          reference: reference,
+          scenery: background.scenery,
+        ),
+      );
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) => SafeArea(
+          child: Container(
+            height: MediaQuery.sizeOf(sheetContext).height * 0.86,
+            margin: const EdgeInsets.all(12),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Theme.of(sheetContext).colorScheme.surface,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
+                  child: SizedBox.expand(
+                    child: Image.memory(png, fit: BoxFit.contain),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          background.scenery?.label ?? 'Noor wallpaper',
+                          style: Theme.of(sheetContext)
+                              .textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          reference.isEmpty
+                              ? 'Rendered with your saved wallpaper settings'
+                              : 'Live renderer preview · Ayah $reference',
+                          style: Theme.of(sheetContext).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close preview',
+                    onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close_rounded),
                   ),
                 ]),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-              child: Row(children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(background.scenery!.label,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 3),
-                      Text('Preview only · your saved content settings are used on the live wallpaper',
-                        style: Theme.of(context).textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close preview',
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ]),
-            ),
-          ]),
+            ]),
+          ),
         ),
-      ),
-    );
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not create wallpaper preview: $error')),
+        );
+      }
+    }
   }
 
   Future<void> _reload() async {
