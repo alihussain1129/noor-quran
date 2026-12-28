@@ -86,6 +86,8 @@ flutter:
     - assets/content/tafseer/
     - assets/content/reviews/
     - assets/prebuilt_tafseer/
+    - assets/wallpapers/photos/
+    - assets/wallpapers/manifest.json
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
