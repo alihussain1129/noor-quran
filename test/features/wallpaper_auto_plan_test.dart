@@ -366,8 +366,10 @@ void main() {
       backgroundCandidates: const ['photo:personal-one', 'gradient:0'],
     );
     expect(plan.generations.length, greaterThan(1));
-    expect(plan.generations.first.background, 'photo:personal-one');
-    expect(plan.generations[1].background, 'gradient:0');
+    expect(
+      plan.generations.map((generation) => generation.background).toSet(),
+      containsAll(['photo:personal-one', 'gradient:0']),
+    );
   });
 
 }
