@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -32,7 +31,12 @@ class QuranAudioDownloads {
     if (source.scheme != 'https') {
       throw ArgumentError('Audio download source must use HTTPS.');
     }
-    if (fileName.contains('/') ||
+    if (fileName.trim().isEmpty ||
+        fileName != fileName.trim() ||
+        fileName == '.' ||
+        fileName == '..' ||
+        fileName.startsWith('.') ||
+        fileName.contains('/') ||
         fileName.contains('\\') ||
         fileName.contains('..')) {
       throw ArgumentError('Invalid audio file name.');
