@@ -55,10 +55,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
-      final timeline = await _alignmentStore.load(
-        episode,
-        actualDurationMs: episode.duration?.inMilliseconds,
-      );
+      final timeline = await _alignmentStore.load(episode);
       if (episode.hasQuranReference && timeline == null) {
         // First play guides the user through a one-time recording-specific
         // calibration. Later plays go straight to live Quran highlighting.

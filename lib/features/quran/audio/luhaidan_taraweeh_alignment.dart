@@ -33,6 +33,7 @@ class LuhaidanTaraweehAlignmentStore {
       if (decoded is! Map) return null;
       final item = decoded[episode.id];
       if (item is! Map ||
+          item['audioUrl'] != episode.audioUrl.toString() ||
           item['surah'] != episode.surahNumber ||
           item['startAyah'] != episode.startAyah ||
           item['endAyah'] != episode.endAyah) {
@@ -101,6 +102,7 @@ class LuhaidanTaraweehAlignmentStore {
       all = <String, dynamic>{};
     }
     all[episode.id] = {
+      'audioUrl': episode.audioUrl.toString(),
       'surah': episode.surahNumber,
       'startAyah': episode.startAyah,
       'endAyah': episode.endAyah,

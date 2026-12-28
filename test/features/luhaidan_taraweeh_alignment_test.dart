@@ -34,6 +34,25 @@ void main() {
     expect(loaded.ayahAt(3600), 21);
   });
 
+  test('does not reuse timing if the publisher changes the episode audio URL', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final spans = [
+      for (var ayah = 19; ayah <= 23; ayah++)
+        AyahSpan(ayah, (ayah - 19) * 1800, (ayah - 18) * 1800),
+    ];
+    await store.save(_episode(), spans: spans, durationMs: 10000);
+    final changedAudio = LuhaidanJamaatEpisode(
+      id: 'episode-isra-19-23',
+      title: 'Surah Al-Isra (19-23)',
+      audioUrl: Uri.parse('https://media.example.org/replaced-isra.mp3'),
+      surahNumber: 17,
+      startAyah: 19,
+      endAyah: 23,
+    );
+    expect(await store.load(changedAudio), isNull);
+  });
+
   test('does not reuse timing for a different audio duration', () async {
     final prefs = await SharedPreferences.getInstance();
     final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
