@@ -59,11 +59,11 @@ Future<Widget> _host(
   return ProviderScope(
     overrides: [
       sharedPrefsProvider.overrideWithValue(p),
-      surahAyahsProvider.overrideWith(
-        (ref, s) async => [
+      surahAyahsForEditionProvider.overrideWith(
+        (ref, key) async => [
           for (var i = 1; i <= count; i++)
             Ayah(
-              surah: s,
+              surah: key.surah,
               number: i,
               text: i == 1 && s != 1 && s != 9
                   ? '$_bismillah TEST-AYAH-$s-$i'
