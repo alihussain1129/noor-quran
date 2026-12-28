@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 /// Shared playback engine for Quran recitation.
 /// No recitation source is configured until a verified catalog is selected.
@@ -26,13 +27,43 @@ class QuranAudioPlayer {
   /// Loads the file and starts playback. AudioPlayer.play() only completes
   /// when playback is paused, stopped or finished, so it must not be awaited
   /// here; callers need to continue as soon as playback has started.
-  Future<void> playFile(String path) async {
-    await _player.setFilePath(path);
+  Future<void> playFile(
+    String path, {
+    required String mediaId,
+    required String title,
+    required String artist,
+  }) async {
+    await _player.setAudioSource(
+      AudioSource.uri(
+        Uri.file(path),
+        tag: MediaItem(
+          id: mediaId,
+          album: 'Noor Quran',
+          title: title,
+          artist: artist,
+        ),
+      ),
+    );
     _startPlayback();
   }
 
-  Future<void> playUrl(Uri uri) async {
-    await _player.setUrl(uri.toString());
+  Future<void> playUrl(
+    Uri uri, {
+    required String mediaId,
+    required String title,
+    required String artist,
+  }) async {
+    await _player.setAudioSource(
+      AudioSource.uri(
+        uri,
+        tag: MediaItem(
+          id: mediaId,
+          album: 'Noor Quran',
+          title: title,
+          artist: artist,
+        ),
+      ),
+    );
     _startPlayback();
   }
 
