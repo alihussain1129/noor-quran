@@ -598,7 +598,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 artist: image.artist,
                 collection: image.collection,
               );
-              downloadedUrls.add(image.downloadUrl);
+              downloadedUrls.add(image.sourceUrl);
               added++;
             } catch (downloadError) {
               if (failures.length < 8) {
