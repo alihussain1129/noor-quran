@@ -47,7 +47,15 @@ void main() {
     }
   });
 
-  test('the new cinematic Islamic scenes are part of the built-in rotation', () {\n    expect(wallpaperBackgrounds.skip(40).map((b) => b.scenery), containsAll([\n      SceneryKind.nabawiCanopies, SceneryKind.ramadanLantern,\n      SceneryKind.mosqueArchInterior, SceneryKind.camelCrescent,\n      SceneryKind.windowAtSunset, SceneryKind.goldenCourtyard,\n    ]));\n  });\n\n  test('every background has a scene', () {
+  test('the new cinematic Islamic scenes are part of the built-in rotation', () {
+    expect(wallpaperBackgrounds.skip(40).map((b) => b.scenery), containsAll([
+      SceneryKind.nabawiCanopies, SceneryKind.ramadanLantern,
+      SceneryKind.mosqueArchInterior, SceneryKind.camelCrescent,
+      SceneryKind.windowAtSunset, SceneryKind.goldenCourtyard,
+    ]));
+  });
+
+  test('every background has a scene', () {
     for (var i = 0; i < wallpaperBackgrounds.length; i++) {
       expect(wallpaperBackgrounds[i].scenery, isNotNull, reason: 'scene $i');
     }
