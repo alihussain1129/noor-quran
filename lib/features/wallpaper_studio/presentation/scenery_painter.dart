@@ -473,7 +473,85 @@ enum SceneryKind {
   mosqueArchInterior,
   camelCrescent,
   windowAtSunset,
-  goldenCourtyard;
+  goldenCourtyard,
+  starryDesert(
+    SceneTheme(
+      'Starry desert',
+      Color(0xFF151B32),
+      Color(0xFF6C493D),
+      Color(0xFFFFD58A),
+      WallpaperSceneStyle.dunes,
+      SceneBody.moon,
+      bodyX: 0.78,
+      bodyY: 0.16,
+      light: false,
+    ),
+  ),
+  turquoiseCoast(
+    SceneTheme(
+      'Turquoise coast',
+      Color(0xFF063B4A),
+      Color(0xFF1B9A9A),
+      Color(0xFFFFE2A3),
+      WallpaperSceneStyle.waves,
+      SceneBody.sun,
+      bodyX: 0.28,
+      bodyY: 0.36,
+      light: false,
+    ),
+  ),
+  dawnValley(
+    SceneTheme(
+      'Dawn valley',
+      Color(0xFF4B536B),
+      Color(0xFFE7A77A),
+      Color(0xFFFFE6B5),
+      WallpaperSceneStyle.hills,
+      SceneBody.sun,
+      bodyX: 0.52,
+      bodyY: 0.42,
+      light: false,
+    ),
+  ),
+  oliveGrove(
+    SceneTheme(
+      'Olive grove',
+      Color(0xFF26351D),
+      Color(0xFF71804A),
+      Color(0xFFE8D49A),
+      WallpaperSceneStyle.pines,
+      SceneBody.sun,
+      bodyX: 0.72,
+      bodyY: 0.3,
+      light: false,
+    ),
+  ),
+  moonlitDunes(
+    SceneTheme(
+      'Moonlit dunes',
+      Color(0xFF101C36),
+      Color(0xFF3E526D),
+      Color(0xFFE6C98A),
+      WallpaperSceneStyle.dunes,
+      SceneBody.moon,
+      bodyX: 0.3,
+      bodyY: 0.18,
+      light: false,
+    ),
+  ),
+  pearlMosque(
+    SceneTheme(
+      'Pearl mosque',
+      Color(0xFFE8E9E3),
+      Color(0xFFB8C9C1),
+      Color(0xFF92713A),
+      WallpaperSceneStyle.courtyardColumns,
+      SceneBody.sun,
+      bodyX: 0.72,
+      bodyY: 0.3,
+      light: true,
+    ),
+  );
 
   const SceneryKind([this.theme]);
 
