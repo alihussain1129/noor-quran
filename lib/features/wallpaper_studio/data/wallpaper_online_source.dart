@@ -246,31 +246,29 @@ class WallpaperOnlineSource {
   /// excluded; a non-empty licence label alone is not permission.
   @visibleForTesting
   static bool isReuseCompatibleLicense(String label, String licenseUrl) {
-    final normalized = label.trim().toLowerCase().replaceAll(RegExp(r'\\s+'), ' ');
+    final normalized =
+        label.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     final uri = Uri.tryParse(licenseUrl.trim());
-    final url = uri != null &&
-        uri.scheme == 'https' &&
-        (uri.host == 'creativecommons.org' ||
-            uri.host == 'www.creativecommons.org');
-    if (normalized == 'cc0' ||
-        normalized == 'cc0 1.0' ||
-        normalized == 'cc0 1.0 universal') {
-      return url && uri!.path.toLowerCase().contains('/publicdomain/zero/1.0');
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        (uri.host != 'creativecommons.org' &&
+            uri.host != 'www.creativecommons.org')) {
+      return normalized == 'public domain' ||
+          normalized == 'public domain mark';
     }
-    if (normalized == 'cc by 4.0') {
-      return url && uri!.path.toLowerCase() == '/licenses/by/4.0/';
-    }
-    if (normalized == 'cc by-sa 4.0') {
-      return url && uri!.path.toLowerCase() == '/licenses/by-sa/4.0/';
-    }
-    if (normalized == 'cc by 3.0') {
-      return url && uri!.path.toLowerCase() == '/licenses/by/3.0/';
-    }
-    if (normalized == 'cc by-sa 3.0') {
-      return url && uri!.path.toLowerCase() == '/licenses/by-sa/3.0/';
-    }
-    return normalized == 'public domain' ||
-        normalized == 'public domain mark';
+
+    final path = uri.path.toLowerCase();
+    return switch (normalized) {
+      'cc0' || 'cc0 1.0' || 'cc0 1.0 universal' =>
+        path == '/publicdomain/zero/1.0/' ||
+            path == '/publicdomain/zero/1.0',
+      'cc by 4.0' => path == '/licenses/by/4.0/',
+      'cc by-sa 4.0' => path == '/licenses/by-sa/4.0/',
+      'cc by 3.0' => path == '/licenses/by/3.0/',
+      'cc by-sa 3.0' => path == '/licenses/by-sa/3.0/',
+      'public domain' || 'public domain mark' => true,
+      _ => false,
+    };
   }
 
   static bool _isReuseCompatibleLicense(String label, String licenseUrl) =>
