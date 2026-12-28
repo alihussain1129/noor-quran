@@ -9,6 +9,7 @@ import '../../../core/storage/prefs.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_backgrounds.dart';
 import '../data/wallpaper_library.dart';
+import 'scenery_painter.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
@@ -110,6 +111,40 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             const SizedBox(height: 6),
             const Text('Your selected prayer-time or daily schedule changes the background and Ayat or Hadith together.'),
           ]),
+        ),
+        const SizedBox(height: NoorSpacing.lg),
+        Text('New built-in scenes', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: NoorSpacing.sm),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: wallpaperBackgrounds.length - 40,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: NoorSpacing.sm,
+            mainAxisSpacing: NoorSpacing.sm,
+            childAspectRatio: 0.62,
+          ),
+          itemBuilder: (context, index) {
+            final background = wallpaperBackgrounds[index + 40];
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(fit: StackFit.expand, children: [
+                CustomPaint(painter: SceneryPainter(background.scenery!)),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    color: Colors.black.withValues(alpha: 0.42),
+                    child: Text(background.scenery!.label,
+                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ]),
+            );
+          },
         ),
         const SizedBox(height: NoorSpacing.lg),
         Row(children: [Expanded(child: Text('My wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), Text('${_items.length} saved')]),
