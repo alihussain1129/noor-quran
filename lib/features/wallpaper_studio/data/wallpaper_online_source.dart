@@ -68,7 +68,7 @@ class WallpaperOnlineSource {
         'generator': 'search',
         'gsrsearch': term,
         'gsrnamespace': 6,
-        'gsrlimit': 50,
+        'gsrlimit': 24,
         'prop': 'imageinfo',
         'iiprop': 'url|size|extmetadata',
         'iiurlwidth': 640,

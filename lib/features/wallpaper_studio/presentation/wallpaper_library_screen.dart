@@ -986,6 +986,129 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 
+
+  Future<void> _setGroupEnabled(
+    List<WallpaperImageEntry> entries,
+    bool enabled,
+  ) async {
+    final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+    try {
+      for (final entry in entries) {
+        await store.setEnabled(entry.id, enabled);
+      }
+      await _reload();
+      await _refreshSchedule();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update wallpaper selection: $error')),
+        );
+      }
+    }
+  }
+
+  Widget _savedWallpaperSection(
+    String title,
+    List<WallpaperImageEntry> entries,
+  ) {
+    final enabled = entries.where((entry) => entry.enabled).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$title · ${entries.length}',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            if (entries.isNotEmpty) ...[
+              TextButton(
+                onPressed: () => _setGroupEnabled(entries, true),
+                child: const Text('Select all'),
+              ),
+              TextButton(
+                onPressed: () => _setGroupEnabled(entries, false),
+                child: const Text('Clear'),
+              ),
+            ],
+          ],
+        ),
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: NoorSpacing.md),
+            child: Text(
+              title == 'Downloaded wallpapers'
+                  ? 'No internet wallpapers downloaded yet. Browse online to save licensed photographs.'
+                  : 'No gallery wallpapers yet. Import a photo from your phone.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          )
+        else
+          for (final item in entries)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  AspectRatio(
+                    aspectRatio: 9 / 13,
+                    child: Image.file(
+                      File(item.path),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: Icon(Icons.broken_image_outlined),
+                      ),
+                    ),
+                  ),
+                  SwitchListTile(
+                    value: item.enabled,
+                    onChanged: (value) => _toggle(item, value),
+                    title: Text(
+                      item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      [
+                        item.enabled
+                            ? 'Included in automatic rotation'
+                            : 'Paused — not used automatically',
+                        if (item.license != null) 'License: ${item.license}',
+                        if (item.artist != null) 'Credit: ${item.artist}',
+                      ].join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    secondary: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (item.filePageUrl != null ||
+                            item.license != null ||
+                            item.licenseUrl != null ||
+                            item.artist != null)
+                          IconButton(
+                            tooltip: 'View image credits',
+                            onPressed: () => _showAttribution(item),
+                            icon: const Icon(Icons.info_outline_rounded),
+                          ),
+                        IconButton(
+                          tooltip: 'Remove from Noor',
+                          onPressed: () => _remove(item),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+
   Future<void> _remove(WallpaperImageEntry item) async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Remove wallpaper?'),
@@ -1023,7 +1146,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           ]),
         ),
         const SizedBox(height: NoorSpacing.lg),
-        Text('Explore collections', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text('Built-in wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: NoorSpacing.xs),
+        const Text('Pre-installed Islamic scenes, architecture, sacred places, nature and skies.'),
         const SizedBox(height: NoorSpacing.sm),
         Wrap(
           spacing: 8,
@@ -1131,50 +1256,34 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           label: const Text('Add from phone gallery'),
         ),
         const SizedBox(height: NoorSpacing.lg),
-        Row(children: [Expanded(child: Text('My wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))), Text('${_items.length} saved')]),
+
+        _savedWallpaperSection(
+          'Downloaded wallpapers',
+          _items.where((item) => item.sourceUrl != null).toList(),
+        ),
+        const SizedBox(height: NoorSpacing.lg),
+        _savedWallpaperSection(
+          'Gallery wallpapers',
+          _items.where((item) => item.sourceUrl == null).toList(),
+        ),
+        const SizedBox(height: NoorSpacing.md),
+        Text('Browse online', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: NoorSpacing.xs),
+        const Text('Search reusable real photographs, preview them, then save only the ones you select.'),
         const SizedBox(height: NoorSpacing.sm),
-        if (_items.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(NoorSpacing.lg),
-            decoration: BoxDecoration(border: Border.all(color: cs.outlineVariant), borderRadius: BorderRadius.circular(18)),
-            child: Column(children: const [
-              Icon(Icons.photo_library_outlined, size: 42), SizedBox(height: 10),
-              const Text('Add your own wallpapers', style: TextStyle(fontWeight: FontWeight.w800)),
-              SizedBox(height: 6),
-              Text('Choose photos or artwork from your phone. Noor keeps a private offline copy and can include it in automatic rotation.'),
-            ]),
-          )
-        else
-          for (final item in _items)
-            Card(clipBehavior: Clip.antiAlias, child: Column(children: [
-              AspectRatio(aspectRatio: 9 / 13, child: Image.file(File(item.path), fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined)))),
-              SwitchListTile(
-                value: item.enabled, onChanged: (v) => _toggle(item, v),
-                title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text([
-                  item.enabled ? 'Included in automatic rotation' : 'Paused — not used automatically',
-                  if (item.license != null) 'License: ${item.license}',
-                  if (item.artist != null) 'Credit: ${item.artist}',
-                ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
-                secondary: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (item.filePageUrl != null || item.license != null || item.licenseUrl != null || item.artist != null)
-                      IconButton(
-                        tooltip: 'View image credits',
-                        onPressed: () => _showAttribution(item),
-                        icon: const Icon(Icons.info_outline_rounded),
-                      ),
-                    IconButton(
-                      tooltip: 'Remove from Noor',
-                      onPressed: () => _remove(item),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                    ),
-                  ],
-                ),
-              ),
-            ])),
+        FilledButton.icon(
+          onPressed: _busy ? null : _fetchFromInternet,
+          icon: const Icon(Icons.cloud_download_outlined),
+          label: const Text('Browse wallpapers from internet'),
+        ),
+        const SizedBox(height: NoorSpacing.sm),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _add,
+          icon: const Icon(Icons.add_photo_alternate_outlined),
+          label: const Text('Import from phone gallery'),
+        ),
+        const SizedBox(height: NoorSpacing.sm),
+        Text('Built-in, downloaded and gallery wallpapers use the same on/off selection: enabled items are eligible for automatic rotation.', style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: NoorSpacing.sm),
         Text('Built-in scenes remain available automatically. Personal wallpapers are stored on this device and work offline.', style: Theme.of(context).textTheme.bodySmall),
       ]),
