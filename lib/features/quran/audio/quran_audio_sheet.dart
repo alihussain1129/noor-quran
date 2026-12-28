@@ -205,9 +205,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     );
   }
 
-  String? _wordTimingUrlFor(int surah) => luhaidanTimingUrl(surah);
-
-  String luhaidanTimingUrl(int surah) =>
+  String? _wordTimingUrlFor(int surah) =>
       '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json';
 
   Future<void> _loadFiles() async {
