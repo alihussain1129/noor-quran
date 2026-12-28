@@ -234,6 +234,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     var searching = false;
     String? downloadingId;
     String? error;
+    var sheetOpen = true;
     Future<void> search(StateSetter update) async {
       final term = queryController.text.trim();
       if (term.length < 2) {
@@ -243,12 +244,14 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       update(() { searching = true; error = null; });
       try {
         final found = await source.search(term);
+        if (!sheetOpen) return;
         update(() {
           results = found;
           searching = false;
           if (found.isEmpty) error = 'No suitably licensed, high-resolution images found. Try another search.';
         });
       } catch (_) {
+        if (!sheetOpen) return;
         update(() {
           searching = false;
           error = 'Could not reach Wikimedia Commons. Check your internet connection and try again.';
@@ -347,9 +350,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                             license: image.license,
                                             artist: image.artist,
                                           );
-                                          if (!mounted) return;
+                                          if (!mounted || !sheetContext.mounted) return;
                                           await _reload();
                                           await _refreshSchedule();
+                                          if (!mounted) return;
                                           if (sheetContext.mounted) Navigator.pop(sheetContext);
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             const SnackBar(content: Text('Wallpaper downloaded and added to automatic rotation.')),
@@ -380,6 +384,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         ),
       ),
     );
+    sheetOpen = false;
     queryController.dispose();
   }
 
