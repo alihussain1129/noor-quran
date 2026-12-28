@@ -477,88 +477,86 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         'Madinah mosque evening',
         'Islamic geometric mosque interior',
       ];
+      const fallbackQueries = [
+        'Islamic mosque architecture',
+        'Kaaba Makkah photography',
+        'Madinah mosque photography',
+        'Islamic courtyard archway',
+        'crescent moon mosque night',
+      ];
       update(() {
         searching = true;
         error = null;
-        progressLabel = 'Preparing 16 wallpaper searches…';
+        progressLabel = 'Searching for 16 reusable photographs…';
       });
       var added = 0;
-      var skipped = 0;
+      var failedDownloads = 0;
       final failures = <String>[];
-      final downloadedUrls = _items.map((item) => item.sourceUrl).whereType<String>().toSet();
-      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
-      for (var index = 0; index < starterQueries.length; index++) {
-        if (!mounted || !sheetOpen) return;
-        final query = starterQueries[index];
+      final downloadedUrls = _items
+          .map((item) => item.sourceUrl)
+          .whereType<String>()
+          .toSet();
+      final seenUrls = <String>{...downloadedUrls};
+      final candidates = <WallpaperOnlineImage>[];
+
+      Future<void> collect(String query, int index, int total) async {
         try {
-          update(() => progressLabel = 'Finding wallpaper ${index + 1} of 16 · $query');
-          final candidates = <WallpaperOnlineImage>[];
-          final fallbackTerms = <String>[
-            query,
-            query.replaceAll(' mosque', '').replaceAll(' interior', ''),
-            query.split(' ').take(2).join(' '),
-          ].toSet();
-          for (final term in fallbackTerms) {
-            try {
-              final found = await source.search(term);
-              for (final image in found) {
-                if (!candidates.any((item) => item.downloadUrl == image.downloadUrl)) {
-                  candidates.add(image);
-                }
-              }
-            } catch (searchError) {
-              if (failures.length < 4) failures.add('$term: $searchError');
-            }
-            if (candidates
-                    .where((image) => !downloadedUrls.contains(image.downloadUrl))
-                    .length >=
-                6) {
-              break;
-            }
+          update(() => progressLabel =
+              'Searching wallpaper $index of $total · ${candidates.length} candidates found');
+          final found = await source.search(query);
+          for (final image in found) {
+            if (seenUrls.add(image.downloadUrl)) candidates.add(image);
           }
-          final available = candidates
-              .where((image) => !downloadedUrls.contains(image.downloadUrl))
-              .take(6)
-              .toList();
-          if (available.isEmpty) {
-            skipped++;
-            if (failures.length < 4) failures.add('$query: no reusable photo found');
-            continue;
-          }
-          var savedThisSlot = false;
-          for (final image in available) {
-            if (savedThisSlot) break;
-            update(() {
-              downloadingId = image.title;
-              progressLabel = 'Downloading wallpaper ${index + 1} of 16 · $added saved';
-            });
-            try {
-              final bytes = await source.download(image);
-              await store.importBytes(
-                bytes,
-                fileExtension: image.extension,
-                displayName: image.displayName,
-                sourceUrl: image.downloadUrl,
-                filePageUrl: image.filePageUrl,
-                license: image.license,
-                licenseUrl: image.licenseUrl,
-                artist: image.artist,
-              );
-              downloadedUrls.add(image.downloadUrl);
-              added++;
-              savedThisSlot = true;
-            } catch (downloadError) {
-              if (failures.length < 4) {
-                failures.add('${image.displayName}: $downloadError');
-              }
-            }
-          }
-          if (!savedThisSlot) skipped++;
-        } catch (downloadError) {
-          skipped++;
-          if (failures.length < 4) failures.add('$query: $downloadError');
+        } catch (searchError) {
+          if (failures.length < 5) failures.add('$query: $searchError');
         }
       }
+
+      for (var i = 0; i < starterQueries.length; i++) {
+        if (!mounted || !sheetOpen) return;
+        await collect(starterQueries[i], i + 1, starterQueries.length);
+      }
+      if (candidates.length < 20) {
+        for (var i = 0; i < fallbackQueries.length; i++) {
+          if (!mounted || !sheetOpen) return;
+          await collect(
+            fallbackQueries[i],
+            starterQueries.length + i + 1,
+            starterQueries.length + fallbackQueries.length,
+          );
+        }
+      }
+
+      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+      for (final image in candidates) {
+        if (!mounted || !sheetOpen || added >= 16) return;
+        update(() {
+          downloadingId = image.title;
+          progressLabel =
+              'Saving wallpaper ${added + 1} of 16 · ${candidates.length} available';
+        });
+        try {
+          final bytes = await source.download(image);
+          await store.importBytes(
+            bytes,
+            fileExtension: image.extension,
+            displayName: image.displayName,
+            sourceUrl: image.downloadUrl,
+            filePageUrl: image.filePageUrl,
+            license: image.license,
+            licenseUrl: image.licenseUrl,
+            artist: image.artist,
+          );
+          downloadedUrls.add(image.downloadUrl);
+          added++;
+        } catch (downloadError) {
+          failedDownloads++;
+          if (failures.length < 5) {
+            failures.add('${image.displayName}: $downloadError');
+          }
+        }
+      }
+
       if (!mounted || !sheetOpen) return;
       await _reload();
       await _refreshSchedule();
@@ -566,22 +564,22 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         searching = false;
         downloadingId = null;
         progressLabel = null;
-        if (added == 0) {
-          error = '0 of 16 wallpapers were saved. Check your connection and retry. ${failures.take(2).join(' · ')}';
-        } else if (skipped > 0) {
-          error = 'Saved $added of 16 wallpapers. $skipped searches/downloads need retry. ${failures.take(2).join(' · ')}';
-        } else {
+        if (added == 16) {
           error = 'All 16 starter wallpapers were saved for offline use.';
+        } else if (added == 0) {
+          error = '0 of 16 wallpapers were saved. Check your connection and retry. ${failures.take(2).join(' · ')}';
+        } else {
+          error = 'Saved $added of 16 wallpapers. ${16 - added} more could not be found or downloaded. ${failures.take(2).join(' · ')}';
         }
       });
-      if (added > 0 && skipped == 0 && mounted) {
+      if (added == 16 && mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('All 16 licensed wallpapers were saved offline.')),
         );
       } else if (added > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved $added of 16 wallpapers. Failed items remain available to retry.')),
+          SnackBar(content: Text('Saved $added of 16 wallpapers. You can retry the remaining downloads.')),
         );
       }
     }
@@ -882,8 +880,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                             const SnackBar(content: Text('Wallpaper downloaded and added to automatic rotation.')),
                                           );
                                           Navigator.pop(sheetContext);
-                                        } catch (_) {
-                                          update(() => error = 'Download failed. Try another image or check your connection.');
+                                        } catch (downloadError) {
+                                          update(() => error = 'Could not download ${image.displayName}: $downloadError');
                                         } finally {
                                           if (sheetContext.mounted) update(() => downloadingId = null);
                                         }

@@ -92,16 +92,33 @@ Future<Color> adaptiveWallpaperTextColor(
               0.0722 * linear(b));
         }
       }
-      // Median avoids a bright sky skewing a mostly dark text region.
+      // Compare the lower and upper quartiles. A median can select dark
+      // text because most of a photograph is bright even when a dark band
+      // crosses the Quran text. The quartiles make the choice more robust.
       luminances.sort();
-      final luminance = luminances.isEmpty
-          ? 0.5
-          : luminances[luminances.length ~/ 2];
-      final whiteContrast = 1.05 / (luminance + 0.05);
-      final darkContrast = (luminance + 0.05) / 0.05;
-      return darkContrast >= whiteContrast
-          ? const Color(0xFF171A18)
-          : const Color(0xFFFDFCF7);
+      double percentile(double fraction) {
+        if (luminances.isEmpty) return 0.5;
+        final index = ((luminances.length - 1) * fraction).round();
+        return luminances[index];
+      }
+
+      double contrast(double foreground, double background) {
+        final lighter = foreground > background ? foreground : background;
+        final darker = foreground > background ? background : foreground;
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      const darkText = Color(0xFF171A18);
+      const lightText = Color(0xFFFDFCF7);
+      final darkWorstCase = contrast(
+        darkText.computeLuminance(),
+        percentile(0.25),
+      );
+      final lightWorstCase = contrast(
+        lightText.computeLuminance(),
+        percentile(0.75),
+      );
+      return darkWorstCase >= lightWorstCase ? darkText : lightText;
     } finally {
       image.dispose();
     }
@@ -109,6 +126,10 @@ Future<Color> adaptiveWallpaperTextColor(
     codec.dispose();
   }
 }
+
+/// A soft opposite-colour halo keeps glyph edges visible on mixed photographs.
+Color adaptiveWallpaperShadowColor(Color foreground) =>
+    foreground.computeLuminance() < 0.5 ? Colors.white : Colors.black;
 
 /// Contrast choice for gradient backgrounds that are represented by two
 /// colours instead of a pre-rendered image.

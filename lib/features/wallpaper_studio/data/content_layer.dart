@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'wallpaper_renderer.dart';
+import 'wallpaper_image_renderer.dart';
 import 'wallpaper_settings.dart' show TextPanel, WallpaperAlign;
 
 /// Candidate Tafseer texts, longest first. Each shorter one keeps whole
@@ -111,10 +112,11 @@ Future<Uint8List> renderContentLayerPng({
   final avail = band.height - 2 * pad;
   final c = wallpaperContentForegroundColor(color, panel);
   final useShadow = shadow && panel != TextPanel.cream;
+  final halo = adaptiveWallpaperShadowColor(c);
   final shadows = useShadow
       ? <Shadow>[
           Shadow(
-            color: Colors.black.withValues(alpha: shadowStrength.clamp(0, 1)),
+            color: halo.withValues(alpha: shadowStrength.clamp(0, 1)),
             blurRadius: 6 * k,
             offset: Offset(0, 2 * k),
           ),

@@ -66,4 +66,18 @@ void main() {
     final color = adaptiveWallpaperTextColorForColor(const Color(0xFF101820));
     expect(color.computeLuminance(), greaterThan(0.9));
   });
+
+  test('dark foreground gets a light halo on dark mixed-image regions', () {
+    expect(
+      adaptiveWallpaperShadowColor(const Color(0xFF171A18)),
+      Colors.white,
+    );
+  });
+
+  test('light foreground gets a dark halo on bright mixed-image regions', () {
+    expect(
+      adaptiveWallpaperShadowColor(const Color(0xFFFDFCF7)),
+      Colors.black,
+    );
+  });
 }

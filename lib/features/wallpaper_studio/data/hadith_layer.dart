@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'wallpaper_image_renderer.dart';
+
 const hadithArabicFont = 'NotoNaskhArabic';
 const hadithUrduFont = 'NotoNastaliqUrdu';
 const hadithEnglishFont = 'Manrope';
@@ -61,10 +63,11 @@ Future<Uint8List> renderHadithLayerPng({
   final band = Rect.fromLTRB(24 * k, h * 0.36, w - 24 * k, h * 0.74);
   final textWidth = band.width;
   final gap = 8 * k;
+  final halo = adaptiveWallpaperShadowColor(color);
   final shadows = shadow
       ? <Shadow>[
           Shadow(
-            color: Colors.black.withValues(alpha: shadowStrength.clamp(0, 1)),
+            color: halo.withValues(alpha: shadowStrength.clamp(0, 1)),
             blurRadius: 6 * k,
             offset: Offset(0, 2 * k),
           ),

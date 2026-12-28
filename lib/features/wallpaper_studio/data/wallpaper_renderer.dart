@@ -221,7 +221,7 @@ Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
         fontWeight: FontWeight.w700,
         shadows: [
           Shadow(
-            color: Colors.black.withValues(alpha: 0.45),
+            color: textShadow,
             blurRadius: 5 * k,
             offset: Offset(0, 1 * k),
           ),

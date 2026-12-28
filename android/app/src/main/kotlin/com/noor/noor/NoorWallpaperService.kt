@@ -293,7 +293,8 @@ class NoorWallpaperService : WallpaperService() {
             p.typeface = typeface(bold)
             if (shadowOn) {
                 val a = (strength.coerceIn(0f, 1f) * 255).toInt()
-                p.setShadowLayer(6f * k, 0f, 2f * k, Color.argb(a, 0, 0, 0))
+                val halo = if (Color.luminance(color) < 0.5f) Color.WHITE else Color.BLACK
+                p.setShadowLayer(6f * k, 0f, 2f * k, Color.argb(a, Color.red(halo), Color.green(halo), Color.blue(halo)))
             }
             return p
         }
