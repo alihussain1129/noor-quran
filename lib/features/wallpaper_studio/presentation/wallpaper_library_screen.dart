@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/storage/prefs.dart';
@@ -1098,32 +1099,116 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     await _refreshSchedule();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final enabled = _items.where((e) => e.enabled).length;
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Wallpapers', style: TextStyle(fontWeight: FontWeight.w800)),
-        actions: [IconButton(tooltip: 'Add wallpaper', onPressed: _busy ? null : _add, icon: const Icon(Icons.add_photo_alternate_outlined))],
-      ),
-      body: ListView(padding: const EdgeInsets.all(NoorSpacing.md), children: [
+  Widget _homeTab() {
+    final enabled = _items.where((entry) => entry.enabled).length;
+    final downloaded = _items.where((entry) => entry.sourceUrl != null).length;
+    final imported = _items.length - downloaded;
+    return ListView(
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      children: [
         Container(
-          padding: const EdgeInsets.all(NoorSpacing.md),
-          decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(20)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: const [Icon(Icons.autorenew_rounded), SizedBox(width: 8), Expanded(child: Text('Automatic wallpaper collection', style: TextStyle(fontWeight: FontWeight.w800)))]),
-            const SizedBox(height: 8),
-            Text('All ${wallpaperBackgrounds.length} built-in Islamic and nature scenes, plus $enabled personal images, are available for rotation.'),
-            const SizedBox(height: 6),
-            const Text('At each scheduled change, Noor displays one selected Ayat or one Hadith with the new background.'),
-          ]),
+          padding: const EdgeInsets.all(NoorSpacing.lg),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.wallpaper_rounded, size: 30),
+              const SizedBox(height: 12),
+              Text('Your wallpaper studio',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              const Text('Choose a classic Noor scene, browse real photographs, or build a personal offline collection.'),
+              const SizedBox(height: 16),
+              Row(children: [
+                _statPill('66 classic', Icons.auto_awesome_outlined),
+                const SizedBox(width: 8),
+                _statPill('${_items.length} saved', Icons.photo_library_outlined),
+              ]),
+              const SizedBox(height: 8),
+              Text('$enabled wallpapers selected for automatic rotation',
+                style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 4),
+              Text('$downloaded downloaded · $imported imported from your gallery',
+                style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
         ),
         const SizedBox(height: NoorSpacing.lg),
-        Text('Built-in wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: NoorSpacing.xs),
-        const Text('Pre-installed Islamic scenes, sacred places, architecture, nature and skies.'),
-        const SizedBox(height: NoorSpacing.sm),
+        _homeAction(
+          icon: Icons.collections_bookmark_outlined,
+          title: 'Classic Noor Wallpapers',
+          subtitle: 'Explore the 66 original built-in scenes.',
+          onTap: () => DefaultTabController.of(context).animateTo(1),
+        ),
+        _homeAction(
+          icon: Icons.photo_library_outlined,
+          title: 'My Wallpapers',
+          subtitle: 'Manage saved photos and choose what rotates.',
+          onTap: () => DefaultTabController.of(context).animateTo(2),
+        ),
+        _homeAction(
+          icon: Icons.public_rounded,
+          title: 'Discover photographs',
+          subtitle: 'Browse reusable real photos and download them offline.',
+          onTap: () => DefaultTabController.of(context).animateTo(3),
+        ),
+        _homeAction(
+          icon: Icons.tune_rounded,
+          title: 'Live wallpaper settings',
+          subtitle: 'Configure content, clock, appearance and automatic changes.',
+          onTap: () => context.push('/wallpaper/auto'),
+        ),
+      ],
+    );
+  }
+
+  Widget _statPill(String label, IconData icon) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
+      borderRadius: BorderRadius.circular(30),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 16),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+    ]),
+  );
+
+  Widget _homeAction({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) => Card(
+    margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
+    child: ListTile(
+      leading: Icon(icon),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
+    ),
+  );
+
+  Widget _classicTab() {
+    final cs = Theme.of(context).colorScheme;
+    final entries = wallpaperBackgrounds.asMap().entries
+        .where((entry) => _selectedCategory == 'All' ||
+            (entry.value.scenery != null &&
+                _matchesCategory(entry.value.scenery!, _selectedCategory)))
+        .toList();
+    return ListView(
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      children: [
+        Text('Classic Noor Wallpapers · ${wallpaperBackgrounds.length}',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        const Text('Your original built-in illustrated and gradient scenes. This collection is kept separate from downloaded photographs.'),
+        const SizedBox(height: NoorSpacing.md),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -1148,21 +1233,13 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           )).toList(),
         ),
         const SizedBox(height: NoorSpacing.md),
-        Builder(builder: (context) {
-          // "All" must include every built-in gradient and illustrated scene,
-          // not only entries that have a dedicated scenery painter.
-          final entries = wallpaperBackgrounds.asMap().entries
-              .where((entry) => _selectedCategory == 'All' ||
-                  (entry.value.scenery != null &&
-                      _matchesCategory(entry.value.scenery!, _selectedCategory)))
-              .toList();
-          if (entries.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: Center(child: Text('More wallpapers are coming to this collection.')),
-            );
-          }
-          return GridView.builder(
+        if (entries.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 28),
+            child: Center(child: Text('No scenes in this category yet.')),
+          )
+        else
+          GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: entries.length,
@@ -1174,9 +1251,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             ),
             itemBuilder: (context, index) {
               final background = entries[index].value;
+              final label = background.scenery?.label ?? 'Noor wallpaper ${entries[index].key + 1}';
               return Semantics(
                 button: true,
-                label: 'Preview ${background.scenery?.label ?? 'Noor wallpaper ${entries[index].key + 1}'}',
+                label: 'Preview $label',
                 child: GestureDetector(
                   onTap: () => _previewBackground(context, background),
                   child: ClipRRect(
@@ -1201,11 +1279,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                           padding: const EdgeInsets.all(10),
                           color: Colors.black.withValues(alpha: 0.48),
                           child: Row(children: [
-                            Expanded(
-                              child: Text(background.scenery?.label ?? 'Noor wallpaper ${entries[index].key + 1}',
-                                maxLines: 2, overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                            ),
+                            Expanded(child: Text(label, maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
                             const Icon(Icons.zoom_in_rounded, color: Colors.white),
                           ]),
                         ),
@@ -1215,33 +1291,130 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 ),
               );
             },
-          );
-        }),
-
-        _savedWallpaperSection('Downloaded wallpapers', _items.where((item) => item.sourceUrl != null).toList()),
-        const SizedBox(height: NoorSpacing.lg),
-        _savedWallpaperSection('Gallery wallpapers', _items.where((item) => item.sourceUrl == null).toList()),
-        const SizedBox(height: NoorSpacing.md),
-        Text('Browse online', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: NoorSpacing.xs),
-        const Text('Search reusable real photographs, preview them, then save only the ones you select.'),
-        const SizedBox(height: NoorSpacing.sm),
-        FilledButton.icon(
-          onPressed: _busy ? null : _fetchFromInternet,
-          icon: const Icon(Icons.cloud_download_outlined),
-          label: const Text('Browse wallpapers from internet'),
-        ),
-        const SizedBox(height: NoorSpacing.sm),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _add,
-          icon: const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('Import from phone gallery'),
-        ),
-        const SizedBox(height: NoorSpacing.sm),
-        Text('Built-in, downloaded and gallery wallpapers use the same on/off selection: enabled items are eligible for automatic rotation.', style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: NoorSpacing.sm),
-        Text('Built-in scenes remain available automatically. Personal wallpapers are stored on this device and work offline.', style: Theme.of(context).textTheme.bodySmall),
-      ]),
+          ),
+      ],
     );
   }
+
+  Widget _myWallpapersTab() => ListView(
+    padding: const EdgeInsets.all(NoorSpacing.md),
+    children: [
+      Text('My Wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      const Text('Your downloaded and imported photographs are stored privately on this device and remain available offline.'),
+      const SizedBox(height: NoorSpacing.md),
+      _savedWallpaperSection('Downloaded photographs', _items.where((item) => item.sourceUrl != null).toList()),
+      const SizedBox(height: NoorSpacing.lg),
+      _savedWallpaperSection('Imported from your gallery', _items.where((item) => item.sourceUrl == null).toList()),
+      const SizedBox(height: NoorSpacing.md),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : _add,
+        icon: const Icon(Icons.add_photo_alternate_outlined),
+        label: const Text('Import a photo from this device'),
+      ),
+    ],
+  );
+
+  Widget _discoverTab() => ListView(
+    padding: const EdgeInsets.all(NoorSpacing.md),
+    children: [
+      Text('Discover Photographs', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      const Text('Browse Wikimedia Commons for real photographs with reuse-friendly licences. Preview each image and save it to your offline collection.'),
+      const SizedBox(height: NoorSpacing.md),
+      Container(
+        padding: const EdgeInsets.all(NoorSpacing.md),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('100-photo collection', style: TextStyle(fontWeight: FontWeight.w800)),
+          SizedBox(height: 5),
+          Text('The collection builder searches across Makkah, Madinah, mosques, Ramadan, Eid, Islamic architecture, gardens and nature. Each photo is checked for a supported reuse licence before download.'),
+        ]),
+      ),
+      const SizedBox(height: NoorSpacing.md),
+      FilledButton.icon(
+        onPressed: _busy ? null : _fetchFromInternet,
+        icon: const Icon(Icons.cloud_download_outlined),
+        label: const Text('Browse and build 100-photo collection'),
+      ),
+      const SizedBox(height: NoorSpacing.sm),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : _add,
+        icon: const Icon(Icons.add_photo_alternate_outlined),
+        label: const Text('Import from phone gallery'),
+      ),
+      const SizedBox(height: NoorSpacing.lg),
+      Text('Saved online photographs · ${_items.where((item) => item.sourceUrl != null).length}',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: NoorSpacing.xs),
+      const Text('Open My Wallpapers to manage downloaded images, attribution and automatic-rotation selection.'),
+    ],
+  );
+
+  Widget _liveSettingsTab() => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(NoorSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.tune_rounded, size: 42),
+          const SizedBox(height: 12),
+          Text('Live wallpaper settings',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          const Text('Manage Quran and Hadith content, clock, prayer details, text appearance, wallpaper rotation and live wallpaper activation in one organized settings area.',
+            textAlign: TextAlign.center),
+          const SizedBox(height: NoorSpacing.lg),
+          FilledButton.icon(
+            onPressed: () => context.push('/wallpaper/auto'),
+            icon: const Icon(Icons.settings_rounded),
+            label: const Text('Open live wallpaper settings'),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 5,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Wallpaper Studio', style: TextStyle(fontWeight: FontWeight.w800)),
+          actions: [
+            IconButton(
+              tooltip: 'Import a wallpaper',
+              onPressed: _busy ? null : _add,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+            ),
+          ],
+          bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [
+              Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
+              Tab(icon: Icon(Icons.collections_bookmark_outlined), text: 'Classic 66'),
+              Tab(icon: Icon(Icons.photo_library_outlined), text: 'My Wallpapers'),
+              Tab(icon: Icon(Icons.public_rounded), text: 'Discover'),
+              Tab(icon: Icon(Icons.tune_rounded), text: 'Live Settings'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _homeTab(),
+            _classicTab(),
+            _myWallpapersTab(),
+            _discoverTab(),
+            _liveSettingsTab(),
+          ],
+        ),
+      ),
+    );
+  }
+}
 }
