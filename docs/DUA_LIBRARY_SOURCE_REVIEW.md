@@ -9,8 +9,8 @@
 
 ## Review status
 
-The checked-in starter entries carry exact verse or hadith references and original Noor English/Urdu renderings. They are not yet marked as a complete corpus. Hadith grade text is retained in the source JSON for editorial traceability; the current Dua database schema does not yet expose a dedicated grade field.
+The bundled offline library currently contains 18 Quranic supplications and 13 Prophetic supplications. Each entry has Arabic, original Noor English and Urdu meanings, and an exact Quran verse or Hadith collection/number reference. Hadith grading text is included in the displayed reference string so it survives the current database schema. This is an expanded curated collection, not yet a claim of an exhaustive corpus; Quranic entries still require verse-by-verse completeness review and Hadith entries require collection-by-collection auditing.
 
-## Known technical gap
+## Technical status
 
-The current Dua UI describes the library as empty and relies on manually imported JSON packs. The starter JSON files are committed to GitHub but are not yet wired into the app's bundled asset installer. Do not describe the offline feature as delivered until the installer, database migration, startup integration, UI metadata and backup/restore tests are complete.
+The bundled JSON assets are included in the APK and installed into the local SQLite database at startup. The Dua screen supports offline search across Arabic, Urdu, English and source references. Manual JSON pack import remains available for additional collections. Full corpus completeness and a dedicated grade/context display model remain open editorial improvements.
