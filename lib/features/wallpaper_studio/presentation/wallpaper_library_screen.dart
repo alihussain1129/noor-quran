@@ -450,6 +450,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     final queryController = TextEditingController(text: 'Makkah Kaaba golden hour mosque architecture');
     final source = WallpaperOnlineSource();
     var results = <WallpaperOnlineImage>[];
+    final selectedUrls = <String>{};
     var searching = false;
     String? downloadingId;
     String? error;
@@ -457,14 +458,22 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     Future<void> downloadStarterSet(StateSetter update) async {
       if (searching || downloadingId != null) return;
       const starterQueries = [
-        'Makkah Kaaba golden hour',
-        'Madinah Prophet Mosque sunset',
-        'crescent moon mosque night reflection',
-        'open Quran glowing lantern',
-        'grand marble mosque courtyard',
-        'ornate Islamic archway',
-        'floral mosque arch at sunset',
-        'Ramadan mosque night lights',
+        'Makkah Masjid al Haram Kaaba sunset photograph',
+        'Madinah Masjid an Nabawi green dome sunset photograph',
+        'Prophet Mosque courtyard umbrellas photograph',
+        'Sheikh Zayed Grand Mosque reflection night photograph',
+        'Sultan Ahmed Blue Mosque interior photograph',
+        'mosque minarets crescent moon starry night photograph',
+        'mosque waterfront golden hour reflection photograph',
+        'open Quran wooden rehal warm lantern photograph',
+        'Islamic brass lantern crescent dates photograph',
+        'ornate Islamic archway courtyard flowers photograph',
+        'grand marble mosque courtyard sunrise photograph',
+        'Ramadan mosque courtyard night lights photograph',
+        'Mount Arafat landscape sunset photograph',
+        'Makkah Kaaba night lights photograph',
+        'Madinah Prophet Mosque courtyard evening photograph',
+        'Islamic geometric mosque interior lantern photograph',
       ];
       update(() { searching = true; error = null; });
       var added = 0;
@@ -520,6 +529,57 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             SnackBar(content: Text(
               'Added $added licensed wallpapers for offline use'
               '${skipped == 0 ? '.' : ' · $skipped could not be added.'}',
+            )),
+          );
+        }
+      }
+    }
+
+    Future<void> downloadSelected(StateSetter update) async {
+      if (searching || downloadingId != null || selectedUrls.isEmpty) return;
+      final chosen = results
+          .where((image) => selectedUrls.contains(image.downloadUrl))
+          .toList();
+      update(() { searching = true; error = null; });
+      var added = 0;
+      var skipped = 0;
+      for (final image in chosen) {
+        update(() => downloadingId = image.title);
+        try {
+          final bytes = await source.download(image);
+          await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importBytes(
+            bytes,
+            fileExtension: image.extension,
+            displayName: image.displayName,
+            sourceUrl: image.downloadUrl,
+            filePageUrl: image.filePageUrl,
+            license: image.license,
+            licenseUrl: image.licenseUrl,
+            artist: image.artist,
+          );
+          added++;
+        } catch (_) {
+          skipped++;
+        }
+      }
+      if (!mounted || !sheetOpen) return;
+      await _reload();
+      await _refreshSchedule();
+      update(() {
+        searching = false;
+        downloadingId = null;
+        selectedUrls.clear();
+        if (added == 0) {
+          error = 'Selected photos could not be downloaded. Check your connection and try again.';
+        }
+      });
+      if (added > 0) {
+        if (mounted) Navigator.of(context).pop();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(
+              'Downloaded $added selected wallpapers for offline use'
+              '${skipped == 0 ? '.' : ' · $skipped failed.'}',
             )),
           );
         }
@@ -585,9 +645,20 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                         : const Icon(Icons.collections_rounded),
                     label: Text(
                       downloadingId == null
-                          ? 'Download up to 8 starter wallpapers'
+                          ? 'Download up to 16 starter wallpapers'
                           : 'Downloading licensed photos…',
                     ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: selectedUrls.isEmpty || searching || downloadingId != null
+                        ? null
+                        : () => downloadSelected(update),
+                    icon: const Icon(Icons.download_for_offline_rounded),
+                    label: Text('Download selected photos (${selectedUrls.length})'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -596,18 +667,21 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   runSpacing: 4,
                   children: [
                     'Makkah Kaaba golden sunset',
-                    'Madinah Prophet Mosque golden hour',
-                    'Night mosque crescent moon reflection',
-                    'Open Quran and glowing lantern',
-                    'Ramadan mosque courtyard at night',
-                    'Eid al-Fitr mosque architecture',
-                    'Eid al-Adha Kaaba',
-                    'Day of Arafah Mount Arafat',
-                    'Ashura Islamic architecture',
-                    'Floral Islamic archway at sunset',
-                    'Ornate geometric mosque archway',
+                    'Madinah Prophet Mosque green dome',
+                    'Prophet Mosque courtyard umbrellas',
+                    'Sheikh Zayed Grand Mosque reflection',
+                    'Blue Mosque interior architecture',
+                    'Night mosque crescent moon',
+                    'Mosque waterfront reflection',
+                    'Open Quran wooden rehal',
+                    'Lantern crescent and dates',
+                    'Floral Islamic archway',
                     'Grand marble mosque courtyard',
-                    'Desert sunset with palm trees',
+                    'Ramadan mosque night lights',
+                    'Mount Arafat sunset',
+                    'Kaaba night lights',
+                    'Madinah mosque evening',
+                    'Geometric mosque interior',
                   ].map((term) => ActionChip(
                     label: Text(term),
                     onPressed: searching || downloadingId != null ? null : () {
@@ -693,6 +767,29 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                     Text('Credit: ${image.artist}', maxLines: 2, overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context).textTheme.bodySmall),
                                     const SizedBox(height: 8),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Flexible(
+                                          child: CheckboxListTile(
+                                            dense: true,
+                                            contentPadding: EdgeInsets.zero,
+                                            controlAffinity: ListTileControlAffinity.leading,
+                                            title: const Text('Select'),
+                                            value: selectedUrls.contains(image.downloadUrl),
+                                            onChanged: downloadingId != null ? null : (checked) {
+                                              update(() {
+                                                if (checked == true) {
+                                                  selectedUrls.add(image.downloadUrl);
+                                                } else {
+                                                  selectedUrls.remove(image.downloadUrl);
+                                                }
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                     Align(alignment: Alignment.centerRight, child: FilledButton.tonalIcon(
                                       onPressed: downloadingId != null ? null : () async {
                                         update(() { downloadingId = image.title; error = null; });
