@@ -575,7 +575,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           final found = await source.search(query);
           for (final image in found) {
             if (!mounted || !sheetOpen || added >= remaining) break;
-            if (!seenUrls.add(image.downloadUrl)) continue;
+            if (!seenUrls.add(image.sourceUrl)) continue;
             candidates.add(image);
             update(() => progressLabel =
                 'Found ${candidates.length} licensed photos · saving photo ${alreadySaved + added + 1} of 100');
@@ -591,7 +591,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 bytes,
                 fileExtension: image.extension,
                 displayName: image.displayName,
-                sourceUrl: image.downloadUrl,
+                sourceUrl: image.sourceUrl,
                 filePageUrl: image.filePageUrl,
                 license: image.license,
                 licenseUrl: image.licenseUrl,
@@ -666,7 +666,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
     Future<void> downloadSelected(StateSetter update) async {
       if (searching || downloadingId != null || selectedUrls.isEmpty) return;
-      final chosen = results.where((image) => selectedUrls.contains(image.downloadUrl)).toList();
+      final chosen = results.where((image) => selectedUrls.contains(image.sourceUrl)).toList();
       update(() {
         searching = true;
         error = null;
@@ -690,7 +690,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             bytes,
             fileExtension: image.extension,
             displayName: image.displayName,
-            sourceUrl: image.downloadUrl,
+            sourceUrl: image.sourceUrl,
             filePageUrl: image.filePageUrl,
             license: image.license,
             licenseUrl: image.licenseUrl,
@@ -932,13 +932,13 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Checkbox(
-                                              value: selectedUrls.contains(image.downloadUrl),
+                                              value: selectedUrls.contains(image.sourceUrl),
                                               onChanged: downloadingId != null ? null : (checked) {
                                                 update(() {
                                                   if (checked == true) {
-                                                    selectedUrls.add(image.downloadUrl);
+                                                    selectedUrls.add(image.sourceUrl);
                                                   } else {
-                                                    selectedUrls.remove(image.downloadUrl);
+                                                    selectedUrls.remove(image.sourceUrl);
                                                   }
                                                 });
                                               },
@@ -957,7 +957,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                                             bytes,
                                             fileExtension: image.extension,
                                             displayName: image.displayName,
-                                            sourceUrl: image.downloadUrl,
+                                            sourceUrl: image.sourceUrl,
                                             filePageUrl: image.filePageUrl,
                                             license: image.license,
                                             licenseUrl: image.licenseUrl,
