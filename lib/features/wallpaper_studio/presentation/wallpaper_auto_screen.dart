@@ -30,6 +30,26 @@ String _rotationLabel(RotationInterval r) => switch (r) {
   RotationInterval.byPrayer => 'At each prayer time',
 };
 
+String _wallpaperFolder(String label) {
+  final value = label.toLowerCase();
+  if (RegExp(r'kaaba|makkah|madinah|nabawi|prophet').hasMatch(value)) {
+    return 'Makkah & Madinah';
+  }
+  if (RegExp(r'quran|lantern|ramadan|eid|hijri|crescent').hasMatch(value)) {
+    return 'Quran, Ramadan & Sacred Nights';
+  }
+  if (RegExp(r'mosque|minaret|courtyard|arch|sanctuary|dome|tile|floral').hasMatch(value)) {
+    return 'Mosques & Islamic Architecture';
+  }
+  if (RegExp(r'night|moon|star|dusk|sunset').hasMatch(value)) {
+    return 'Night, Moon & Sunset';
+  }
+  if (RegExp(r'hill|dune|pine|wave|sea|forest|mountain|nature|garden').hasMatch(value)) {
+    return 'Nature & Landscapes';
+  }
+  return 'Other Built-in Scenes';
+}
+
 /// The Wallpaper tab with a strip on top that opens the Auto change settings.
 class WallpaperStudioWithAuto extends ConsumerStatefulWidget {
   const WallpaperStudioWithAuto({super.key});
@@ -445,56 +465,109 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           const SizedBox(height: NoorSpacing.sm),
           Builder(builder: (context) {
             final allIds = autoBackgroundCandidates(settings.textColor);
+            final allIdSet = allIds.toSet();
             final selectedIds = settings.selectedBackgroundIds.toSet();
             final allSelected = selectedIds.isEmpty;
+            final folders = <String, List<String>>{};
+            for (var i = 0; i < allIds.length; i++) {
+              final label = wallpaperBackgrounds[i].scenery?.theme?.label ??
+                  'Noor wallpaper ${i + 1}';
+              (folders[_wallpaperFolder(label)] ??= <String>[]).add(allIds[i]);
+            }
+
+            void selectFolder(List<String> folderIds, bool selected) {
+              final next = allSelected ? allIdSet.toSet()
+                  : selectedIds.intersection(allIdSet);
+              if (selected) {
+                next.addAll(folderIds);
+              } else {
+                next.removeAll(folderIds);
+              }
+              if (next.isEmpty) {
+                next.add(folderIds.first);
+              }
+              _set((x) => x.copyWith(
+                selectedBackgroundIds: next.length == allIds.length
+                    ? const []
+                    : next.toList()..sort(),
+              ));
+            }
+
             return ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text(
                 allSelected
-                    ? 'All ${allIds.length} readable built-in wallpapers selected'
-                    : '${selectedIds.intersection(allIds.toSet()).length} of ${allIds.length} readable built-in wallpapers selected',
+                    ? 'All ${allIds.length} built-in wallpapers selected'
+                    : '${selectedIds.intersection(allIdSet).length} of ${allIds.length} built-in wallpapers selected',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
+              subtitle: const Text('Choose whole folders or individual wallpapers'),
               children: [
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () => _set((x) => x.copyWith(selectedBackgroundIds: const [])),
-                      child: const Text('Select all'),
-                    ),
-                    TextButton(
-                      onPressed: () => _set((x) => x.copyWith(
-                        selectedBackgroundIds: allIds.take(1).toList(),
-                      )),
-                      child: const Text('Only first'),
-                    ),
-                  ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => _set((x) => x.copyWith(selectedBackgroundIds: const [])),
+                    child: const Text('Select all built-in folders'),
+                  ),
                 ),
-                for (final id in allIds)
+                for (final folder in folders.entries)
                   Builder(builder: (context) {
-                    final index = backgroundIndexFor(id)!;
-                    return CheckboxListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      value: allSelected || selectedIds.contains(id),
-                      title: Text(
-                        wallpaperBackgrounds[index].scenery?.theme?.label ?? 'Noor wallpaper ${index + 1}',
+                    final ids = folder.value;
+                    final count = allSelected
+                        ? ids.length
+                        : ids.where(selectedIds.contains).length;
+                    final folderSelected = count == ids.length;
+                    return ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(folder.key),
+                      subtitle: Text('$count of ${ids.length} selected for auto change'),
+                      trailing: Checkbox(
+                        value: folderSelected ? true : (count == 0 ? false : null),
+                        tristate: true,
+                        onChanged: (value) => selectFolder(ids, value != false),
                       ),
-                      onChanged: (checked) {
-                        final next = allSelected
-                            ? allIds.toSet()
-                            : selectedIds.intersection(allIds.toSet());
-                        if (checked == true) {
-                          next.add(id);
-                        } else if (next.length > 1) {
-                          next.remove(id);
-                        }
-                        _set((x) => x.copyWith(
-                          selectedBackgroundIds: next.length == allIds.length
-                              ? const []
-                              : next.toList()..sort(),
-                        ));
-                      },
+                      children: [
+                        Row(
+                          children: [
+                            TextButton(
+                              onPressed: () => selectFolder(ids, true),
+                              child: const Text('Select folder'),
+                            ),
+                            TextButton(
+                              onPressed: () => selectFolder(ids, false),
+                              child: const Text('Exclude folder'),
+                            ),
+                          ],
+                        ),
+                        for (final id in ids)
+                          Builder(builder: (context) {
+                            final index = backgroundIndexFor(id)!;
+                            return CheckboxListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              value: allSelected || selectedIds.contains(id),
+                              title: Text(
+                                wallpaperBackgrounds[index].scenery?.theme?.label ??
+                                    'Noor wallpaper ${index + 1}',
+                              ),
+                              onChanged: (checked) {
+                                final next = allSelected
+                                    ? allIdSet.toSet()
+                                    : selectedIds.intersection(allIdSet);
+                                if (checked == true) {
+                                  next.add(id);
+                                } else if (next.length > 1) {
+                                  next.remove(id);
+                                }
+                                _set((x) => x.copyWith(
+                                  selectedBackgroundIds: next.length == allIds.length
+                                      ? const []
+                                      : next.toList()..sort(),
+                                ));
+                              },
+                            );
+                          }),
+                      ],
                     );
                   }),
               ],
