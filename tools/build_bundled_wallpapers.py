@@ -83,7 +83,7 @@ def categories_for_term(term):
     if "quran" in value or "prayer beads" in value:
         return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Islamic lanterns","Category:Ramadan lanterns","Category:Lanterns","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Ramadan decorations","Category:Muslim prayer"]
     if "ramadan" in value or "fanous" in value or "lantern" in value:
-        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns"]
+        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Festive Ramadan lighting Venloer Straße","Category:Ramadan decorations in Jerusalem","Category:Mahya"]
     if "eid al-fitr" in value or "eid prayer" in value:
         return ["Category:Eid al-Fitr","Category:Eid","Category:Eid prayers","Category:Eid al-Fitr decorations","Category:Laylat al-Jaiza","Category:Eid al-Fitr open houses"]
     if "eid al-adha" in value or "eid ul adha" in value:
