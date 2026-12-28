@@ -86,10 +86,7 @@ class WallpaperLibraryStore {
 
   Future<WallpaperImageEntry> importImage(File source, {String? displayName}) async {
     if (!await source.exists()) throw const FileSystemException('Selected image does not exist.');
-    final ext = p.extension(source.path).toLowerCase();
-    if (!const ['.jpg', '.jpeg', '.png', '.webp'].contains(ext)) {
-      throw const FormatException('Choose a JPG, PNG or WebP image.');
-    }
+    final declaredExtension = p.extension(source.path).toLowerCase();
     final size = await source.length();
     if (size <= 0 || size > 25 * 1024 * 1024) {
       throw const FormatException('Image must be smaller than 25 MB.');
@@ -101,7 +98,20 @@ class WallpaperLibraryStore {
     } finally {
       await handle.close();
     }
-    _validateImageHeader(header, ext);
+    // Some Android gallery providers (notably Samsung's) return a valid
+    // WebP/PNG image with a .jpg or .jpeg display name. Trust the file
+    // signature, not the provider's extension, and store it with the
+    // matching extension so the renderer can reopen it reliably.
+    final ext = _imageExtensionForHeader(header);
+    if (ext == null) {
+      throw const FormatException('Choose a valid JPG, PNG or WebP image.');
+    }
+    if (const ['.jpg', '.jpeg', '.png', '.webp'].contains(declaredExtension) &&
+        declaredExtension != ext &&
+        !(declaredExtension == '.jpg' && ext == '.jpeg')) {
+      // A mismatched extension is accepted only when the bytes identify a
+      // supported image format; the private copy is normalized below.
+    }
     final root = await _root();
     final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
     final target = File(p.join(root.path, '$id$ext'));
@@ -203,6 +213,26 @@ class WallpaperLibraryStore {
     }
   }
 
+
+  static String? _imageExtensionForHeader(Uint8List bytes) {
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) {
+      return '.jpg';
+    }
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 && bytes[1] == 0x50 &&
+        bytes[2] == 0x4E && bytes[3] == 0x47 &&
+        bytes[4] == 0x0D && bytes[5] == 0x0A &&
+        bytes[6] == 0x1A && bytes[7] == 0x0A) {
+      return '.png';
+    }
+    if (bytes.length >= 12 &&
+        String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+        String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP') {
+      return '.webp';
+    }
+    return null;
+  }
 
   static void _validateImageHeader(Uint8List bytes, String extension) {
     final isJpeg = bytes.length >= 3 &&
