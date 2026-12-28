@@ -124,7 +124,9 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
     final packs = ref
         .watch(duaPacksProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <DuaPack>[]);
-    final searchResults = ref.watch(duaSearchProvider(_searchQuery));
+    final searchResults = _searchQuery.trim().isEmpty
+        ? null
+        : ref.watch(duaSearchProvider(_searchQuery));
     final registry = ref
         .watch(contentRegistryProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <RegistryEntry>[]);
@@ -158,7 +160,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
           ),
           const SizedBox(height: NoorSpacing.md),
           if (_searchQuery.trim().isNotEmpty)
-            searchResults.when(
+            searchResults!.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, _) => const Text('Could not search the offline dua library.'),
               data: (matches) => matches.isEmpty
