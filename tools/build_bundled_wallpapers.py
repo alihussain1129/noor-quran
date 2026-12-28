@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Fetch 100 licence-checked Wikimedia Commons photographs for offline APK bundling."""
+from __future__ import annotations
+import argparse, html, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"assets"/"wallpapers"
+PHOTOS=OUT/"photos"
+MANIFEST=OUT/"manifest.json"
+API="https://commons.wikimedia.org/w/api.php"
+UA="NoorQuranOfflineWallpaperBuilder/1.0 (https://github.com/alihussain1129/noor-quran)"
+PER_CATEGORY=10
+MAX_BYTES=8*1024*1024
+COLLECTIONS=[
+("Makkah",["Kaaba Makkah Masjid al-Haram photograph","Makkah Grand Mosque aerial photograph","Mecca Kaaba courtyard night"]),
+("Madinah",["Al-Masjid an-Nabawi Madinah photograph","Prophet Mosque green dome Medina photography","Masjid Nabawi courtyard umbrellas"]),
+("Mosques",["beautiful mosque exterior photography","mosque interior prayer hall photography","mosque minaret courtyard photograph"]),
+("Ramadan",["Ramadan fanous lantern mosque photograph","Ramadan mosque illumination photography","Ramadan crescent lanterns photograph"]),
+("Eid-ul-Fitr",["Eid al-Fitr mosque celebration photography","Eid prayer mosque congregation photograph","Eid decorations lantern mosque"]),
+("Eid-ul-Adha",["Eid al-Adha mosque prayer photography","Eid ul Adha Islamic celebration mosque"]),
+("Islamic Architecture",["Islamic architecture geometric arches photography","Islamic architecture courtyard tilework","Ottoman Islamic architecture mosque details"]),
+("Islamic Gardens",["Islamic garden courtyard fountain photography","mosque garden flowers arch photography","Islamic garden water channel"]),
+("Nature & Landscapes",["desert dunes sunrise landscape photography","mountain valley sunrise nature photography","green garden forest lake landscape"]),
+("Quran & Lanterns",["Quran book open prayer beads lantern photograph","Quran and lantern Ramadan still life photography","Islamic prayer beads Quran photograph"]),
+]
+def get_bytes(url, timeout=45):
+    req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})
+    last=None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as res:
+                data=res.read(MAX_BYTES+1)
+                if len(data)>MAX_BYTES: raise ValueError("image exceeds 8 MiB")
+                return data
+        except (urllib.error.URLError,TimeoutError,OSError) as exc:
+            last=exc
+            if attempt==3: break
+            time.sleep(1.5*(attempt+1))
+    raise RuntimeError(f"request failed: {last}")
+def clean(value):
+    raw=str(value or "")
+    raw=re.sub(r"<br\\s*/?>"," ",raw,flags=re.I)
+    raw=re.sub(r"<[^>]+>"," ",raw)
+    return re.sub(r"\\s+"," ",html.unescape(raw)).strip()
+def licence(meta):
+    label=clean((meta.get("LicenseShortName") or {}).get("value"))
+    url=clean((meta.get("LicenseUrl") or {}).get("value"))
+    low=label.lower()
+    if low in {"public domain","public domain mark","cc0","cc0 1.0","cc0 1.0 universal"}:
+        return (label,url or "https://creativecommons.org/publicdomain/zero/1.0/")
+    if "creativecommons.org/licenses/" not in url.lower(): return None
+    if any(x in low for x in ("noncommercial","non-commercial","no derivatives","no-derivatives")): return None
+    if not any(x in low for x in ("cc by","cc-by","cc by-sa","cc-by-sa")): return None
+    if re.search(r"/(by|by-sa)/(2\\.0|2\\.5|3\\.0|4\\.0)(/|$)",url.lower()) is None: return None
+    return label,url
+def search(term):
+    params={"action":"query","generator":"search","gsrsearch":term,"gsrnamespace":6,"gsrlimit":35,
+      "prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
+      "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl","format":"json","formatversion":2}
+    payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
+    pages=payload.get("query",{}).get("pages",[])
+    return pages if isinstance(pages,list) else []
+def signature(data):
+    if data.startswith(b"\\xff\\xd8\\xff"): return ".jpg"
+    if data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"): return ".png"
+    if len(data)>=12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP": return ".webp"
+    return None
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--verify-only",action="store_true")
+    args=ap.parse_args()
+    if args.verify_only and MANIFEST.exists():
+        try:
+            items=json.loads(MANIFEST.read_text(encoding="utf-8")).get("photos",[])
+            if len(items)==100 and all((ROOT/x["asset"]).is_file() for x in items):
+                print("Verified 100 bundled wallpaper photos from cache."); return 0
+        except (OSError,ValueError,KeyError,TypeError): pass
+    PHOTOS.mkdir(parents=True,exist_ok=True)
+    for old in PHOTOS.glob("photo_*"): old.unlink()
+    seen=set(); records=[]
+    for collection,terms in COLLECTIONS:
+        count=0
+        for term in terms:
+            if count>=PER_CATEGORY: break
+            try: pages=search(term)
+            except Exception as exc:
+                print(f"Search warning [{collection}]: {exc}",file=sys.stderr); continue
+            for page in pages:
+                if count>=PER_CATEGORY: break
+                infos=page.get("imageinfo") or []
+                if not infos: continue
+                info=infos[0]; original=info.get("url",""); thumb=info.get("thumburl",original); page_url=info.get("descriptionurl","")
+                if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/File:")): continue
+                if original in seen or int(info.get("width",0))<900 or int(info.get("height",0))<900: continue
+                meta=info.get("extmetadata") or {}; lic=licence(meta)
+                if lic is None: continue
+                try: data=get_bytes(thumb)
+                except Exception as exc:
+                    print(f"Download warning [{collection}]: {exc}",file=sys.stderr); continue
+                ext=signature(data)
+                if ext is None: continue
+                n=len(records)+1; filename=f"photo_{n:03d}{ext}"
+                (PHOTOS/filename).write_bytes(data)
+                artist=clean((meta.get("Artist") or {}).get("value")) or clean((meta.get("Credit") or {}).get("value")) or "Not credited on file page"
+                title=clean(page.get("title","Islamic photograph")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
+                records.append({"asset":f"assets/wallpapers/photos/{filename}","name":title,"collection":collection,
+                  "sourceUrl":original,"filePageUrl":page_url,"license":lic[0],"licenseUrl":lic[1],"artist":artist,
+                  "width":int(info.get("width",0)),"height":int(info.get("height",0)),"bytes":len(data)})
+                seen.add(original); count+=1
+                print(f"[{len(records):03d}/100] {collection}: {filename} ({len(data):,} bytes)")
+                time.sleep(.2)
+        if count<PER_CATEGORY:
+            print(f"ERROR: {collection} produced {count}/{PER_CATEGORY} licensed photos.",file=sys.stderr); return 2
+    if len(records)!=100:
+        print(f"ERROR: expected exactly 100 photos, got {len(records)}.",file=sys.stderr); return 3
+    MANIFEST.write_text(json.dumps({"version":1,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    total=sum(x["bytes"] for x in records)
+    print(f"SUCCESS: 100 licensed photographs staged ({total/1024/1024:.1f} MiB).")
+    return 0
+if __name__=="__main__": raise SystemExit(main())
