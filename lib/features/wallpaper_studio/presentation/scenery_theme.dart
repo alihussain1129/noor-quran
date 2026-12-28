@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum WallpaperSceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns, mosqueWaterfront, quranStillLife, floralMosqueArch, kaabaCourtyard, nabawiDome }
+enum WallpaperSceneStyle { hills, dunes, pines, waves, umbrellaCourtyard, lanternStillLife, mosqueArch, camelSilhouette, windowMosque, courtyardColumns, mosqueWaterfront, quranStillLife, floralMosqueArch, kaabaCourtyard, nabawiDome, geometricTilework, lanternCourtyard }
 
 enum SceneBody { moon, sun, none }
 
@@ -408,6 +408,35 @@ void paintSceneTheme(Canvas c, Size s, SceneTheme t) {
       c.drawRect(Rect.fromLTWH(0,floor,s.width,s.height-floor),Paint()..color=Color.lerp(t.bottom,Colors.black,0.3)!);
       for(var i=0;i<5;i++){final x=s.width*(0.08+i*0.22);final top=s.height*(0.16+(i%2)*0.07);final w=s.width*0.075;c.drawRect(Rect.fromLTWH(x,top,w,floor-top),Paint()..color=Color.lerp(t.top,Colors.black,0.5)!);c.drawRect(Rect.fromLTWH(x-w*0.2,top,w*1.4,w*0.4),Paint()..color=t.accent);c.drawRect(Rect.fromLTWH(x-w*0.2,floor-w*0.25,w*1.4,w*0.25),Paint()..color=t.accent.withValues(alpha:0.7));}
       for(var i=0;i<8;i++){final y=floor+i*s.height*0.025;c.drawLine(Offset(0,y),Offset(s.width,y),Paint()..color=t.accent.withValues(alpha:0.12)..strokeWidth=1);}
+    case WallpaperSceneStyle.geometricTilework:
+      final arch = Path()..moveTo(s.width*0.08,s.height)..lineTo(s.width*0.08,s.height*0.34)..quadraticBezierTo(s.width*0.5,s.height*-0.04,s.width*0.92,s.height*0.34)..lineTo(s.width*0.92,s.height)..close();
+      c.drawPath(arch,Paint()..color=Color.lerp(t.top,Colors.black,0.35)!);
+      final opening = Path()..moveTo(s.width*0.2,s.height)..lineTo(s.width*0.2,s.height*0.4)..quadraticBezierTo(s.width*0.5,s.height*0.12,s.width*0.8,s.height*0.4)..lineTo(s.width*0.8,s.height)..close();
+      c.drawPath(opening,Paint()..shader=LinearGradient(colors:[t.top,t.bottom,t.accent]).createShader(rect));
+      c.drawPath(arch,Paint()..style=PaintingStyle.stroke..strokeWidth=s.width*0.035..color=t.accent);
+      for(var row=0;row<7;row++){
+        for(var col=0;col<5;col++){
+          final x=s.width*(0.22+col*0.14);
+          final y=s.height*(0.48+row*0.065);
+          final d=s.width*0.035;
+          final tile=Path()..moveTo(x,y-d)..lineTo(x+d,y)..lineTo(x,y+d)..lineTo(x-d,y)..close();
+          c.drawPath(tile,Paint()..style=PaintingStyle.stroke..strokeWidth=1.5..color=t.accent.withValues(alpha:0.72));
+          c.drawCircle(Offset(x,y),d*0.22,Paint()..color=t.accent.withValues(alpha:0.8));
+        }
+      }
+    case WallpaperSceneStyle.lanternCourtyard:
+      c.drawRect(Rect.fromLTWH(0,s.height*0.78,s.width,s.height*0.22),Paint()..color=Color.lerp(t.bottom,Colors.black,0.38)!);
+      for(final item in [(0.24,0.48),(0.5,0.36),(0.76,0.5)]){
+        final x=s.width*item.$1, top=s.height*item.$2, w=s.width*0.13, h=s.height*0.22;
+        final glow=Paint()..color=t.accent.withValues(alpha:0.22)..maskFilter=MaskFilter.blur(BlurStyle.normal,s.width*0.07);
+        c.drawCircle(Offset(x,top+h*0.52),s.width*0.1,glow);
+        final body=Rect.fromLTWH(x-w/2,top,w,h);
+        c.drawRRect(RRect.fromRectAndRadius(body,Radius.circular(s.width*0.018)),Paint()..color=Color.lerp(t.top,Colors.black,0.32)!);
+        c.drawRRect(RRect.fromRectAndRadius(body,Radius.circular(s.width*0.018)),Paint()..style=PaintingStyle.stroke..strokeWidth=2.5..color=t.accent);
+        c.drawRect(Rect.fromLTWH(x-w*0.28,top+h*0.24,w*0.56,h*0.5),Paint()..color=t.accent.withValues(alpha:0.72));
+        c.drawLine(Offset(x,top-s.height*0.09),Offset(x,top),Paint()..color=t.accent..strokeWidth=2);
+        c.drawLine(Offset(x-w*0.24,top-s.height*0.09),Offset(x+w*0.24,top-s.height*0.09),Paint()..color=t.accent..strokeWidth=2);
+      }
     case WallpaperSceneStyle.kaabaCourtyard:
       final floor = s.height * 0.68;
       c.drawRect(Rect.fromLTWH(0, floor, s.width, s.height - floor),
