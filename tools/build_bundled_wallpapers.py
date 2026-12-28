@@ -46,9 +46,9 @@ def get_bytes(url, timeout=45):
     raise RuntimeError(f"request failed: {last}")
 def clean(value):
     raw=str(value or "")
-    raw=re.sub(r"<br\\s*/?>"," ",raw,flags=re.I)
+    raw=re.sub(r"<br\s*/?>"," ",raw,flags=re.I)
     raw=re.sub(r"<[^>]+>"," ",raw)
-    return re.sub(r"\\s+"," ",html.unescape(raw)).strip()
+    return re.sub(r"\s+"," ",html.unescape(raw)).strip()
 def is_usable_photo(name):
     normalized=re.sub(r"[^a-z0-9]+"," ",str(name or "").lower()).strip()
     reject=[
