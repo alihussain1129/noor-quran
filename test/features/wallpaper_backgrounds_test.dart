@@ -10,8 +10,8 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('there are 40 backgrounds', () {
-    expect(wallpaperBackgrounds, hasLength(40));
+  test('there are 46 backgrounds', () {
+    expect(wallpaperBackgrounds, hasLength(46));
   });
 
   test('the original 9 keep their exact order and values', () {
@@ -47,7 +47,7 @@ void main() {
     }
   });
 
-  test('every background has a scene', () {
+  test('the new cinematic Islamic scenes are part of the built-in rotation', () {\n    expect(wallpaperBackgrounds.skip(40).map((b) => b.scenery), containsAll([\n      SceneryKind.nabawiCanopies, SceneryKind.ramadanLantern,\n      SceneryKind.mosqueArchInterior, SceneryKind.camelCrescent,\n      SceneryKind.windowAtSunset, SceneryKind.goldenCourtyard,\n    ]));\n  });\n\n  test('every background has a scene', () {
     for (var i = 0; i < wallpaperBackgrounds.length; i++) {
       expect(wallpaperBackgrounds[i].scenery, isNotNull, reason: 'scene $i');
     }
@@ -55,8 +55,8 @@ void main() {
 
   test('ids map to positions and unknown ids are rejected', () {
     expect(backgroundIdFor(0), 'gradient:0');
-    expect(backgroundIndexFor('gradient:39'), 39);
-    expect(backgroundIndexFor('gradient:40'), isNull);
+    expect(backgroundIndexFor('gradient:45'), 45);
+    expect(backgroundIndexFor('gradient:46'), isNull);
     expect(backgroundIndexFor('gradient:-1'), isNull);
     expect(backgroundIndexFor('file:/x.png'), isNull);
     expect(backgroundIndexFor('gradient:abc'), isNull);
