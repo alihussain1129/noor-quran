@@ -397,7 +397,9 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final status = _statusText(prefs);
     final byPrayer = settings.rotation == RotationInterval.byPrayer;
 
-    return Scaffold(
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
       appBar: AppBar(
         title: const Text(
           'Live wallpaper settings',
@@ -738,6 +740,6 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           ],
         ],
       ),
-    );
+    ));
   }
 }
