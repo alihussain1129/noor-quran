@@ -66,20 +66,20 @@ def categories_for_term(term):
         return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca","Category:Hajj"]
     if "madinah" in value or "medina" in value or "nabawi" in value or "prophet mosque" in value:
         return ["Category:Al-Masjid an-Nabawi","Category:Medina"]
+    if "quran" in value or "prayer beads" in value:
+        return ["Category:Qurans","Category:Quran","Category:Lanterns"]
     if "ramadan" in value or "fanous" in value or "lantern" in value:
         return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns"]
     if "eid al-fitr" in value or "eid prayer" in value:
         return ["Category:Eid al-Fitr","Category:Eid"]
     if "eid al-adha" in value or "eid ul adha" in value:
-        return ["Category:Eid al-Adha","Category:Eid"]
+        return ["Category:Eid al-Adha","Category:Eid","Category:Hajj"]
     if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
         return ["Category:Islamic architecture","Category:Ottoman architecture"]
     if "islamic garden" in value or "mosque garden" in value:
         return ["Category:Islamic gardens","Category:Persian gardens"]
     if "desert" in value or "landscape" in value or "mountain" in value or "forest" in value:
         return ["Category:Deserts","Category:Landscapes"]
-    if "quran" in value or "prayer beads" in value:
-        return ["Category:Qurans","Category:Quran"]
     return ["Category:Mosques","Category:Masjids"]
 
 def search(term):
