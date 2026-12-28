@@ -86,10 +86,6 @@ class WallpaperLibraryStore {
 
   Future<WallpaperImageEntry> importImage(File source, {String? displayName}) async {
     if (!await source.exists()) throw const FileSystemException('Selected image does not exist.');
-    final declaredExtension = p.extension(source.path).toLowerCase();
-    if (!const ['.jpg', '.jpeg', '.png', '.webp'].contains(declaredExtension)) {
-      throw const FormatException('Choose a JPG, PNG or WebP image.');
-    }
     final size = await source.length();
     if (size <= 0 || size > 25 * 1024 * 1024) {
       throw const FormatException('Image must be smaller than 25 MB.');
