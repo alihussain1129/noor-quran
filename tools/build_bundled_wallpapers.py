@@ -205,7 +205,7 @@ def main():
                     print(f"Download warning [{collection}]: {exc}",file=sys.stderr); continue
                 ext=signature(data)
                 if ext is None: continue
-                n=len(records)+1; filename=f"photo_{n:03d}{ext}"
+                n=len(records)+1; suffix=hashlib.sha256(original.encode("utf-8")).hexdigest()[:10]; filename=f"photo_{n:03d}_{suffix}{ext}"
                 (PHOTOS/filename).write_bytes(data)
                 artist=clean((meta.get("Artist") or {}).get("value")) or clean((meta.get("Credit") or {}).get("value")) or "Not credited on file page"
                 title=clean(page.get("title","Islamic photograph")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
