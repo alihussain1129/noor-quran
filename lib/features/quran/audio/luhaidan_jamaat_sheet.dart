@@ -57,9 +57,23 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     try {
       final timeline = await _alignmentStore.load(episode);
       if (episode.hasQuranReference && timeline == null) {
-        // First play guides the user through a one-time recording-specific
-        // calibration. Later plays go straight to live Quran highlighting.
-        await _calibrate(episode);
+        // Show the real Quran passage immediately, even before timing has
+        // been calibrated. The reader starts at the publisher-identified
+        // Ayah; live movement begins only after this episode has its own map.
+        await _audio.playExternal(
+          id: episode.id,
+          title: episode.title,
+          audioUrl: episode.audioUrl.toString(),
+          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
+          reciterId: 'mp3quran:luhaidan',
+          surah: episode.surahNumber,
+          startAyah: episode.startAyah,
+        );
+        if (!mounted) return;
+        unawaited(context.push(
+          '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
+        ));
+        await _calibrate(episode, playbackAlreadyStarted: true);
         return;
       }
       await _audio.playExternal(
@@ -68,10 +82,8 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         audioUrl: episode.audioUrl.toString(),
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
-        // Do not show a static false highlight before this exact episode has
-        // its own saved Ayah timing map.
-        surah: timeline == null ? null : episode.surahNumber,
-        startAyah: timeline == null ? null : episode.startAyah,
+        surah: episode.surahNumber,
+        startAyah: episode.startAyah,
         ayahTimeline: timeline,
       );
       if (!mounted) return;
@@ -79,11 +91,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         await context.push(
           '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
         );
-      } else if (episode.hasQuranReference) {
-        _message(
-          'This recording is playing without verse highlighting. Use the clock icon to calibrate its Ayah boundaries.',
-        );
-      } else {
+      } else if (!episode.hasQuranReference) {
         _message(
           'This recording is playing. The publisher did not supply a clear Surah and Ayah range, so Quran highlighting is disabled rather than guessed.',
         );
@@ -93,7 +101,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     }
   }
 
-  Future<void> _calibrate(LuhaidanJamaatEpisode episode) async {
+  Future<void> _calibrate(
+    LuhaidanJamaatEpisode episode, {
+    bool playbackAlreadyStarted = false,
+  }) async {
     if (!episode.hasQuranReference) {
       _message('This episode has no unambiguous publisher-supplied Ayah range.');
       return;
@@ -101,13 +112,17 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     if (_calibratingId != null) return;
     setState(() => _calibratingId = episode.id);
     try {
-      await _audio.playExternal(
-        id: episode.id,
-        title: episode.title,
-        audioUrl: episode.audioUrl.toString(),
-        artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
-        reciterId: 'mp3quran:luhaidan',
-      );
+      if (!playbackAlreadyStarted) {
+        await _audio.playExternal(
+          id: episode.id,
+          title: episode.title,
+          audioUrl: episode.audioUrl.toString(),
+          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
+          reciterId: 'mp3quran:luhaidan',
+          surah: episode.surahNumber,
+          startAyah: episode.startAyah,
+        );
+      }
       final player = QuranAudioPlayer.instance.player;
       if (player.duration == null) {
         try {
@@ -231,8 +246,21 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
 
       if (saved == true && mounted) {
-        _message('Ayah sync timings saved for this Taraweeh recording.');
-        await _play(episode);
+        final timeline = await _alignmentStore.load(episode);
+        if (timeline == null) {
+          throw StateError('Saved Ayah timing could not be reloaded.');
+        }
+        await _audio.playExternal(
+          id: episode.id,
+          title: episode.title,
+          audioUrl: episode.audioUrl.toString(),
+          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
+          reciterId: 'mp3quran:luhaidan',
+          surah: episode.surahNumber,
+          startAyah: episode.startAyah,
+          ayahTimeline: timeline,
+        );
+        _message('Ayah sync timings saved. The Quran reader will now follow this recording.');
       }
     } catch (error) {
       if (mounted) _message('Could not calibrate this recording: $error');
