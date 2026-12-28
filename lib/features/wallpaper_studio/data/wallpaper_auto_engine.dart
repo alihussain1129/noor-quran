@@ -69,26 +69,11 @@ class AutoRunResult {
   final bool activated;
 }
 
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final hi = la > lb ? la : lb;
-  final lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-/// Built-in backgrounds on which the chosen text colour stays readable.
-List<String> autoBackgroundCandidates(int textColor) {
-  final text = Color(textColor);
-  final out = <String>[];
-  for (var i = 0; i < wallpaperBackgrounds.length; i++) {
-    final b = wallpaperBackgrounds[i];
-    if (_contrast(text, b.top) >= 3.0 && _contrast(text, b.bottom) >= 3.0) {
-      out.add(backgroundIdFor(i));
-    }
-  }
-  return out;
-}
+/// All built-in scenes are eligible because each generated wallpaper now
+/// chooses its own foreground colour from the actual background pixels.
+List<String> autoBackgroundCandidates(int textColor) => [
+  for (var i = 0; i < wallpaperBackgrounds.length; i++) backgroundIdFor(i),
+];
 
 /// The folder the Android wallpaper reads. The app asks Android once and
 /// remembers it; the background job then uses the saved path.
