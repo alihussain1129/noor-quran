@@ -15,7 +15,7 @@ import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_auto_worker.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
-import 'wallpaper_studio_screen.dart';
+import 'wallpaper_library_screen.dart';
 import 'wallpaper_content_section.dart';
 
 String _rotationLabel(RotationInterval r) => switch (r) {
@@ -92,7 +92,7 @@ class _WallpaperStudioWithAutoState
           child: MediaQuery.removePadding(
             context: context,
             removeTop: true,
-            child: const WallpaperStudioScreen(),
+            child: const WallpaperLibraryScreen(),
           ),
         ),
       ],

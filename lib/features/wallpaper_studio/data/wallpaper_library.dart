@@ -1,0 +1,120 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const wallpaperLibraryKey = 'wallpaper.library.v1';
+
+class WallpaperImageEntry {
+  const WallpaperImageEntry({
+    required this.id, required this.name, required this.path,
+    required this.enabled, required this.createdAt, required this.size,
+  });
+  final String id;
+  final String name;
+  final String path;
+  final bool enabled;
+  final int createdAt;
+  final int size;
+
+  Map<String, Object?> toJson() => {
+    'id': id, 'name': name, 'path': path, 'enabled': enabled,
+    'createdAt': createdAt, 'size': size,
+  };
+
+  factory WallpaperImageEntry.fromJson(Map<String, Object?> json) =>
+      WallpaperImageEntry(
+        id: json['id'] as String,
+        name: json['name'] as String? ?? 'My wallpaper',
+        path: json['path'] as String,
+        enabled: json['enabled'] as bool? ?? true,
+        createdAt: json['createdAt'] as int? ?? 0,
+        size: json['size'] as int? ?? 0,
+      );
+}
+
+/// Private, offline-first image collection. Removing an entry deletes only
+/// Noor's private copy; the original in the phone gallery is never touched.
+class WallpaperLibraryStore {
+  WallpaperLibraryStore(this.prefs, {this.directory});
+  final SharedPreferences prefs;
+  final Directory? directory;
+
+  Future<Directory> _root() async {
+    final root = directory ??
+        Directory(p.join((await getApplicationSupportDirectory()).path, 'noor_wallpapers'));
+    await root.create(recursive: true);
+    return root;
+  }
+
+  Future<List<WallpaperImageEntry>> load() async {
+    final raw = prefs.getString(wallpaperLibraryKey);
+    if (raw == null) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      final root = await _root();
+      final entries = <WallpaperImageEntry>[];
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        final entry = WallpaperImageEntry.fromJson(Map<String, Object?>.from(item));
+        final file = File(entry.path);
+        if (p.isWithin(root.path, file.path) && await file.exists()) entries.add(entry);
+      }
+      return entries;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<WallpaperImageEntry> importImage(File source, {String? displayName}) async {
+    if (!await source.exists()) throw const FileSystemException('Selected image does not exist.');
+    final ext = p.extension(source.path).toLowerCase();
+    if (!const ['.jpg', '.jpeg', '.png', '.webp'].contains(ext)) {
+      throw const FormatException('Choose a JPG, PNG or WebP image.');
+    }
+    final size = await source.length();
+    if (size <= 0 || size > 25 * 1024 * 1024) {
+      throw const FormatException('Image must be smaller than 25 MB.');
+    }
+    final root = await _root();
+    final id = '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${Random.secure().nextInt(0x7fffffff).toRadixString(16)}';
+    final target = File(p.join(root.path, '$id$ext'));
+    await source.copy(target.path);
+    final entry = WallpaperImageEntry(
+      id: id,
+      name: (displayName == null || displayName.trim().isEmpty)
+          ? p.basenameWithoutExtension(source.path) : displayName.trim(),
+      path: target.path, enabled: true,
+      createdAt: DateTime.now().millisecondsSinceEpoch, size: size,
+    );
+    final current = await load();
+    await _save([...current, entry]);
+    return entry;
+  }
+
+  Future<void> setEnabled(String id, bool enabled) async {
+    final current = await load();
+    await _save([
+      for (final e in current)
+        if (e.id == id)
+          WallpaperImageEntry(id: e.id, name: e.name, path: e.path,
+            enabled: enabled, createdAt: e.createdAt, size: e.size)
+        else e,
+    ]);
+  }
+
+  Future<void> remove(String id) async {
+    final current = await load();
+    for (final entry in current.where((e) => e.id == id)) {
+      try { await File(entry.path).delete(); } catch (_) {}
+    }
+    await _save(current.where((e) => e.id != id).toList());
+  }
+
+  Future<void> _save(List<WallpaperImageEntry> entries) =>
+      prefs.setString(wallpaperLibraryKey, jsonEncode(entries.map((e) => e.toJson()).toList()));
+}

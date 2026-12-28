@@ -257,7 +257,8 @@ AutoPlan planAutoGenerations({
   String bgFor(_Slot s) {
     if (rotation == RotationInterval.byPrayer &&
         prayerScenes &&
-        s.prayer != null) {
+        s.prayer != null &&
+        !backgroundCandidates.any((id) => id.startsWith('photo:'))) {
       final preferred = prayerSceneIds[s.prayer];
       if (preferred != null && backgroundCandidates.contains(preferred)) {
         return preferred;
