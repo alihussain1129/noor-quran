@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch 100 licence-checked Wikimedia Commons photographs for offline APK bundling."""
 from __future__ import annotations
-import argparse, html, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, hashlib, html, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -147,11 +147,12 @@ def main():
             valid=[x for x in items if is_usable_photo(x.get("name","")) and (ROOT/x["asset"]).is_file()]
             counts={}
             for item in valid: counts[item.get("collection","")]=counts.get(item.get("collection",""),0)+1
-            if len(valid)==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
+            if len(valid)==100 and len({x.get("asset") for x in valid})==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
                 print("Verified 100 curated photographic wallpapers from cache."); return 0
         except (OSError,ValueError,KeyError,TypeError): pass
     PHOTOS.mkdir(parents=True,exist_ok=True)
     seen=set()
+    used_assets=set()
     records=[]
     if MANIFEST.exists():
         try:
@@ -159,9 +160,10 @@ def main():
             for item in previous.get("photos",[]):
                 asset=item.get("asset","")
                 source=item.get("sourceUrl","")
-                if asset and source and is_usable_photo(item.get("name","")) and (ROOT/asset).is_file() and source not in seen:
+                if asset and source and is_usable_photo(item.get("name","")) and (ROOT/asset).is_file() and source not in seen and asset not in used_assets:
                     records.append(item)
                     seen.add(source)
+                    used_assets.add(asset)
             print(f"Resuming from {len(records)} previously downloaded photos.")
         except (OSError,ValueError,TypeError,AttributeError):
             records=[]; seen=set()
@@ -212,7 +214,7 @@ def main():
                 records.append({"asset":f"assets/wallpapers/photos/{filename}","name":title,"collection":collection,
                   "sourceUrl":original,"filePageUrl":page_url,"license":lic[0],"licenseUrl":lic[1],"artist":artist,
                   "width":int(info.get("width",0)),"height":int(info.get("height",0)),"bytes":len(data)})
-                seen.add(original); count+=1; counts[collection]=count
+                seen.add(original); used_assets.add(f"assets/wallpapers/photos/{filename}"); count+=1; counts[collection]=count
                 write_manifest()
                 print(f"[{len(records):03d}/100] {collection}: {filename} ({len(data):,} bytes)")
                 time.sleep(1.5)
@@ -221,6 +223,8 @@ def main():
     if len(records)!=100:
         print(f"ERROR: expected exactly 100 photos, got {len(records)}.",file=sys.stderr); return 3
     expected_files={Path(item["asset"]).name for item in records}
+    if len(expected_files)!=100:
+        print("ERROR: photo manifest contains duplicate asset paths.",file=sys.stderr); return 4
     for stale in PHOTOS.glob("photo_*"):
         if stale.name not in expected_files:
             stale.unlink()
