@@ -55,7 +55,19 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       }.contains(kind),
       'Ramadan' => const {
         SceneryKind.ramadanLantern, SceneryKind.ramadanCourtyard,
-        SceneryKind.quranLantern,
+        SceneryKind.quranLantern, SceneryKind.ramadanSkyline,
+      }.contains(kind),
+      'Eid & Sacred Days' => const {
+        SceneryKind.kaabaNight, SceneryKind.nabawiGreenDome,
+        SceneryKind.nabawiCanopies, SceneryKind.goldenCourtyard,
+        SceneryKind.pearlMosque, SceneryKind.sunsetMosque,
+        SceneryKind.minaretGarden,
+      }.contains(kind),
+      'Hijri Nights' => const {
+        SceneryKind.quranLantern, SceneryKind.ramadanLantern,
+        SceneryKind.starryDesert, SceneryKind.moonlitWaterfront,
+        SceneryKind.moonlitDunes, SceneryKind.indigoNight,
+        SceneryKind.ramadanSkyline,
       }.contains(kind),
       'Nature & Sky' => const {
         SceneryKind.emeraldHills, SceneryKind.ivoryDunes,
@@ -484,6 +496,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     'Madinah Prophet Mosque',
                     'Quran lantern',
                     'Ramadan mosque',
+                    'Eid al-Fitr mosque',
+                    'Eid al-Adha Kaaba',
+                    'Day of Arafah',
+                    'Ashura Islamic architecture',
                     'Islamic geometric architecture',
                     'Islamic night sky',
                   ].map((term) => ActionChip(
@@ -746,6 +762,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             'Quran & Lanterns',
             'Islamic Architecture',
             'Ramadan',
+            'Eid & Sacred Days',
+            'Hijri Nights',
             'Nature & Sky',
           ].map((category) => ChoiceChip(
             label: Text(category),
