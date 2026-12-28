@@ -250,6 +250,159 @@ void paintSceneTheme(Canvas c, Size s, SceneTheme t) {
       for(var i=0;i<4;i++){final x=s.width*(0.18+i*0.18);c.drawRect(Rect.fromLTWH(x,s.height*0.64,s.width*0.08,s.height*0.1),dark);c.drawArc(Rect.fromLTWH(x,s.height*0.57,s.width*0.08,s.height*0.14),math.pi,math.pi,false,dark);}
       final frame=Paint()..color=Color.lerp(t.top,Colors.black,0.7)!;
       c.drawRect(Rect.fromLTWH(0,0,s.width*0.12,s.height),frame);c.drawRect(Rect.fromLTWH(s.width*0.88,0,s.width*0.12,s.height),frame);c.drawRect(Rect.fromLTWH(0,0,s.width,s.height*0.12),frame);c.drawRect(Rect.fromLTWH(0,s.height*0.74,s.width,s.height*0.26),frame);
+    case WallpaperSceneStyle.mosqueWaterfront:
+      final horizon = s.height * 0.72;
+      final water = Rect.fromLTWH(0, horizon, s.width, s.height - horizon);
+      c.drawRect(
+        water,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [t.bottom, Color.lerp(t.top, Colors.black, 0.45)!],
+          ).createShader(water),
+      );
+      final silhouette = Paint()..color = const Color(0xFF101522);
+      final base = horizon;
+      c.drawRect(
+        Rect.fromLTRB(s.width * 0.24, base - s.height * 0.13,
+            s.width * 0.76, base),
+        silhouette,
+      );
+      for (final item in [
+        (0.50, 0.16),
+        (0.34, 0.10),
+        (0.66, 0.10),
+      ]) {
+        final x = s.width * item.$1;
+        final radius = s.width * item.$2;
+        final y = base - s.height * 0.13;
+        final dome = Path()
+          ..moveTo(x - radius, y)
+          ..quadraticBezierTo(x, y - radius * 1.8, x + radius, y)
+          ..close();
+        c.drawPath(dome, silhouette);
+      }
+      for (final fraction in [0.18, 0.82]) {
+        final x = s.width * fraction;
+        final top = base - s.height * 0.34;
+        final width = s.width * 0.025;
+        c.drawRect(
+          Rect.fromLTRB(x - width, top, x + width, base),
+          silhouette,
+        );
+        final spire = Path()
+          ..moveTo(x - width * 1.7, top)
+          ..lineTo(x, top - s.height * 0.07)
+          ..lineTo(x + width * 1.7, top)
+          ..close();
+        c.drawPath(spire, silhouette);
+      }
+      for (var i = 0; i < 18; i++) {
+        final y = base + s.height * (0.025 + i * 0.012);
+        c.drawLine(
+          Offset(s.width * 0.34, y),
+          Offset(s.width * 0.66, y),
+          Paint()
+            ..color = t.accent.withValues(alpha: 0.18)
+            ..strokeWidth = 2 + i.toDouble(),
+        );
+      }
+    case WallpaperSceneStyle.quranStillLife:
+      final table = s.height * 0.73;
+      c.drawRect(
+        Rect.fromLTWH(0, table, s.width, s.height - table),
+        Paint()..color = Color.lerp(t.bottom, Colors.black, 0.55)!,
+      );
+      final glow = Paint()
+        ..color = t.accent.withValues(alpha: 0.24)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s.width * 0.16);
+      c.drawCircle(Offset(s.width * 0.76, s.height * 0.45),
+          s.width * 0.17, glow);
+      final book = Path()
+        ..moveTo(s.width * 0.18, table - s.height * 0.11)
+        ..lineTo(s.width * 0.48, table - s.height * 0.20)
+        ..lineTo(s.width * 0.78, table - s.height * 0.11)
+        ..lineTo(s.width * 0.48, table - s.height * 0.02)
+        ..close();
+      c.drawPath(book, Paint()..color = const Color(0xFF183C36));
+      c.drawPath(
+        book,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = t.accent,
+      );
+      c.drawLine(
+        Offset(s.width * 0.48, table - s.height * 0.20),
+        Offset(s.width * 0.48, table - s.height * 0.02),
+        Paint()..color = t.accent..strokeWidth = 3,
+      );
+      for (var i = 0; i < 4; i++) {
+        c.drawLine(
+          Offset(s.width * (0.27 + i * 0.035),
+              table - s.height * (0.12 - i * 0.008)),
+          Offset(s.width * (0.45 + i * 0.01),
+              table - s.height * (0.17 - i * 0.006)),
+          Paint()..color = t.accent.withValues(alpha: 0.65)..strokeWidth = 2,
+        );
+      }
+      final lantern = Rect.fromCenter(
+        center: Offset(s.width * 0.78, s.height * 0.55),
+        width: s.width * 0.16,
+        height: s.height * 0.18,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(lantern, Radius.circular(s.width * 0.025)),
+        Paint()..color = Color.lerp(t.top, Colors.black, 0.3)!,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(lantern, Radius.circular(s.width * 0.025)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = t.accent,
+      );
+      c.drawCircle(lantern.center, s.width * 0.035,
+          Paint()..color = t.accent);
+    case WallpaperSceneStyle.floralMosqueArch:
+      final outerArch = Path()
+        ..moveTo(s.width * 0.08, s.height)
+        ..lineTo(s.width * 0.08, s.height * 0.34)
+        ..cubicTo(s.width * 0.08, s.height * 0.02,
+            s.width * 0.92, s.height * 0.02, s.width * 0.92,
+            s.height * 0.34)
+        ..lineTo(s.width * 0.92, s.height)
+        ..close();
+      c.drawPath(
+        outerArch,
+        Paint()..color = Color.lerp(t.top, Colors.black, 0.45)!,
+      );
+      final opening = Path()
+        ..moveTo(s.width * 0.23, s.height)
+        ..lineTo(s.width * 0.23, s.height * 0.42)
+        ..quadraticBezierTo(s.width * 0.5, s.height * 0.05,
+            s.width * 0.77, s.height * 0.42)
+        ..lineTo(s.width * 0.77, s.height)
+        ..close();
+      c.drawPath(
+        opening,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [t.top, t.bottom, t.accent],
+          ).createShader(rect),
+      );
+      c.drawPath(
+        outerArch,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s.width * 0.025
+          ..color = t.accent,
+      );
+      final flowerPaint = Paint()..color = t.accent.withValues(alpha: 0.8);
+      for (var i = 0; i < 14; i++) {
+        final x = s.width * (0.12 + (i % 7) * 0.13);
+        final y = s.height * (0.68 + (i % 2) * 0.08);
+        c.drawCircle(Offset(x, y), s.width * 0.012, flowerPaint);
+      }
     case WallpaperSceneStyle.courtyardColumns:
       final floor=s.height*0.78;
       c.drawRect(Rect.fromLTWH(0,floor,s.width,s.height-floor),Paint()..color=Color.lerp(t.bottom,Colors.black,0.3)!);
