@@ -10,6 +10,7 @@ import '../../../core/content/content_providers.dart';
 import '../../../core/content/duas_pack_installer.dart';
 import '../data/duas_providers.dart';
 import 'dua_list_screen.dart';
+import 'dua_detail_screen.dart';
 
 const _adbHelp =
     'adb shell mkdir -p /sdcard/Android/data/com.noor.noor/files/duas_import\n'
@@ -29,6 +30,7 @@ class DuasScreen extends ConsumerStatefulWidget {
 
 class _DuasScreenState extends ConsumerState<DuasScreen> {
   bool _busy = false;
+  String _searchQuery = '';
   String? _note;
   List<DuasInstallResult> _results = const [];
 
@@ -122,6 +124,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
     final packs = ref
         .watch(duaPacksProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <DuaPack>[]);
+    final searchResults = ref.watch(duaSearchProvider(_searchQuery));
     final registry = ref
         .watch(contentRegistryProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <RegistryEntry>[]);
@@ -144,7 +147,49 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
             style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
           ),
           const SizedBox(height: NoorSpacing.md),
-          if (categories.isEmpty)
+          TextField(
+            onChanged: (value) => setState(() => _searchQuery = value),
+            decoration: const InputDecoration(
+              labelText: 'Search duas',
+              hintText: 'Arabic, Urdu, English or source reference',
+              prefixIcon: Icon(Icons.search_rounded),
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.md),
+          if (_searchQuery.trim().isNotEmpty)
+            searchResults.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => const Text('Could not search the offline dua library.'),
+              data: (matches) => matches.isEmpty
+                  ? const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(NoorSpacing.md),
+                        child: Text('No matching duas found.'),
+                      ),
+                    )
+                  : Card(
+                      child: Column(
+                        children: [
+                          for (final entry in matches)
+                            ListTile(
+                              title: Text(
+                                entry.title ?? entry.arabic,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text('${entry.category} · ${entry.reference ?? ''}'),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => DuaDetailScreen(entry: entry),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+            )
+          else if (categories.isEmpty)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(NoorSpacing.md),
