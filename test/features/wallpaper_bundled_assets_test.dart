@@ -22,7 +22,7 @@ void main() {
 
   test('APK bundles 100 licensed real-photo wallpaper assets by category', () async {
     final prefs = await SharedPreferences.getInstance();
-    final store = WallpaperLibraryStore(prefs, directory: tempDirectory);
+    final store = WallpaperLibraryStore(prefs, directory: tempDirectory, seedBundledAssets: true);
     final entries = await store.load();
 
     expect(entries, hasLength(100));
