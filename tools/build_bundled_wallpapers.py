@@ -49,6 +49,11 @@ COLLECTIONS=[
     "Cairo mosque skyline blue hour photography",
     "mosque night view reflections photography",
     "Islamic architecture dramatic evening photography",
+    "mosque illuminated after dark photography",
+    "mosque at night city lights photography",
+    "historic mosque dusk twilight photography",
+    "Islamic shrine night illumination photography",
+    "Ottoman mosque night skyline photography",
 ]),
 ("Gardens & Landscapes",[
     "Persian garden historic courtyard photography",
@@ -99,6 +104,29 @@ def get_bytes(url, timeout=45):
             if attempt==5: break
             time.sleep(2.5*(attempt+1))
     raise RuntimeError(f"request failed: {last}")
+def get_json(url, retries=6):
+    """Retry transient Commons API errors, including HTTP-200 CirrusSearch overloads."""
+    last=None
+    for attempt in range(retries):
+        try:
+            payload=json.loads(get_bytes(url).decode("utf-8"))
+            error=payload.get("error") if isinstance(payload,dict) else None
+            if error:
+                code=str(error.get("code",""))
+                transient=code in {"cirrussearch-too-busy-error","maxlag","ratelimited","readonly"}
+                if transient and attempt < retries-1:
+                    delay=min(45,5*(attempt+1))
+                    print(f"Commons transient API error ({code}); retrying in {delay}s.",file=sys.stderr)
+                    time.sleep(delay)
+                    continue
+            return payload
+        except (ValueError,UnicodeDecodeError) as exc:
+            last=exc
+            if attempt==retries-1: raise
+            time.sleep(min(30,3*(attempt+1)))
+    if last: raise last
+    return {}
+
 def clean(value):
     raw=str(value or "")
     raw=re.sub(r"<br\s*/?>"," ",raw,flags=re.I)
@@ -168,7 +196,7 @@ def search(term):
           "iiprop":"url|size|extmetadata","iiurlwidth":1200,
           "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
           "format":"json","formatversion":2}
-        payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
+        payload=get_json(API+"?"+urllib.parse.urlencode(params))
         if "error" in payload:
             print(f"Commons category warning [{category}]: {payload['error'].get('info','unknown API error')}",file=sys.stderr)
             continue
@@ -193,7 +221,7 @@ def search(term):
               "iiprop":"url|size|extmetadata","iiurlwidth":1200,
               "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
               "format":"json","formatversion":2}
-            info_payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(info_params)).decode("utf-8"))
+            info_payload=get_json(API+"?"+urllib.parse.urlencode(info_params))
             if "error" in info_payload:
                 print("Commons image metadata warning: "+json.dumps(info_payload["error"],ensure_ascii=False),file=sys.stderr)
                 continue
