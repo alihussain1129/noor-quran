@@ -146,7 +146,27 @@ def clean(value):
     raw=re.sub(r"<br\s*/?>"," ",raw,flags=re.I)
     raw=re.sub(r"<[^>]+>"," ",raw)
     return re.sub(r"\s+"," ",html.unescape(raw)).strip()
-def is_usable_photo(name):
+CATEGORY_ANCHORS={
+    "Makkah & Madinah":("kaaba","kaabah","mecca","makkah","madinah","medina","nabawi","haram","hajj","umrah","masjidil haram","prophets mosque"),
+    "Historic Islamic Cities":("chinguetti","charminar","jerusalem","dome of the rock","alhambra","samarkand","samarqand","bukhara","buxoro","istanbul","fez","marrakech","cairo","isfahan","shiraz","granada","cordoba","damascus","aleppo","medina","old city","madrasa","madrasah"),
+    "Mosques":("mosque","masjid","masjed","mesquita","mosquee","moschea","dargah","haram","minaret","masjidil","al azhar"),
+    "Courtyards & Architecture":("courtyard","arch","arches","arcade","column","mosque","masjid","madrasa","madrasah","palace","dome","fountain","reflection","garden","isfahan","samarkand","taj mahal","sultan"),
+    "Islamic Heritage & Geometric Details":("tile","tilework","zellige","mosaic","geometric","muqarnas","arabesque","ornament","carving","pattern","stone","plaster","wood","detail","taj","tomb","mausoleum","sikandra","aisha bibi","fractals","arch"),
+    "Cairo Night":("cairo","azhar","al azhar","mohandessin","khan el khalili","old cairo","giza","nile","egypt","masr"),
+    "Gardens & Landscapes":("garden","landscape","desert","dune","palm","water","river","fountain","oasis","valley","mountain","park","terrace","green","lake","sunset","sky","beach","natural"),
+    "Quran & Spiritual Aesthetics":("quran","prayer","tasbih","misbaha","beads","rehal","musalla","rug","carpet","salah","sajjadah","mosque","prayer mat","prayer beads","prayer rug"),
+    "Dates & Ramadan":("dates","ramadan","fanous","lantern","crescent","iftar","coffee","dallah","tea","dabino","qahwa","brass"),
+    "Islamic Hospitality & Still Life":("dates","coffee","dallah","tea","cup","bowl","tray","lantern","fanous","hospitality","still life","brass","qahwa","dabino","prayer beads","ramadan","coffee pot","coffee service"),
+}
+CATEGORY_REJECT={
+    "Historic Islamic Cities":("gavhar zoirovna","darbare gaffaria","farbvergleich","1901","lccn","antiquities of samarkand","wDL"),
+    "Mosques":("akhuwat college","abdulsamad"),
+    "Cairo Night":("ade oufeko","francisco institute","holy shrine","khawaja","chisty","urs celebration","manzana40","hurghada"),
+    "Gardens & Landscapes":("ameen",),
+    "Islamic Hospitality & Still Life":("mosque","minaret","architecture","street","bazaar","city","building","ramadan mubarak","cartoon"),
+    "Dates & Ramadan":("ramadan mubarak","bishiyan dibino","ramadan in egypt","hurghada main street","beta tea house"),
+}
+def is_usable_photo(name,collection=None):
     raw_name=str(name or "").lower()
     if any(term in raw_name for term in ["কোরবানীর গরু","গরু কোরবানী"]):
         return False
@@ -154,18 +174,24 @@ def is_usable_photo(name):
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
       "watermark","typography","caption","text","writing","inscription","calligraphy","ayat","quran verse","quran page","open quran","advertisement","billboard","banner","signboard","label","calligraphy poster","quran verse poster","arabic text poster",
-      "engraving","cartoon","comic","collage","infographic","chart","sticker",
-      "logo","lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
-      "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
-      "biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
+      "engraving","lithograph","painting","cartoon","comic","collage","infographic","chart","sticker","map","manuscript","document",
+      "logo","portrait","selfie","person","people","woman","man","girl","boy","child","family","group","crowd","tourist","wedding","speaker",
+      "lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
+      "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut","biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
       "dessert","cuisine","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","qurbani","korban","pikiwiki israel","art in stone","pisa opera","duomo","islamicartandarchitecture","indosaracen","snapchat","rowerowy","iftar","buka bersama","breakfast fast",
-      "birla temple","shuinanguan","flickr omar a img","bullet worry",
-      "romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
-      "court of the mosque of amroo","sallah festival 2022 01","sallah festival 2022 02",
-      "azem palace light","amoenitatum exoticarum","washing place ibrahim agha",
-      "mosque of sultan hassan cairo david roberts",
+      "birla temple","shuinanguan","flickr omar a img","bullet worry","romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
+      "court of the mosque of amroo","sallah festival 2022 01","sallah festival 2022 02","azem palace light","amoenitatum exoticarum","washing place ibrahim agha",
+      "mosque of sultan hassan cairo david roberts","baz khan","kabba j","ramadan mubarak",
     ]
-    return not any(re.search(rf"\b{re.escape(term)}\b", normalized) for term in reject)
+    if any(re.search(rf"\b{re.escape(term)}\b",normalized) for term in reject):
+        return False
+    if collection:
+        anchors=CATEGORY_ANCHORS.get(collection,())
+        if anchors and not any(re.search(rf"\b{re.escape(term)}\b",normalized) for term in anchors):
+            return False
+        if any(re.search(rf"\b{re.escape(term)}\b",normalized) for term in CATEGORY_REJECT.get(collection,())):
+            return False
+    return True
 def is_usable_record(item):
     width=int(item.get("width",0) or 0)
     height=int(item.get("height",0) or 0)
@@ -173,7 +199,7 @@ def is_usable_record(item):
         return False
     if max(width,height)/min(width,height)>2.0:
         return False
-    return is_usable_photo(item.get("name",""))
+    return is_usable_photo(item.get("name",""),item.get("collection"))
 def licence(meta):
     label=clean((meta.get("LicenseShortName") or {}).get("value"))
     url=clean((meta.get("LicenseUrl") or {}).get("value"))
