@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.service.wallpaper.WallpaperService
@@ -22,6 +23,7 @@ import java.util.Date
 import java.util.Locale
 
 object NoorWallpaperStore {
+    const val ACTION_REFRESH = "com.noor.noor.ACTION_REFRESH_WALLPAPER"
     const val PREFS = "noor_wallpaper"
     const val KEY = "snapshot"
     fun layerFile(context: Context): File = File(context.filesDir, "noor_ayah_layer.png")
@@ -179,7 +181,16 @@ class NoorWallpaperService : WallpaperService() {
                 f.addAction(android.content.Intent.ACTION_USER_PRESENT)
                 f.addAction(android.content.Intent.ACTION_SCREEN_ON)
                 f.addAction(android.content.Intent.ACTION_SCREEN_OFF)
-                this@NoorWallpaperService.registerReceiver(lockStateReceiver, f)
+                f.addAction(NoorWallpaperStore.ACTION_REFRESH)
+                if (Build.VERSION.SDK_INT >= 33) {
+                    this@NoorWallpaperService.registerReceiver(
+                        lockStateReceiver,
+                        f,
+                        Context.RECEIVER_NOT_EXPORTED,
+                    )
+                } else {
+                    this@NoorWallpaperService.registerReceiver(lockStateReceiver, f)
+                }
             } catch (e: Exception) {
             }
         }
