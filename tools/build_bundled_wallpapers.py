@@ -242,8 +242,7 @@ def is_usable_photo(name,collection=None):
       "engraving","lithograph","painting","cartoon","comic","collage","infographic","chart","sticker","map","manuscript","document",
       "logo","portrait","selfie","person","people","woman","man","girl","boy","child","family","group","crowd","tourist","wedding","speaker",
       "lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
-      "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut","biscuit","sujji","waffle","chicken","breakfast","food","meal","snack",
-      "dessert","cuisine","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","qurbani","korban","pikiwiki israel","art in stone","pisa opera","duomo","islamicartandarchitecture","indosaracen","snapchat","rowerowy","iftar","buka bersama","breakfast fast",
+      "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut","biscuit","sujji","waffle","chicken","breakfast","sacrifice animals","animal sacrifice","slaughter","sheep","goat","cow","meat","butcher","qurbani","korban","pikiwiki israel","art in stone","pisa opera","duomo","islamicartandarchitecture","indosaracen","snapchat","rowerowy","iftar","buka bersama","breakfast fast",
       "birla temple","shuinanguan","flickr omar a img","bullet worry","romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
       "court of the mosque of amroo","sallah festival 2022 01","sallah festival 2022 02","azem palace light","amoenitatum exoticarum","washing place ibrahim agha",
       "mosque of sultan hassan cairo david roberts","baz khan","kabba j","ramadan mubarak",
@@ -325,7 +324,7 @@ def categories_for_term(term):
             "Category:Islamic art",
         ]
     if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
-        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo","Category:Dates","Category:Coffee","Category:Coffee service","Category:Arabic hospitality","Category:Traditional coffee pots","Category:Ramadan decorations in Egypt"]
+        return ["Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Dates","Category:Dried fruit","Category:Fruit","Category:Arabic coffee","Category:Coffee pots","Category:Coffee service","Category:Traditional coffee pots","Category:Tea","Category:Arabic hospitality","Category:Ramadan decorations","Category:Ramadan decorations in Egypt","Category:Prayer beads","Category:Ramadan in Cairo","Category:Ramadan in Egypt","Category:Still life photography","Category:Food photography"]
     return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques","Category:Exterior of mosques","Category:Interiors of mosques","Category:Minarets","Category:Domes of mosques","Category:Grand mosques","Category:Mosque architecture"]
 
 def search(term,collection):
