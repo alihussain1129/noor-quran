@@ -364,7 +364,7 @@ class WallpaperSettings {
       selectedBackgroundIds: j['selectedBackgroundIds'] is List
           ? (j['selectedBackgroundIds'] as List)
               .whereType<String>()
-              .where((id) => id.startsWith('gradient:'))
+              .where((id) => id == '__none__' || id.startsWith('gradient:'))
               .toSet()
               .toList(growable: false)
           : d.selectedBackgroundIds,
