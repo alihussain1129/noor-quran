@@ -10,8 +10,8 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = ROOT / "assets" / "wallpapers" / "photos"
 MANIFEST = ROOT / "assets" / "wallpapers" / "manifest.json"
-MAX_SIZE = (1440, 1920)
-QUALITY = 84
+MAX_SIZE = (1080, 1920)
+QUALITY = 82
 
 
 def optimize() -> int:
