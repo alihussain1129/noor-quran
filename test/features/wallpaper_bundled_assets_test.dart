@@ -58,13 +58,13 @@ void main() {
     expect(counts.keys, containsAll([
       'Makkah & Madinah',
       'Historic Islamic Cities',
-      'Grand Mosque Interiors',
+      'Mosques',
       'Courtyards & Architecture',
       'Islamic Heritage & Geometric Details',
-      'Night & Cinematic Scenes',
+      'Cairo Night',
       'Gardens & Landscapes',
       'Quran & Spiritual Aesthetics',
-      'Ramadan Aesthetics',
+      'Dates & Ramadan',
       'Islamic Hospitality & Still Life',
     ]));
     expect(counts.values, hasLength(10));
