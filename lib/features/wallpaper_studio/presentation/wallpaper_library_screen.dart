@@ -228,11 +228,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     setState(() => _busy = true);
     try {
       final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
-      for (final item in items) {
-        if (item.enabled != enabled) {
-          await store.setEnabled(item.id, enabled);
-        }
-      }
+      await store.setEnabledMany(
+        items.map((item) => item.id),
+        enabled,
+      );
       await _reload();
       await _refreshSchedule();
     } catch (error) {
