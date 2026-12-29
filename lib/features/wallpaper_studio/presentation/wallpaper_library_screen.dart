@@ -457,7 +457,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 _statPill('${_items.length} saved', Icons.photo_library_outlined),
               ]),
               const SizedBox(height: 8),
-              Text('$enabled wallpapers selected for automatic rotation',
+              Text('$enabled personal photos selected for automatic rotation',
                 style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 4),
               Text('$imported personal photos saved on this device',
@@ -474,7 +474,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         ),
         _homeAction(
           icon: Icons.photo_library_outlined,
-          title: 'My Wallpapers',
+          title: 'My Gallery',
           subtitle: 'Manage saved photos and choose what rotates.',
           onTap: () => DefaultTabController.of(tabContext).animateTo(2),
         ),
