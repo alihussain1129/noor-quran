@@ -30,26 +30,6 @@ String _rotationLabel(RotationInterval r) => switch (r) {
   RotationInterval.byPrayer => 'At each prayer time',
 };
 
-String _wallpaperFolder(String label) {
-  final value = label.toLowerCase();
-  if (RegExp(r'kaaba|makkah|madinah|nabawi|prophet').hasMatch(value)) {
-    return 'Makkah & Madinah';
-  }
-  if (RegExp(r'quran|lantern|ramadan|eid|hijri|crescent').hasMatch(value)) {
-    return 'Quran, Ramadan & Sacred Nights';
-  }
-  if (RegExp(r'mosque|minaret|courtyard|arch|sanctuary|dome|tile|floral').hasMatch(value)) {
-    return 'Mosques & Islamic Architecture';
-  }
-  if (RegExp(r'night|moon|star|dusk|sunset').hasMatch(value)) {
-    return 'Night, Moon & Sunset';
-  }
-  if (RegExp(r'hill|dune|pine|wave|sea|forest|mountain|nature|garden').hasMatch(value)) {
-    return 'Nature & Landscapes';
-  }
-  return 'Other Built-in Scenes';
-}
-
 /// The Wallpaper tab with a strip on top that opens the Auto change settings.
 class WallpaperStudioWithAuto extends ConsumerStatefulWidget {
   const WallpaperStudioWithAuto({super.key});
@@ -162,22 +142,6 @@ class WallpaperAutoScreen extends ConsumerStatefulWidget {
 }
 
 class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
-  final _overviewSectionKey = GlobalKey();
-  final _contentSectionKey = GlobalKey();
-  final _scheduleSectionKey = GlobalKey();
-  final _wallpapersSectionKey = GlobalKey();
-
-  void _scrollToSection(GlobalKey key) {
-    final target = key.currentContext;
-    if (target == null) return;
-    Scrollable.ensureVisible(
-      target,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeInOutCubic,
-      alignment: 0.04,
-    );
-  }
-
   bool _busy = false;
   bool _failed = false;
   String? _message;
@@ -303,7 +267,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           ],
         ]),
         if (photos.isEmpty)
-          Text(title == 'Downloaded wallpapers' ? 'No downloaded wallpapers yet.' : 'No gallery wallpapers yet.', style: Theme.of(context).textTheme.bodySmall)
+          const Text('No gallery wallpapers added yet. Add photos from your phone in Wallpaper Studio.')
         else
           for (final photo in photos)
             CheckboxListTile(
@@ -311,7 +275,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               contentPadding: EdgeInsets.zero,
               value: photo.enabled,
               title: Text(photo.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: Text(photo.sourceUrl == null ? 'Gallery · saved offline' : 'Internet download · saved offline'),
+              subtitle: const Text('Saved privately on this device'),
               secondary: const Icon(Icons.image_outlined),
               onChanged: _busy ? null : (checked) async {
                 if (checked == null) return;
@@ -397,38 +361,14 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final status = _statusText(prefs);
     final byPrayer = settings.rotation == RotationInterval.byPrayer;
 
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Live wallpaper settings',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
-        bottom: TabBar(
-          isScrollable: true,
-          tabs: const [
-            Tab(icon: Icon(Icons.dashboard_outlined), text: 'Overview'),
-            Tab(icon: Icon(Icons.text_fields_rounded), text: 'Content'),
-            Tab(icon: Icon(Icons.schedule_rounded), text: 'Schedule'),
-            Tab(icon: Icon(Icons.wallpaper_rounded), text: 'Wallpapers'),
-          ],
-          onTap: (index) {
-            final keys = [
-              _overviewSectionKey,
-              _contentSectionKey,
-              _scheduleSectionKey,
-              _wallpapersSectionKey,
-            ];
-            _scrollToSection(keys[index]);
-          },
-        ),
+        title: const Text('Live wallpaper', style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
           Container(
-            key: _overviewSectionKey,
             padding: const EdgeInsets.all(NoorSpacing.md),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.secondaryContainer,
@@ -472,10 +412,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               );
             },
           ),
-          KeyedSubtree(
-            key: _contentSectionKey,
-            child: _heading('What to show'),
-          ),
+          _heading('What to show'),
           SegmentedButton<ContentMode>(
             showSelectedIcon: false,
             segments: const [
@@ -493,10 +430,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             settings: settings,
             onChanged: (v) => _set((_) => v),
           ),
-          KeyedSubtree(
-            key: _scheduleSectionKey,
-            child: _heading('When to change'),
-          ),
+          _heading('When to change'),
           Wrap(
             spacing: NoorSpacing.sm,
             runSpacing: NoorSpacing.sm,
@@ -517,131 +451,26 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 'Set your location in the Prayer tab.',
               ),
             ),
-          KeyedSubtree(
-            key: _wallpapersSectionKey,
-            child: _heading('Choose wallpapers for auto change'),
-          ),
-          const Text(
-            'Select the built-in scenes Noor may use. Saved photos are filtered by the '
-            'offline photo categories selected below.',
+          _heading('Your wallpapers'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(NoorSpacing.md),
+              child: Row(children: [
+                const Icon(Icons.auto_awesome_rounded, size: 28),
+                const SizedBox(width: NoorSpacing.md),
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('66 classic Noor wallpapers', style: TextStyle(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 3),
+                    Text('All original built-in scenes are included automatically.', style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                )),
+                const Icon(Icons.check_circle_rounded),
+              ]),
+            ),
           ),
           const SizedBox(height: NoorSpacing.sm),
-          Builder(builder: (context) {
-            final allIds = autoBackgroundCandidates(settings.textColor);
-            final allIdSet = allIds.toSet();
-            final selectedIds = settings.selectedBackgroundIds.toSet();
-            final allSelected = selectedIds.isEmpty;
-            final folders = <String, List<String>>{};
-            for (var i = 0; i < allIds.length; i++) {
-              final label = wallpaperBackgrounds[i].scenery?.theme?.label ??
-                  'Noor wallpaper ${i + 1}';
-              (folders[_wallpaperFolder(label)] ??= <String>[]).add(allIds[i]);
-            }
-
-            void selectFolder(List<String> folderIds, bool selected) {
-              final next = allSelected ? allIdSet.toSet()
-                  : selectedIds.intersection(allIdSet);
-              if (selected) {
-                next.addAll(folderIds);
-              } else {
-                next.removeAll(folderIds);
-              }
-              if (next.isEmpty) {
-                next.add(folderIds.first);
-              }
-              _set((x) => x.copyWith(
-                selectedBackgroundIds: next.length == allIds.length
-                    ? const []
-                    : next.toList()..sort(),
-              ));
-            }
-
-            return ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(
-                allSelected
-                    ? 'All ${allIds.length} built-in wallpapers selected'
-                    : '${selectedIds.intersection(allIdSet).length} of ${allIds.length} built-in wallpapers selected',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: const Text('Choose whole folders or individual wallpapers'),
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => _set((x) => x.copyWith(selectedBackgroundIds: const [])),
-                    child: const Text('Select all built-in folders'),
-                  ),
-                ),
-                for (final folder in folders.entries)
-                  Builder(builder: (context) {
-                    final ids = folder.value;
-                    final count = allSelected
-                        ? ids.length
-                        : ids.where(selectedIds.contains).length;
-                    final folderSelected = count == ids.length;
-                    return ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(folder.key),
-                      subtitle: Text('$count of ${ids.length} selected for auto change'),
-                      trailing: Checkbox(
-                        value: folderSelected ? true : (count == 0 ? false : null),
-                        tristate: true,
-                        onChanged: (value) => selectFolder(ids, value != false),
-                      ),
-                      children: [
-                        Row(
-                          children: [
-                            TextButton(
-                              onPressed: () => selectFolder(ids, true),
-                              child: const Text('Select folder'),
-                            ),
-                            TextButton(
-                              onPressed: () => selectFolder(ids, false),
-                              child: const Text('Exclude folder'),
-                            ),
-                          ],
-                        ),
-                        for (final id in ids)
-                          Builder(builder: (context) {
-                            final index = backgroundIndexFor(id)!;
-                            return CheckboxListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              value: allSelected || selectedIds.contains(id),
-                              title: Text(
-                                wallpaperBackgrounds[index].scenery?.theme?.label ??
-                                    'Noor wallpaper ${index + 1}',
-                              ),
-                              onChanged: (checked) {
-                                final next = allSelected
-                                    ? allIdSet.toSet()
-                                    : selectedIds.intersection(allIdSet);
-                                if (checked == true) {
-                                  next.add(id);
-                                } else if (next.length > 1) {
-                                  next.remove(id);
-                                }
-                                _set((x) => x.copyWith(
-                                  selectedBackgroundIds: next.length == allIds.length
-                                      ? const []
-                                      : next.toList()..sort(),
-                                ));
-                              },
-                            );
-                          }),
-                      ],
-                    );
-                  }),
-              ],
-            );
-          }),
-
-          _heading('Offline photo categories'),
-          const Text(
-            'Choose which photo collections can appear in automatic rotation. '
-            'Your selected categories work alongside the 66 Classic wallpapers.',
-          ),
           FutureBuilder<List<WallpaperImageEntry>>(
             future: WallpaperLibraryStore(prefs).load(),
             builder: (context, snapshot) {
@@ -651,138 +480,20 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                   child: LinearProgressIndicator(),
                 );
               }
-              final photos = snapshot.data ?? const <WallpaperImageEntry>[];
-              final groups = <String, List<WallpaperImageEntry>>{};
-              for (final photo in photos) {
-                (groups[photo.collection] ??= <WallpaperImageEntry>[]).add(photo);
-              }
-              final categories = <String>{
-                'Makkah & Madinah',
-                'Historic Islamic Cities',
-                'Grand Mosque Interiors',
-                'Courtyards & Architecture',
-                'Islamic Heritage & Geometric Details',
-                'Night & Cinematic Scenes',
-                'Gardens & Landscapes',
-                'Quran & Spiritual Aesthetics',
-                'Ramadan Aesthetics',
-                'Islamic Hospitality & Still Life',
-                ...groups.keys,
-              }.toList()..sort();
-              final selected = settings.selectedPhotoCategories.toSet();
-              final allSelected = selected.isEmpty;
-              final noneSelected = selected.contains('__none__');
-              final activeCount = noneSelected
-                  ? 0
-                  : allSelected
-                      ? categories.length
-                      : categories.where(selected.contains).length;
-
-              Future<void> saveCategories(Set<String> next) async {
-                final value = next.length == categories.length &&
-                        categories.every(next.contains)
-                    ? const <String>[]
-                    : next.isEmpty
-                        ? const <String>['__none__']
-                        : next.toList()..sort();
-                await _set((current) =>
-                    current.copyWith(selectedPhotoCategories: value));
-                if (enabled && mounted) {
-                  await runAutoWallpaper(
-                    ProviderScope.containerOf(context),
-                    force: true,
-                  );
-                }
-              }
-
-              return ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text(
-                  '$activeCount of ${categories.length} photo categories selected',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text('Select categories or manage each photo below'),
-                children: [
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed: categories.isEmpty
-                            ? null
-                            : () => saveCategories(categories.toSet()),
-                        child: const Text('Select all'),
-                      ),
-                      TextButton(
-                        onPressed: categories.isEmpty
-                            ? null
-                            : () => saveCategories(<String>{}),
-                        child: const Text('Select none'),
-                      ),
-                    ],
-                  ),
-                  if (categories.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(NoorSpacing.sm),
-                      child: Text('No saved photo collections are available yet.'),
-                    ),
-                  for (final category in categories)
-                    CheckboxListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      value: !noneSelected &&
-                          (allSelected || selected.contains(category)),
-                      title: Text(category),
-                      subtitle: Text(
-                        '${groups[category]?.length ?? 0} saved photo' +
-                        ((groups[category]?.length ?? 0) == 1 ? '' : 's'),
-                      ),
-                      onChanged: (checked) {
-                        final next = allSelected
-                            ? categories.toSet()
-                            : noneSelected
-                                ? <String>{}
-                                : selected.toSet();
-                        if (checked == true) {
-                          next.add(category);
-                        } else {
-                          next.remove(category);
-                        }
-                        unawaited(saveCategories(next));
-                      },
-                    ),
-                ],
-              );
-            },
-          ),
-          _heading('Choose downloaded wallpapers'),
-          FutureBuilder<List<WallpaperImageEntry>>(
-            future: WallpaperLibraryStore(prefs).load(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
-                  child: LinearProgressIndicator(),
-                );
-              }
-              final photos = (snapshot.data ?? const <WallpaperImageEntry>[])
-                  .where((photo) => photo.sourceUrl != null)
-                  .toList();
-              return _photoSelectionGroup(title: 'Downloaded wallpapers', photos: photos, prefs: prefs, autoEnabled: enabled);
-            },
-          ),
-          _heading('Choose gallery wallpapers'),
-          FutureBuilder<List<WallpaperImageEntry>>(
-            future: WallpaperLibraryStore(prefs).load(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
-                  child: LinearProgressIndicator(),
-                );
-              }
-              final photos = (snapshot.data ?? const <WallpaperImageEntry>[])
+              final gallery = (snapshot.data ?? const <WallpaperImageEntry>[])
                   .where((photo) => photo.sourceUrl == null)
                   .toList();
-              return _photoSelectionGroup(title: 'Gallery wallpapers', photos: photos, prefs: prefs, autoEnabled: enabled);
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  child: _photoSelectionGroup(
+                    title: 'My gallery',
+                    photos: gallery,
+                    prefs: prefs,
+                    autoEnabled: enabled,
+                  ),
+                ),
+              );
             },
           ),
           _heading('Scene'),
@@ -856,6 +567,6 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           ],
         ],
       ),
-    ));
+    );
   }
 }
