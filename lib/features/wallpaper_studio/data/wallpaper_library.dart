@@ -226,18 +226,43 @@ class WallpaperLibraryStore {
     }
   }
 
-  Future<void> setEnabled(String id, bool enabled) async {
+  Future<void> setEnabled(String id, bool enabled) =>
+      setEnabledMany([id], enabled);
+
+  /// Updates a whole selection in one library read and one preferences write.
+  /// This avoids repeated JSON parsing and disk checks for bulk Select/Unselect.
+  Future<void> setEnabledMany(Iterable<String> ids, bool enabled) async {
+    final wanted = ids.toSet();
+    if (wanted.isEmpty) return;
     final current = await load();
-    await _save([
+    var changed = false;
+    final updated = [
       for (final e in current)
-        if (e.id == id)
-          WallpaperImageEntry(id: e.id, name: e.name, path: e.path,
-            enabled: enabled, createdAt: e.createdAt, size: e.size,
-            sourceUrl: e.sourceUrl, filePageUrl: e.filePageUrl,
-            license: e.license, licenseUrl: e.licenseUrl, artist: e.artist,
-            collection: e.collection)
-        else e,
-    ]);
+        if (wanted.contains(e.id) && e.enabled != enabled)
+          WallpaperImageEntry(
+            id: e.id,
+            name: e.name,
+            path: e.path,
+            enabled: enabled,
+            createdAt: e.createdAt,
+            size: e.size,
+            sourceUrl: e.sourceUrl,
+            filePageUrl: e.filePageUrl,
+            license: e.license,
+            licenseUrl: e.licenseUrl,
+            artist: e.artist,
+            collection: e.collection,
+          )
+        else
+          e,
+    ];
+    for (var i = 0; i < current.length; i++) {
+      if (wanted.contains(current[i].id) && current[i].enabled != enabled) {
+        changed = true;
+        break;
+      }
+    }
+    if (changed) await _save(updated);
   }
 
   Future<void> remove(String id) async {
