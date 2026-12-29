@@ -212,8 +212,9 @@ CATEGORY_ANCHORS={
 }
 CATEGORY_REJECT={
     "Historic Islamic Cities":("gavhar zoirovna","darbare gaffaria","farbvergleich","1901","lccn","antiquities of samarkand","wDL"),
-    "Mosques":("akhuwat college","abdulsamad"),
+    "Mosques":("akhuwat college","abdulsamad","panoramio"),
     "Cairo Night":("ade oufeko","francisco institute","holy shrine","khawaja","chisty","urs celebration","manzana40","hurghada","ramadan in egypt"),
+    "Courtyards & Architecture":("antiquities of samarkand",),
     "Gardens & Landscapes":("ameen",),
     "Islamic Hospitality & Still Life":("mosque","minaret","architecture","street","bazaar","city","building","ramadan mubarak","ramadan in egypt","celebration decorations","cartoon"),
     "Dates & Ramadan":("ramadan mubarak","bishiyan dibino","ramadan in egypt","hurghada main street","beta tea house"),
@@ -223,6 +224,8 @@ def is_usable_photo(name,collection=None):
     if any(term in raw_name for term in ["কোরবানীর গরু","গরু কোরবানী"]):
         return False
     normalized=re.sub(r"[^a-z0-9]+"," ",raw_name).strip()
+    if "wdl" in normalized or "lccn" in normalized:
+        return False
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
       "watermark","typography","caption","text","writing","inscription","inscriptions","calligraphy","ayat","quran verse","quran page","open quran","advertisement","billboard","banner","signboard","label","calligraphy poster","quran verse poster","arabic text poster",
@@ -369,7 +372,7 @@ def main():
             valid=[x for x in items if is_usable_record(x) and (ROOT/x["asset"]).is_file()]
             counts={}
             for item in valid: counts[item.get("collection","")]=counts.get(item.get("collection",""),0)+1
-            if cached_manifest.get("version")==2 and len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
+            if cached_manifest.get("version")==3 and len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
                 print("Verified 100 curated photographic wallpapers from cache."); return 0
         except (OSError,ValueError,KeyError,TypeError): pass
     PHOTOS.mkdir(parents=True,exist_ok=True)
@@ -392,7 +395,7 @@ def main():
 
     def write_manifest():
         MANIFEST.write_text(json.dumps({
-            "version":2,
+            "version":3,
             "source":"Wikimedia Commons",
             "count":len(records),
             "photos":records,
@@ -454,7 +457,7 @@ def main():
     for stale in PHOTOS.glob("photo_*"):
         if stale.name not in expected_files:
             stale.unlink()
-    MANIFEST.write_text(json.dumps({"version":2,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    MANIFEST.write_text(json.dumps({"version":3,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     total=sum(x["bytes"] for x in records)
     print(f"SUCCESS: 100 licensed photographs staged ({total/1024/1024:.1f} MiB).")
     return 0
