@@ -549,56 +549,23 @@ Future<AutoRunResult> _publishPlan({
         },
   ];
 
-  // Manual "Update Now": one extra generation that starts now.
-  String? advId;
-  String? advContent;
-  String? advFailure;
-  if (advance) {
-    final adv = await _advanceNow(
-      container: container,
-      store: store,
-      scenes: scenes,
-      old: o,
-      plan: plan,
-      fallback: gens[currentIndex],
-      settings: settings,
-      prayer: prayer,
-      hadith: hadith,
-      photoEntries: photoEntries,
-      hadithPool: hadithPool,
-      ayahPool: ayahPool,
-      candidates: candidates,
-      prayerScenes: prayerScenes,
-      width: width,
-      height: height,
-      now: now,
-    );
-    advFailure = adv.failure;
-    advId = adv.id;
-    advContent = adv.content;
-    if (adv.slot != null) {
-      slotsJson.add(adv.slot!);
-    }
-  }
-  if (advId == null) {
-    // Keep an earlier manual slot until a planned slot supersedes it.
-    final rs = reusable?['slots'];
-    if (rs is List) {
-      for (final e in rs) {
-        if (e is Map<String, dynamic> && e['m'] == true) {
-          final ms = e['s'];
-          final mid = e['id'];
-          if (ms is int &&
-              mid is String &&
-              ms <= now.millisecondsSinceEpoch &&
-              File('${root.path}/$mid/manifest.json').existsSync() &&
-              !gens.any(
-                (g) =>
-                    g.start.millisecondsSinceEpoch > ms &&
-                    !g.start.isAfter(now),
-              )) {
-            slotsJson.add(Map<String, Object?>.from(e));
-          }
+  // Keep an earlier manual slot until a planned slot supersedes it.
+  final rs = reusable?['slots'];
+  if (rs is List) {
+    for (final e in rs) {
+      if (e is Map<String, dynamic> && e['m'] == true) {
+        final ms = e['s'];
+        final mid = e['id'];
+        if (ms is int &&
+            mid is String &&
+            ms <= now.millisecondsSinceEpoch &&
+            File('${root.path}/$mid/manifest.json').existsSync() &&
+            !gens.any(
+              (g) =>
+                  g.start.millisecondsSinceEpoch > ms &&
+                  !g.start.isAfter(now),
+            )) {
+          slotsJson.add(Map<String, Object?>.from(e));
         }
       }
     }
@@ -617,39 +584,6 @@ Future<AutoRunResult> _publishPlan({
   await tmp.rename(schedFile.path);
 
   await _cleanup(root, store, {...ids.values});
-
-  if (advance) {
-    if (advFailure != null) {
-      _log('advance failed: $advFailure');
-      return AutoRunResult(false, advFailure);
-    }
-    final ptr = await store.readPointer();
-    final activated = advId != null && ptr?['active'] == advId;
-    _log(
-      'advance: generation created=$advId persisted=true '
-      'activated=$activated content=$advContent',
-    );
-    if (!activated) {
-      return const AutoRunResult(
-        false,
-        'The new wallpaper was prepared but could not be activated. '
-        'The previous one is still showing.',
-        created: true,
-      );
-    }
-    final key = advContent ?? '';
-    final label = key.startsWith('ayah:')
-        ? 'Ayah ${key.substring(5)}'
-        : 'a hadith';
-    return AutoRunResult(
-      true,
-      'New wallpaper ready: $label is now active. It appears the next '
-      'time the wallpaper is drawn, for example when you open the home '
-      'screen.',
-      created: true,
-      activated: true,
-    );
-  }
 
   final kept = ids.length - built;
   final skipped = failed > 0 ? ' $failed skipped.' : '';
