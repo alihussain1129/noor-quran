@@ -282,7 +282,7 @@ def main():
 
     def write_manifest():
         MANIFEST.write_text(json.dumps({
-            "version":1,
+            "version":2,
             "source":"Wikimedia Commons",
             "count":len(records),
             "photos":records,
@@ -343,7 +343,7 @@ def main():
     for stale in PHOTOS.glob("photo_*"):
         if stale.name not in expected_files:
             stale.unlink()
-    MANIFEST.write_text(json.dumps({"version":1,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    MANIFEST.write_text(json.dumps({"version":2,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     total=sum(x["bytes"] for x in records)
     print(f"SUCCESS: 100 licensed photographs staged ({total/1024/1024:.1f} MiB).")
     return 0
