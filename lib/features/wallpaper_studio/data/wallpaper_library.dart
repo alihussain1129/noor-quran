@@ -11,7 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const wallpaperLibraryKey = 'wallpaper.library.v1';
-const _bundledWallpaperSeededKey = 'wallpaper.bundled.photos.seeded.v2';
+const _bundledWallpaperManifestVersionKey = 'wallpaper.bundled.photos.manifest.version';
 
 class WallpaperImageEntry {
   const WallpaperImageEntry({
@@ -104,13 +104,18 @@ class WallpaperLibraryStore {
   /// library once. After this first copy, all photos remain available offline
   /// and use the same enable/category/rotation controls as imported photos.
   Future<void> _seedBundledPhotos() async {
-    if (prefs.getBool(_bundledWallpaperSeededKey) ?? false) return;
     final createdFiles = <File>[];
     try {
       final decoded = jsonDecode(
         await rootBundle.loadString('assets/wallpapers/manifest.json'),
       );
       if (decoded is! Map || decoded['photos'] is! List) return;
+      final manifestVersion = decoded['version'] is int
+          ? decoded['version'] as int
+          : 1;
+      if (prefs.getInt(_bundledWallpaperManifestVersionKey) == manifestVersion) {
+        return;
+      }
       final photos = decoded['photos'] as List;
       if (photos.length != 100) {
         throw const FormatException('The bundled wallpaper manifest must contain exactly 100 photos.');
@@ -211,7 +216,10 @@ class WallpaperLibraryStore {
         knownSources.add(sourceUrl);
       }
       await _save([...refreshedCurrent, ...seeded]);
-      final marked = await prefs.setBool(_bundledWallpaperSeededKey, true);
+      final marked = await prefs.setInt(
+        _bundledWallpaperManifestVersionKey,
+        manifestVersion,
+      );
       if (!marked) {
         throw StateError('Could not save the bundled wallpaper setup state.');
       }
