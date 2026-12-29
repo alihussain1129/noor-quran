@@ -54,7 +54,7 @@ void main() {
     final entries = await store.load();
     expect(entries, hasLength(100));
     expect(entries.map((entry) => entry.id).toSet(), hasLength(100));
-    expect(prefs.getInt('wallpaper.bundled.photos.manifest.version'), 2);
+    expect(prefs.getInt('wallpaper.bundled.photos.manifest.version'), 3);
     final refreshed = entries.singleWhere(
       (entry) => entry.sourceUrl == firstPhoto['sourceUrl'],
     );
@@ -72,7 +72,7 @@ void main() {
     final bundledAssetPaths = bundledPhotos
         .map((photo) => photo['asset'] as String)
         .toSet();
-    expect(bundleManifest['version'], 2);
+    expect(bundleManifest['version'], 3);
     expect(bundleManifest['count'], 100);
     expect(bundledPhotos, hasLength(100));
     expect(bundledAssetPaths, hasLength(100));
