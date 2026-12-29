@@ -443,7 +443,7 @@ Future<AutoRunResult> _publishPlan({
     final pointer = await store.readPointer();
     final activated = pointer?['active'] == adv.id;
     _log(
-      'advance: generation created=${adv.id} activated=$activated '
+      'advance: generation=${adv.id} created=${adv.created} activated=$activated '
       'content=${adv.content}',
     );
     if (!activated) {
@@ -461,7 +461,7 @@ Future<AutoRunResult> _publishPlan({
     return AutoRunResult(
       true,
       'New wallpaper ready: $label is now active.',
-      created: true,
+      created: adv.created,
       activated: true,
     );
   }
@@ -614,15 +614,22 @@ Future<AutoRunResult> _publishPlan({
 }
 
 class _Advance {
-  const _Advance({this.slot, this.id, this.content, this.failure});
+  const _Advance({
+    this.slot,
+    this.id,
+    this.content,
+    this.failure,
+    this.created = true,
+  });
 
   final Map<String, Object?>? slot;
   final String? id;
   final String? content;
   final String? failure;
+  final bool created;
 }
 
-/// Builds one new generation that starts now, with content and background
+/// Activates a prepared generation when possible, otherwise builds one that starts now.
 /// different from what is showing. Never touches planned slots.
 Future<_Advance> _advanceNow({
   required ProviderContainer container,
@@ -715,6 +722,7 @@ Future<_Advance> _advanceNow({
             },
             id: id,
             content: nextPlanned.content.key,
+            created: false,
           );
         }
         _log('advance: prepared generation $id failed validation; rebuilding');
