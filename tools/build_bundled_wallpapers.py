@@ -201,7 +201,7 @@ def clean(value):
 CATEGORY_ANCHORS={
     "Makkah & Madinah":("kaaba","kaabah","mecca","makkah","madinah","medina","nabawi","haram","hajj","umrah","masjidil haram","prophets mosque"),
     "Historic Islamic Cities":("chinguetti","charminar","jerusalem","dome of the rock","alhambra","samarkand","samarqand","bukhara","buxoro","istanbul","fez","marrakech","cairo","isfahan","shiraz","granada","cordoba","damascus","aleppo","medina","old city","madrasa","madrasah"),
-    "Mosques":("mosque","masjid","masjed","mesquita","mosquee","moschea","dargah","haram","minaret","dome","mihrab","prayer hall","mosque interior","masjidil","al azhar"),
+    "Mosques":("mosque","masjid","masjed","mesquita","mosquee","moschea","dargah","haram","minaret","dome","mihrab","prayer hall","mosque interior","madrasa","madrasah","islamic architecture","religious architecture","islamic center","islamic centre","masjidil","al azhar"),
     "Courtyards & Architecture":("courtyard","arch","arches","arcade","column","mosque","masjid","madrasa","madrasah","palace","dome","fountain","reflection","garden","isfahan","samarkand","taj mahal","sultan"),
     "Islamic Heritage & Geometric Details":("tile","tilework","zellige","mosaic","geometric","muqarnas","arabesque","ornament","carving","pattern","stone","plaster","wood","detail","taj","tomb","mausoleum","sikandra","aisha bibi","fractals","arch"),
     "Cairo Night":("cairo","azhar","al azhar","mohandessin","khan el khalili","old cairo","giza","nile","masr"),
