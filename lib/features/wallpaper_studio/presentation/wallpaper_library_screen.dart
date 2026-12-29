@@ -479,6 +479,94 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 
+  Widget _homeTab(BuildContext tabContext) {
+    final enabled = _items.where((entry) => entry.enabled).length;
+    final imported = _items.where((entry) => entry.sourceUrl == null).length;
+    return ListView(
+      padding: const EdgeInsets.all(NoorSpacing.md),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(NoorSpacing.lg),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.wallpaper_rounded, size: 30),
+              const SizedBox(height: 12),
+              Text('Your wallpaper studio',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              const Text('Choose one of the 66 classic Noor scenes or add your own photos from Gallery.'),
+              const SizedBox(height: 16),
+              Row(children: [
+                _statPill('66 classic', Icons.auto_awesome_outlined),
+                const SizedBox(width: 8),
+                _statPill('${_items.length} saved', Icons.photo_library_outlined),
+              ]),
+              const SizedBox(height: 8),
+              Text('$enabled personal photos selected for automatic rotation',
+                style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 4),
+              Text('$imported personal photos saved on this device',
+                style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+        const SizedBox(height: NoorSpacing.lg),
+        _homeAction(
+          icon: Icons.collections_bookmark_outlined,
+          title: 'Classic Noor Wallpapers',
+          subtitle: 'Explore the 66 original built-in scenes.',
+          onTap: () => DefaultTabController.of(tabContext).animateTo(1),
+        ),
+        _homeAction(
+          icon: Icons.photo_library_outlined,
+          title: 'My Gallery',
+          subtitle: 'Manage saved photos and choose what rotates.',
+          onTap: () => DefaultTabController.of(tabContext).animateTo(2),
+        ),
+        _homeAction(
+          icon: Icons.tune_rounded,
+          title: 'Live wallpaper settings',
+          subtitle: 'Configure content, clock, appearance and automatic changes.',
+          onTap: () => context.push('/wallpaper/auto'),
+        ),
+      ],
+    );
+  }
+
+  Widget _statPill(String label, IconData icon) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
+      borderRadius: BorderRadius.circular(30),
+    ),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 16),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+    ]),
+  );
+
+  Widget _homeAction({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) => Card(
+    margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
+    child: ListTile(
+      leading: Icon(icon),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
+    ),
+  );
+
   Widget _classicTab() {
     final entries = wallpaperBackgrounds.asMap().entries.toList();
     return ListView(
