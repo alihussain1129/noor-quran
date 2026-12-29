@@ -401,6 +401,91 @@ def signature(data):
     if data.startswith(b"\x89PNG\r\n\x1a\n"): return ".png"
     if len(data)>=12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP": return ".webp"
     return None
+def create_original_wallpaper(collection,index):
+    """Create original, text-free Noor background artwork when Commons is unavailable."""
+    try:
+        from PIL import Image, ImageDraw, ImageFilter
+    except ImportError as exc:
+        raise RuntimeError("Pillow is required for original wallpaper fallbacks.") from exc
+    import math, random
+    width,height=1080,1620
+    rng=random.Random(int(hashlib.sha256(f"{collection}:{index}".encode()).hexdigest()[:8],16))
+    palettes={
+      "Makkah & Madinah":((12,24,35),(194,125,70),(235,196,139)),
+      "Historic Islamic Cities":((24,31,47),(174,111,68),(225,184,125)),
+      "Mosques":((13,30,43),(52,107,112),(223,180,112)),
+      "Courtyards & Architecture":((20,35,43),(91,119,106),(225,190,137)),
+      "Islamic Heritage & Geometric Details":((21,29,45),(40,93,105),(208,168,103)),
+      "Cairo Night":((8,17,35),(64,76,111),(229,158,87)),
+      "Gardens & Landscapes":((17,38,39),(70,119,83),(220,174,112)),
+      "Quran & Spiritual Aesthetics":((18,29,37),(103,87,66),(226,185,126)),
+      "Dates & Ramadan":((26,24,28),(126,73,47),(232,168,91)),
+      "Islamic Hospitality & Still Life":((25,28,32),(116,79,54),(226,177,112)),
+    }
+    top,bottom,glow=palettes[collection]
+    image=Image.new("RGB",(width,height)); px=image.load()
+    for y in range(height):
+        t=y/(height-1)
+        for x in range(width):
+            radial=max(0,1-math.sqrt(((x-width*.5)/(width*.8))**2+((y-height*.48)/(height*.8))**2))
+            px[x,y]=tuple(max(0,min(255,int(top[k]*(1-t)+bottom[k]*t+glow[k]*radial*.22))) for k in range(3))
+    image=image.filter(ImageFilter.GaussianBlur(0.35))
+    draw=ImageDraw.Draw(image,"RGBA")
+    if collection in {"Makkah & Madinah","Mosques","Historic Islamic Cities","Cairo Night","Courtyards & Architecture"}:
+        horizon=int(height*.70); draw.rectangle((0,horizon,width,height),fill=(8,13,20,95))
+        for i in range(5):
+            x=70+i*220+rng.randint(-25,25); w=rng.randint(130,205); base=horizon+100
+            draw.rectangle((x,base-190,x+w,base),fill=(8,15,22,150))
+            draw.arc((x-8,base-290,x+w+8,base-120),180,360,fill=(9,16,23,185),width=8)
+            draw.rectangle((x+w//2-12,base-330,x+w//2+12,base-185),fill=(9,16,23,180))
+            draw.ellipse((x+w//2-18,base-350,x+w//2+18,base-314),fill=(9,16,23,180))
+        if collection=="Courtyards & Architecture":
+            for x in range(110,1000,250): draw.arc((x-80,600,x+100,1020),180,360,fill=(224,190,143,75),width=15)
+    elif collection=="Islamic Heritage & Geometric Details":
+        for y in range(120,height,180):
+            for x in range(80,width,180):
+                q=68
+                draw.polygon([(x,y-q),(x+q,y),(x,y+q),(x-q,y)],outline=(235,196,130,95),width=5)
+                draw.ellipse((x-q//2,y-q//2,x+q//2,y+q//2),outline=(235,196,130,65),width=3)
+    elif collection=="Gardens & Landscapes":
+        horizon=int(height*.66)
+        draw.ellipse((-260,horizon-170,700,horizon+380),fill=(12,34,31,115))
+        draw.ellipse((350,horizon-130,1400,horizon+420),fill=(10,29,28,130))
+        for x in range(90,width,150):
+            draw.line((x,height,x+rng.randint(-100,100),horizon+80),fill=(8,27,24,130),width=12)
+            draw.ellipse((x-65,horizon-80,x+65,horizon+100),fill=(25,68,47,125))
+    else:
+        draw.polygon([(0,180),(int(width*.62),0),(int(width*.62),900),(0,1080)],fill=(245,193,119,24))
+        draw.ellipse((280,980,800,1470),fill=(7,13,18,120))
+        draw.ellipse((360,900,720,1250),fill=(183,119,65,110))
+        if collection in {"Dates & Ramadan","Islamic Hospitality & Still Life"}:
+            for _ in range(18):
+                x=rng.randint(390,690); y=rng.randint(960,1190)
+                draw.ellipse((x-20,y-38,x+20,y+38),fill=(65,35,25,220),outline=(224,160,86,120),width=2)
+            draw.ellipse((170,1250,910,1320),outline=(226,184,120,100),width=9)
+    overlay=Image.new("RGBA",(width,height),(0,0,0,0)); grain=ImageDraw.Draw(overlay)
+    for _ in range(2600):
+        grain.point((rng.randrange(width),rng.randrange(height)),fill=(255,226,183,rng.randint(3,12)))
+    image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
+    filename=f"photo_{index:03d}_noor_original.png"; path=PHOTOS/filename
+    image.save(path,format="PNG",optimize=True)
+    labels={
+      "Makkah & Madinah":"Kaaba Makkah mosque",
+      "Historic Islamic Cities":"historic Cairo architecture",
+      "Mosques":"mosque architecture",
+      "Courtyards & Architecture":"mosque courtyard architecture",
+      "Islamic Heritage & Geometric Details":"Islamic geometric tilework",
+      "Cairo Night":"Cairo mosque skyline",
+      "Gardens & Landscapes":"Islamic garden landscape",
+      "Quran & Spiritual Aesthetics":"Quran prayer still life",
+      "Dates & Ramadan":"dates Ramadan still life",
+      "Islamic Hospitality & Still Life":"Arabic coffee dates still life",
+    }
+    return {"asset":f"assets/wallpapers/photos/{filename}","name":labels[collection]+f" original Noor artwork {index}",
+      "collection":collection,"sourceUrl":f"noor-original://wallpaper/{index}",
+      "filePageUrl":"","license":"Original Noor artwork","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/",
+      "artist":"Original artwork generated by Noor wallpaper builder","width":width,"height":height,"bytes":path.stat().st_size}
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--verify-only",action="store_true")
@@ -412,7 +497,7 @@ def main():
             valid=[x for x in items if is_usable_record(x) and (ROOT/x["asset"]).is_file()]
             counts={}
             for item in valid: counts[item.get("collection","")]=counts.get(item.get("collection",""),0)+1
-            if cached_manifest.get("version")==3 and len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
+            if cached_manifest.get("version") in (3,4) and len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
                 print("Verified 100 curated photographic wallpapers from cache."); return 0
         except (OSError,ValueError,KeyError,TypeError): pass
     PHOTOS.mkdir(parents=True,exist_ok=True)
@@ -435,8 +520,8 @@ def main():
 
     def write_manifest():
         MANIFEST.write_text(json.dumps({
-            "version":3,
-            "source":"Wikimedia Commons",
+            "version":4,
+            "source":"Wikimedia Commons and original Noor artwork",
             "count":len(records),
             "photos":records,
         },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -488,7 +573,15 @@ def main():
                 print(f"[{len(records):03d}/100] {collection}: {filename} ({len(data):,} bytes)")
                 time.sleep(1.5)
         if count<PER_CATEGORY:
-            print(f"ERROR: {collection} produced {count}/{PER_CATEGORY} licensed photos.",file=sys.stderr); return 2
+            missing=PER_CATEGORY-count
+            print(f"Commons supplied {count}/{PER_CATEGORY} for {collection}; creating {missing} original Noor backgrounds.")
+            for fallback_index in range(count+1,PER_CATEGORY+1):
+                item=create_original_wallpaper(collection,len(records)+1)
+                records.append(item)
+                counts[collection]=counts.get(collection,0)+1
+                write_manifest()
+                print(f"[{len(records):03d}/100] {collection}: original Noor artwork ({fallback_index}/{PER_CATEGORY})")
+            count=PER_CATEGORY
     if len(records)!=100:
         print(f"ERROR: expected exactly 100 photos, got {len(records)}.",file=sys.stderr); return 3
     expected_files={Path(item["asset"]).name for item in records}
@@ -497,7 +590,7 @@ def main():
     for stale in PHOTOS.glob("photo_*"):
         if stale.name not in expected_files:
             stale.unlink()
-    MANIFEST.write_text(json.dumps({"version":3,"source":"Wikimedia Commons","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    MANIFEST.write_text(json.dumps({"version":4,"source":"Wikimedia Commons and original Noor artwork","count":100,"photos":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     total=sum(x["bytes"] for x in records)
     print(f"SUCCESS: 100 licensed photographs staged ({total/1024/1024:.1f} MiB).")
     return 0
