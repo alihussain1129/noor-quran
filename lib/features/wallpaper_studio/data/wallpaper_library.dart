@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -10,7 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const wallpaperLibraryKey = 'wallpaper.library.v1';
-const _bundledWallpaperSeededKey = 'wallpaper.bundled.photos.seeded.v1';
+const _bundledWallpaperSeededKey = 'wallpaper.bundled.photos.seeded.v2';
 
 class WallpaperImageEntry {
   const WallpaperImageEntry({
@@ -157,14 +158,15 @@ class WallpaperLibraryStore {
           data.lengthInBytes,
         );
         _validateImageHeader(bytes, extension);
-        final filename = 'bundled_photo_${(index + 1).toString().padLeft(3, '0')}$extension';
+        final stableId = sha256.convert(utf8.encode(sourceUrl)).toString().substring(0, 16);
+        final filename = 'bundled_photo_$stableId$extension';
         final target = File(p.join(root.path, filename));
         if (!await target.exists()) {
           await target.writeAsBytes(bytes, flush: true);
           createdFiles.add(target);
         }
         seeded.add(WallpaperImageEntry(
-          id: 'bundled-photo-${(index + 1).toString().padLeft(3, '0')}',
+          id: 'bundled-photo-$stableId',
           name: item['name']?.toString() ?? 'Islamic photograph',
           path: target.path,
           enabled: true,
