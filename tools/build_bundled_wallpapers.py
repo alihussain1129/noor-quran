@@ -228,7 +228,21 @@ def search(term):
     for page in collected:
         title=page.get("title")
         if title and title not in unique: unique[title]=page
-    return list(unique.values())
+
+    # Prefer file titles that actually match the requested scene, then favour
+    # higher-resolution portrait sources instead of accepting arbitrary
+    # alphabetic category members first.
+    stop_words={"beautiful","professional","photography","photograph","photo","view","views","with","from","the","and","for","historic","traditional"}
+    tokens={word for word in re.findall(r"[a-z0-9]+",term.lower()) if len(word)>2 and word not in stop_words}
+    def rank(page):
+        title=str(page.get("title","")).lower()
+        info=(page.get("imageinfo") or [{}])[0]
+        width=int(info.get("width",0) or 0)
+        height=int(info.get("height",0) or 0)
+        relevance=sum(1 for word in tokens if word in title)
+        portrait=1 if height>width else 0
+        return (relevance,portrait,min(width,height),height)
+    return sorted(unique.values(),key=rank,reverse=True)
 
 def signature(data):
     if data.startswith(b"\xff\xd8\xff"): return ".jpg"
