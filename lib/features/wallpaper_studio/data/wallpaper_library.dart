@@ -134,7 +134,36 @@ class WallpaperLibraryStore {
           }
         }
       }
-      final knownSources = current.map((entry) => entry.sourceUrl).toSet();
+      final manifestBySource = <String, Map<String, Object?>>{};
+      for (final item in photos) {
+        if (item is! Map) continue;
+        final source = item['sourceUrl']?.toString() ?? '';
+        if (source.isNotEmpty) {
+          manifestBySource[source] = Map<String, Object?>.from(item);
+        }
+      }
+      // Refresh collection labels and attribution for already-seeded photos
+      // while preserving each person's enabled state and private local copy.
+      final refreshedCurrent = current.map((entry) {
+        final source = entry.sourceUrl;
+        final metadata = source == null ? null : manifestBySource[source];
+        if (metadata == null) return entry;
+        return WallpaperImageEntry(
+          id: entry.id,
+          name: metadata['name']?.toString() ?? entry.name,
+          path: entry.path,
+          enabled: entry.enabled,
+          createdAt: entry.createdAt,
+          size: entry.size,
+          sourceUrl: entry.sourceUrl,
+          filePageUrl: metadata['filePageUrl']?.toString() ?? entry.filePageUrl,
+          license: metadata['license']?.toString() ?? entry.license,
+          licenseUrl: metadata['licenseUrl']?.toString() ?? entry.licenseUrl,
+          artist: metadata['artist']?.toString() ?? entry.artist,
+          collection: metadata['collection']?.toString() ?? entry.collection,
+        );
+      }).toList();
+      final knownSources = refreshedCurrent.map((entry) => entry.sourceUrl).toSet();
       final root = await _root();
       final seeded = <WallpaperImageEntry>[];
       for (var index = 0; index < photos.length; index++) {
@@ -181,7 +210,7 @@ class WallpaperLibraryStore {
         ));
         knownSources.add(sourceUrl);
       }
-      await _save([...current, ...seeded]);
+      await _save([...refreshedCurrent, ...seeded]);
       final marked = await prefs.setBool(_bundledWallpaperSeededKey, true);
       if (!marked) {
         throw StateError('Could not save the bundled wallpaper setup state.');
