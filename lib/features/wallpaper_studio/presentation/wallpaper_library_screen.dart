@@ -220,6 +220,265 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     await _refreshSchedule();
   }
 
+  Future<void> _setGroupEnabled(
+    List<WallpaperImageEntry> items,
+    bool enabled,
+  ) async {
+    if (_busy || items.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+      for (final item in items) {
+        if (item.enabled != enabled) {
+          await store.setEnabled(item.id, enabled);
+        }
+      }
+      await _reload();
+      await _refreshSchedule();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update wallpaper selection: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _remove(WallpaperImageEntry item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove wallpaper?'),
+        content: Text(
+          '“${item.name}” will be removed from Noor. '
+          'The original photo in your phone Gallery will not be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep photo'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _busy) return;
+
+    setState(() => _busy = true);
+    try {
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).remove(item.id);
+      await _reload();
+      await _refreshSchedule();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Wallpaper removed from Noor.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not remove wallpaper: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _savedWallpaperSection(
+    String title,
+    List<WallpaperImageEntry> items,
+  ) {
+    final selectedCount = items.where((item) => item.enabled).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+            Text(
+              '$selectedCount / ${items.length} selected',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (items.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(NoorSpacing.lg),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              children: [
+                Icon(Icons.photo_library_outlined, size: 34),
+                SizedBox(height: 8),
+                Text(
+                  'Your Gallery is empty',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Add photos from your phone to build your own wallpaper collection.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          )
+        else ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _busy || selectedCount == items.length
+                    ? null
+                    : () => _setGroupEnabled(items, true),
+                icon: const Icon(Icons.select_all_rounded, size: 18),
+                label: const Text('Select all'),
+              ),
+              OutlinedButton.icon(
+                onPressed: _busy || selectedCount == 0
+                    ? null
+                    : () => _setGroupEnabled(items, false),
+                icon: const Icon(Icons.deselect_rounded, size: 18),
+                label: const Text('Unselect all'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: items.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: NoorSpacing.sm,
+              mainAxisSpacing: NoorSpacing.sm,
+              childAspectRatio: 0.66,
+            ),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: BorderSide(
+                    color: item.enabled
+                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.55)
+                        : Theme.of(context).colorScheme.outlineVariant,
+                    width: item.enabled ? 1.5 : 0.8,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.file(
+                            File(item.path),
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                ColoredBox(
+                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                              child: const Center(
+                                child: Icon(Icons.broken_image_outlined, size: 34),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: item.enabled
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Colors.black54,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                item.enabled ? 'Selected' : 'Not selected',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(9, 8, 5, 5),
+                      child: Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _toggle(item, !item.enabled),
+                              icon: Icon(
+                                item.enabled
+                                    ? Icons.check_circle_outline
+                                    : Icons.add_circle_outline,
+                                size: 17,
+                              ),
+                              label: Text(item.enabled ? 'Unselect' : 'Select'),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete from Noor',
+                            onPressed: _busy ? null : () => _remove(item),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _classicTab() {
     final entries = wallpaperBackgrounds.asMap().entries.toList();
     return ListView(
