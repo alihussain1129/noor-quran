@@ -15,7 +15,6 @@ import '../data/hadith_source.dart';
 import '../data/live_wallpaper_channel.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_auto_worker.dart';
-import '../data/wallpaper_backgrounds.dart';
 import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
@@ -380,7 +379,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 Text('Personalise your live wallpaper',
                   style: TextStyle(fontWeight: FontWeight.w800)),
                 SizedBox(height: 5),
-                Text('Choose the Quran or Hadith content, schedule, selected backgrounds and the details shown on your home and lock screens. Your choices are saved automatically.'),
+                Text('Choose your Quran or Hadith content and change schedule. Noor uses all 66 classic scenes plus any gallery photos you enable.'),
               ],
             ),
           ),
