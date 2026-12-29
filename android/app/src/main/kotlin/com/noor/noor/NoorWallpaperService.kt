@@ -21,6 +21,7 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
 
 object NoorWallpaperStore {
     const val ACTION_REFRESH = "com.noor.noor.ACTION_REFRESH_WALLPAPER"
@@ -196,6 +197,10 @@ class NoorWallpaperService : WallpaperService() {
         }
 
         private val handler = Handler(Looper.getMainLooper())
+        // File reads, SHA-256 verification and bitmap decoding must never run
+        // on the wallpaper drawing thread.
+        private val generationLoader = Executors.newSingleThreadExecutor()
+        private var loadingStamp = -2L
         private var visible = false
         private var layer: Bitmap? = null
         private var layerStamp = -1L
@@ -247,6 +252,7 @@ class NoorWallpaperService : WallpaperService() {
             background = null
             gen?.recycle()
             gen = null
+            generationLoader.shutdownNow()
             super.onDestroy()
         }
 
@@ -418,33 +424,67 @@ class NoorWallpaperService : WallpaperService() {
          * when active.json changed. If nothing valid can be loaded, whatever is
          * already on screen keeps being drawn.
          */
+        /**
+         * Returns the last validated generation immediately. A changed pointer
+         * triggers background verification/decode; the old bitmap stays live
+         * until a complete replacement is ready.
+         */
         private fun currentGeneration(): NoorGeneration? {
             val root = NoorWallpaperStore.generationRoot(this@NoorWallpaperService)
             val sched = NoorGenerations.scheduledId(root, System.currentTimeMillis())
             val stamp = NoorGenerations.pointerStamp(root) xor NoorGenerations.scheduleStamp(root) xor (sched?.hashCode()?.toLong() ?: 0L)
-            if (stamp == genStamp) return gen
-            val now = System.currentTimeMillis()
-            var found: NoorGeneration? = null
-            for (attempt in 0..1) {
-                for (id in NoorGenerations.candidateIds(root, sched)) {
-                    val failedAt = badGenerations[id]
-                    if (failedAt != null && now - failedAt < 600_000L) continue
-                    val g = NoorGenerations.load(root, id)
-                    if (g != null) {
-                        found = g
-                        break
+            if (stamp == genStamp || stamp == loadingStamp) return gen
+
+            loadingStamp = stamp
+            try {
+                generationLoader.execute {
+                    val now = System.currentTimeMillis()
+                    var found: NoorGeneration? = null
+                    for (id in NoorGenerations.candidateIds(root, sched)) {
+                        val failedAt = badGenerations[id]
+                        if (failedAt != null && now - failedAt < 600_000L) continue
+                        val candidate = NoorGenerations.load(root, id)
+                        if (candidate != null) {
+                            found = candidate
+                            break
+                        }
+                        badGenerations[id] = now
                     }
-                    badGenerations[id] = now
+
+                    handler.post {
+                        if (loadingStamp != stamp) {
+                            found?.recycle()
+                            return@post
+                        }
+                        val latestSched = NoorGenerations.scheduledId(
+                            root,
+                            System.currentTimeMillis(),
+                        )
+                        val latestStamp = NoorGenerations.pointerStamp(root) xor
+                            NoorGenerations.scheduleStamp(root) xor
+                            (latestSched?.hashCode()?.toLong() ?: 0L)
+                        if (latestStamp != stamp) {
+                            found?.recycle()
+                            loadingStamp = -2L
+                            if (visible) draw()
+                            return@post
+                        }
+                        if (found != null) {
+                            val old = gen
+                            gen = found
+                            genStamp = stamp
+                            if (old != null && old !== found) old.recycle()
+                        } else {
+                            // Keep the currently displayed generation. Do not
+                            // repeatedly hash/decode damaged files every minute.
+                            genStamp = stamp
+                        }
+                        loadingStamp = -2L
+                        if (visible) draw()
+                    }
                 }
-                if (found != null) break
-            }
-            if (found != null) {
-                val old = gen
-                gen = found
-                genStamp = stamp
-                if (old != null && old !== found) old.recycle()
-            } else {
-                genStamp = -2L
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                loadingStamp = -2L
             }
             return gen
         }
