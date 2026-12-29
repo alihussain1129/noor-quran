@@ -58,6 +58,39 @@ void main() {
     expect(saved.firstWhere((e) => e.id == photos[2].id).enabled, isTrue);
   });
 
+  test('gallery folders create, move, rename and delete without deleting photos', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final root = await Directory.systemTemp.createTemp('noor-wallpaper-folders-');
+    addTearDown(() => root.delete(recursive: true));
+    final store = WallpaperLibraryStore(
+      prefs,
+      directory: Directory('${root.path}/library'),
+    );
+    final original = File('${root.path}/folder-photo.jpg')
+      ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xD9]);
+    final photo = await store.importImage(
+      original,
+      displayName: 'Masjid',
+      collection: 'Makkah',
+    );
+
+    expect(await store.loadFolders(), contains('Makkah'));
+    await store.createFolder('Madinah');
+    await store.moveToFolder([photo.id], 'Madinah');
+    expect((await store.load()).single.collection, 'Madinah');
+
+    await store.renameFolder('Madinah', 'Masjid Al Nabawi');
+    expect((await store.load()).single.collection, 'Masjid Al Nabawi');
+    expect(await store.loadFolders(), contains('Masjid Al Nabawi'));
+
+    await store.deleteFolder('Masjid Al Nabawi');
+    final remaining = (await store.load()).single;
+    expect(remaining.collection, 'Unsorted');
+    expect(await File(remaining.path).exists(), isTrue);
+    expect(await original.exists(), isTrue);
+  });
+
   test('failed library writes remove private copies but preserve gallery originals', () async {
     final root = await Directory.systemTemp.createTemp('noor-wallpaper-write-failure-');
     addTearDown(() => root.delete(recursive: true));
