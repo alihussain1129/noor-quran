@@ -113,3 +113,106 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+
+  distributable-release:
+    # Signing secrets are never exposed to pull-request builds.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/al-luhaidan-word-sync') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/al-luhaidan-word-sync')
+    needs: analyze-test-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out trusted feature branch
+        uses: actions/checkout@v4
+
+      - name: Validate signing secrets are configured
+        env:
+          NOOR_RELEASE_KEYSTORE_BASE64: ${{ secrets.NOOR_RELEASE_KEYSTORE_BASE64 }}
+          NOOR_STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          NOOR_KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+          NOOR_KEY_ALIAS: ${{ secrets.NOOR_KEY_ALIAS }}
+        run: |
+          test -n "$NOOR_RELEASE_KEYSTORE_BASE64"
+          test -n "$NOOR_STORE_PASSWORD"
+          test -n "$NOOR_KEY_PASSWORD"
+          test -n "$NOOR_KEY_ALIAS"
+          echo "All required signing secrets are present."
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fetch and optimize licensed offline wallpapers
+        run: |
+          python3 tools/build_bundled_wallpapers.py --verify-only
+          python3 -m venv /tmp/noor-image-tools
+          /tmp/noor-image-tools/bin/pip install --disable-pip-version-check Pillow
+          /tmp/noor-image-tools/bin/python tools/optimize_bundled_wallpapers.py
+
+      - name: Resolve Flutter dependencies and stage offline Tafseer database
+        run: |
+          flutter pub get
+          dart run tools/build_prebuilt_tafseer.dart
+          python3 tools/stage_prebuilt_asset.py
+
+      - name: Restore release signing key outside the repository
+        env:
+          NOOR_RELEASE_KEYSTORE_BASE64: ${{ secrets.NOOR_RELEASE_KEYSTORE_BASE64 }}
+          NOOR_STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          NOOR_KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+          NOOR_KEY_ALIAS: ${{ secrets.NOOR_KEY_ALIAS }}
+        run: |
+          set +x
+          install -d -m 700 "$HOME/Android/NoorSigning"
+          printf '%s' "$NOOR_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$HOME/Android/NoorSigning/noor-release.jks"
+          chmod 600 "$HOME/Android/NoorSigning/noor-release.jks"
+          {
+            printf 'storeFile=%s\n' "$HOME/Android/NoorSigning/noor-release.jks"
+            printf 'storePassword=%s\n' "$NOOR_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$NOOR_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$NOOR_KEY_PASSWORD"
+          } > "$HOME/Android/NoorSigning/key.properties"
+          chmod 600 "$HOME/Android/NoorSigning/key.properties"
+
+      - name: Build obfuscated distributable ARM64 APK
+        env:
+          ALLOW_DEBUG_SIGNING: ""
+        run: |
+          flutter build apk --release \
+            --target-platform android-arm64 \
+            --obfuscate \
+            --split-debug-info=build/symbols/noor
+
+      - name: Verify APK signature
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Upload verified distributable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-quran-distributable-arm64-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload private release debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-quran-release-debug-symbols
+          path: build/symbols/noor/
+          if-no-files-found: warn
+          retention-days: 90
