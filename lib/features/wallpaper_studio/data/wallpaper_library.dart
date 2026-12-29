@@ -3,15 +3,11 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const wallpaperLibraryKey = 'wallpaper.library.v1';
-const _bundledWallpaperManifestVersionKey = 'wallpaper.bundled.photos.manifest.version';
 
 class WallpaperImageEntry {
   const WallpaperImageEntry({
@@ -61,16 +57,9 @@ class WallpaperImageEntry {
 /// Private, offline-first image collection. Removing an entry deletes only
 /// Noor's private copy; the original in the phone gallery is never touched.
 class WallpaperLibraryStore {
-  WallpaperLibraryStore(
-    this.prefs, {
-    this.directory,
-    bool? seedBundledAssets,
-  }) : seedBundledAssets = seedBundledAssets ?? kReleaseMode;
+  WallpaperLibraryStore(this.prefs, {this.directory});
   final SharedPreferences prefs;
   final Directory? directory;
-  /// Production APKs seed bundled photographs automatically. Tests and debug
-  /// previews can opt in explicitly without polluting personal-library tests.
-  final bool seedBundledAssets;
 
   Future<Directory> _root() async {
     final root = directory ??
@@ -80,7 +69,7 @@ class WallpaperLibraryStore {
   }
 
   Future<List<WallpaperImageEntry>> load() async {
-    if (seedBundledAssets) await _seedBundledPhotos();
+    await _removeLegacyDownloadedPhotos();
     final raw = prefs.getString(wallpaperLibraryKey);
     if (raw == null) return const [];
     try {
@@ -100,139 +89,42 @@ class WallpaperLibraryStore {
     }
   }
 
-  /// Copies the 100 build-time photo assets into Noor's private wallpaper
-  /// library once. After this first copy, all photos remain available offline
-  /// and use the same enable/category/rotation controls as imported photos.
-  Future<void> _seedBundledPhotos() async {
-    final createdFiles = <File>[];
+  /// Removes legacy internet/bundled photographs from earlier versions.
+  /// Personal photos imported from the phone gallery are always preserved.
+  Future<void> _removeLegacyDownloadedPhotos() async {
+    final raw = prefs.getString(wallpaperLibraryKey);
+    if (raw == null) return;
     try {
-      final decoded = jsonDecode(
-        await rootBundle.loadString('assets/wallpapers/manifest.json'),
-      );
-      if (decoded is! Map || decoded['photos'] is! List) return;
-      final manifestVersion = decoded['version'] is int
-          ? decoded['version'] as int
-          : 1;
-      if (prefs.getInt(_bundledWallpaperManifestVersionKey) == manifestVersion) {
-        return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final keep = <WallpaperImageEntry>[];
+      final remove = <WallpaperImageEntry>[];
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        try {
+          final entry = WallpaperImageEntry.fromJson(
+            Map<String, Object?>.from(item),
+          );
+          (entry.sourceUrl == null ? keep : remove).add(entry);
+        } catch (_) {
+          // Ignore malformed legacy entries; retain valid gallery photos.
+        }
       }
-      final photos = decoded['photos'] as List;
-      if (photos.length != 100) {
-        throw const FormatException('The bundled wallpaper manifest must contain exactly 100 photos.');
-      }
-
-      final raw = prefs.getString(wallpaperLibraryKey);
-      final current = <WallpaperImageEntry>[];
-      if (raw != null) {
-        final saved = jsonDecode(raw);
-        if (saved is List) {
-          for (final item in saved) {
-            if (item is Map) {
-              try {
-                current.add(WallpaperImageEntry.fromJson(
-                  Map<String, Object?>.from(item),
-                ));
-              } catch (_) {
-                // Keep valid saved entries; skip malformed legacy metadata.
-              }
-            }
+      if (remove.isEmpty) return;
+      await _save(keep);
+      final root = await _root();
+      for (final entry in remove) {
+        final file = File(entry.path);
+        if (p.isWithin(root.path, file.path)) {
+          try {
+            if (await file.exists()) await file.delete();
+          } on FileSystemException {
+            // Metadata is already removed; a leftover file is harmless.
           }
         }
       }
-      final manifestBySource = <String, Map<String, Object?>>{};
-      for (final item in photos) {
-        if (item is! Map) continue;
-        final source = item['sourceUrl']?.toString() ?? '';
-        if (source.isNotEmpty) {
-          manifestBySource[source] = Map<String, Object?>.from(item);
-        }
-      }
-      // Refresh collection labels and attribution for already-seeded photos
-      // while preserving each person's enabled state and private local copy.
-      final refreshedCurrent = current.map((entry) {
-        final source = entry.sourceUrl;
-        final metadata = source == null ? null : manifestBySource[source];
-        if (metadata == null) return entry;
-        return WallpaperImageEntry(
-          id: entry.id,
-          name: metadata['name']?.toString() ?? entry.name,
-          path: entry.path,
-          enabled: entry.enabled,
-          createdAt: entry.createdAt,
-          size: entry.size,
-          sourceUrl: entry.sourceUrl,
-          filePageUrl: metadata['filePageUrl']?.toString() ?? entry.filePageUrl,
-          license: metadata['license']?.toString() ?? entry.license,
-          licenseUrl: metadata['licenseUrl']?.toString() ?? entry.licenseUrl,
-          artist: metadata['artist']?.toString() ?? entry.artist,
-          collection: metadata['collection']?.toString() ?? entry.collection,
-        );
-      }).toList();
-      final knownSources = refreshedCurrent.map((entry) => entry.sourceUrl).toSet();
-      final root = await _root();
-      final seeded = <WallpaperImageEntry>[];
-      for (var index = 0; index < photos.length; index++) {
-        final item = photos[index];
-        if (item is! Map) {
-          throw const FormatException('A bundled wallpaper record is invalid.');
-        }
-        final asset = item['asset']?.toString() ?? '';
-        final sourceUrl = item['sourceUrl']?.toString() ?? '';
-        final extension = p.extension(asset).toLowerCase();
-        if (!asset.startsWith('assets/wallpapers/photos/') ||
-            !const ['.jpg', '.jpeg', '.png', '.webp'].contains(extension) ||
-            sourceUrl.isEmpty) {
-          throw const FormatException('A bundled wallpaper record has invalid asset metadata.');
-        }
-        if (knownSources.contains(sourceUrl)) continue;
-        final data = await rootBundle.load(asset);
-        final bytes = Uint8List.view(
-          data.buffer,
-          data.offsetInBytes,
-          data.lengthInBytes,
-        );
-        _validateImageHeader(bytes, extension);
-        final stableId = sha256.convert(utf8.encode(sourceUrl)).toString().substring(0, 16);
-        final filename = 'bundled_photo_$stableId$extension';
-        final target = File(p.join(root.path, filename));
-        if (!await target.exists()) {
-          await target.writeAsBytes(bytes, flush: true);
-          createdFiles.add(target);
-        }
-        seeded.add(WallpaperImageEntry(
-          id: 'bundled-photo-$stableId',
-          name: item['name']?.toString() ?? 'Islamic photograph',
-          path: target.path,
-          enabled: true,
-          createdAt: 0,
-          size: bytes.length,
-          sourceUrl: sourceUrl,
-          filePageUrl: item['filePageUrl']?.toString(),
-          license: item['license']?.toString(),
-          licenseUrl: item['licenseUrl']?.toString(),
-          artist: item['artist']?.toString(),
-          collection: item['collection']?.toString() ?? 'Mosques',
-        ));
-        knownSources.add(sourceUrl);
-      }
-      await _save([...refreshedCurrent, ...seeded]);
-      final marked = await prefs.setInt(
-        _bundledWallpaperManifestVersionKey,
-        manifestVersion,
-      );
-      if (!marked) {
-        throw StateError('Could not save the bundled wallpaper setup state.');
-      }
     } catch (_) {
-      for (final file in createdFiles) {
-        try {
-          if (await file.exists()) await file.delete();
-        } on FileSystemException {
-          // Preserve the original error path and retry seeding next time.
-        }
-      }
-      // Asset bundles are absent in isolated unit tests and development
-      // previews. The normal Android release build always stages the manifest.
+      // Do not risk changing a library that cannot be decoded safely.
     }
   }
 
