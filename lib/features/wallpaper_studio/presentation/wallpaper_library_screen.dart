@@ -13,7 +13,6 @@ import '../data/wallpaper_backgrounds.dart';
 import '../data/wallpaper_content.dart';
 import '../data/wallpaper_renderer.dart';
 import '../data/wallpaper_library.dart';
-import '../data/wallpaper_online_source.dart';
 import 'scenery_painter.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
@@ -26,7 +25,6 @@ class WallpaperLibraryScreen extends ConsumerStatefulWidget {
 class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen> {
   bool _busy = false;
   String _selectedCategory = 'All';
-  String _selectedPhotoCollection = 'All';
   List<WallpaperImageEntry> _items = const [];
 
   @override
@@ -273,746 +271,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     }
   }
 
-  Future<void> _previewOnlineImage(WallpaperOnlineImage image) async {
-    final now = DateTime.now();
-    final day = DateTime(now.year, now.month, now.day);
-    final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
-    final rawAyah = snapshot['ayah'];
-    final ayah = rawAyah is Map
-        ? Map<String, Object?>.from(rawAyah)
-        : const <String, Object?>{};
-    final arabic = ayah['arabic'] is String ? ayah['arabic']! as String : '';
-    final translation = ayah['translation'] is String
-        ? ayah['translation']! as String
-        : '';
-    final reference = ayah['reference'] is String
-        ? ayah['reference']! as String
-        : '';
-    final settings = snapshot['settings'] is Map
-        ? Map<String, Object?>.from(snapshot['settings']! as Map)
-        : const <String, Object?>{};
-    final showArabic = settings['showArabic'] != false;
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog.fullscreen(
-        backgroundColor: Colors.black,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: InteractiveViewer(
-                  minScale: 0.8,
-                  maxScale: 4,
-                  child: Center(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.network(
-                          image.thumbnailUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const ColoredBox(
-                            color: Color(0xFF172B29),
-                            child: Icon(Icons.broken_image_outlined,
-                              color: Colors.white, size: 56),
-                          ),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0x18000000),
-                                Color(0x30000000),
-                                Color(0xD9000000),
-                              ],
-                              stops: [0, 0.48, 1],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 28,
-                          right: 28,
-                          bottom: 150,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 54,
-                                height: 1,
-                                color: const Color(0xFFE7C77B),
-                              ),
-                              if (showArabic && arabic.isNotEmpty) ...[
-                                const SizedBox(height: 22),
-                                Text(
-                                  arabic,
-                                  textAlign: TextAlign.center,
-                                  textDirection: TextDirection.rtl,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 25,
-                                    height: 1.9,
-                                    shadows: [Shadow(color: Colors.black, blurRadius: 14)],
-                                  ),
-                                ),
-                              ],
-                              if (translation.isNotEmpty) ...[
-                                const SizedBox(height: 12),
-                                Text(
-                                  translation,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    height: 1.5,
-                                    shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                                  ),
-                                ),
-                              ],
-                              if (reference.isNotEmpty) ...[
-                                const SizedBox(height: 14),
-                                Text(
-                                  'QURAN · $reference',
-                                  style: const TextStyle(
-                                    color: Color(0xFFFFE3A6),
-                                    fontSize: 11,
-                                    letterSpacing: 2,
-                                    fontWeight: FontWeight.w700,
-                                    shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                                  ),
-                                ),
-                              ],
-                              if (reference.isEmpty) ...[
-                                const SizedBox(height: 16),
-                                const Text(
-                                  'Your saved content selection will be applied when this photo is used.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    shadows: [Shadow(color: Colors.black, blurRadius: 8)],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: IconButton.filledTonal(
-                  tooltip: 'Close image preview',
-                  onPressed: () => Navigator.pop(dialogContext),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ),
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 16,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.72),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(image.displayName,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 4),
-                        Text('${image.width} × ${image.height} · ${image.license}',
-                          style: const TextStyle(color: Colors.white70)),
-                        Text('Credit: ${image.artist}',
-                          maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white70)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openWallpaperSource(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null ||
-        uri.scheme != 'https' ||
-        uri.host != 'commons.wikimedia.org') {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('This source link is not trusted.')),
-        );
-      }
-      return;
-    }
-    try {
-      await const MethodChannel('com.noor.noor/wallpaper_browser')
-          .invokeMethod<bool>('openUrl', {'url': uri.toString()});
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open the browser: $error')),
-        );
-      }
-    }
-  }
-
-  Future<void> _fetchFromInternet() async {
-    if (_busy) return;
-    final queryController = TextEditingController(text: 'Makkah Kaaba golden hour mosque architecture');
-    final source = WallpaperOnlineSource();
-    var results = <WallpaperOnlineImage>[];
-    final selectedUrls = <String>{};
-    var searching = false;
-    String? downloadingId;
-    String? progressLabel;
-    String? error;
-    var sheetOpen = true;
-
-    Future<void> downloadStarterSet(StateSetter update) async {
-      if (searching || downloadingId != null) return;
-      const starterQueries = [
-        'Makkah Kaaba mosque photography',
-        'Masjid al Haram Kaaba courtyard photography',
-        'Madinah Prophet Mosque green dome photography',
-        'Prophet Mosque courtyard umbrellas photography',
-        'Sheikh Zayed Grand Mosque photography',
-        'Blue Mosque Istanbul interior photography',
-        'Hassan II Mosque architecture photography',
-        'Sultan Qaboos Grand Mosque photography',
-        'Faisal Mosque Islamabad photography',
-        'Badshahi Mosque Lahore photography',
-        'mosque crescent moon night photography',
-        'mosque waterfront reflection photography',
-        'Islamic mosaic archway photography',
-        'Ramadan fanous lantern photography',
-        'Ramadan mosque night lights photography',
-        'Ramadan crescent moon skyline photography',
-        'Eid al Fitr mosque celebration photography',
-        'Eid al Adha mosque courtyard photography',
-        'Mount Arafat landscape photography',
-        'Jabal al Noor Makkah photography',
-        'Makkah city skyline photography',
-        'Madinah city skyline photography',
-        'Islamic geometric mosque interior photography',
-        'Ottoman mosque courtyard photography',
-        'Persian mosque tilework photography',
-        'Moroccan mosque architecture photography',
-        'Andalusian Islamic architecture photography',
-        'Islamic garden courtyard photography',
-        'Islamic gardens fountains photography',
-        'date palm oasis landscape photography',
-        'desert dunes golden hour photography',
-        'mountain valley sunrise landscape photography',
-        'forest lake reflection landscape photography',
-        'ocean coast sunset landscape photography',
-        'starry night desert landscape photography',
-        'crescent moon over mountains photography',
-        'moonlit sea landscape photography',
-        'olive grove landscape photography',
-        'rose garden morning photography',
-        'waterfall green landscape photography',
-      ];
-      const fallbackQueries = [
-        'Islamic mosque architecture high resolution photography',
-        'Kaaba Makkah high resolution photo',
-        'Madinah mosque high resolution photo',
-        'Islamic courtyard archway high resolution photo',
-        'crescent moon mosque night high resolution photo',
-        'Eid mosque architecture high resolution photo',
-        'Ramadan lantern high resolution photo',
-        'Islamic garden landscape high resolution photo',
-        'nature landscape portrait photography',
-        'mosque minaret sunset portrait photography',
-      ];
-      update(() {
-        searching = true;
-        error = null;
-        progressLabel = 'Searching for at least 100 reusable photographs…';
-      });
-      var added = 0;
-      final failures = <String>[];
-      final downloadedUrls = _items
-          .map((item) => item.sourceUrl)
-          .whereType<String>()
-          .toSet();
-      final alreadySaved = downloadedUrls.length;
-      final remaining = alreadySaved >= 100 ? 0 : 100 - alreadySaved;
-      if (remaining == 0) {
-        update(() {
-          searching = false;
-          progressLabel = null;
-          error = 'Your 100-photo collection is already saved for offline use.';
-        });
-        return;
-      }
-      final seenUrls = <String>{...downloadedUrls};
-      final candidates = <WallpaperOnlineImage>[];
-
-      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
-
-      // Save each valid result as soon as it is found. The previous flow waited
-      // for every search query to finish before starting its first download,
-      // which made the collection builder appear stuck for a long time.
-      Future<void> collect(String query, int index, int total) async {
-        try {
-          update(() => progressLabel =
-              'Searching topic $index of $total · ${candidates.length} photos found · $added saved');
-          final found = await source.search(query);
-          for (final image in found) {
-            if (!mounted || !sheetOpen || added >= remaining) break;
-            if (!seenUrls.add(image.sourceUrl)) continue;
-            candidates.add(image);
-            update(() => progressLabel =
-                'Found ${candidates.length} licensed photos · saving photo ${alreadySaved + added + 1} of 100');
-            update(() {
-              downloadingId = image.title;
-              progressLabel =
-                  'Downloading photo ${alreadySaved + added + 1} of 100 · ${image.displayName}';
-            });
-            try {
-              final bytes = await source.download(image);
-              if (!mounted || !sheetOpen) return;
-              await store.importBytes(
-                bytes,
-                fileExtension: image.extension,
-                displayName: image.displayName,
-                sourceUrl: image.sourceUrl,
-                filePageUrl: image.filePageUrl,
-                license: image.license,
-                licenseUrl: image.licenseUrl,
-                artist: image.artist,
-                collection: image.collection,
-              );
-              downloadedUrls.add(image.sourceUrl);
-              added++;
-            } catch (downloadError) {
-              if (failures.length < 8) {
-                failures.add('${image.displayName}: $downloadError');
-              }
-            } finally {
-              if (mounted && sheetOpen) {
-                update(() {
-                  downloadingId = null;
-                  progressLabel =
-                      'Saved ${alreadySaved + added} of 100 · searching for more licensed photos';
-                });
-              }
-            }
-          }
-        } catch (searchError) {
-          if (failures.length < 8) failures.add('$query: $searchError');
-        }
-      }
-
-      for (var i = 0; i < starterQueries.length && added < remaining; i++) {
-        if (!mounted || !sheetOpen) return;
-        await collect(starterQueries[i], i + 1, starterQueries.length);
-      }
-      if (added < remaining) {
-        for (var i = 0; i < fallbackQueries.length && added < remaining; i++) {
-          if (!mounted || !sheetOpen) return;
-          await collect(
-            fallbackQueries[i],
-            starterQueries.length + i + 1,
-            starterQueries.length + fallbackQueries.length,
-          );
-        }
-      }
-
-      if (!mounted || !sheetOpen) return;
-      await _reload();
-      await _refreshSchedule();
-      update(() {
-        searching = false;
-        downloadingId = null;
-        progressLabel = null;
-        final totalSaved = alreadySaved + added;
-        if (totalSaved >= 100) {
-          error = 'All 100 collection wallpapers are saved for offline use.';
-        } else if (added == 0) {
-          error = candidates.isEmpty
-              ? 'No photos passed the source, resolution and reuse-licence checks. Try the browser search or another connection. ${failures.take(2).join(' · ')}'
-              : 'No new photos could be saved. Found ${candidates.length} candidates; check the connection and retry. ${failures.take(2).join(' · ')}';
-        } else {
-          error = 'Saved $totalSaved of 100 photos. ${100 - totalSaved} remain; found ${candidates.length} candidates. Retry to continue. ${failures.take(2).join(' · ')}';
-        }
-      });
-      if (alreadySaved + added >= 100 && mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The 100-photo wallpaper collection is ready offline.')),
-        );
-      } else if (added > 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Collection progress: ${alreadySaved + added} of 100 wallpapers saved. Retry to continue.')),
-        );
-      }
-    }
-
-    Future<void> downloadSelected(StateSetter update) async {
-      if (searching || downloadingId != null || selectedUrls.isEmpty) return;
-      final chosen = results.where((image) => selectedUrls.contains(image.sourceUrl)).toList();
-      update(() {
-        searching = true;
-        error = null;
-        progressLabel = 'Downloading selected wallpapers…';
-      });
-      var added = 0;
-      var skipped = 0;
-      final failures = <String>[];
-      final completedUrls = <String>{};
-      final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
-      for (var index = 0; index < chosen.length; index++) {
-        final image = chosen[index];
-        if (!mounted || !sheetOpen) return;
-        update(() {
-          downloadingId = image.title;
-          progressLabel = 'Downloading ${index + 1} of ${chosen.length} · $added saved';
-        });
-        try {
-          final bytes = await source.download(image);
-          await store.importBytes(
-            bytes,
-            fileExtension: image.extension,
-            displayName: image.displayName,
-            sourceUrl: image.sourceUrl,
-            filePageUrl: image.filePageUrl,
-            license: image.license,
-            licenseUrl: image.licenseUrl,
-            artist: image.artist,
-            collection: image.collection,
-          );
-          completedUrls.add(image.sourceUrl);
-          added++;
-        } catch (downloadError) {
-          skipped++;
-          if (failures.length < 4) failures.add('${image.displayName}: $downloadError');
-        }
-      }
-      if (!mounted || !sheetOpen) return;
-      await _reload();
-      await _refreshSchedule();
-      update(() {
-        searching = false;
-        downloadingId = null;
-        progressLabel = null;
-        selectedUrls.removeAll(completedUrls);
-        error = skipped > 0
-            ? 'Saved $added; $skipped selected downloads failed. Failed items remain selected for retry. ${failures.take(2).join(' · ')}'
-            : 'Saved $added selected wallpapers for offline use.';
-      });
-      if (added > 0 && skipped == 0 && mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Downloaded $added selected wallpapers for offline use.')),
-        );
-      } else if (added > 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Saved $added wallpapers; $skipped failed and remain selected for retry.')),
-        );
-      }
-    }
-
-    Future<void> search(StateSetter update) async {
-      final term = queryController.text.trim();
-      if (term.length < 2) {
-        update(() => error = 'Enter at least two characters.');
-        return;
-      }
-      update(() { searching = true; error = null; selectedUrls.clear(); });
-      try {
-        final found = await source.search(term);
-        if (!sheetOpen) return;
-        update(() {
-          results = found;
-          searching = false;
-          if (found.isEmpty) error = 'No suitably licensed, high-resolution images found. Try another search.';
-        });
-      } catch (_) {
-        if (!sheetOpen) return;
-        update(() {
-          searching = false;
-          error = 'Could not reach Wikimedia Commons. Check your internet connection and try again.';
-        });
-      }
-    }
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, update) => SizedBox(
-          height: MediaQuery.sizeOf(sheetContext).height * 0.88,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.viewInsetsOf(sheetContext).bottom + 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  const Expanded(child: Text('Fetch Islamic wallpapers',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
-                  IconButton(onPressed: searching || downloadingId != null ? null : () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close_rounded)),
-                ]),
-                const Text('Search Wikimedia Commons for reusable photographs. Downloaded images are saved on your phone and work offline.'),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: searching || downloadingId != null
-                        ? null
-                        : () => downloadStarterSet(update),
-                    icon: searching || downloadingId != null
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.collections_rounded),
-                    label: Text(
-                      downloadingId == null
-                          ? 'Build 100-photo collection'
-                          : 'Downloading licensed photos…',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: selectedUrls.isEmpty || searching || downloadingId != null
-                        ? null
-                        : () => downloadSelected(update),
-                    icon: const Icon(Icons.download_for_offline_rounded),
-                    label: Text('Download selected photos (${selectedUrls.length})'),
-                  ),
-                ),
-                if (progressLabel != null) ...[
-                  const SizedBox(height: 6),
-                  Text(progressLabel!, style: Theme.of(sheetContext).textTheme.bodySmall),
-                  const SizedBox(height: 4),
-                  const LinearProgressIndicator(),
-                ],
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    'Makkah Kaaba golden sunset',
-                    'Madinah Prophet Mosque green dome',
-                    'Prophet Mosque courtyard umbrellas',
-                    'Sheikh Zayed Grand Mosque reflection',
-                    'Blue Mosque interior architecture',
-                    'Night mosque crescent moon',
-                    'Mosque waterfront reflection',
-                    'Islamic mosaic archway details',
-                    'Lantern crescent and dates',
-                    'Floral Islamic archway',
-                    'Grand marble mosque courtyard',
-                    'Ramadan mosque night lights',
-                    'Mount Arafat sunset',
-                    'Kaaba night lights',
-                    'Madinah mosque evening',
-                    'Geometric mosque interior',
-                  ].map((term) => ActionChip(
-                    label: Text(term),
-                    onPressed: searching || downloadingId != null ? null : () {
-                      queryController.text = term;
-                      search(update);
-                    },
-                  )).toList(),
-                ),
-                const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(child: TextField(
-                    controller: queryController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => search(update),
-                    decoration: const InputDecoration(
-                      hintText: 'e.g. Madinah mosque at night',
-                      prefixIcon: Icon(Icons.search_rounded),
-                      border: OutlineInputBorder(),
-                    ),
-                  )),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: searching ? null : () => search(update),
-                    child: searching
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Search'),
-                  ),
-                ]),
-                if (error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(error!, style: TextStyle(color: Theme.of(sheetContext).colorScheme.error)),
-                ],
-                const SizedBox(height: 8),
-                Expanded(
-                  child: searching && results.isEmpty
-                    ? const Center(child: CircularProgressIndicator())
-                    : results.isEmpty
-                      ? const Center(child: Text('Search for Kaaba, Madinah, mosque architecture, lanterns, gardens or Islamic patterns.'))
-                      : ListView.separated(
-                          itemCount: results.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            final image = results[index];
-                            final busy = downloadingId == image.title;
-                            return Card(
-                              clipBehavior: Clip.antiAlias,
-                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                SizedBox(
-                                  width: 112,
-                                  height: 154,
-                                  child: InkWell(
-                                    onTap: () => _previewOnlineImage(image),
-                                    child: Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        Image.network(
-                                          image.thumbnailUrl,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) => const ColoredBox(
-                                            color: Color(0xFFE8E1D5),
-                                            child: Icon(Icons.image_not_supported_outlined),
-                                          ),
-                                        ),
-                                        const Align(
-                                          alignment: Alignment.bottomRight,
-                                          child: Padding(
-                                            padding: EdgeInsets.all(6),
-                                            child: Icon(Icons.zoom_in_rounded, color: Colors.white),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(child: Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text(image.displayName, maxLines: 3, overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                                    const SizedBox(height: 5),
-                                    Text('${image.width} × ${image.height}', style: Theme.of(context).textTheme.bodySmall),
-                                    Text('License: ${image.license}', style: Theme.of(context).textTheme.bodySmall),
-                                    Text('Credit: ${image.artist}', maxLines: 2, overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.bodySmall),
-                                    const SizedBox(height: 8),
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: TextButton.icon(
-                                        onPressed: downloadingId != null
-                                            ? null
-                                            : () => _openWallpaperSource(image.filePageUrl),
-                                        icon: const Icon(Icons.open_in_browser_rounded, size: 18),
-                                        label: const Text('Open original website'),
-                                      ),
-                                    ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Checkbox(
-                                              value: selectedUrls.contains(image.sourceUrl),
-                                              onChanged: downloadingId != null ? null : (checked) {
-                                                update(() {
-                                                  if (checked == true) {
-                                                    selectedUrls.add(image.sourceUrl);
-                                                  } else {
-                                                    selectedUrls.remove(image.sourceUrl);
-                                                  }
-                                                });
-                                              },
-                                            ),
-                                            const Text('Select'),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                    Align(alignment: Alignment.centerRight, child: FilledButton.tonalIcon(
-                                      onPressed: downloadingId != null ? null : () async {
-                                        update(() { downloadingId = image.title; error = null; });
-                                        try {
-                                          final bytes = await source.download(image);
-                                          await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).importBytes(
-                                            bytes,
-                                            fileExtension: image.extension,
-                                            displayName: image.displayName,
-                                            sourceUrl: image.sourceUrl,
-                                            filePageUrl: image.filePageUrl,
-                                            license: image.license,
-                                            licenseUrl: image.licenseUrl,
-                                            artist: image.artist,
-                                            collection: image.collection,
-                                          );
-                                          if (!mounted) return;
-                                          await _reload();
-                                          await _refreshSchedule();
-                                          if (!mounted || !sheetContext.mounted) return;
-                                          ScaffoldMessenger.of(sheetContext).showSnackBar(
-                                            const SnackBar(content: Text('Wallpaper downloaded and added to automatic rotation.')),
-                                          );
-                                          Navigator.pop(sheetContext);
-                                        } catch (downloadError) {
-                                          if (sheetContext.mounted) {
-                                            update(() => error = 'Could not download ${image.displayName}: $downloadError');
-                                          }
-                                        } finally {
-                                          if (sheetContext.mounted) update(() => downloadingId = null);
-                                        }
-                                      },
-                                      icon: busy
-                                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                                        : const Icon(Icons.download_rounded),
-                                      label: Text(busy ? 'Downloading' : 'Download'),
-                                    )),
-                                  ]),
-                                )),
-                              ]),
-                            );
-                          },
-                        ),
-                ),
-                TextButton.icon(
-                  onPressed: searching || downloadingId != null
-                      ? null
-                      : () => _openWallpaperSource(
-                          'https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${Uri.encodeQueryComponent(queryController.text.trim().isEmpty ? 'Islamic mosque photography' : queryController.text.trim())}',
-                        ),
-                  icon: const Icon(Icons.open_in_browser_rounded),
-                  label: const Text('Open search in phone browser'),
-                ),
-                Text('Images are sourced from Wikimedia Commons. Check each file page for full licence terms and attribution.',
-                  style: Theme.of(sheetContext).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    sheetOpen = false;
-    queryController.dispose();
-  }
-
   Future<void> _refreshSchedule() async {
     final prefs = ref.read(sharedPrefsProvider);
     if (!(prefs.getBool(kAutoEnabledKey) ?? false)) return;
@@ -1173,8 +431,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
   Widget _homeTab(BuildContext tabContext) {
     final enabled = _items.where((entry) => entry.enabled).length;
-    final downloaded = _items.where((entry) => entry.sourceUrl != null).length;
-    final imported = _items.length - downloaded;
+    final imported = _items.where((entry) => entry.sourceUrl == null).length;
     return ListView(
       padding: const EdgeInsets.all(NoorSpacing.md),
       children: [
@@ -1192,7 +449,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               Text('Your wallpaper studio',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
-              const Text('Choose a classic Noor scene, browse real photographs, or build a personal offline collection.'),
+              const Text('Choose one of the 66 classic Noor scenes or add your own photos from Gallery.'),
               const SizedBox(height: 16),
               Row(children: [
                 _statPill('66 classic', Icons.auto_awesome_outlined),
@@ -1203,7 +460,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               Text('$enabled wallpapers selected for automatic rotation',
                 style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 4),
-              Text('$downloaded downloaded · $imported imported from your gallery',
+              Text('$imported personal photos saved on this device',
                 style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
@@ -1219,13 +476,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           icon: Icons.photo_library_outlined,
           title: 'My Wallpapers',
           subtitle: 'Manage saved photos and choose what rotates.',
-          onTap: () => DefaultTabController.of(tabContext).animateTo(3),
-        ),
-        _homeAction(
-          icon: Icons.public_rounded,
-          title: 'Discover photographs',
-          subtitle: 'Browse reusable real photos and download them offline.',
-          onTap: () => DefaultTabController.of(tabContext).animateTo(4),
+          onTap: () => DefaultTabController.of(tabContext).animateTo(2),
         ),
         _homeAction(
           icon: Icons.tune_rounded,
@@ -1278,7 +529,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         Text('Classic Noor Wallpapers · ${wallpaperBackgrounds.length}',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        const Text('Your original built-in illustrated and gradient scenes. This collection is kept separate from downloaded photographs.'),
+        const Text('All 66 original Noor scenes, ready to preview and use offline.'),
         const SizedBox(height: NoorSpacing.md),
         Wrap(
           spacing: 8,
@@ -1367,130 +618,42 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     );
   }
 
-  Widget _collectionsTab(BuildContext tabContext) {
-    const categories = [
-      'Mosques',
-      'Makkah & Madinah',
-      'Quran & Lanterns',
-      'Islamic Architecture',
-      'Ramadan',
-      'Eid & Sacred Days',
-      'Hijri Nights',
-      'Grand Courtyards',
-      'Sacred Arches',
-      'Nature & Sky',
-    ];
+  Widget _myWallpapersTab() {
+    final gallery = _items.where((item) => item.sourceUrl == null).toList();
     return ListView(
       padding: const EdgeInsets.all(NoorSpacing.md),
       children: [
-        Text('Wallpaper Collections',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        const Text('Browse the original Noor scenes by subject. Collections are virtual categories; they do not create folders in your phone gallery.'),
+        Text('My Gallery', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        const Text('Add your own photos. Noor keeps a private offline copy, and your original gallery images are never changed.'),
         const SizedBox(height: NoorSpacing.md),
-        for (final category in categories)
-          Card(
-            margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
-            child: ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(category, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('${wallpaperBackgrounds.where((background) =>
-                background.scenery != null && _matchesCategory(background.scenery!, category)).length} classic scenes'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                setState(() => _selectedCategory = category);
-                DefaultTabController.of(tabContext).animateTo(1);
-              },
-            ),
+        Container(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(20),
           ),
+          child: Row(children: [
+            Icon(Icons.photo_library_outlined, color: Theme.of(context).colorScheme.onSecondaryContainer, size: 30),
+            const SizedBox(width: NoorSpacing.md),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${gallery.length} personal wallpapers', style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 3),
+              const Text('Choose which photos can appear in automatic rotation.'),
+            ])),
+          ]),
+        ),
+        const SizedBox(height: NoorSpacing.md),
+        _savedWallpaperSection('Gallery wallpapers', gallery),
+        const SizedBox(height: NoorSpacing.md),
+        FilledButton.icon(
+          onPressed: _busy ? null : _add,
+          icon: const Icon(Icons.add_photo_alternate_outlined),
+          label: const Text('Add photos from Gallery'),
+        ),
       ],
     );
   }
-
-  Widget _myWallpapersTab() {
-    const photoCollections = [
-      'All', 'Dates & Ramadan', 'Mosques', 'Cairo Night',
-      'Makkah & Madinah', 'Historic Islamic Cities',
-      'Courtyards & Architecture', 'Islamic Heritage & Geometric Details',
-      'Gardens & Landscapes', 'Quran & Spiritual Aesthetics',
-      'Islamic Hospitality & Still Life', 'Imported', 'Other',
-    ];
-    final matchesCollection = (WallpaperImageEntry item) =>
-        _selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection;
-    final bundled = _items.where((item) =>
-        item.id.startsWith('bundled-photo-') && matchesCollection(item)).toList();
-    final downloaded = _items.where((item) =>
-        item.sourceUrl != null &&
-        !item.id.startsWith('bundled-photo-') &&
-        matchesCollection(item)).toList();
-    final imported = _items.where((item) =>
-        item.sourceUrl == null && matchesCollection(item)).toList();
-    return ListView(
-    padding: const EdgeInsets.all(NoorSpacing.md),
-    children: [
-      Text('My Wallpapers', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 4),
-      const Text('Your downloaded and imported photographs are stored privately on this device and remain available offline.'),
-      const SizedBox(height: NoorSpacing.md),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final collection in photoCollections)
-          ChoiceChip(label: Text(collection), selected: _selectedPhotoCollection == collection,
-            onSelected: (selected) { if (selected) setState(() => _selectedPhotoCollection = collection); }),
-      ]),
-      const SizedBox(height: NoorSpacing.md),
-      _savedWallpaperSection('Photographs included in this APK', bundled),
-      const SizedBox(height: NoorSpacing.lg),
-      _savedWallpaperSection('Additional downloaded photographs', downloaded),
-      const SizedBox(height: NoorSpacing.lg),
-      _savedWallpaperSection('Imported from your gallery', imported),
-      const SizedBox(height: NoorSpacing.md),
-      OutlinedButton.icon(
-        onPressed: _busy ? null : _add,
-        icon: const Icon(Icons.add_photo_alternate_outlined),
-        label: const Text('Import a photo from this device'),
-      ),
-    ],
-  );
-  }
-
-  Widget _discoverTab() => ListView(
-    padding: const EdgeInsets.all(NoorSpacing.md),
-    children: [
-      Text('Discover Photographs', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 4),
-      const Text('Browse Wikimedia Commons for real photographs with reuse-friendly licences. Preview each image and save it to your offline collection.'),
-      const SizedBox(height: NoorSpacing.md),
-      Container(
-        padding: const EdgeInsets.all(NoorSpacing.md),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('100-photo collection', style: TextStyle(fontWeight: FontWeight.w800)),
-          SizedBox(height: 5),
-          Text('Explore Makkah and Madinah, mosque architecture, Cairo evenings, Ramadan lanterns and dates, Quran-inspired still life, gardens and Islamic heritage. Every bundled photo is checked for a supported reuse licence and stored for offline use.'),
-        ]),
-      ),
-      const SizedBox(height: NoorSpacing.md),
-      FilledButton.icon(
-        onPressed: _busy ? null : _fetchFromInternet,
-        icon: const Icon(Icons.cloud_download_outlined),
-        label: const Text('Browse and build 100-photo collection'),
-      ),
-      const SizedBox(height: NoorSpacing.sm),
-      OutlinedButton.icon(
-        onPressed: _busy ? null : _add,
-        icon: const Icon(Icons.add_photo_alternate_outlined),
-        label: const Text('Import from phone gallery'),
-      ),
-      const SizedBox(height: NoorSpacing.lg),
-      Text('Offline photographs · ${_items.where((item) => item.sourceUrl != null).length}',
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      const SizedBox(height: NoorSpacing.xs),
-      const Text('The 100 bundled photographs are available without internet. Open My Wallpapers to browse categories, review credits and manage automatic rotation.'),
-    ],
-  );
 
   Widget _liveSettingsTab() => Center(
     child: Padding(
@@ -1519,7 +682,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 6,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Wallpaper Studio', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -1535,9 +698,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             tabs: [
               Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
               Tab(icon: Icon(Icons.collections_bookmark_outlined), text: 'Classic 66'),
-              Tab(icon: Icon(Icons.grid_view_rounded), text: 'Collections'),
               Tab(icon: Icon(Icons.photo_library_outlined), text: 'My Wallpapers'),
-              Tab(icon: Icon(Icons.public_rounded), text: 'Discover'),
               Tab(icon: Icon(Icons.tune_rounded), text: 'Live Settings'),
             ],
           ),
@@ -1547,9 +708,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             children: [
               _homeTab(tabContext),
               _classicTab(),
-              _collectionsTab(tabContext),
               _myWallpapersTab(),
-              _discoverTab(),
               _liveSettingsTab(),
             ],
           ),
