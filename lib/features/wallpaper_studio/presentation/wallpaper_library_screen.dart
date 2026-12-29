@@ -289,193 +289,105 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     }
   }
 
-  Widget _savedWallpaperSection(
-    String title,
-    List<WallpaperImageEntry> items,
-  ) {
-    final selectedCount = items.where((item) => item.enabled).length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-            ),
-            Text(
-              '$selectedCount / ${items.length} selected',
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-          ],
+  Widget _galleryCard(WallpaperImageEntry item) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      color: cs.surfaceContainerLow,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: item.enabled
+              ? cs.primary.withValues(alpha: 0.55)
+              : cs.outlineVariant,
+          width: item.enabled ? 1.5 : 0.8,
         ),
-        const SizedBox(height: 8),
-        if (items.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(NoorSpacing.lg),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Column(
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Icon(Icons.photo_library_outlined, size: 34),
-                SizedBox(height: 8),
-                Text(
-                  'Your Gallery is empty',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                Image.file(
+                  File(item.path),
+                  fit: BoxFit.cover,
+                  cacheWidth: 480,
+                  cacheHeight: 720,
+                  filterQuality: FilterQuality.low,
+                  errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    color: cs.surfaceContainerHighest,
+                    child: const Center(
+                      child: Icon(Icons.broken_image_outlined, size: 34),
+                    ),
+                  ),
                 ),
-                SizedBox(height: 4),
-                Text(
-                  'Add photos from your phone to build your own wallpaper collection.',
-                  textAlign: TextAlign.center,
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: item.enabled ? cs.primary : Colors.black54,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      item.enabled ? 'Selected' : 'Not selected',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-          )
-        else ...[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _busy || selectedCount == items.length
-                    ? null
-                    : () => _setGroupEnabled(items, true),
-                icon: const Icon(Icons.select_all_rounded, size: 18),
-                label: const Text('Select all'),
-              ),
-              OutlinedButton.icon(
-                onPressed: _busy || selectedCount == 0
-                    ? null
-                    : () => _setGroupEnabled(items, false),
-                icon: const Icon(Icons.deselect_rounded, size: 18),
-                label: const Text('Unselect all'),
-              ),
-            ],
           ),
-          const SizedBox(height: 10),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: NoorSpacing.sm,
-              mainAxisSpacing: NoorSpacing.sm,
-              childAspectRatio: 0.66,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(9, 8, 5, 5),
+            child: Text(
+              item.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return Card(
-                margin: EdgeInsets.zero,
-                clipBehavior: Clip.antiAlias,
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(
-                    color: item.enabled
-                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.55)
-                        : Theme.of(context).colorScheme.outlineVariant,
-                    width: item.enabled ? 1.5 : 0.8,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: _busy ? null : () => _toggle(item, !item.enabled),
+                    icon: Icon(
+                      item.enabled
+                          ? Icons.check_circle_outline
+                          : Icons.add_circle_outline,
+                      size: 17,
+                    ),
+                    label: Text(item.enabled ? 'Unselect' : 'Select'),
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.file(
-                            File(item.path),
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                ColoredBox(
-                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                              child: const Center(
-                                child: Icon(Icons.broken_image_outlined, size: 34),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 8,
-                            left: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: item.enabled
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.black54,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                item.enabled ? 'Selected' : 'Not selected',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(9, 8, 5, 5),
-                      child: Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextButton.icon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _toggle(item, !item.enabled),
-                              icon: Icon(
-                                item.enabled
-                                    ? Icons.check_circle_outline
-                                    : Icons.add_circle_outline,
-                                size: 17,
-                              ),
-                              label: Text(item.enabled ? 'Unselect' : 'Select'),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Delete from Noor',
-                            onPressed: _busy ? null : () => _remove(item),
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                IconButton(
+                  tooltip: 'Delete from Noor',
+                  onPressed: _busy ? null : () => _remove(item),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  visualDensity: VisualDensity.compact,
                 ),
-              );
-            },
+              ],
+            ),
           ),
         ],
-      ],
+      ),
     );
   }
 
@@ -568,99 +480,114 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   );
 
   Widget _classicTab() {
-    final entries = wallpaperBackgrounds.asMap().entries.toList();
-    return ListView(
-      padding: const EdgeInsets.all(NoorSpacing.md),
-      children: [
-        Text(
-          'Classic Noor Wallpapers',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'All 66 built-in scenes are available offline. Tap any design to preview it.',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: NoorSpacing.md),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: entries.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: NoorSpacing.sm,
-            mainAxisSpacing: NoorSpacing.sm,
-            childAspectRatio: 0.62,
+    final entries = wallpaperBackgrounds;
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            NoorSpacing.md, NoorSpacing.md, NoorSpacing.md, NoorSpacing.sm,
           ),
-          itemBuilder: (context, index) {
-            final background = entries[index].value;
-            final label = background.scenery?.label ??
-                'Noor wallpaper ${entries[index].key + 1}';
-            return Material(
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(18),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => _previewBackground(context, background),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (background.scenery != null)
-                      CustomPaint(painter: SceneryPainter(background.scenery!))
-                    else
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [background.top, background.bottom],
-                          ),
-                        ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Classic Noor Wallpapers',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
                       ),
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(10, 24, 10, 10),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.72),
-                            ],
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                label,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'All 66 built-in scenes are available offline. Tap any design to preview it.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final background = entries[index];
+                final label = background.scenery?.label ??
+                    'Noor wallpaper ${index + 1}';
+                return Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(18),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _previewBackground(context, background),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (background.scenery != null)
+                          CustomPaint(
+                            painter: SceneryPainter(background.scenery!),
+                          )
+                        else
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [background.top, background.bottom],
                               ),
                             ),
-                            const Icon(
-                              Icons.visibility_outlined,
-                              color: Colors.white,
-                              size: 19,
+                          ),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(10, 24, 10, 10),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: 0.72),
+                                ],
+                              ),
                             ),
-                          ],
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    label,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.visibility_outlined,
+                                  color: Colors.white,
+                                  size: 19,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            );
-          },
+                  ),
+                );
+              },
+              childCount: entries.length,
+            ),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: NoorSpacing.sm,
+              mainAxisSpacing: NoorSpacing.sm,
+              childAspectRatio: 0.62,
+            ),
+          ),
         ),
       ],
     );
@@ -668,36 +595,149 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
   Widget _myWallpapersTab() {
     final gallery = _items.where((item) => item.sourceUrl == null).toList();
-    return ListView(
-      padding: const EdgeInsets.all(NoorSpacing.md),
-      children: [
-        Text('My Gallery', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        const Text('Add your own photos. Noor keeps a private offline copy, and your original gallery images are never changed.'),
-        const SizedBox(height: NoorSpacing.md),
-        Container(
+    final selectedCount = gallery.where((item) => item.enabled).length;
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
           padding: const EdgeInsets.all(NoorSpacing.md),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(20),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              Text(
+                'My Gallery',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Add your own photos. Noor keeps a private offline copy, and your original gallery images are never changed.',
+              ),
+              const SizedBox(height: NoorSpacing.md),
+              Container(
+                padding: const EdgeInsets.all(NoorSpacing.md),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.photo_library_outlined,
+                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      size: 30,
+                    ),
+                    const SizedBox(width: NoorSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${gallery.length} personal wallpapers',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Choose which photos can appear in automatic rotation.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: NoorSpacing.md),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Gallery wallpapers',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Text(
+                    '$selectedCount / ${gallery.length} selected',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (gallery.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(NoorSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Column(
+                    children: [
+                      Icon(Icons.photo_library_outlined, size: 34),
+                      SizedBox(height: 8),
+                      Text(
+                        'Your Gallery is empty',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Add photos from your phone to build your own wallpaper collection.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _busy || selectedCount == gallery.length
+                          ? null
+                          : () => _setGroupEnabled(gallery, true),
+                      icon: const Icon(Icons.select_all_rounded, size: 18),
+                      label: const Text('Select all'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _busy || selectedCount == 0
+                          ? null
+                          : () => _setGroupEnabled(gallery, false),
+                      icon: const Icon(Icons.deselect_rounded, size: 18),
+                      label: const Text('Unselect all'),
+                    ),
+                  ],
+                ),
+            ]),
           ),
-          child: Row(children: [
-            Icon(Icons.photo_library_outlined, color: Theme.of(context).colorScheme.onSecondaryContainer, size: 30),
-            const SizedBox(width: NoorSpacing.md),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${gallery.length} personal wallpapers', style: const TextStyle(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 3),
-              const Text('Choose which photos can appear in automatic rotation.'),
-            ])),
-          ]),
         ),
-        const SizedBox(height: NoorSpacing.md),
-        _savedWallpaperSection('Gallery wallpapers', gallery),
-        const SizedBox(height: NoorSpacing.md),
-        FilledButton.icon(
-          onPressed: _busy ? null : _add,
-          icon: const Icon(Icons.add_photo_alternate_outlined),
-          label: const Text('Add photos from Gallery'),
+        if (gallery.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              NoorSpacing.md, 0, NoorSpacing.md, NoorSpacing.md,
+            ),
+            sliver: SliverGrid(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => _galleryCard(gallery[index]),
+                childCount: gallery.length,
+              ),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: NoorSpacing.sm,
+                mainAxisSpacing: NoorSpacing.sm,
+                childAspectRatio: 0.66,
+              ),
+            ),
+          ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            NoorSpacing.md, 0, NoorSpacing.md, NoorSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: FilledButton.icon(
+              onPressed: _busy ? null : _add,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: const Text('Add photos from Gallery'),
+            ),
+          ),
         ),
       ],
     );
