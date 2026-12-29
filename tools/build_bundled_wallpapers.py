@@ -208,7 +208,7 @@ def search(term):
     # reusable files, leaving a curated collection short of its target.
     params={"action":"query","list":"search","srsearch":term,"srnamespace":6,
       "srlimit":500,"srwhat":"text","format":"json","formatversion":2}
-    payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
+    payload=get_json(API+"?"+urllib.parse.urlencode(params))
     if "error" in payload:
         print("Commons full-text search warning: "+json.dumps(payload["error"],ensure_ascii=False),file=sys.stderr)
     else:
