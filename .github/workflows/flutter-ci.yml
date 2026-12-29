@@ -33,32 +33,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Restore partial bundled wallpaper photo downloads
-        uses: actions/cache/restore@v4
-        with:
-          path: assets/wallpapers
-          key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
-          restore-keys: |
-            noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-
-
-      - name: Prepare wallpaper image tools
-        run: |
-          python3 -m venv /tmp/noor-image-tools
-          /tmp/noor-image-tools/bin/pip install --disable-pip-version-check Pillow
-
-      - name: Fetch and verify 100 offline wallpaper backgrounds
-        run: /tmp/noor-image-tools/bin/python tools/build_bundled_wallpapers.py --verify-only
-
-      - name: Optimize bundled wallpaper backgrounds for APK size
-        run: /tmp/noor-image-tools/bin/python tools/optimize_bundled_wallpapers.py
-
-      - name: Save wallpaper photo download progress
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: assets/wallpapers
-          key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -152,21 +126,6 @@ jobs:
         with:
           channel: stable
           cache: true
-
-      - name: Restore verified offline wallpaper photo cache
-        uses: actions/cache/restore@v4
-        with:
-          path: assets/wallpapers
-          key: noor-offline-wallpapers-${{ github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
-          restore-keys: |
-            noor-offline-wallpapers-${{ github.ref_name }}-
-
-      - name: Prepare and optimize offline wallpaper backgrounds
-        run: |
-          python3 -m venv /tmp/noor-image-tools
-          /tmp/noor-image-tools/bin/pip install --disable-pip-version-check Pillow
-          /tmp/noor-image-tools/bin/python tools/build_bundled_wallpapers.py --verify-only
-          /tmp/noor-image-tools/bin/python tools/optimize_bundled_wallpapers.py
 
       - name: Resolve Flutter dependencies and stage offline Tafseer database
         run: |
