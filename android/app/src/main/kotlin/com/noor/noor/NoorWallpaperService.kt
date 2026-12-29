@@ -452,8 +452,9 @@ class NoorWallpaperService : WallpaperService() {
                     }
 
                     handler.post {
+                        val loaded = found
                         if (loadingStamp != stamp) {
-                            found?.recycle()
+                            loaded?.recycle()
                             return@post
                         }
                         val latestSched = NoorGenerations.scheduledId(
@@ -464,16 +465,16 @@ class NoorWallpaperService : WallpaperService() {
                             NoorGenerations.scheduleStamp(root) xor
                             (latestSched?.hashCode()?.toLong() ?: 0L)
                         if (latestStamp != stamp) {
-                            found?.recycle()
+                            loaded?.recycle()
                             loadingStamp = -2L
                             if (visible) draw()
                             return@post
                         }
-                        if (found != null) {
+                        if (loaded != null) {
                             val old = gen
-                            gen = found
+                            gen = loaded
                             genStamp = stamp
-                            if (old != null && old !== found) old.recycle()
+                            if (old != null && old !== loaded) old.recycle()
                         } else {
                             // Keep the currently displayed generation. Do not
                             // repeatedly hash/decode damaged files every minute.
