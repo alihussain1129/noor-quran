@@ -399,7 +399,7 @@ Future<AutoRunResult> _publishPlan({
       width: width,
       height: height,
       now: now,
-      allowPreparedReuse: canReuseGenerations,
+      allowPreparedReuse: reusable != null,
     );
     if (adv.failure != null || adv.id == null || adv.slot == null) {
       return AutoRunResult(
