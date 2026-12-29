@@ -165,7 +165,7 @@ def is_usable_photo(name):
       "azem palace light","amoenitatum exoticarum","washing place ibrahim agha",
       "mosque of sultan hassan cairo david roberts",
     ]
-    return not any(term in normalized for term in reject)
+    return not any(re.search(rf"\\b{re.escape(term)}\\b", normalized) for term in reject)
 def licence(meta):
     label=clean((meta.get("LicenseShortName") or {}).get("value"))
     url=clean((meta.get("LicenseUrl") or {}).get("value"))
