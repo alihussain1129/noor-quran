@@ -31,10 +31,13 @@ COLLECTIONS=[
     "Samarkand Registan Islamic architecture photography",
     "Andalusia Islamic architecture Spain photography",
 ]),
-("Grand Mosque Interiors",[
+("Mosques",[
+    "beautiful mosque exterior professional architectural photography",
     "grand mosque interior ornate ceiling photography",
     "mosque interior marble columns arches photography",
-    "mosque interior muqarnas ceiling photography",
+    "mosque courtyard marble reflections photography",
+    "Ottoman mosque architecture photography",
+    "mosque minarets skyline architectural photography",
 ]),
 ("Courtyards & Architecture",[
     "empty mosque courtyard architectural photography",
@@ -48,16 +51,16 @@ COLLECTIONS=[
     "Islamic arabesque carved wood photography",
     "historic Islamic tilework photography",
 ]),
-("Night & Cinematic Scenes",[
-    "illuminated mosque night photography",
+("Cairo Night",[
     "Cairo mosque skyline blue hour photography",
-    "mosque night view reflections photography",
-    "Islamic architecture dramatic evening photography",
-    "mosque illuminated after dark photography",
-    "mosque at night city lights photography",
-    "historic mosque dusk twilight photography",
-    "Islamic shrine night illumination photography",
-    "Ottoman mosque night skyline photography",
+    "Cairo historic mosque minarets at night photography",
+    "Cairo city skyline sunset mosque photography",
+    "Old Cairo evening illuminated mosque photography",
+    "Cairo Ramadan evening window view mosque skyline photography",
+    "Cairo night city lights mosque minaret photography",
+    "Cairo twilight mosque skyline dramatic clouds photography",
+    "Cairo balcony view mosque sunset photography",
+    "Cairo mosque night reflections photography",
 ]),
 ("Gardens & Landscapes",[
     "Persian garden historic courtyard photography",
@@ -68,17 +71,20 @@ COLLECTIONS=[
     "mountain valley mist landscape photography",
 ]),
 ("Quran & Spiritual Aesthetics",[
-    "Quran reading natural light photography",
-    "Quran on wooden rehal photography",
+    "closed Quran on wooden rehal warm natural light photography",
+    "Quran on wooden rehal quiet room photography",
     "prayer beads tasbih close up photography",
-    "prayer rug quiet spiritual setting photography",
+    "folded prayer rug by window soft light photography",
 ]),
-("Ramadan Aesthetics",[
-    "Ramadan fanous lantern still life photography",
-    "Ramadan lanterns warm light photography",
+("Dates & Ramadan",[
+    "Ramadan fanous lantern dates still life photography",
+    "Ramadan lanterns warm light dates photography",
     "Ramadan in Cairo evening photography",
     "dates and lantern Ramadan still life photography",
-    "Ramadan table dates coffee photography",
+    "Ramadan table dates Arabic coffee photography",
+    "bowl of dates brass tray Ramadan lantern photography",
+    "traditional Ramadan dates coffee warm interior photography",
+    "Egyptian Ramadan fanous dates evening photography",
 ]),
 ("Islamic Hospitality & Still Life",[
     "Arabic coffee dallah dates still life photography",
@@ -147,6 +153,7 @@ def is_usable_photo(name):
     normalized=re.sub(r"[^a-z0-9]+"," ",raw_name).strip()
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
+      "watermark","typography","caption","infographic text","advertisement","billboard","banner","signboard","calligraphy poster","quran verse poster","arabic text poster",
       "engraving","cartoon","comic","collage","infographic","chart","sticker",
       "logo","lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
       "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
@@ -176,10 +183,14 @@ def categories_for_term(term):
         return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca","Category:Hajj","Category:Courtyard of al-Haram Mosque","Category:Great Mosque of Mecca in 2020"]
     if "madinah" in value or "medina" in value or "nabawi" in value:
         return ["Category:Al-Masjid an-Nabawi","Category:Medina","Category:Exterior of Masjid an-Nabawi","Category:Interior of Masjid an-Nabawi","Category:Medina Haram Piazza"]
+    if "cairo" in value and any(word in value for word in ("night", "evening", "sunset", "twilight", "blue hour", "balcony", "window")):
+        return ["Category:Night views of Cairo","Category:Night in Cairo","Category:Historic Cairo","Category:Cairo","Category:Ramadan in Egypt","Category:Views of Cairo","Category:Illuminated mosques"]
     if "cairo" in value or "istanbul" in value or "fez" in value or "jerusalem" in value or "samarkand" in value or "andalusia" in value or "historic" in value:
         return ["Category:Historic Cairo","Category:Islamic architecture","Category:Old City of Jerusalem","Category:Fez","Category:Samarkand","Category:Alhambra","Category:Istanbul","Category:Ottoman architecture","Category:Mamluk architecture"]
     if "interior" in value or "ceiling" in value or "columns" in value or "muqarnas" in value:
         return ["Category:Interiors of mosques","Category:Interior of mosques","Category:Interior of Islamic buildings","Category:Mosque interiors","Category:Muqarnas","Category:Architectural elements of mosques"]
+    if "mosque" in value or "masjid" in value:
+        return ["Category:Mosques","Category:Views of mosques","Category:Islamic architecture","Category:Architectural elements of mosques","Category:Illuminated mosques"]
     if "courtyard" in value or "arches" in value or "ottoman mosque" in value or "reflections" in value:
         return ["Category:Mosque courtyards","Category:Courtyards of mosques","Category:Islamic architecture","Category:Ottoman architecture","Category:Courtyard gardens","Category:Water reflections of mosques"]
     if "geometric" in value or "zellige" in value or "arabesque" in value or "tilework" in value or "carved wood" in value:
@@ -191,7 +202,7 @@ def categories_for_term(term):
     if "quran" in value or "rehal" in value or "prayer beads" in value or "tasbih" in value or "prayer rug" in value:
         return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Muslim prayer"]
     if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
-        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads"]
+        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo"]
     return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques"]
 
 def search(term):
@@ -285,6 +296,8 @@ def main():
                 info=infos[0]; original=info.get("url",""); thumb=info.get("thumburl",original); page_url=info.get("descriptionurl","")
                 if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/")): continue
                 if original in seen or min(int(info.get("width",0)),int(info.get("height",0)))<700: continue
+                # Noor uses portrait phone wallpapers; reject landscape and square source photos.
+                if int(info.get("height",0)) <= int(info.get("width",0)): continue
                 meta=info.get("extmetadata") or {}; lic=licence(meta)
                 if lic is None: continue
                 try: data=get_bytes(thumb)
