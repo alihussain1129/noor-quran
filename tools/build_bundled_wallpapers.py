@@ -11,6 +11,10 @@ MANIFEST=OUT/"manifest.json"
 API="https://commons.wikimedia.org/w/api.php"
 UA="NoorQuranOfflineWallpaperBuilder/1.0 (https://github.com/alihussain1129/noor-quran)"
 PER_CATEGORY=10
+# Keep automated Commons traffic sequential and deliberately low-rate.
+API_MIN_INTERVAL=2.0
+_LAST_API_REQUEST=0.0
+_CATEGORY_CACHE={}
 MAX_BYTES=8*1024*1024
 COLLECTIONS=[
 ("Makkah & Madinah",[
@@ -104,10 +108,14 @@ def get_bytes(url, timeout=45):
             if attempt==5: break
             time.sleep(2.5*(attempt+1))
     raise RuntimeError(f"request failed: {last}")
-def get_json(url, retries=6):
-    """Retry transient Commons API errors, including HTTP-200 CirrusSearch overloads."""
+def get_json(url, retries=4):
+    """Make sequential, low-rate API calls and back off on transient failures."""
+    global _LAST_API_REQUEST
     last=None
     for attempt in range(retries):
+        wait=API_MIN_INTERVAL-(time.monotonic()-_LAST_API_REQUEST)
+        if wait>0: time.sleep(wait)
+        _LAST_API_REQUEST=time.monotonic()
         try:
             payload=json.loads(get_bytes(url).decode("utf-8"))
             error=payload.get("error") if isinstance(payload,dict) else None
@@ -115,7 +123,7 @@ def get_json(url, retries=6):
                 code=str(error.get("code",""))
                 transient=code in {"cirrussearch-too-busy-error","maxlag","ratelimited","readonly"}
                 if transient and attempt < retries-1:
-                    delay=min(45,5*(attempt+1))
+                    delay=min(60,10*(2**attempt))
                     print(f"Commons transient API error ({code}); retrying in {delay}s.",file=sys.stderr)
                     time.sleep(delay)
                     continue
@@ -123,7 +131,7 @@ def get_json(url, retries=6):
         except (ValueError,UnicodeDecodeError) as exc:
             last=exc
             if attempt==retries-1: raise
-            time.sleep(min(30,3*(attempt+1)))
+            time.sleep(min(30,5*(2**attempt)))
     if last: raise last
     return {}
 
@@ -177,7 +185,7 @@ def categories_for_term(term):
     if "geometric" in value or "zellige" in value or "arabesque" in value or "tilework" in value or "carved wood" in value:
         return ["Category:Islamic geometric patterns","Category:Zellige","Category:Arabesque","Category:Islamic art","Category:Muqarnas","Category:Islamic architectural elements","Category:Ottoman tiles"]
     if "night" in value or "evening" in value or "blue hour" in value or "illuminated" in value:
-        return ["Category:Night views of mosques","Category:Illuminated mosques","Category:Night photography","Category:Night in Cairo","Category:Views of mosques","Category:Water reflections of mosques"]
+        return ["Category:Night views of mosques","Category:Illuminated mosques","Category:Night photography","Category:Night in Cairo","Category:Views of mosques","Category:Water reflections of mosques","Category:Illuminated buildings","Category:Night views of Istanbul","Category:Night views of Cairo","Category:Night views of buildings","Category:Blue hour photography","Category:Night views in Turkey","Category:Night views in Egypt","Category:Night views of minarets"]
     if "garden" in value or "landscape" in value or "desert" in value or "mountain" in value or "mist" in value:
         return ["Category:Islamic gardens","Category:Persian gardens","Category:Mughal gardens","Category:Islamic fountains","Category:Historic gardens","Category:Courtyard gardens","Category:Deserts","Category:Landscapes","Category:Gardens in Iran","Category:Gardens in India","Category:Gardens in Pakistan","Category:Gardens in Turkey","Category:Gardens in Morocco","Category:Gardens in Egypt","Category:Gardens in Spain"]
     if "quran" in value or "rehal" in value or "prayer beads" in value or "tasbih" in value or "prayer rug" in value:
@@ -187,48 +195,30 @@ def categories_for_term(term):
     return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques"]
 
 def search(term):
-    # Category members avoid the Commons full-text search service, which can
-    # temporarily return cirrussearch-too-busy-error during high traffic.
+    # Category membership avoids dependence on overloaded CirrusSearch. Cache
+    # category responses so related phrases do not repeat identical API calls.
     collected=[]
     for category in categories_for_term(term):
-        params={"action":"query","generator":"categorymembers","gcmtitle":category,
-          "gcmnamespace":6,"gcmtype":"file","gcmlimit":500,"prop":"imageinfo",
-          "iiprop":"url|size|extmetadata","iiurlwidth":1200,
-          "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
-          "format":"json","formatversion":2}
-        payload=get_json(API+"?"+urllib.parse.urlencode(params))
-        if "error" in payload:
-            print(f"Commons category warning [{category}]: {payload['error'].get('info','unknown API error')}",file=sys.stderr)
-            continue
-        pages=payload.get("query",{}).get("pages",[])
-        if isinstance(pages,list): collected.extend(pages)
-        elif isinstance(pages,dict): collected.extend(pages.values())
-    # Combine category membership with full-text file search. Categories alone
-    # can be dominated by low-resolution, non-photographic or non-commercially
-    # reusable files, leaving a curated collection short of its target.
-    params={"action":"query","list":"search","srsearch":term,"srnamespace":6,
-      "srlimit":500,"srwhat":"text","format":"json","formatversion":2}
-    payload=get_json(API+"?"+urllib.parse.urlencode(params))
-    if "error" in payload:
-        print("Commons full-text search warning: "+json.dumps(payload["error"],ensure_ascii=False),file=sys.stderr)
-    else:
-        hits=payload.get("query",{}).get("search",[])
-        titles=[hit.get("title","") for hit in hits if isinstance(hit,dict) and hit.get("title")]
-        known={page.get("title") for page in collected}
-        titles=[title for title in titles if title not in known]
-        for offset in range(0,len(titles),50):
-            info_params={"action":"query","titles":"|".join(titles[offset:offset+50]),"prop":"imageinfo",
+        if category not in _CATEGORY_CACHE:
+            params={"action":"query","generator":"categorymembers","gcmtitle":category,
+              "gcmnamespace":6,"gcmtype":"file","gcmlimit":500,"prop":"imageinfo",
               "iiprop":"url|size|extmetadata","iiurlwidth":1200,
               "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
               "format":"json","formatversion":2}
-            info_payload=get_json(API+"?"+urllib.parse.urlencode(info_params))
-            if "error" in info_payload:
-                print("Commons image metadata warning: "+json.dumps(info_payload["error"],ensure_ascii=False),file=sys.stderr)
-                continue
-            pages=info_payload.get("query",{}).get("pages",[])
-            if isinstance(pages,list): collected.extend(pages)
-            elif isinstance(pages,dict): collected.extend(pages.values())
-    return collected
+            payload=get_json(API+"?"+urllib.parse.urlencode(params))
+            if "error" in payload:
+                print(f"Commons category warning [{category}]: {payload['error'].get('info','unknown API error')}",file=sys.stderr)
+                _CATEGORY_CACHE[category]=[]
+            else:
+                pages=payload.get("query",{}).get("pages",[])
+                _CATEGORY_CACHE[category]=pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else []
+        collected.extend(_CATEGORY_CACHE[category])
+    unique={}
+    for page in collected:
+        title=page.get("title")
+        if title and title not in unique: unique[title]=page
+    return list(unique.values())
+
 def signature(data):
     if data.startswith(b"\xff\xd8\xff"): return ".jpg"
     if data.startswith(b"\x89PNG\r\n\x1a\n"): return ".png"
