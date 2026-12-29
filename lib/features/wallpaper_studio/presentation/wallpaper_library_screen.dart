@@ -25,6 +25,8 @@ class WallpaperLibraryScreen extends ConsumerStatefulWidget {
 class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen> {
   bool _busy = false;
   List<WallpaperImageEntry> _items = const [];
+  List<String> _folders = const ['Unsorted'];
+  String _selectedFolder = 'All';
 
   @override
   void initState() { super.initState(); _reload(); }
@@ -135,8 +137,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   }
 
   Future<void> _reload() async {
-    final items = await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).load();
-    if (mounted) setState(() => _items = items);
+    final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
+    final items = await store.load();
+    final folders = await store.loadFolders();
+    if (mounted) setState(() {
+      _items = items;
+      _folders = folders;
+      if (_selectedFolder != 'All' && !_folders.contains(_selectedFolder)) {
+        _selectedFolder = 'All';
+      }
+    });
   }
 
   Future<void> _add() async {
@@ -182,6 +192,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             displayName: photo.name.contains('.')
                 ? photo.name.substring(0, photo.name.lastIndexOf('.'))
                 : photo.name,
+            collection: _selectedFolder == 'All' ? 'Unsorted' : _selectedFolder,
           );
           added++;
         } catch (_) {
@@ -192,7 +203,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       await _refreshSchedule();
       if (!mounted) return;
       final message = failures.isEmpty
-          ? '$added wallpaper${added == 1 ? '' : 's'} added to My Gallery.'
+          ? '$added wallpaper${added == 1 ? '' : 's'} added to ${_selectedFolder == 'All' ? 'Unsorted' : _selectedFolder}.'
           : '$added added; ${failures.length} could not be imported.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
@@ -242,6 +253,156 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _createFolder() async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Create wallpaper folder'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Folder name',
+            hintText: 'e.g. Makkah, Madinah, Nature',
+          ),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    try {
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).createFolder(name);
+      await _reload();
+      if (!mounted) return;
+      setState(() => _selectedFolder = name.trim());
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not create folder: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _moveToFolder(WallpaperImageEntry item) async {
+    var target = item.collection;
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Move wallpaper'),
+          content: DropdownButtonFormField<String>(
+            initialValue: _folders.contains(target) ? target : 'Unsorted',
+            decoration: const InputDecoration(labelText: 'Choose folder'),
+            items: [
+              for (final folder in _folders)
+                DropdownMenuItem(value: folder, child: Text(folder)),
+            ],
+            onChanged: (value) {
+              if (value != null) setDialogState(() => target = value);
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, target),
+              child: const Text('Move'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    try {
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
+          .moveToFolder([item.id], selected);
+      await _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Moved to $selected.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not move wallpaper: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _renameSelectedFolder() async {
+    final oldName = _selectedFolder;
+    if (oldName == 'All' || oldName == 'Unsorted') return;
+    final controller = TextEditingController(text: oldName);
+    final nextName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Rename folder'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+          decoration: const InputDecoration(labelText: 'New folder name'),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (nextName == null || nextName.trim().isEmpty || !mounted) return;
+    try {
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).renameFolder(oldName, nextName);
+      await _reload();
+      if (mounted) setState(() => _selectedFolder = nextName.trim());
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not rename folder: $error')));
+    }
+  }
+
+  Future<void> _deleteSelectedFolder() async {
+    final folder = _selectedFolder;
+    if (folder == 'All' || folder == 'Unsorted') return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete folder?'),
+        content: Text('Photos in "$folder" will be moved to Unsorted. Their files will not be deleted.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep folder')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete folder')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).deleteFolder(folder);
+      await _reload();
+      if (mounted) setState(() => _selectedFolder = 'All');
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete folder: $error')));
     }
   }
 
@@ -376,11 +537,25 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     label: Text(item.enabled ? 'Unselect' : 'Select'),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Delete from Noor',
-                  onPressed: _busy ? null : () => _remove(item),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  visualDensity: VisualDensity.compact,
+                PopupMenuButton<String>(
+                  tooltip: 'Organize wallpaper',
+                  enabled: !_busy,
+                  onSelected: (value) {
+                    if (value == 'move') _moveToFolder(item);
+                    if (value == 'delete') _remove(item);
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(value: 'move', child: ListTile(
+                      leading: Icon(Icons.drive_file_move_outline),
+                      title: Text('Move to folder'),
+                      contentPadding: EdgeInsets.zero,
+                    )),
+                    PopupMenuItem(value: 'delete', child: ListTile(
+                      leading: Icon(Icons.delete_outline_rounded),
+                      title: Text('Delete from Noor'),
+                      contentPadding: EdgeInsets.zero,
+                    )),
+                  ],
                 ),
               ],
             ),
@@ -594,7 +769,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
   Widget _myWallpapersTab() {
     final gallery = _items.where((item) => item.sourceUrl == null).toList();
-    final selectedCount = gallery.where((item) => item.enabled).length;
+    final visibleGallery = _selectedFolder == 'All'
+        ? gallery
+        : gallery.where((item) => item.collection == _selectedFolder).toList();
+    final selectedCount = visibleGallery.where((item) => item.enabled).length;
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -649,16 +827,68 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 children: [
                   const Expanded(
                     child: Text(
-                      'Gallery wallpapers',
+                      'Your folders',
                       style: TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  Text(
-                    '$selectedCount / ${gallery.length} selected',
+                  FilledButton.tonalIcon(
+                    onPressed: _busy ? null : _createFolder,
+                    icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                    label: const Text('New folder'),
+                  ),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilterChip(
+                    label: Text('All (${gallery.length})'),
+                    selected: _selectedFolder == 'All',
+                    onSelected: (_) => setState(() => _selectedFolder = 'All'),
+                  ),
+                  for (final folder in _folders)
+                    FilterChip(
+                      label: Text('$folder (${gallery.where((item) => item.collection == folder).length})'),
+                      selected: _selectedFolder == folder,
+                      onSelected: (_) => setState(() => _selectedFolder = folder),
+                    ),
+                ],
+              ),
+              if (_selectedFolder != 'All' && _selectedFolder != 'Unsorted')
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'rename') _renameSelectedFolder();
+                      if (value == 'delete') _deleteSelectedFolder();
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(value: 'rename', child: Text('Rename folder')),
+                      PopupMenuItem(value: 'delete', child: Text('Delete folder')),
+                    ],
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.more_horiz_rounded, size: 18),
+                        SizedBox(width: 4),
+                        Text('Folder options'),
+                      ]),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: Text(
+                  _selectedFolder == 'All' ? 'All gallery wallpapers' : _selectedFolder,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                )),
+                Text('$selectedCount / ${visibleGallery.length} selected',
+                  style: Theme.of(context).textTheme.labelMedium),
+              ]),
               const SizedBox(height: 8),
               if (gallery.isEmpty)
                 Container(
@@ -690,16 +920,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
-                      onPressed: _busy || selectedCount == gallery.length
+                      onPressed: _busy || selectedCount == visibleGallery.length
                           ? null
-                          : () => _setGroupEnabled(gallery, true),
+                          : () => _setGroupEnabled(visibleGallery, true),
                       icon: const Icon(Icons.select_all_rounded, size: 18),
                       label: const Text('Select all'),
                     ),
                     OutlinedButton.icon(
                       onPressed: _busy || selectedCount == 0
                           ? null
-                          : () => _setGroupEnabled(gallery, false),
+                          : () => _setGroupEnabled(visibleGallery, false),
                       icon: const Icon(Icons.deselect_rounded, size: 18),
                       label: const Text('Unselect all'),
                     ),
@@ -708,15 +938,15 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             ]),
           ),
         ),
-        if (gallery.isNotEmpty)
+        if (visibleGallery.isNotEmpty)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               NoorSpacing.md, 0, NoorSpacing.md, NoorSpacing.md,
             ),
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate(
-                (context, index) => _galleryCard(gallery[index]),
-                childCount: gallery.length,
+                (context, index) => _galleryCard(visibleGallery[index]),
+                childCount: visibleGallery.length,
               ),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
