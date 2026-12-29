@@ -13,6 +13,8 @@ import '../data/wallpaper_backgrounds.dart';
 import '../data/wallpaper_content.dart';
 import '../data/wallpaper_renderer.dart';
 import '../data/wallpaper_library.dart';
+import '../data/wallpaper_settings.dart';
+import '../data/wallpaper_settings_store.dart';
 import 'scenery_painter.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
@@ -676,8 +678,52 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     ),
   );
 
+  Future<void> _setBuiltInSelection(List<String> ids) async {
+    final allIds = {
+      for (var i = 0; i < wallpaperBackgrounds.length; i++)
+        backgroundIdFor(i),
+    };
+    final selected = ids.toSet();
+    final saved = selected.isEmpty
+        ? const <String>['__none__']
+        : selected.length == allIds.length
+        ? const <String>[]
+        : selected.toList(growable: false);
+    await ref.read(wallpaperSettingsProvider.notifier).update(
+      (current) => current.copyWith(selectedBackgroundIds: saved),
+    );
+    await _refreshSchedule();
+  }
+
+  Future<void> _toggleBuiltInSelection(
+    String id,
+    WallpaperSettings settings,
+  ) async {
+    final selected = settings.selectedBackgroundIds.isEmpty
+        ? {
+            for (var i = 0; i < wallpaperBackgrounds.length; i++)
+              backgroundIdFor(i),
+          }
+        : settings.selectedBackgroundIds.contains('__none__')
+        ? <String>{}
+        : settings.selectedBackgroundIds.toSet();
+    if (!selected.add(id)) selected.remove(id);
+    await _setBuiltInSelection(selected.toList(growable: false));
+  }
+
   Widget _classicTab() {
     final entries = wallpaperBackgrounds;
+    final settings = ref.watch(wallpaperSettingsProvider);
+    final allSelected = settings.selectedBackgroundIds.isEmpty;
+    final noneSelected = settings.selectedBackgroundIds.contains('__none__');
+    final selectedCount = allSelected
+        ? entries.length
+        : noneSelected
+        ? 0
+        : settings.selectedBackgroundIds.length;
+    bool isSelected(int index) =>
+        allSelected ||
+        (!noneSelected && settings.selectedBackgroundIds.contains(backgroundIdFor(index)));
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -696,8 +742,35 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'All 66 built-in scenes are available offline. Tap any design to preview it.',
+                  'Choose the built-in scenes that can appear in automatic rotation. Tap a scene to preview it.',
                   style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: NoorSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '$selectedCount of ${entries.length} selected',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _busy || allSelected
+                          ? null
+                          : () => _setBuiltInSelection(
+                                entries.asMap().keys.map(backgroundIdFor).toList(),
+                              ),
+                      child: const Text('Select all'),
+                    ),
+                    TextButton(
+                      onPressed: _busy || selectedCount == 0
+                          ? null
+                          : () => _setBuiltInSelection(const []),
+                      child: const Text('Clear'),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -711,6 +784,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 final background = entries[index];
                 final label = background.scenery?.label ??
                     'Noor wallpaper ${index + 1}';
+                final selected = isSelected(index);
                 return Material(
                   color: Theme.of(context).colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(18),
@@ -734,6 +808,38 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                               ),
                             ),
                           ),
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Material(
+                            color: selected
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.black54,
+                            shape: const CircleBorder(),
+                            child: IconButton(
+                              tooltip: selected ? 'Remove from automatic rotation' : 'Include in automatic rotation',
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 38,
+                                height: 38,
+                              ),
+                              padding: EdgeInsets.zero,
+                              onPressed: _busy
+                                  ? null
+                                  : () => _toggleBuiltInSelection(
+                                        backgroundIdFor(index),
+                                        settings,
+                                      ),
+                              icon: Icon(
+                                selected
+                                    ? Icons.check_rounded
+                                    : Icons.add_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ),
                         Align(
                           alignment: Alignment.bottomCenter,
                           child: Container(
