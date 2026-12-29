@@ -202,6 +202,7 @@ class NoorWallpaperService : WallpaperService() {
         private val generationLoader = Executors.newSingleThreadExecutor()
         private var loadingStamp = -2L
         private var visible = false
+        private var destroyed = false
         private var layer: Bitmap? = null
         private var layerStamp = -1L
         private var background: Bitmap? = null
@@ -245,6 +246,7 @@ class NoorWallpaperService : WallpaperService() {
             } catch (e: Exception) {
             }
             visible = false
+            destroyed = true
             handler.removeCallbacks(tick)
             layer?.recycle()
             layer = null
@@ -453,6 +455,10 @@ class NoorWallpaperService : WallpaperService() {
 
                     handler.post {
                         val loaded = found
+                        if (destroyed) {
+                            loaded?.recycle()
+                            return@post
+                        }
                         if (loadingStamp != stamp) {
                             loaded?.recycle()
                             return@post
