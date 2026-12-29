@@ -22,6 +22,24 @@ void main() {
     }
   });
 
+  test('upgrades existing installs from the previous bundled-photo seed version', () async {
+    SharedPreferences.setMockInitialValues({
+      'wallpaper.bundled.photos.seeded.v1': true,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final store = WallpaperLibraryStore(
+      prefs,
+      directory: tempDirectory,
+      seedBundledAssets: true,
+    );
+
+    final entries = await store.load();
+    expect(entries, hasLength(100));
+    expect(entries.map((entry) => entry.id).toSet(), hasLength(100));
+    expect(prefs.getBool('wallpaper.bundled.photos.seeded.v2'), isTrue);
+    expect(entries.every((entry) => entry.id.startsWith('bundled-photo-')), isTrue);
+  });
+
   test('APK bundles 100 licensed real-photo wallpaper assets by category', () async {
     final bundleManifest = jsonDecode(
       await rootBundle.loadString('assets/wallpapers/manifest.json'),
