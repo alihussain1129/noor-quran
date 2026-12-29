@@ -206,7 +206,7 @@ CATEGORY_ANCHORS={
     "Islamic Heritage & Geometric Details":("tile","tilework","zellige","mosaic","geometric","muqarnas","arabesque","ornament","carving","pattern","stone","plaster","wood","detail","taj","tomb","mausoleum","sikandra","aisha bibi","fractals","arch"),
     "Cairo Night":("cairo","azhar","al azhar","mohandessin","khan el khalili","old cairo","giza","nile","masr"),
     "Gardens & Landscapes":("garden","landscape","desert","dune","palm","water","river","fountain","oasis","valley","mountain","park","terrace","green","lake","sunset","sky","beach","natural"),
-    "Quran & Spiritual Aesthetics":("quran","prayer","tasbih","misbaha","beads","rehal","musalla","rug","carpet","salah","sajjadah","mosque interior","prayer hall","mihrab","prayer mat","prayer beads","prayer rug"),
+    "Quran & Spiritual Aesthetics":("quran","prayer","tasbih","misbaha","beads","rehal","musalla","rug","carpet","salah","sajjadah","mosque","mosque interior","prayer hall","mihrab","prayer mat","prayer beads","prayer rug"),
     "Dates & Ramadan":("dates","ramadan","fanous","lantern","crescent","iftar","coffee","dallah","tea","dabino","qahwa","brass"),
     "Islamic Hospitality & Still Life":("dates","coffee","dallah","tea","cup","bowl","tray","lantern","fanous","hospitality","still life","brass","qahwa","dabino","prayer beads","ramadan","coffee pot","coffee service"),
 }
@@ -225,7 +225,7 @@ def is_usable_photo(name,collection=None):
     normalized=re.sub(r"[^a-z0-9]+"," ",raw_name).strip()
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
-      "watermark","typography","caption","text","writing","inscription","calligraphy","ayat","quran verse","quran page","open quran","advertisement","billboard","banner","signboard","label","calligraphy poster","quran verse poster","arabic text poster",
+      "watermark","typography","caption","text","writing","inscription","inscriptions","calligraphy","ayat","quran verse","quran page","open quran","advertisement","billboard","banner","signboard","label","calligraphy poster","quran verse poster","arabic text poster",
       "engraving","lithograph","painting","cartoon","comic","collage","infographic","chart","sticker","map","manuscript","document",
       "logo","portrait","selfie","person","people","woman","man","girl","boy","child","family","group","crowd","tourist","wedding","speaker",
       "lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
@@ -239,6 +239,8 @@ def is_usable_photo(name,collection=None):
         return False
     if collection:
         anchors=CATEGORY_ANCHORS.get(collection,())
+        if collection=="Dates & Ramadan":
+            anchors=tuple(term for term in anchors if term!="ramadan")
         if anchors and not any(re.search(rf"\b{re.escape(term)}\b",normalized) for term in anchors):
             return False
         if any(re.search(rf"\b{re.escape(term)}\b",normalized) for term in CATEGORY_REJECT.get(collection,())):
@@ -315,18 +317,6 @@ def search(term,collection):
     stop_words={"beautiful","professional","photography","photograph","photo","view","views","with","from","the","and","for","historic","traditional"}
     tokens={word for word in re.findall(r"[a-z0-9]+",term.lower()) if len(word)>2 and word not in stop_words}
     query=" ".join(sorted(tokens))
-    if query:
-        params={"action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
-          "gsrlimit":500,"prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
-          "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
-          "format":"json","formatversion":2}
-        try:
-            payload=get_json(API+"?"+urllib.parse.urlencode(params))
-            pages=payload.get("query",{}).get("pages",[]) if "error" not in payload else []
-            collected.extend(pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else [])
-        except Exception as exc:
-            print(f"Commons full-text search warning [{term}]: {exc}",file=sys.stderr)
-
     unique={}
     for page in collected:
         title=page.get("title")
@@ -345,6 +335,22 @@ def search(term,collection):
         return (relevance,portrait,min(width,height),height)
 
     usable=[page for page in unique.values() if is_usable_photo(readable_title(page),collection)]
+    if len(usable)<30 and query:
+        params={"action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
+          "gsrlimit":100,"prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
+          "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
+          "format":"json","formatversion":2}
+        try:
+            payload=get_json(API+"?"+urllib.parse.urlencode(params))
+            pages=payload.get("query",{}).get("pages",[]) if "error" not in payload else []
+            extra=pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else []
+            for page in extra:
+                title=page.get("title")
+                if title and title not in unique and is_usable_photo(readable_title(page),collection):
+                    unique[title]=page
+            usable=[page for page in unique.values() if is_usable_photo(readable_title(page),collection)]
+        except Exception as exc:
+            print(f"Commons full-text search warning [{term}]: {exc}",file=sys.stderr)
     return sorted(usable,key=rank,reverse=True)
 
 def signature(data):
