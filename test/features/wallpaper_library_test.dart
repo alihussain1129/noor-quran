@@ -31,6 +31,33 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test('bulk selection updates multiple photos together', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final root = await Directory.systemTemp.createTemp('noor-wallpaper-bulk-');
+    addTearDown(() => root.delete(recursive: true));
+    final store = WallpaperLibraryStore(
+      prefs,
+      directory: Directory('${root.path}/library'),
+    );
+    final photos = <WallpaperImageEntry>[];
+    for (var i = 0; i < 3; i++) {
+      final source = File('${root.path}/photo-$i.jpg')
+        ..writeAsBytesSync([0xFF, 0xD8, 0xFF, i]);
+      photos.add(await store.importImage(source));
+    }
+
+    await store.setEnabledMany(
+      [photos[0].id, photos[1].id],
+      false,
+    );
+
+    final saved = await store.load();
+    expect(saved.firstWhere((e) => e.id == photos[0].id).enabled, isFalse);
+    expect(saved.firstWhere((e) => e.id == photos[1].id).enabled, isFalse);
+    expect(saved.firstWhere((e) => e.id == photos[2].id).enabled, isTrue);
+  });
+
   test('failed library writes remove private copies but preserve gallery originals', () async {
     final root = await Directory.systemTemp.createTemp('noor-wallpaper-write-failure-');
     addTearDown(() => root.delete(recursive: true));
