@@ -446,6 +446,82 @@ class WallpaperGenerationStore {
     }
   }
 
+  /// Atomically activates an already-published generation after verifying
+  /// every file. The existing active generation remains the fallback.
+  Future<bool> activateExisting(String id) async {
+    if (!_idPattern.hasMatch(id)) {
+      return false;
+    }
+    _Lock? lock;
+    try {
+      lock = await _acquire();
+    } catch (_) {
+      return false;
+    }
+    if (lock == null) {
+      return false;
+    }
+    final held = lock;
+    try {
+      final target = await _loadDir(
+        Directory('${root.path}/$id'),
+        id,
+        verify: true,
+      );
+      if (target == null || !held.stillOwner()) {
+        return false;
+      }
+      final old = await readPointer();
+      if (old?['active'] == id) {
+        return true;
+      }
+      String? previous;
+      for (final key in const ['active', 'previous']) {
+        final candidate = old?[key];
+        if (candidate is String &&
+            candidate != id &&
+            _idPattern.hasMatch(candidate) &&
+            await _loadDir(
+                  Directory('${root.path}/$candidate'),
+                  candidate,
+                  verify: false,
+                ) !=
+                null) {
+          previous = candidate;
+          break;
+        }
+      }
+      if (!held.stillOwner()) {
+        return false;
+      }
+      final pointerTemp = File(
+        '${root.path}/$_pointerName.tmp-${held.token}',
+      );
+      await pointerTemp.writeAsString(
+        jsonEncode({
+          'v': kGenerationSchema,
+          'active': id,
+          'previous': previous,
+        }),
+        flush: true,
+      );
+      if (!held.stillOwner()) {
+        try {
+          await pointerTemp.delete();
+        } catch (_) {
+          // A leftover temp pointer is never read as active.
+        }
+        return false;
+      }
+      await pointerTemp.rename(_pointerFile.path);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      held.release();
+    }
+  }
+
   // ---- pruning ----------------------------------------------------------
 
   /// Keeps the active, the previous and the newest others up to [keepCount].
