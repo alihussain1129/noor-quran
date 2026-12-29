@@ -344,7 +344,11 @@ def search(term,collection):
         return (relevance,portrait,min(width,height),height)
 
     usable=[page for page in unique.values() if is_usable_photo(readable_title(page),collection)]
-    if len(usable)<30 and query:
+    # Always supplement category members with Commons full-text results. A
+    # large category candidate list can still contain too few commercially
+    # reusable licences after metadata checks, so candidate count alone is not
+    # a reliable reason to skip this independent source.
+    if query:
         params={"action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
           "gsrlimit":100,"prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
           "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
