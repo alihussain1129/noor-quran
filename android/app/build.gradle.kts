@@ -22,16 +22,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.noor.noor"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["appLabel"] = "Noor"
@@ -56,9 +49,9 @@ android {
             signingConfig =
                 signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             if (signingConfigs.findByName("release") == null) {
-                // Debug-signed release build: label it so it is never shipped by mistake.
+                // Keep the installed launcher name clean; the version suffix still
+                // clearly marks a debug-signed personal build as non-distributable.
                 versionNameSuffix = "-NOT-FOR-DISTRIBUTION"
-                manifestPlaceholders["appLabel"] = "Noor (NOT FOR DISTRIBUTION)"
             }
         }
     }
