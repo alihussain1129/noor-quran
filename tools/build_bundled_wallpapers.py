@@ -92,7 +92,7 @@ def categories_for_term(term):
     if "eid al-fitr" in value or "eid prayer" in value:
         return ["Category:Eid al-Fitr","Category:Eid","Category:Eid prayers","Category:Eid al-Fitr decorations","Category:Laylat al-Jaiza","Category:Eid al-Fitr open houses"]
     if "eid al-adha" in value or "eid ul adha" in value:
-        return ["Category:Eid al-Adha","Category:Eid","Category:Hajj","Category:Eid al-Adha in Egypt","Category:Eid al-Adha 1447 AH","Category:Eid prayers","Category:Qurbani in Bangladesh","Category:Qurbani in Pakistan","Category:Muslim holidays","Category:Eidgah"]
+        return ["Category:Eid al-Adha","Category:Eid","Category:Hajj","Category:Eid al-Adha in Egypt","Category:Eid al-Adha 1447 AH","Category:Eid prayers","Category:Qurbani in Bangladesh","Category:Qurbani in Pakistan","Category:Muslim holidays","Category:Eidgah","Category:Kurban Bayramı","Category:Muslims praying","Category:Muslim prayer","Category:Congregational prayer in Islam","Category:People praying in mosques","Category:Muslim festivals","Category:Prayer in Islam"]
     if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
         return ["Category:Islamic architecture","Category:Ottoman architecture","Category:Islamic architectural elements","Category:Islamic buildings","Category:Mughal architecture","Category:Safavid architecture","Category:Umayyad architecture","Category:Indo-Islamic architecture","Category:Qajar architecture"]
     if "islamic garden" in value or "mosque garden" in value:
