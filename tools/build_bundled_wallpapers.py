@@ -175,25 +175,32 @@ def search(term):
         pages=payload.get("query",{}).get("pages",[])
         if isinstance(pages,list): collected.extend(pages)
         elif isinstance(pages,dict): collected.extend(pages.values())
-    # Fall back to text search only when category membership returned nothing.
-    if collected: return collected
+    # Combine category membership with full-text file search. Categories alone
+    # can be dominated by low-resolution, non-photographic or non-commercially
+    # reusable files, leaving a curated collection short of its target.
     params={"action":"query","list":"search","srsearch":term,"srnamespace":6,
-      "srlimit":35,"srwhat":"text","format":"json","formatversion":2}
+      "srlimit":500,"srwhat":"text","format":"json","formatversion":2}
     payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(params)).decode("utf-8"))
     if "error" in payload:
-        raise RuntimeError("Commons search API error: "+json.dumps(payload["error"],ensure_ascii=False))
-    hits=payload.get("query",{}).get("search",[])
-    titles=[hit.get("title","") for hit in hits if isinstance(hit,dict) and hit.get("title")]
-    if not titles: return []
-    info_params={"action":"query","titles":"|".join(titles),"prop":"imageinfo",
-      "iiprop":"url|size|extmetadata","iiurlwidth":1200,
-      "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
-      "format":"json","formatversion":2}
-    info_payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(info_params)).decode("utf-8"))
-    if "error" in info_payload:
-        raise RuntimeError("Commons image metadata API error: "+json.dumps(info_payload["error"],ensure_ascii=False))
-    pages=info_payload.get("query",{}).get("pages",[])
-    return pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else []
+        print("Commons full-text search warning: "+json.dumps(payload["error"],ensure_ascii=False),file=sys.stderr)
+    else:
+        hits=payload.get("query",{}).get("search",[])
+        titles=[hit.get("title","") for hit in hits if isinstance(hit,dict) and hit.get("title")]
+        known={page.get("title") for page in collected}
+        titles=[title for title in titles if title not in known]
+        for offset in range(0,len(titles),50):
+            info_params={"action":"query","titles":"|".join(titles[offset:offset+50]),"prop":"imageinfo",
+              "iiprop":"url|size|extmetadata","iiurlwidth":1200,
+              "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
+              "format":"json","formatversion":2}
+            info_payload=json.loads(get_bytes(API+"?"+urllib.parse.urlencode(info_params)).decode("utf-8"))
+            if "error" in info_payload:
+                print("Commons image metadata warning: "+json.dumps(info_payload["error"],ensure_ascii=False),file=sys.stderr)
+                continue
+            pages=info_payload.get("query",{}).get("pages",[])
+            if isinstance(pages,list): collected.extend(pages)
+            elif isinstance(pages,dict): collected.extend(pages.values())
+    return collected
 def signature(data):
     if data.startswith(b"\xff\xd8\xff"): return ".jpg"
     if data.startswith(b"\x89PNG\r\n\x1a\n"): return ".png"
