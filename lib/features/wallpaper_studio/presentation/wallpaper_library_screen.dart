@@ -179,7 +179,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         try {
           await store.importImage(
             File(photo.path),
-            displayName: photo.name.replaceFirst(RegExp(r'\\.[^.]+$'), ''),
+            displayName: photo.name.contains('.')
+                ? photo.name.substring(0, photo.name.lastIndexOf('.'))
+                : photo.name,
           );
           added++;
         } catch (_) {
