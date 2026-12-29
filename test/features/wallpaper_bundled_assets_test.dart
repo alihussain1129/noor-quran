@@ -22,9 +22,27 @@ void main() {
     }
   });
 
-  test('upgrades existing installs from the previous bundled-photo seed version', () async {
+  test('refreshes old photo categories and adds the updated bundled library', () async {
+    final manifest = jsonDecode(
+      await rootBundle.loadString('assets/wallpapers/manifest.json'),
+    ) as Map<String, dynamic>;
+    final firstPhoto = (manifest['photos'] as List).first as Map<String, dynamic>;
+    final legacyFile = File('${tempDirectory.path}/legacy-bundled-photo.jpg');
+    await legacyFile.writeAsBytes([0xFF, 0xD8, 0xFF, 0xD9]);
+    final legacyEntry = WallpaperImageEntry(
+      id: 'bundled-photo-legacy',
+      name: 'Old bundled photo name',
+      path: legacyFile.path,
+      enabled: false,
+      createdAt: 42,
+      size: 4,
+      sourceUrl: firstPhoto['sourceUrl'] as String,
+      collection: 'Grand Mosque Interiors',
+    );
+
     SharedPreferences.setMockInitialValues({
       'wallpaper.bundled.photos.seeded.v1': true,
+      wallpaperLibraryKey: jsonEncode([legacyEntry.toJson()]),
     });
     final prefs = await SharedPreferences.getInstance();
     final store = WallpaperLibraryStore(
@@ -37,7 +55,12 @@ void main() {
     expect(entries, hasLength(100));
     expect(entries.map((entry) => entry.id).toSet(), hasLength(100));
     expect(prefs.getBool('wallpaper.bundled.photos.seeded.v2'), isTrue);
-    expect(entries.every((entry) => entry.id.startsWith('bundled-photo-')), isTrue);
+    final refreshed = entries.singleWhere(
+      (entry) => entry.sourceUrl == firstPhoto['sourceUrl'],
+    );
+    expect(refreshed.collection, firstPhoto['collection']);
+    expect(refreshed.enabled, isFalse);
+    expect(refreshed.path, legacyFile.path);
   });
 
   test('APK bundles 100 licensed real-photo wallpaper assets by category', () async {
