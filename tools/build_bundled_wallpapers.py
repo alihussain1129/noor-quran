@@ -239,9 +239,10 @@ def categories_for_term(term):
         return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo","Category:Dates","Category:Coffee","Category:Coffee service","Category:Arabic hospitality","Category:Traditional coffee pots","Category:Ramadan decorations in Egypt"]
     return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques"]
 
-def search(term):
-    # Category membership avoids dependence on overloaded CirrusSearch. Cache
-    # category responses so related phrases do not repeat identical API calls.
+def search(term,collection):
+    # Use both curated Commons categories and full-text file search. Category
+    # membership supplies breadth; title search and collection anchors improve
+    # scene relevance.
     collected=[]
     for category in categories_for_term(term):
         if category not in _CATEGORY_CACHE:
@@ -258,16 +259,30 @@ def search(term):
                 pages=payload.get("query",{}).get("pages",[])
                 _CATEGORY_CACHE[category]=pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else []
         collected.extend(_CATEGORY_CACHE[category])
+
+    stop_words={"beautiful","professional","photography","photograph","photo","view","views","with","from","the","and","for","historic","traditional"}
+    tokens={word for word in re.findall(r"[a-z0-9]+",term.lower()) if len(word)>2 and word not in stop_words}
+    query=" ".join(sorted(tokens))
+    if query:
+        params={"action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
+          "gsrlimit":500,"prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
+          "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
+          "format":"json","formatversion":2}
+        try:
+            payload=get_json(API+"?"+urllib.parse.urlencode(params))
+            pages=payload.get("query",{}).get("pages",[]) if "error" not in payload else []
+            collected.extend(pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else [])
+        except Exception as exc:
+            print(f"Commons full-text search warning [{term}]: {exc}",file=sys.stderr)
+
     unique={}
     for page in collected:
         title=page.get("title")
         if title and title not in unique: unique[title]=page
 
-    # Prefer file titles that actually match the requested scene, then favour
-    # higher-resolution portrait sources instead of accepting arbitrary
-    # alphabetic category members first.
-    stop_words={"beautiful","professional","photography","photograph","photo","view","views","with","from","the","and","for","historic","traditional"}
-    tokens={word for word in re.findall(r"[a-z0-9]+",term.lower()) if len(word)>2 and word not in stop_words}
+    def readable_title(page):
+        return clean(page.get("title","")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
+
     def rank(page):
         title=str(page.get("title","")).lower()
         info=(page.get("imageinfo") or [{}])[0]
@@ -276,7 +291,9 @@ def search(term):
         relevance=sum(1 for word in tokens if word in title)
         portrait=1 if height>width else 0
         return (relevance,portrait,min(width,height),height)
-    return sorted(unique.values(),key=rank,reverse=True)
+
+    usable=[page for page in unique.values() if is_usable_photo(readable_title(page),collection)]
+    return sorted(usable,key=rank,reverse=True)
 
 def signature(data):
     if data.startswith(b"\xff\xd8\xff"): return ".jpg"
@@ -334,7 +351,7 @@ def main():
         for term in terms:
             if count>=PER_CATEGORY: break
             try:
-                pages=search(term)
+                pages=search(term,collection)
                 print(f"Commons search [{collection}] {term!r}: {len(pages)} candidate pages")
             except Exception as exc:
                 print(f"Search warning [{collection}]: {exc}",file=sys.stderr); continue
@@ -343,6 +360,8 @@ def main():
                 infos=page.get("imageinfo") or []
                 if not infos: continue
                 info=infos[0]; original=info.get("url",""); thumb=info.get("thumburl",original); page_url=info.get("descriptionurl","")
+                title=clean(page.get("title","Islamic photograph")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
+                if not is_usable_photo(title,collection): continue
                 if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/")): continue
                 width=int(info.get("width",0) or 0)
                 height=int(info.get("height",0) or 0)
@@ -360,10 +379,6 @@ def main():
                 n=len(records)+1; suffix=hashlib.sha256(original.encode("utf-8")).hexdigest()[:10]; filename=f"photo_{n:03d}_{suffix}{ext}"
                 (PHOTOS/filename).write_bytes(data)
                 artist=clean((meta.get("Artist") or {}).get("value")) or clean((meta.get("Credit") or {}).get("value")) or "Not credited on file page"
-                title=clean(page.get("title","Islamic photograph")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
-                if not is_usable_photo(title):
-                    (PHOTOS/filename).unlink(missing_ok=True)
-                    continue
                 records.append({"asset":f"assets/wallpapers/photos/{filename}","name":title,"collection":collection,
                   "sourceUrl":original,"filePageUrl":page_url,"license":lic[0],"licenseUrl":lic[1],"artist":artist,
                   "width":int(info.get("width",0)),"height":int(info.get("height",0)),"bytes":len(data)})
