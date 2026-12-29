@@ -217,33 +217,46 @@ Future<AutoRunResult> _run(
     );
   }
 
-  final fingerprint = sha256
+  final prayerFingerprint = [
+    prayer.method.name,
+    prayer.hanafi,
+    prayer.latitude,
+    prayer.longitude,
+  ];
+  final timezoneFingerprint = wallpaperTimeZoneKey(
+    now.timeZoneName,
+    now.timeZoneOffset.inMinutes,
+  );
+  final hadithFingerprint = sha256
+      .convert(utf8.encode(hadithPool.map((item) => item.key).join('|')))
+      .toString();
+  // This fingerprint describes rendered pixels and content, not the set of
+  // available photos. Adding/removing a gallery item can then reuse unaffected
+  // generations instead of re-rendering the entire three-day schedule.
+  final renderFingerprint = sha256
       .convert(
         utf8.encode(
           jsonEncode({
             's': settings.toJson(),
-            'p': [
-              prayer.method.name,
-              prayer.hanafi,
-              prayer.latitude,
-              prayer.longitude,
-            ],
-            'timezone': wallpaperTimeZoneKey(
-              now.timeZoneName,
-              now.timeZoneOffset.inMinutes,
-            ),
+            'p': prayerFingerprint,
+            'timezone': timezoneFingerprint,
             'ps': prayerScenes,
             'w': width,
             'h': height,
             'occasionPolicy': wallpaperOccasionPolicyVersion,
+            'hadithPool': hadithFingerprint,
+          }),
+        ),
+      )
+      .toString();
+  final fingerprint = sha256
+      .convert(
+        utf8.encode(
+          jsonEncode({
+            'render': renderFingerprint,
             'personalWallpapers': photoEntries.values
                 .map((e) => [e.id, e.size, e.createdAt])
                 .toList(),
-            'hadithPool': sha256
-                .convert(
-                  utf8.encode(hadithPool.map((item) => item.key).join('|')),
-                )
-                .toString(),
             'bc': candidates.length,
           }),
         ),
@@ -274,6 +287,7 @@ Future<AutoRunResult> _run(
       width: width,
       height: height,
       fingerprint: fingerprint,
+      renderFingerprint: renderFingerprint,
       now: now,
       force: force,
       advance: advance,
@@ -325,6 +339,7 @@ Future<AutoRunResult> _publishPlan({
   required int width,
   required int height,
   required String fingerprint,
+  required String renderFingerprint,
   required DateTime now,
   required bool force,
   required bool advance,
@@ -345,6 +360,8 @@ Future<AutoRunResult> _publishPlan({
   }
   final o = old;
   final reusable = (o != null && o['fp'] == fingerprint) ? o : null;
+  final canReuseGenerations =
+      o != null && o['renderFp'] == renderFingerprint;
 
   // Update Now is deliberately a single-generation operation. Rebuilding
   // every upcoming slot here can render dozens of full-resolution images and
@@ -409,6 +426,7 @@ Future<AutoRunResult> _publishPlan({
       jsonEncode({
         'v': 1,
         'fp': fingerprint,
+        'renderFp': renderFingerprint,
         'createdAt': nowMs,
         // If settings changed, force the next normal refresh to rebuild the
         // future schedule instead of treating this one-off slot as complete.
@@ -458,7 +476,7 @@ Future<AutoRunResult> _publishPlan({
     }
   }
   final oldSlots = <int, Map<String, dynamic>>{};
-  final rawSlots = reusable?['slots'];
+  final rawSlots = canReuseGenerations ? o?['slots'] : null;
   if (rawSlots is List) {
     for (final e in rawSlots) {
       if (e is Map<String, dynamic>) {
@@ -575,6 +593,7 @@ Future<AutoRunResult> _publishPlan({
     jsonEncode({
       'v': 1,
       'fp': fingerprint,
+      'renderFp': renderFingerprint,
       'createdAt': now.millisecondsSinceEpoch,
       'coversUntil': plan.coversUntil.millisecondsSinceEpoch,
       'slots': slotsJson,
