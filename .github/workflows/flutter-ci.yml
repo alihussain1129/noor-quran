@@ -7,19 +7,12 @@ on:
   pull_request:
     branches:
       - "**"
-  workflow_dispatch:
-    inputs:
-      build_test_apk:
-        description: 'Build the test-only APK artifact'
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 # Keep only the newest CI run for a branch/PR. Rapid feature commits should not
-# leave dozens of obsolete builds queued ahead of the current test APK.
+# leave obsolete builds queued ahead of the current verification run.
 concurrency:
   group: noor-quran-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
@@ -76,19 +69,6 @@ jobs:
 
       - name: Run Flutter tests
         run: flutter test --reporter expanded
-
-      - name: Build personal offline release-mode APK (debug signed)
-        if: (github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true) || (github.ref == 'refs/heads/feature/al-luhaidan-word-sync') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/al-luhaidan-word-sync')
-        run: ALLOW_DEBUG_SIGNING=1 flutter build apk --release --target-platform android-arm64
-
-      - name: Upload personal offline APK
-        if: (github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true) || (github.ref == 'refs/heads/feature/al-luhaidan-word-sync') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/al-luhaidan-word-sync')
-        uses: actions/upload-artifact@v4
-        with:
-          name: noor-quran-personal-offline-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
 
 
   distributable-release:
