@@ -365,14 +365,19 @@ def search(term,collection):
     # large category candidate list can still contain too few commercially
     # reusable licences after metadata checks, so candidate count alone is not
     # a reliable reason to skip this independent source.
-    if query:
+    # Category members are the reliable primary source. Only invoke the
+    # expensive CirrusSearch endpoint when category results are genuinely thin;
+    # Commons frequently throttles broad OR searches during busy periods.
+    if query and len(usable)<30:
         params={"action":"query","generator":"search","gsrsearch":query,"gsrnamespace":6,
           "gsrlimit":100,"prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1200,
           "iiextmetadatafilter":"LicenseShortName|Artist|Credit|LicenseUrl",
           "format":"json","formatversion":2}
         try:
-            payload=get_json(API+"?"+urllib.parse.urlencode(params))
-            pages=payload.get("query",{}).get("pages",[]) if "error" not in payload else []
+            payload=get_json(API+"?"+urllib.parse.urlencode(params),retries=2)
+            if "error" in payload:
+                raise RuntimeError(payload["error"].get("info","Commons search unavailable"))
+            pages=payload.get("query",{}).get("pages",[])
             extra=pages if isinstance(pages,list) else list(pages.values()) if isinstance(pages,dict) else []
             for page in extra:
                 title=page.get("title")
