@@ -153,7 +153,7 @@ def is_usable_photo(name):
     normalized=re.sub(r"[^a-z0-9]+"," ",raw_name).strip()
     reject=[
       "evolution","diversity","diagram","poster","affiche","ansichtkaart","illustration","drawing","sketch",
-      "watermark","typography","caption","infographic text","advertisement","billboard","banner","signboard","calligraphy poster","quran verse poster","arabic text poster",
+      "watermark","typography","caption","text","writing","inscription","calligraphy","ayat","quran verse","quran page","open quran","advertisement","billboard","banner","signboard","label","calligraphy poster","quran verse poster","arabic text poster",
       "engraving","cartoon","comic","collage","infographic","chart","sticker",
       "logo","lower class wedding","turn over he cried","mansa musa on his way","abraha","eid saeed","happy new year","hijri new year","khalili collection","gartenlaube",
       "eid seed","happy eid","ramadan happyness","biryani","kunafah","biskut",
@@ -184,7 +184,7 @@ def categories_for_term(term):
     if "madinah" in value or "medina" in value or "nabawi" in value:
         return ["Category:Al-Masjid an-Nabawi","Category:Medina","Category:Exterior of Masjid an-Nabawi","Category:Interior of Masjid an-Nabawi","Category:Medina Haram Piazza"]
     if "cairo" in value and any(word in value for word in ("night", "evening", "sunset", "twilight", "blue hour", "balcony", "window")):
-        return ["Category:Night views of Cairo","Category:Night in Cairo","Category:Historic Cairo","Category:Cairo","Category:Ramadan in Egypt","Category:Views of Cairo","Category:Illuminated mosques"]
+        return ["Category:Night views of Cairo","Category:Night in Cairo","Category:Historic Cairo","Category:Cairo","Category:Ramadan in Egypt","Category:Views of Cairo","Category:Illuminated mosques","Category:Night views of mosques","Category:Night views of cities","Category:Night views of buildings","Category:Night photography","Category:Night views in Egypt","Category:Illuminated buildings","Category:Egypt at night"]
     if "cairo" in value or "istanbul" in value or "fez" in value or "jerusalem" in value or "samarkand" in value or "andalusia" in value or "historic" in value:
         return ["Category:Historic Cairo","Category:Islamic architecture","Category:Old City of Jerusalem","Category:Fez","Category:Samarkand","Category:Alhambra","Category:Istanbul","Category:Ottoman architecture","Category:Mamluk architecture"]
     if "interior" in value or "ceiling" in value or "columns" in value or "muqarnas" in value:
@@ -192,7 +192,7 @@ def categories_for_term(term):
     if "mosque" in value or "masjid" in value:
         return ["Category:Mosques","Category:Views of mosques","Category:Islamic architecture","Category:Architectural elements of mosques","Category:Illuminated mosques"]
     if "courtyard" in value or "arches" in value or "ottoman mosque" in value or "reflections" in value:
-        return ["Category:Mosque courtyards","Category:Courtyards of mosques","Category:Islamic architecture","Category:Ottoman architecture","Category:Courtyard gardens","Category:Water reflections of mosques"]
+        return ["Category:Mosque courtyards","Category:Courtyards of mosques","Category:Islamic architecture","Category:Ottoman architecture","Category:Courtyard gardens","Category:Water reflections of mosques","Category:Courtyards","Category:Courtyards in Turkey","Category:Courtyards in Egypt","Category:Courtyards in Morocco","Category:Courtyards in Iran","Category:Courtyards in India","Category:Courtyards in Pakistan","Category:Courtyards of historic buildings","Category:Mosques","Category:Views of mosques","Category:Islamic architecture by country"]
     if "geometric" in value or "zellige" in value or "arabesque" in value or "tilework" in value or "carved wood" in value:
         return ["Category:Islamic geometric patterns","Category:Zellige","Category:Arabesque","Category:Islamic art","Category:Muqarnas","Category:Islamic architectural elements","Category:Ottoman tiles"]
     if "night" in value or "evening" in value or "blue hour" in value or "illuminated" in value:
@@ -202,7 +202,7 @@ def categories_for_term(term):
     if "quran" in value or "rehal" in value or "prayer beads" in value or "tasbih" in value or "prayer rug" in value:
         return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Muslim prayer"]
     if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
-        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo"]
+        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo","Category:Dates","Category:Coffee","Category:Coffee service","Category:Arabic hospitality","Category:Traditional coffee pots","Category:Ramadan decorations in Egypt"]
     return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques"]
 
 def search(term):
