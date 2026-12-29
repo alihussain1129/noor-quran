@@ -217,7 +217,7 @@ CATEGORY_ANCHORS={
     # Keep the title gate broad enough to admit those real scenes while still
     # excluding people, posters, calligraphy and document scans above.
     "Quran & Spiritual Aesthetics":("quran","prayer","tasbih","misbaha","beads","rehal","musalla","rug","carpet","salah","sajjadah","mosque","mosque interior","prayer hall","mihrab","prayer mat","prayer beads","prayer rug","book","bookstand","book stand","wooden","holy","religious","islamic","interior","architecture","still life"),
-    "Dates & Ramadan":("dates","ramadan","fanous","lantern","crescent","iftar","coffee","dallah","tea","dabino","qahwa","brass"),
+    "Dates & Ramadan":("dates","ramadan","fanous","lantern","crescent","iftar","coffee","dallah","tea","dabino","qahwa","brass","fruit","dried","bowl","cup","tray","table","hospitality","drink","pot","service","ceramic","glass","still life","food","sweet","spice","serving"),
     "Islamic Hospitality & Still Life":("dates","coffee","dallah","tea","cup","bowl","tray","lantern","fanous","hospitality","still life","brass","qahwa","dabino","prayer beads","ramadan","coffee pot","coffee service"),
 }
 CATEGORY_REJECT={
