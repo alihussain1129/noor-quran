@@ -210,6 +210,12 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
       final r = await runAutoWallpaper(container, force: true, advance: true);
       text = r.message;
       failed = !r.ok;
+      if (r.activated) {
+        final refreshed = await refreshLiveWallpaper();
+        text = refreshed
+            ? '${r.message} The live wallpaper has been refreshed.'
+            : '${r.message} It will appear on the next wallpaper redraw.';
+      }
     } catch (e) {
       text = 'Something went wrong: $e';
       failed = true;
