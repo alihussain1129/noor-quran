@@ -59,8 +59,6 @@ flutter:
     - assets/content/tafseer/
     - assets/content/reviews/
     - assets/prebuilt_tafseer/
-    - assets/wallpapers/photos/
-    - assets/wallpapers/manifest.json
   uses-material-design: true
   generate: true
   fonts:
