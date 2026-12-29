@@ -179,26 +179,15 @@ Future<AutoRunResult> _run(
   final hadithPool =
       hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
   final wallpaperEntries = await WallpaperLibraryStore(prefs).load();
-  final selectedPhotoCategories = settings.selectedPhotoCategories.toSet();
-  final allPhotoCategories = selectedPhotoCategories.isEmpty;
-  final noPhotoCategories = selectedPhotoCategories.contains('__none__');
+  // Keep the wallpaper library intentionally simple: all 66 classic
+  // scenes are always available, alongside enabled photos imported by the user.
   final photoEntries = {
-    for (final entry in wallpaperEntries.where((e) =>
-        e.enabled &&
-        !noPhotoCategories &&
-        (allPhotoCategories || selectedPhotoCategories.contains(e.collection))))
+    for (final entry in wallpaperEntries.where((e) => e.enabled))
       entry.id: entry,
   };
-  final allBuiltInCandidates = autoBackgroundCandidates(settings.textColor);
-  final selectedBuiltIns = settings.selectedBackgroundIds.toSet();
-  final eligibleBuiltIns = selectedBuiltIns.isEmpty
-      ? allBuiltInCandidates
-      : allBuiltInCandidates
-          .where(selectedBuiltIns.contains)
-          .toList(growable: false);
   final candidates = [
     for (final entry in photoEntries.values) 'photo:${entry.id}',
-    ...eligibleBuiltIns,
+    ...autoBackgroundCandidates(settings.textColor),
   ];
 
   final plan = planAutoGenerations(
