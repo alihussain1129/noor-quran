@@ -255,11 +255,12 @@ def main():
     args=ap.parse_args()
     if args.verify_only and MANIFEST.exists():
         try:
-            items=json.loads(MANIFEST.read_text(encoding="utf-8")).get("photos",[])
+            cached_manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
+            items=cached_manifest.get("photos",[])
             valid=[x for x in items if is_usable_photo(x.get("name","")) and (ROOT/x["asset"]).is_file()]
             counts={}
             for item in valid: counts[item.get("collection","")]=counts.get(item.get("collection",""),0)+1
-            if len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
+            if cached_manifest.get("version")==2 and len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
                 print("Verified 100 curated photographic wallpapers from cache."); return 0
         except (OSError,ValueError,KeyError,TypeError): pass
     PHOTOS.mkdir(parents=True,exist_ok=True)
