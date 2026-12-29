@@ -215,7 +215,7 @@ CATEGORY_REJECT={
     "Mosques":("akhuwat college","abdulsamad"),
     "Cairo Night":("ade oufeko","francisco institute","holy shrine","khawaja","chisty","urs celebration","manzana40","hurghada","ramadan in egypt"),
     "Gardens & Landscapes":("ameen",),
-    "Islamic Hospitality & Still Life":("mosque","minaret","architecture","street","bazaar","city","building","ramadan mubarak","cartoon"),
+    "Islamic Hospitality & Still Life":("mosque","minaret","architecture","street","bazaar","city","building","ramadan mubarak","ramadan in egypt","celebration decorations","cartoon"),
     "Dates & Ramadan":("ramadan mubarak","bishiyan dibino","ramadan in egypt","hurghada main street","beta tea house"),
 }
 def is_usable_photo(name,collection=None):
