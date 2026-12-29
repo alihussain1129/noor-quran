@@ -474,7 +474,7 @@ Future<AutoRunResult> _publishPlan({
     }
   }
   final oldSlots = <int, Map<String, dynamic>>{};
-  final rawSlots = canReuseGenerations ? o?['slots'] : null;
+  final rawSlots = canReuseGenerations && o != null ? o['slots'] : null;
   if (rawSlots is List) {
     for (final e in rawSlots) {
       if (e is Map<String, dynamic>) {
