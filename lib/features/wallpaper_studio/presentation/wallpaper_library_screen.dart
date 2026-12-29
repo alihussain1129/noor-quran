@@ -511,14 +511,37 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(9, 8, 5, 5),
+            padding: const EdgeInsets.fromLTRB(10, 8, 8, 2),
             child: Text(
               item.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 8, 2),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.folder_outlined,
+                  size: 12,
+                  color: cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    item.collection,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+              ],
             ),
           ),
           Padding(
@@ -755,8 +778,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               },
               childCount: entries.length,
             ),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 230,
               crossAxisSpacing: NoorSpacing.sm,
               mainAxisSpacing: NoorSpacing.sm,
               childAspectRatio: 0.62,
@@ -779,22 +802,57 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           padding: const EdgeInsets.all(NoorSpacing.md),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              Text(
-                'My Gallery',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'My Gallery',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${gallery.length} personal photos · ${_folders.length} folders',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
                     ),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: _busy ? null : _add,
+                    icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                    label: const Text('Add photos'),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Add your own photos. Noor keeps a private offline copy, and your original gallery images are never changed.',
+              Text(
+                'Your photos stay private on this device. Original Gallery files are never changed.',
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: NoorSpacing.md),
               Container(
                 padding: const EdgeInsets.all(NoorSpacing.md),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Theme.of(context).colorScheme.secondaryContainer,
+                      Theme.of(context).colorScheme.surfaceContainerHigh,
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.55),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -839,22 +897,33 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 ],
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilterChip(
-                    label: Text('All (${gallery.length})'),
-                    selected: _selectedFolder == 'All',
-                    onSelected: (_) => setState(() => _selectedFolder = 'All'),
-                  ),
-                  for (final folder in _folders)
-                    FilterChip(
-                      label: Text('$folder (${gallery.where((item) => item.collection == folder).length})'),
-                      selected: _selectedFolder == folder,
-                      onSelected: (_) => setState(() => _selectedFolder = folder),
+              SizedBox(
+                height: 42,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        label: Text('All · ${gallery.length}'),
+                        selected: _selectedFolder == 'All',
+                        onSelected: (_) => setState(() => _selectedFolder = 'All'),
+                      ),
                     ),
-                ],
+                    for (final folder in _folders)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          avatar: const Icon(Icons.folder_outlined, size: 16),
+                          label: Text(
+                            '$folder · ${gallery.where((item) => item.collection == folder).length}',
+                          ),
+                          selected: _selectedFolder == folder,
+                          onSelected: (_) => setState(() => _selectedFolder = folder),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               if (_selectedFolder != 'All' && _selectedFolder != 'Unsorted')
                 Align(
@@ -913,23 +982,28 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   ),
                 )
               else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    OutlinedButton.icon(
+                    Expanded(
+                      child: Text(
+                        '$selectedCount selected',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                    TextButton.icon(
                       onPressed: _busy || selectedCount == visibleGallery.length
                           ? null
                           : () => _setGroupEnabled(visibleGallery, true),
-                      icon: const Icon(Icons.select_all_rounded, size: 18),
+                      icon: const Icon(Icons.select_all_rounded, size: 17),
                       label: const Text('Select all'),
                     ),
-                    OutlinedButton.icon(
+                    TextButton(
                       onPressed: _busy || selectedCount == 0
                           ? null
                           : () => _setGroupEnabled(visibleGallery, false),
-                      icon: const Icon(Icons.deselect_rounded, size: 18),
-                      label: const Text('Unselect all'),
+                      child: const Text('Clear'),
                     ),
                   ],
                 ),
@@ -946,8 +1020,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                 (context, index) => _galleryCard(visibleGallery[index]),
                 childCount: visibleGallery.length,
               ),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 230,
                 crossAxisSpacing: NoorSpacing.sm,
                 mainAxisSpacing: NoorSpacing.sm,
                 childAspectRatio: 0.66,
