@@ -231,9 +231,10 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   Future<void> _setPhotoGroup(List<WallpaperImageEntry> photos, SharedPreferences prefs, bool selected, bool autoEnabled) async {
     try {
       final store = WallpaperLibraryStore(prefs);
-      for (final photo in photos) {
-        await store.setEnabled(photo.id, selected);
-      }
+      await store.setEnabledMany(
+        photos.map((photo) => photo.id),
+        selected,
+      );
       if (!mounted) return;
       setState(() {});
       if (autoEnabled) {
