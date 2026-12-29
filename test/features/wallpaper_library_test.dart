@@ -69,52 +69,23 @@ void main() {
     await expectLater(store.importImage(oversized), throwsFormatException);
     await root.delete(recursive: true);
   });
-  test('downloaded wallpapers retain source and licence attribution', () async {
+  test('legacy internet wallpapers are removed while gallery photos remain', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final root = await Directory.systemTemp.createTemp('noor-wallpaper-download-');
+    final root = await Directory.systemTemp.createTemp('noor-wallpaper-migration-');
     final store = WallpaperLibraryStore(prefs, directory: Directory('${root.path}/library'));
-
-    final added = await store.importBytes(
+    final galleryOriginal = File('${root.path}/gallery.jpg')
+      ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xD9]);
+    final gallery = await store.importImage(galleryOriginal, displayName: 'My photo');
+    await store.importBytes(
       Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
       fileExtension: '.jpg',
-      displayName: 'Madinah at night',
-      sourceUrl: 'https://upload.wikimedia.org/example.jpg',
-      filePageUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
-      license: 'CC BY-SA 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      artist: 'Example Photographer',
-      collection: 'Madinah',
+      displayName: 'Legacy downloaded photo',
+      sourceUrl: 'https://upload.wikimedia.org/legacy.jpg',
     );
-    final loaded = (await store.load()).single;
-    expect(loaded.name, 'Madinah at night');
-    expect(loaded.license, 'CC BY-SA 4.0');
-    expect(loaded.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
-    expect(loaded.artist, 'Example Photographer');
-    expect(loaded.collection, 'Madinah');
-    expect(loaded.filePageUrl, contains('commons.wikimedia.org'));
-    expect(await File(added.path).exists(), isTrue);
-
-    final duplicate = await store.importBytes(
-      Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
-      fileExtension: '.jpg',
-      displayName: 'Duplicate Madinah photo',
-      sourceUrl: 'https://upload.wikimedia.org/example.jpg',
-      filePageUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
-      license: 'CC BY-SA 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      artist: 'Example Photographer',
-      collection: 'Madinah',
-    );
-    expect(duplicate.id, added.id);
-    expect(await store.load(), hasLength(1));
-
-    await store.setEnabled(added.id, false);
-    final paused = (await store.load()).single;
-    expect(paused.enabled, isFalse);
-    expect(paused.collection, 'Madinah');
-    expect(paused.license, 'CC BY-SA 4.0');
-    expect(paused.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0/');
+    final entries = await store.load();
+    expect(entries.map((entry) => entry.id), [gallery.id]);
+    expect(await File(gallery.path).exists(), isTrue);
     await root.delete(recursive: true);
   });
 
