@@ -56,17 +56,18 @@ void main() {
       expect(await File(entry.path).length(), greaterThan(0), reason: entry.name);
     }
     expect(counts.keys, containsAll([
-      'Makkah',
-      'Madinah',
-      'Mosques',
-      'Ramadan',
-      'Eid-ul-Fitr',
-      'Eid-ul-Adha',
-      'Islamic Architecture',
-      'Islamic Gardens',
-      'Nature & Landscapes',
-      'Quran & Lanterns',
+      'Makkah & Madinah',
+      'Historic Islamic Cities',
+      'Grand Mosque Interiors',
+      'Courtyards & Architecture',
+      'Islamic Heritage & Geometric Details',
+      'Night & Cinematic Scenes',
+      'Gardens & Landscapes',
+      'Quran & Spiritual Aesthetics',
+      'Ramadan Aesthetics',
+      'Islamic Hospitality & Still Life',
     ]));
+    expect(counts.values, hasLength(10));
     expect(counts.values.every((count) => count == 10), isTrue);
 
     final secondLoad = await store.load();
