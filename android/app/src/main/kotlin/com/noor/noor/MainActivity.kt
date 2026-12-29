@@ -281,6 +281,16 @@ class MainActivity : AudioServiceActivity() {
                             result.success(null)
                         }
                     }
+                    "refresh" -> {
+                        try {
+                            sendBroadcast(
+                                Intent(NoorWallpaperStore.ACTION_REFRESH).setPackage(packageName),
+                            )
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "openPicker" -> {
                         val component = ComponentName(this, NoorWallpaperService::class.java)
                         try {
