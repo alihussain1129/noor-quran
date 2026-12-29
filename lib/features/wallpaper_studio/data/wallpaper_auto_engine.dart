@@ -429,6 +429,7 @@ Future<AutoRunResult> _publishPlan({
         if (entry is Map<String, dynamic> &&
             entry['m'] != true &&
             entry['id'] is String &&
+            entry['id'] != adv.id &&
             entry['s'] is int) {
           keptSlots.add(Map<String, Object?>.from(entry));
         }
