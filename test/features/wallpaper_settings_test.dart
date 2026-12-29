@@ -85,6 +85,10 @@ void main() {
       'selectedBackgroundIds': ['gradient:4', 'file:/private/photo.jpg', 3],
     });
     expect(selected.selectedBackgroundIds, ['gradient:4']);
+    final none = WallpaperSettings.fromJson({
+      'selectedBackgroundIds': ['__none__'],
+    });
+    expect(none.selectedBackgroundIds, ['__none__']);
     final photoCategories = WallpaperSettings.fromJson({
       'selectedPhotoCategories': ['Makkah', 'Ramadan', 4, ''],
     });
