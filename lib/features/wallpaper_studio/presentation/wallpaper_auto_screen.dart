@@ -657,15 +657,16 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 (groups[photo.collection] ??= <WallpaperImageEntry>[]).add(photo);
               }
               final categories = <String>{
-                'Makkah',
-                'Madinah',
-                'Mosques',
-                'Ramadan',
-                'Eid-ul-Fitr',
-                'Eid-ul-Adha',
-                'Islamic Architecture',
-                'Islamic Gardens',
-                'Nature & Landscapes',
+                'Makkah & Madinah',
+                'Historic Islamic Cities',
+                'Grand Mosque Interiors',
+                'Courtyards & Architecture',
+                'Islamic Heritage & Geometric Details',
+                'Night & Cinematic Scenes',
+                'Gardens & Landscapes',
+                'Quran & Spiritual Aesthetics',
+                'Ramadan Aesthetics',
+                'Islamic Hospitality & Still Life',
                 ...groups.keys,
               }.toList()..sort();
               final selected = settings.selectedPhotoCategories.toSet();
