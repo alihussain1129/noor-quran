@@ -319,7 +319,7 @@ def search(term,collection):
 
     stop_words={"beautiful","professional","photography","photograph","photo","view","views","with","from","the","and","for","historic","traditional"}
     tokens={word for word in re.findall(r"[a-z0-9]+",term.lower()) if len(word)>2 and word not in stop_words}
-    query=" ".join(sorted(tokens))
+    query=" OR ".join(sorted(tokens))
     unique={}
     for page in collected:
         title=page.get("title")
