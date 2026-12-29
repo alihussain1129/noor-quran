@@ -1,21 +1,15 @@
-# Automatic wallpaper library
+# Wallpaper library
 
-The Wallpaper tab is the library for automatic rotation. It retains the existing
-offline illustrated backgrounds and accepts personal JPG, PNG, and WebP images
-from the device gallery. Imported images are copied into Noor's private
-application-support directory and are available offline.
+Noor keeps its wallpaper collection intentionally simple:
 
-Each personal image can be paused or removed from Noor's private collection.
-Removing it never deletes the original in the phone gallery. The automatic
-planner includes enabled personal images as background candidates and continues
-to generate the selected Quran or Hadith layer independently, so content is
-not baked into the artwork.
+- **66 classic Noor scenes** are built into the app and remain available offline.
+- **My Gallery** lets you import personal JPG, PNG, or WebP photos from the phone.
+- Noor stores a private copy of each imported photo, so it remains available offline.
+- Each gallery photo can be included in or paused from automatic rotation, or removed from Noor.
+- Removing a photo from Noor never deletes the original in the phone gallery.
 
-The existing prayer-time, daily, weekly, and 12-hour scheduling remains in
-place. Prayer-time schedules use the same location and prayer calculations as
-the Prayer feature. No static image is applied merely by adding it to the
-library; Noor must be selected as the Android live wallpaper and automatic
-rotation must be enabled.
+Automatic rotation uses all 66 classic scenes and any enabled gallery photos. Quran and Hadith content is selected independently from the background image, so text is never baked into the photo.
 
-The app currently keeps personal images locally; they are not uploaded or
-synchronized to GitHub or a cloud service.
+Manual, 12-hour, daily, weekly, and prayer-time schedules remain available. Prayer-time schedules use the same location and prayer calculations as the Prayer feature. Noor must be selected as the Android live wallpaper for automatic rotation to run.
+
+Personal photos stay on the device. Noor does not upload them to GitHub or a cloud service.
