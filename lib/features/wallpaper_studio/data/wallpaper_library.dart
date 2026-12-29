@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const wallpaperLibraryKey = 'wallpaper.library.v1';
+const wallpaperFoldersKey = 'wallpaper.library.folders.v1';
 
 class WallpaperImageEntry {
   const WallpaperImageEntry({
@@ -128,7 +129,11 @@ class WallpaperLibraryStore {
     }
   }
 
-  Future<WallpaperImageEntry> importImage(File source, {String? displayName}) async {
+  Future<WallpaperImageEntry> importImage(
+    File source, {
+    String? displayName,
+    String collection = 'Unsorted',
+  }) async {
     if (!await source.exists()) throw const FileSystemException('Selected image does not exist.');
     final size = await source.length();
     if (size <= 0 || size > 25 * 1024 * 1024) {
@@ -159,7 +164,9 @@ class WallpaperLibraryStore {
         name: (displayName == null || displayName.trim().isEmpty)
             ? p.basenameWithoutExtension(source.path) : displayName.trim(),
         path: target.path, enabled: true,
-        createdAt: DateTime.now().millisecondsSinceEpoch, size: size,
+        createdAt: DateTime.now().millisecondsSinceEpoch,
+        size: size,
+        collection: collection.trim().isEmpty ? 'Unsorted' : collection.trim(),
       );
       final current = await load();
       await _save([...current, entry]);
@@ -223,6 +230,118 @@ class WallpaperLibraryStore {
       // leave untracked files in the private wallpaper directory.
       if (await target.exists()) await target.delete();
       rethrow;
+    }
+  }
+
+  /// Returns saved folder names plus folders already present on older entries.
+  Future<List<String>> loadFolders() async {
+    final names = <String>{'Unsorted'};
+    final raw = prefs.getStringList(wallpaperFoldersKey) ?? const <String>[];
+    names.addAll(raw.map((name) => name.trim()).where((name) => name.isNotEmpty));
+    for (final entry in await load()) {
+      if (entry.sourceUrl == null && entry.collection.trim().isNotEmpty) {
+        names.add(entry.collection.trim());
+      }
+    }
+    return names.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }
+
+  Future<void> createFolder(String name) async {
+    final normalized = name.trim();
+    if (normalized.isEmpty || normalized.length > 40) {
+      throw const FormatException('Folder names must be between 1 and 40 characters.');
+    }
+    final folders = await loadFolders();
+    if (folders.any((folder) => folder.toLowerCase() == normalized.toLowerCase())) {
+      throw StateError('A folder with that name already exists.');
+    }
+    final saved = await prefs.setStringList(wallpaperFoldersKey, [...folders, normalized]);
+    if (!saved) throw StateError('Could not save the wallpaper folder.');
+  }
+
+  Future<void> moveToFolder(Iterable<String> ids, String folder) async {
+    final target = folder.trim();
+    if (target.isEmpty) throw const FormatException('Choose a folder name.');
+    final wanted = ids.toSet();
+    if (wanted.isEmpty) return;
+    final current = await load();
+    var changed = false;
+    final updated = current.map((entry) {
+      if (wanted.contains(entry.id) &&
+          entry.sourceUrl == null &&
+          entry.collection != target) {
+        changed = true;
+        return WallpaperImageEntry(
+          id: entry.id, name: entry.name, path: entry.path,
+          enabled: entry.enabled, createdAt: entry.createdAt, size: entry.size,
+          sourceUrl: entry.sourceUrl, filePageUrl: entry.filePageUrl,
+          license: entry.license, licenseUrl: entry.licenseUrl,
+          artist: entry.artist, collection: target,
+        );
+      }
+      return entry;
+    }).toList();
+    if (changed) await _save(updated);
+    final folders = await loadFolders();
+    if (!folders.any((value) => value.toLowerCase() == target.toLowerCase())) {
+      final saved = await prefs.setStringList(wallpaperFoldersKey, [...folders, target]);
+      if (!saved) throw StateError('Photos moved, but the folder list could not be saved.');
+    }
+  }
+
+  Future<void> renameFolder(String oldName, String newName) async {
+    final target = newName.trim();
+    if (target.isEmpty || target.length > 40) {
+      throw const FormatException('Folder names must be between 1 and 40 characters.');
+    }
+    if (oldName == 'Unsorted') {
+      throw StateError('The Unsorted folder cannot be renamed.');
+    }
+    final folders = await loadFolders();
+    if (folders.any((name) => name.toLowerCase() == target.toLowerCase())) {
+      throw StateError('A folder with that name already exists.');
+    }
+    final current = await load();
+    final updated = current.map((entry) {
+      if (entry.sourceUrl == null && entry.collection == oldName) {
+        return WallpaperImageEntry(
+          id: entry.id, name: entry.name, path: entry.path,
+          enabled: entry.enabled, createdAt: entry.createdAt, size: entry.size,
+          sourceUrl: entry.sourceUrl, filePageUrl: entry.filePageUrl,
+          license: entry.license, licenseUrl: entry.licenseUrl,
+          artist: entry.artist, collection: target,
+        );
+      }
+      return entry;
+    }).toList();
+    await _save(updated);
+    final next = folders.where((name) => name != oldName).toList()..add(target);
+    if (!await prefs.setStringList(wallpaperFoldersKey, next)) {
+      throw StateError('Folder photos were renamed, but folder metadata could not be saved.');
+    }
+  }
+
+  Future<void> deleteFolder(String name) async {
+    if (name == 'Unsorted') {
+      throw StateError('The Unsorted folder cannot be deleted.');
+    }
+    final current = await load();
+    final updated = current.map((entry) {
+      if (entry.sourceUrl == null && entry.collection == name) {
+        return WallpaperImageEntry(
+          id: entry.id, name: entry.name, path: entry.path,
+          enabled: entry.enabled, createdAt: entry.createdAt, size: entry.size,
+          sourceUrl: entry.sourceUrl, filePageUrl: entry.filePageUrl,
+          license: entry.license, licenseUrl: entry.licenseUrl,
+          artist: entry.artist, collection: 'Unsorted',
+        );
+      }
+      return entry;
+    }).toList();
+    await _save(updated);
+    final folders = (await loadFolders()).where((folder) => folder != name).toList();
+    if (!await prefs.setStringList(wallpaperFoldersKey, folders)) {
+      throw StateError('Photos were moved to Unsorted, but folder metadata could not be saved.');
     }
   }
 
