@@ -1409,9 +1409,11 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
   Widget _myWallpapersTab() {
     const photoCollections = [
-      'All', 'Makkah', 'Madinah', 'Mosques', 'Islamic Architecture',
-      'Ramadan', 'Eid', 'Eid-ul-Fitr', 'Eid-ul-Adha', 'Islamic Gardens',
-      'Nature & Landscapes', 'Quran & Lanterns', 'Islamic Places', 'Imported', 'Other',
+      'All', 'Dates & Ramadan', 'Mosques', 'Cairo Night',
+      'Makkah & Madinah', 'Historic Islamic Cities',
+      'Courtyards & Architecture', 'Islamic Heritage & Geometric Details',
+      'Gardens & Landscapes', 'Quran & Spiritual Aesthetics',
+      'Islamic Hospitality & Still Life', 'Imported', 'Other',
     ];
     final matchesCollection = (WallpaperImageEntry item) =>
         _selectedPhotoCollection == 'All' || item.collection == _selectedPhotoCollection;
@@ -1467,7 +1469,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('100-photo collection', style: TextStyle(fontWeight: FontWeight.w800)),
           SizedBox(height: 5),
-          Text('The collection builder searches across Makkah, Madinah, mosques, Ramadan, Eid, Islamic architecture, gardens and nature. Each photo is checked for a supported reuse licence before download.'),
+          Text('Explore Makkah and Madinah, mosque architecture, Cairo evenings, Ramadan lanterns and dates, Quran-inspired still life, gardens and Islamic heritage. Every bundled photo is checked for a supported reuse licence and stored for offline use.'),
         ]),
       ),
       const SizedBox(height: NoorSpacing.md),
