@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch 100 licence-checked Wikimedia Commons photographs for offline APK bundling."""
+"""Fetch 100 licence-checked, premium-style Islamic photographs for offline APK bundling."""
 from __future__ import annotations
 import argparse, hashlib, html, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -13,16 +13,71 @@ UA="NoorQuranOfflineWallpaperBuilder/1.0 (https://github.com/alihussain1129/noor
 PER_CATEGORY=10
 MAX_BYTES=8*1024*1024
 COLLECTIONS=[
-("Makkah",["Kaaba Makkah Masjid al-Haram photograph","Makkah Grand Mosque aerial photograph","Mecca Kaaba courtyard night"]),
-("Madinah",["Al-Masjid an-Nabawi Madinah photograph","Prophet Mosque green dome Medina photography","Masjid Nabawi courtyard umbrellas"]),
-("Mosques",["beautiful mosque exterior photography","mosque interior prayer hall photography","mosque minaret courtyard photograph"]),
-("Ramadan",["Ramadan fanous lantern mosque photograph","Ramadan mosque illumination photography","Ramadan crescent lanterns photograph"]),
-("Eid-ul-Fitr",["Eid al-Fitr mosque celebration photography","Eid prayer mosque congregation photograph","Eid decorations lantern mosque"]),
-("Eid-ul-Adha",["Eid al-Adha mosque prayer photography","Eid ul Adha Islamic celebration mosque"]),
-("Islamic Architecture",["Islamic architecture geometric arches photography","Islamic architecture courtyard tilework","Ottoman Islamic architecture mosque details"]),
-("Islamic Gardens",["Islamic garden courtyard fountain photography","mosque garden flowers arch photography","Islamic garden water channel","Persian garden historic courtyard photography","Mughal garden fountains pathways photography","historic gardens in Islamic countries photography"]),
-("Nature & Landscapes",["desert dunes sunrise landscape photography","mountain valley sunrise nature photography","green garden forest lake landscape"]),
-("Quran & Lanterns",["Quran book open prayer beads lantern photograph","Quran and lantern Ramadan still life photography","Islamic prayer beads Quran photograph"]),
+("Makkah & Madinah",[
+    "Kaaba Makkah Masjid al-Haram professional photography",
+    "Masjid an-Nabawi Madinah courtyard photography",
+    "Makkah Haram aerial photography",
+    "Madinah green dome city photography",
+]),
+("Historic Islamic Cities",[
+    "Historic Cairo Islamic architecture photography",
+    "Islamic architecture Istanbul historic streets photography",
+    "Fez Morocco medina Islamic architecture photography",
+    "Jerusalem old city Islamic architecture photography",
+    "Samarkand Registan Islamic architecture photography",
+    "Andalusia Islamic architecture Spain photography",
+]),
+("Grand Mosque Interiors",[
+    "grand mosque interior ornate ceiling photography",
+    "mosque interior marble columns arches photography",
+    "mosque interior muqarnas ceiling photography",
+]),
+("Courtyards & Architecture",[
+    "empty mosque courtyard architectural photography",
+    "Islamic architecture courtyard arches photography",
+    "mosque courtyard marble reflections photography",
+    "Ottoman mosque courtyard photography",
+]),
+("Islamic Heritage & Geometric Details",[
+    "Islamic geometric patterns zellige tilework photography",
+    "Islamic architectural details muqarnas photography",
+    "Islamic arabesque carved wood photography",
+    "historic Islamic tilework photography",
+]),
+("Night & Cinematic Scenes",[
+    "illuminated mosque night photography",
+    "Cairo mosque skyline blue hour photography",
+    "mosque night view reflections photography",
+    "Islamic architecture dramatic evening photography",
+]),
+("Gardens & Landscapes",[
+    "Persian garden historic courtyard photography",
+    "Mughal garden fountains pathways photography",
+    "Islamic garden water channel photography",
+    "mosque garden landscape photography",
+    "desert dunes sunrise landscape photography",
+    "mountain valley mist landscape photography",
+]),
+("Quran & Spiritual Aesthetics",[
+    "Quran reading natural light photography",
+    "Quran on wooden rehal photography",
+    "prayer beads tasbih close up photography",
+    "prayer rug quiet spiritual setting photography",
+]),
+("Ramadan Aesthetics",[
+    "Ramadan fanous lantern still life photography",
+    "Ramadan lanterns warm light photography",
+    "Ramadan in Cairo evening photography",
+    "dates and lantern Ramadan still life photography",
+    "Ramadan table dates coffee photography",
+]),
+("Islamic Hospitality & Still Life",[
+    "Arabic coffee dallah dates still life photography",
+    "traditional dates bowl brass tray photography",
+    "Arabic tea glass dates still life photography",
+    "antique brass Islamic lantern close up photography",
+    "tasbih prayer beads dates still life photography",
+]),
 ]
 def get_bytes(url, timeout=45):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})
@@ -82,24 +137,26 @@ def licence(meta):
 def categories_for_term(term):
     value=term.lower()
     if "makkah" in value or "kaaba" in value or "mecca" in value:
-        return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca","Category:Hajj","Category:Abraj Al Bait Towers","Category:Courtyard of al-Haram Mosque","Category:Great Mosque of Mecca in 2020"]
-    if "madinah" in value or "medina" in value or "nabawi" in value or "prophet mosque" in value:
-        return ["Category:Al-Masjid an-Nabawi","Category:Medina","Category:Exterior of Masjid an-Nabawi","Category:Interior of Masjid an-Nabawi","Category:Medina Haram Piazza","Category:Minarets of Al-Masjid an-Nabawi"]
-    if "quran" in value or "prayer beads" in value:
-        return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Islamic lanterns","Category:Ramadan lanterns","Category:Lanterns","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Ramadan decorations","Category:Muslim prayer"]
-    if "ramadan" in value or "fanous" in value or "lantern" in value:
-        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Festive Ramadan lighting Venloer Straße","Category:Ramadan decorations in Jerusalem","Category:Mahya"]
-    if "eid al-fitr" in value or "eid prayer" in value:
-        return ["Category:Eid al-Fitr","Category:Eid","Category:Eid prayers","Category:Eid al-Fitr decorations","Category:Laylat al-Jaiza","Category:Eid al-Fitr open houses"]
-    if "eid al-adha" in value or "eid ul adha" in value:
-        return ["Category:Eid al-Adha","Category:Eid","Category:Hajj","Category:Eid al-Adha in Egypt","Category:Eid al-Adha 1447 AH","Category:Eid prayers","Category:Qurbani in Bangladesh","Category:Qurbani in Pakistan","Category:Muslim holidays","Category:Eidgah","Category:Kurban Bayramı","Category:Muslims praying","Category:Muslim prayer","Category:Congregational prayer in Islam","Category:People praying in mosques","Category:Muslim festivals","Category:Prayer in Islam"]
-    if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
-        return ["Category:Islamic architecture","Category:Ottoman architecture","Category:Islamic architectural elements","Category:Islamic buildings","Category:Mughal architecture","Category:Safavid architecture","Category:Umayyad architecture","Category:Indo-Islamic architecture","Category:Qajar architecture"]
-    if "islamic garden" in value or "mosque garden" in value:
-        return ["Category:Islamic gardens","Category:Persian gardens","Category:Mughal gardens","Category:Islamic fountains","Category:Islamic pavilions","Category:Safavid gardens","Category:Qajar gardens","Category:Putrajaya Botanical Garden - Islamic garden","Category:Garten der vier Ströme","Category:Gardens in mosques","Category:Botanical gardens","Category:Historic gardens","Category:Gardens in Iran","Category:Gardens in India","Category:Gardens in Pakistan","Category:Gardens in Turkey","Category:Gardens in Uzbekistan","Category:Gardens in Morocco","Category:Gardens in Egypt","Category:Gardens in Spain","Category:Gardens in Afghanistan","Category:Gardens in Bangladesh","Category:Courtyard gardens","Category:Persian gardens in Iran","Category:Mughal gardens in India"]
-    if "desert" in value or "landscape" in value or "mountain" in value or "forest" in value:
-        return ["Category:Deserts","Category:Landscapes"]
-    return ["Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques","Category:Water reflections of mosques","Category:Aerial photographs of mosques","Category:Black and white photographs of mosques","Category:Featured pictures of mosques","Category:Quality images of mosques"]
+        return ["Category:Kaaba","Category:Masjid al-Haram","Category:Mecca","Category:Hajj","Category:Courtyard of al-Haram Mosque","Category:Great Mosque of Mecca in 2020"]
+    if "madinah" in value or "medina" in value or "nabawi" in value:
+        return ["Category:Al-Masjid an-Nabawi","Category:Medina","Category:Exterior of Masjid an-Nabawi","Category:Interior of Masjid an-Nabawi","Category:Medina Haram Piazza"]
+    if "cairo" in value or "istanbul" in value or "fez" in value or "jerusalem" in value or "samarkand" in value or "andalusia" in value or "historic" in value:
+        return ["Category:Historic Cairo","Category:Islamic architecture","Category:Old City of Jerusalem","Category:Fez","Category:Samarkand","Category:Alhambra","Category:Istanbul","Category:Ottoman architecture","Category:Mamluk architecture"]
+    if "interior" in value or "ceiling" in value or "columns" in value or "muqarnas" in value:
+        return ["Category:Interiors of mosques","Category:Interior of mosques","Category:Interior of Islamic buildings","Category:Mosque interiors","Category:Muqarnas","Category:Architectural elements of mosques"]
+    if "courtyard" in value or "arches" in value or "ottoman mosque" in value or "reflections" in value:
+        return ["Category:Mosque courtyards","Category:Courtyards of mosques","Category:Islamic architecture","Category:Ottoman architecture","Category:Courtyard gardens","Category:Water reflections of mosques"]
+    if "geometric" in value or "zellige" in value or "arabesque" in value or "tilework" in value or "carved wood" in value:
+        return ["Category:Islamic geometric patterns","Category:Zellige","Category:Arabesque","Category:Islamic art","Category:Muqarnas","Category:Islamic architectural elements","Category:Ottoman tiles"]
+    if "night" in value or "evening" in value or "blue hour" in value or "illuminated" in value:
+        return ["Category:Night views of mosques","Category:Illuminated mosques","Category:Night photography","Category:Night in Cairo","Category:Views of mosques","Category:Water reflections of mosques"]
+    if "garden" in value or "landscape" in value or "desert" in value or "mountain" in value or "mist" in value:
+        return ["Category:Islamic gardens","Category:Persian gardens","Category:Mughal gardens","Category:Islamic fountains","Category:Historic gardens","Category:Courtyard gardens","Category:Deserts","Category:Landscapes","Category:Gardens in Iran","Category:Gardens in India","Category:Gardens in Pakistan","Category:Gardens in Turkey","Category:Gardens in Morocco","Category:Gardens in Egypt","Category:Gardens in Spain"]
+    if "quran" in value or "rehal" in value or "prayer beads" in value or "tasbih" in value or "prayer rug" in value:
+        return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Muslim prayer"]
+    if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
+        return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads"]
+    return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques"]
 
 def search(term):
     # Category members avoid the Commons full-text search service, which can
@@ -165,7 +222,7 @@ def main():
             for item in previous.get("photos",[]):
                 asset=item.get("asset","")
                 source=item.get("sourceUrl","")
-                if asset and source and is_usable_photo(item.get("name","")) and (ROOT/asset).is_file() and source not in seen and asset not in used_assets:
+                if asset and source and item.get("collection") in {name for name,_ in COLLECTIONS} and is_usable_photo(item.get("name","")) and (ROOT/asset).is_file() and source not in seen and asset not in used_assets:
                     records.append(item)
                     seen.add(source)
                     used_assets.add(asset)
