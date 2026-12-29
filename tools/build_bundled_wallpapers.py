@@ -201,7 +201,7 @@ def clean(value):
 CATEGORY_ANCHORS={
     "Makkah & Madinah":("kaaba","kaabah","mecca","makkah","madinah","medina","nabawi","haram","hajj","umrah","masjidil haram","prophets mosque"),
     "Historic Islamic Cities":("chinguetti","charminar","jerusalem","dome of the rock","alhambra","samarkand","samarqand","bukhara","buxoro","istanbul","fez","marrakech","cairo","isfahan","shiraz","granada","cordoba","damascus","aleppo","medina","old city","madrasa","madrasah"),
-    "Mosques":("mosque","masjid","masjed","mesquita","mosquee","moschea","dargah","haram","minaret","masjidil","al azhar"),
+    "Mosques":("mosque","masjid","masjed","mesquita","mosquee","moschea","dargah","haram","minaret","dome","mihrab","prayer hall","mosque interior","masjidil","al azhar"),
     "Courtyards & Architecture":("courtyard","arch","arches","arcade","column","mosque","masjid","madrasa","madrasah","palace","dome","fountain","reflection","garden","isfahan","samarkand","taj mahal","sultan"),
     "Islamic Heritage & Geometric Details":("tile","tilework","zellige","mosaic","geometric","muqarnas","arabesque","ornament","carving","pattern","stone","plaster","wood","detail","taj","tomb","mausoleum","sikandra","aisha bibi","fractals","arch"),
     "Cairo Night":("cairo","azhar","al azhar","mohandessin","khan el khalili","old cairo","giza","nile","masr"),
@@ -212,7 +212,7 @@ CATEGORY_ANCHORS={
 }
 CATEGORY_REJECT={
     "Historic Islamic Cities":("gavhar zoirovna","darbare gaffaria","farbvergleich","1901","lccn","antiquities of samarkand","wDL"),
-    "Mosques":("akhuwat college","abdulsamad","panoramio"),
+    "Mosques":("akhuwat college","abdulsamad"),
     "Cairo Night":("ade oufeko","francisco institute","holy shrine","khawaja","chisty","urs celebration","manzana40","hurghada","ramadan in egypt"),
     "Courtyards & Architecture":("antiquities of samarkand",),
     "Gardens & Landscapes":("ameen",),
@@ -294,7 +294,7 @@ def categories_for_term(term):
         return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Muslim prayer"]
     if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
         return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo","Category:Dates","Category:Coffee","Category:Coffee service","Category:Arabic hospitality","Category:Traditional coffee pots","Category:Ramadan decorations in Egypt"]
-    return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques"]
+    return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques","Category:Exterior of mosques","Category:Interiors of mosques","Category:Minarets","Category:Domes of mosques","Category:Grand mosques","Category:Mosque architecture"]
 
 def search(term,collection):
     # Use both curated Commons categories and full-text file search. Category
