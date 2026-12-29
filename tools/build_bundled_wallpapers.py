@@ -20,7 +20,7 @@ COLLECTIONS=[
 ("Eid-ul-Fitr",["Eid al-Fitr mosque celebration photography","Eid prayer mosque congregation photograph","Eid decorations lantern mosque"]),
 ("Eid-ul-Adha",["Eid al-Adha mosque prayer photography","Eid ul Adha Islamic celebration mosque"]),
 ("Islamic Architecture",["Islamic architecture geometric arches photography","Islamic architecture courtyard tilework","Ottoman Islamic architecture mosque details"]),
-("Islamic Gardens",["Islamic garden courtyard fountain photography","mosque garden flowers arch photography","Islamic garden water channel"]),
+("Islamic Gardens",["Islamic garden courtyard fountain photography","mosque garden flowers arch photography","Islamic garden water channel","Persian garden historic courtyard photography","Mughal garden fountains pathways photography","historic gardens in Islamic countries photography"]),
 ("Nature & Landscapes",["desert dunes sunrise landscape photography","mountain valley sunrise nature photography","green garden forest lake landscape"]),
 ("Quran & Lanterns",["Quran book open prayer beads lantern photograph","Quran and lantern Ramadan still life photography","Islamic prayer beads Quran photograph"]),
 ]
@@ -96,7 +96,7 @@ def categories_for_term(term):
     if "islamic architecture" in value or "ottoman" in value or "tilework" in value:
         return ["Category:Islamic architecture","Category:Ottoman architecture","Category:Islamic architectural elements","Category:Islamic buildings","Category:Mughal architecture","Category:Safavid architecture","Category:Umayyad architecture","Category:Indo-Islamic architecture","Category:Qajar architecture"]
     if "islamic garden" in value or "mosque garden" in value:
-        return ["Category:Islamic gardens","Category:Persian gardens","Category:Mughal gardens","Category:Islamic fountains","Category:Islamic pavilions","Category:Safavid gardens","Category:Qajar gardens","Category:Putrajaya Botanical Garden - Islamic garden","Category:Garten der vier Ströme","Category:Gardens in mosques"]
+        return ["Category:Islamic gardens","Category:Persian gardens","Category:Mughal gardens","Category:Islamic fountains","Category:Islamic pavilions","Category:Safavid gardens","Category:Qajar gardens","Category:Putrajaya Botanical Garden - Islamic garden","Category:Garten der vier Ströme","Category:Gardens in mosques","Category:Botanical gardens","Category:Historic gardens","Category:Gardens in Iran","Category:Gardens in India","Category:Gardens in Pakistan","Category:Gardens in Turkey","Category:Gardens in Uzbekistan","Category:Gardens in Morocco","Category:Gardens in Egypt","Category:Gardens in Spain","Category:Gardens in Afghanistan","Category:Gardens in Bangladesh","Category:Courtyard gardens","Category:Persian gardens in Iran","Category:Mughal gardens in India"]
     if "desert" in value or "landscape" in value or "mountain" in value or "forest" in value:
         return ["Category:Deserts","Category:Landscapes"]
     return ["Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques","Category:Water reflections of mosques","Category:Aerial photographs of mosques","Category:Black and white photographs of mosques","Category:Featured pictures of mosques","Category:Quality images of mosques"]
@@ -215,6 +215,7 @@ def main():
                 artist=clean((meta.get("Artist") or {}).get("value")) or clean((meta.get("Credit") or {}).get("value")) or "Not credited on file page"
                 title=clean(page.get("title","Islamic photograph")).removeprefix("File:").rsplit(".",1)[0].replace("_"," ")
                 if not is_usable_photo(title):
+                    (PHOTOS/filename).unlink(missing_ok=True)
                     continue
                 records.append({"asset":f"assets/wallpapers/photos/{filename}","name":title,"collection":collection,
                   "sourceUrl":original,"filePageUrl":page_url,"license":lic[0],"licenseUrl":lic[1],"artist":artist,
