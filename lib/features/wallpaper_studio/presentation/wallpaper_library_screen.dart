@@ -683,7 +683,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       for (var i = 0; i < wallpaperBackgrounds.length; i++)
         backgroundIdFor(i),
     };
-    final selected = ids.toSet();
+    // Ignore IDs from older wallpaper catalogs. The visible count and
+    // saved selection must describe only scenes that exist in this build.
+    final selected = ids.where(allIds.contains).toSet();
     final saved = selected.isEmpty
         ? const <String>['__none__']
         : selected.length == allIds.length
@@ -720,7 +722,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         ? entries.length
         : noneSelected
         ? 0
-        : settings.selectedBackgroundIds.length;
+        : settings.selectedBackgroundIds
+            .where((id) => entries.asMap().keys.any((index) => backgroundIdFor(index) == id))
+            .toSet()
+            .length;
     bool isSelected(int index) =>
         allSelected ||
         (!noneSelected && settings.selectedBackgroundIds.contains(backgroundIdFor(index)));
