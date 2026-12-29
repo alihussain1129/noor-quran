@@ -47,8 +47,14 @@ backups/
 *.bak
 *.bak.*
 *.bak-*
+*.bak[0-9]*
+*.bak_*
 *.backup
 *.backup-*
+*.backup_*
+*.orig
+*.rej
+*~
 *.noorbackup
 tool/data/candidates/
 assets/content/translations/*.txt
