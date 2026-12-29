@@ -370,7 +370,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           Expanded(child: Text('$title · ${entries.length}', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
           if (entries.isNotEmpty) ...[
             TextButton(onPressed: () => _setGroupEnabled(entries, true), child: const Text('Select all')),
-            TextButton(onPressed: () => _setGroupEnabled(entries, false), child: const Text('Clear')),
+            TextButton(onPressed: () => _setGroupEnabled(entries, false), child: const Text('Unselect all')),
           ],
         ]),
         if (entries.isEmpty)
@@ -393,20 +393,49 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   child: Image.file(File(item.path), fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined))),
                 ),
-                SwitchListTile(
-                  value: item.enabled,
-                  onChanged: (value) => _toggle(item, value),
-                  title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text([
-                    item.enabled ? 'Included in automatic rotation' : 'Paused — not used automatically',
-                    if (item.license != null) 'License: ${item.license}',
-                    if (item.artist != null) 'Credit: ${item.artist}',
-                  ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  secondary: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (item.filePageUrl != null || item.license != null || item.licenseUrl != null || item.artist != null)
-                      IconButton(tooltip: 'View image credits', onPressed: () => _showAttribution(item), icon: const Icon(Icons.info_outline_rounded)),
-                    IconButton(tooltip: 'Remove from Noor', onPressed: () => _remove(item), icon: const Icon(Icons.delete_outline_rounded)),
-                  ]),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      Text(item.enabled ? 'Selected for automatic rotation' : 'Not selected for automatic rotation',
+                        style: Theme.of(context).textTheme.bodySmall),
+                      if (item.license != null || item.artist != null) ...[
+                        const SizedBox(height: 3),
+                        Text([
+                          if (item.license != null) 'License: ${item.license}',
+                          if (item.artist != null) 'Credit: ${item.artist}',
+                        ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall),
+                      ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.tonalIcon(
+                            onPressed: () => _toggle(item, !item.enabled),
+                            icon: Icon(item.enabled ? Icons.check_box_outline_blank_rounded : Icons.check_circle_outline_rounded),
+                            label: Text(item.enabled ? 'Unselect' : 'Select'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => _remove(item),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: const Text('Delete'),
+                          ),
+                          if (item.filePageUrl != null || item.license != null || item.licenseUrl != null || item.artist != null)
+                            IconButton(
+                              tooltip: 'View image credits',
+                              onPressed: () => _showAttribution(item),
+                              icon: const Icon(Icons.info_outline_rounded),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ]),
             ),
