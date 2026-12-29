@@ -161,13 +161,23 @@ Future<AutoRunResult> _run(
       ? savedSettings.copyWith(backgroundMode: BackgroundMode.sequential)
       : savedSettings;
   final prayer = container.read(prayerSettingsProvider);
-  if (settings.rotation == RotationInterval.manual) {
+  if (settings.rotation == RotationInterval.manual && !advance) {
     await clearAutoWallpaperSchedule(prefs);
     return const AutoRunResult(
       true,
       'Rotation is set to manual. The current wallpaper will stay in place.',
     );
   }
+  // Update Now is an explicit one-off action, even when automatic rotation
+  // is set to Manual. Build a temporary occasion-aware plan only to identify
+  // the current content kind and scene; do not change the saved setting.
+  final planningSettings = settings.rotation == RotationInterval.manual
+      ? settings.copyWith(
+          rotation: prayer.hasLocation
+              ? RotationInterval.byPrayer
+              : RotationInterval.daily,
+        )
+      : settings;
   final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;
   final width = prefs.getInt(kAutoWidthKey) ?? 1080;
   final height = prefs.getInt(kAutoHeightKey) ?? 2340;
@@ -192,7 +202,7 @@ Future<AutoRunResult> _run(
 
   final plan = planAutoGenerations(
     now: now,
-    settings: settings,
+    settings: planningSettings,
     prayer: prayer,
     ayahPool: _ayahPool(),
     hadithPool: hadithPool,
@@ -245,7 +255,12 @@ Future<AutoRunResult> _run(
   final lock = await _takeEngineLock(root);
   if (lock == null) {
     _log('lock held by another run, skipping');
-    return const AutoRunResult(true, 'Another update is already running.');
+    return AutoRunResult(
+      !advance,
+      advance
+          ? 'An update is already running. Wait a moment, then try again.'
+          : 'Another schedule refresh is already running.',
+    );
   }
   try {
     return await _publishPlan(
@@ -330,6 +345,110 @@ Future<AutoRunResult> _publishPlan({
   }
   final o = old;
   final reusable = (o != null && o['fp'] == fingerprint) ? o : null;
+
+  // Update Now is deliberately a single-generation operation. Rebuilding
+  // every upcoming slot here can render dozens of full-resolution images and
+  // make the app feel frozen. Keep a valid existing schedule, publish just
+  // the fresh generation, then verify that Android's active pointer changed.
+  if (advance) {
+    final gens = plan.generations;
+    if (gens.isEmpty) {
+      return const AutoRunResult(
+        false,
+        'No eligible Quran or Hadith content is available for this update.',
+      );
+    }
+    var currentIndex = 0;
+    for (var i = 0; i < gens.length; i++) {
+      if (!gens[i].start.isAfter(now)) currentIndex = i;
+    }
+    final store = WallpaperGenerationStore(root);
+    final scenes = <String, Uint8List>{};
+    final adv = await _advanceNow(
+      container: container,
+      store: store,
+      scenes: scenes,
+      old: o,
+      plan: plan,
+      fallback: gens[currentIndex],
+      settings: settings,
+      prayer: prayer,
+      hadith: hadith,
+      photoEntries: photoEntries,
+      hadithPool: hadithPool,
+      ayahPool: ayahPool,
+      candidates: candidates,
+      prayerScenes: prayerScenes,
+      width: width,
+      height: height,
+      now: now,
+    );
+    if (adv.failure != null || adv.id == null || adv.slot == null) {
+      return AutoRunResult(
+        false,
+        adv.failure ?? 'The new wallpaper could not be prepared.',
+      );
+    }
+
+    final sameSchedule = o != null && o['fp'] == fingerprint;
+    final keptSlots = <Map<String, Object?>>[];
+    if (sameSchedule && o['slots'] is List) {
+      for (final entry in o['slots'] as List) {
+        if (entry is Map<String, dynamic> &&
+            entry['m'] != true &&
+            entry['id'] is String &&
+            entry['s'] is int) {
+          keptSlots.add(Map<String, Object?>.from(entry));
+        }
+      }
+    }
+    keptSlots.add(adv.slot!);
+    final nowMs = now.millisecondsSinceEpoch;
+    final tmp = File('${root.path}/schedule.json.tmp');
+    await tmp.writeAsString(
+      jsonEncode({
+        'v': 1,
+        'fp': fingerprint,
+        'createdAt': nowMs,
+        // If settings changed, force the next normal refresh to rebuild the
+        // future schedule instead of treating this one-off slot as complete.
+        'coversUntil': sameSchedule
+            ? (o['coversUntil'] is int ? o['coversUntil'] : nowMs)
+            : nowMs,
+        'slots': keptSlots,
+      }),
+      flush: true,
+    );
+    await tmp.rename(schedFile.path);
+
+    final pointer = await store.readPointer();
+    final activated = pointer?['active'] == adv.id;
+    _log(
+      'advance: generation created=${adv.id} activated=$activated '
+      'content=${adv.content}',
+    );
+    if (!activated) {
+      return const AutoRunResult(
+        false,
+        'The new wallpaper was prepared but could not be activated. '
+        'The previous one is still showing.',
+        created: true,
+      );
+    }
+    final key = adv.content ?? '';
+    final label = key.startsWith('ayah:')
+        ? 'Ayah ${key.substring(5)}'
+        : 'a hadith';
+    return AutoRunResult(
+      true,
+      'New wallpaper ready: $label is now active. It appears the next '
+      'time the wallpaper is drawn, for example when you open the home '
+      'screen.',
+      created: true,
+      activated: true,
+    );
+  }
+
   if (!force && reusable != null) {
     final until = reusable['coversUntil'];
     if (until is int &&
@@ -603,11 +722,13 @@ Future<_Advance> _advanceNow({
   // counter. Rebuilding from settings.contentMode here would silently bypass
   // those rules during Ramadan and other occasions.
   AutoGeneration? nextPlanned;
-  for (final generation in plan.generations) {
-    if (generation.start.isAfter(now) &&
-        (generation.content.key != curKey || generation.background != curBg)) {
-      nextPlanned = generation;
-      break;
+  if (settings.rotation != RotationInterval.manual) {
+    for (final generation in plan.generations) {
+      if (generation.start.isAfter(now) &&
+          (generation.content.key != curKey || generation.background != curBg)) {
+        nextPlanned = generation;
+        break;
+      }
     }
   }
   nextPlanned ??= fallback;
@@ -616,7 +737,9 @@ Future<_Advance> _advanceNow({
   // Quran/Hadith kind selected by the next occasion-aware slot, but choose a
   // new item from that complete eligible pool and avoid recent schedule items.
   final pool = contentPoolForWallpaperSlot(
-    slot: nextPlanned.start,
+    slot: settings.rotation == RotationInterval.manual
+        ? now
+        : nextPlanned.start,
     prayer: prayer,
     hijriOffset: settings.hijriOffset,
     kind: nextPlanned.content.kind,
