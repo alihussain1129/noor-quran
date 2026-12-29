@@ -399,6 +399,7 @@ Future<AutoRunResult> _publishPlan({
       width: width,
       height: height,
       now: now,
+      allowPreparedReuse: canReuseGenerations,
     );
     if (adv.failure != null || adv.id == null || adv.slot == null) {
       return AutoRunResult(
@@ -641,6 +642,7 @@ Future<_Advance> _advanceNow({
   required int width,
   required int height,
   required DateTime now,
+  required bool allowPreparedReuse,
 }) async {
   final nowMs = now.millisecondsSinceEpoch;
   var curKey = fallback.content.key;
@@ -683,6 +685,44 @@ Future<_Advance> _advanceNow({
     }
   }
   nextPlanned ??= fallback;
+
+  // A valid generation for the exact next planned slot is already rendered.
+  // Reuse it only when the render fingerprint matches and its date boundary
+  // is the same local day; otherwise build a fresh generation below.
+  if (allowPreparedReuse &&
+      settings.rotation != RotationInterval.manual &&
+      nextPlanned.start.year == now.year &&
+      nextPlanned.start.month == now.month &&
+      nextPlanned.start.day == now.day &&
+      raw is List) {
+    for (final entry in raw.whereType<Map<String, dynamic>>()) {
+      final start = entry['s'];
+      final id = entry['id'];
+      if (start == nextPlanned.start.millisecondsSinceEpoch &&
+          id is String &&
+          entry['c'] == nextPlanned.content.key &&
+          entry['b'] == nextPlanned.background) {
+        final activated = await store.activateExisting(id);
+        if (activated) {
+          _log('advance: reused prepared generation=$id');
+          return _Advance(
+            slot: {
+              's': nowMs,
+              'id': id,
+              'c': nextPlanned.content.key,
+              'b': nextPlanned.background,
+              'm': true,
+            },
+            id: id,
+            content: nextPlanned.content.key,
+          );
+        }
+        _log('advance: prepared generation $id failed validation; rebuilding');
+        break;
+      }
+    }
+  }
+
   // Manual "Update now" must create a genuinely fresh item, not repeatedly
   // jump between the same two or three precomputed schedule entries. Keep the
   // Quran/Hadith kind selected by the next occasion-aware slot, but choose a
