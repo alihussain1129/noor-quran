@@ -392,8 +392,8 @@ Future<AutoRunResult> _publishPlan({
 
     final sameSchedule = o != null && o['fp'] == fingerprint;
     final keptSlots = <Map<String, Object?>>[];
-    if (sameSchedule && o['slots'] is List) {
-      for (final entry in o['slots'] as List) {
+    if (sameSchedule && o?['slots'] is List) {
+      for (final entry in o!['slots'] as List) {
         if (entry is Map<String, dynamic> &&
             entry['m'] != true &&
             entry['id'] is String &&
@@ -413,7 +413,7 @@ Future<AutoRunResult> _publishPlan({
         // If settings changed, force the next normal refresh to rebuild the
         // future schedule instead of treating this one-off slot as complete.
         'coversUntil': sameSchedule
-            ? (o['coversUntil'] is int ? o['coversUntil'] : nowMs)
+            ? (o?['coversUntil'] is int ? o!['coversUntil'] : nowMs)
             : nowMs,
         'slots': keptSlots,
       }),
