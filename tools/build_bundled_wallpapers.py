@@ -64,7 +64,8 @@ def is_usable_photo(name):
       "birla temple","shuinanguan","flickr omar a img","bullet worry",
       "romanian rower","romanic rowery","the mughal gardens","snapshot 2303804867724",
       "court of the mosque of amroo","sallah festival 2022 01","sallah festival 2022 02",
-      "azem palace light","amoenitatum exoticarum","washing place ibrahim agha",\n      "mosque of sultan hassan cairo david roberts",
+      "azem palace light","amoenitatum exoticarum","washing place ibrahim agha",
+      "mosque of sultan hassan cairo david roberts",
     ]
     return not any(term in normalized for term in reject)
 def licence(meta):
