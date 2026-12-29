@@ -166,6 +166,14 @@ def is_usable_photo(name):
       "mosque of sultan hassan cairo david roberts",
     ]
     return not any(re.search(rf"\b{re.escape(term)}\b", normalized) for term in reject)
+def is_usable_record(item):
+    width=int(item.get("width",0) or 0)
+    height=int(item.get("height",0) or 0)
+    if min(width,height)<700:
+        return False
+    if max(width,height)/min(width,height)>2.0:
+        return False
+    return is_usable_photo(item.get("name",""))
 def licence(meta):
     label=clean((meta.get("LicenseShortName") or {}).get("value"))
     url=clean((meta.get("LicenseUrl") or {}).get("value"))
@@ -257,7 +265,7 @@ def main():
         try:
             cached_manifest=json.loads(MANIFEST.read_text(encoding="utf-8"))
             items=cached_manifest.get("photos",[])
-            valid=[x for x in items if is_usable_photo(x.get("name","")) and (ROOT/x["asset"]).is_file()]
+            valid=[x for x in items if is_usable_record(x) and (ROOT/x["asset"]).is_file()]
             counts={}
             for item in valid: counts[item.get("collection","")]=counts.get(item.get("collection",""),0)+1
             if cached_manifest.get("version")==2 and len(valid)==100 and len({x.get("asset") for x in valid})==100 and len(list(PHOTOS.glob("photo_*")))==100 and all(counts.get(name,0)==PER_CATEGORY for name,_ in COLLECTIONS):
@@ -273,7 +281,7 @@ def main():
             for item in previous.get("photos",[]):
                 asset=item.get("asset","")
                 source=item.get("sourceUrl","")
-                if asset and source and item.get("collection") in {name for name,_ in COLLECTIONS} and is_usable_photo(item.get("name","")) and (ROOT/asset).is_file() and source not in seen and asset not in used_assets:
+                if asset and source and item.get("collection") in {name for name,_ in COLLECTIONS} and is_usable_record(item) and (ROOT/asset).is_file() and source not in seen and asset not in used_assets:
                     records.append(item)
                     seen.add(source)
                     used_assets.add(asset)
