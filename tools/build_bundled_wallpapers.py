@@ -297,7 +297,24 @@ def categories_for_term(term):
     if "garden" in value or "landscape" in value or "desert" in value or "mountain" in value or "mist" in value:
         return ["Category:Islamic gardens","Category:Persian gardens","Category:Mughal gardens","Category:Islamic fountains","Category:Historic gardens","Category:Courtyard gardens","Category:Deserts","Category:Landscapes","Category:Gardens in Iran","Category:Gardens in India","Category:Gardens in Pakistan","Category:Gardens in Turkey","Category:Gardens in Morocco","Category:Gardens in Egypt","Category:Gardens in Spain"]
     if "quran" in value or "rehal" in value or "prayer beads" in value or "tasbih" in value or "prayer rug" in value:
-        return ["Category:Qurans","Category:Quran","Category:Prayer beads","Category:Quran reading","Category:Quran recitation","Category:People reading the Quran","Category:Prayer rugs","Category:Muslim prayer"]
+        return [
+            "Category:Qurans",
+            "Category:Quran",
+            "Category:Prayer beads",
+            "Category:Quran reading",
+            "Category:Quran recitation",
+            "Category:People reading the Quran",
+            "Category:Prayer rugs",
+            "Category:Prayer mats",
+            "Category:Prayer carpets",
+            "Category:Muslim prayer rugs",
+            "Category:Muslim prayer",
+            "Category:Quran stands",
+            "Category:Rehal",
+            "Category:Quran on wooden stands",
+            "Category:Quran covers",
+            "Category:Misbahah",
+        ]
     if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
         return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo","Category:Dates","Category:Coffee","Category:Coffee service","Category:Arabic hospitality","Category:Traditional coffee pots","Category:Ramadan decorations in Egypt"]
     return ["Category:Islamic architecture","Category:Mosques","Category:Masjids","Category:Views of mosques","Category:Architectural elements of mosques","Category:Exterior of mosques","Category:Interiors of mosques","Category:Minarets","Category:Domes of mosques","Category:Grand mosques","Category:Mosque architecture"]
