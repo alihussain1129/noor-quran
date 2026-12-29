@@ -54,7 +54,7 @@ void main() {
     final entries = await store.load();
     expect(entries, hasLength(100));
     expect(entries.map((entry) => entry.id).toSet(), hasLength(100));
-    expect(prefs.getBool('wallpaper.bundled.photos.seeded.v2'), isTrue);
+    expect(prefs.getInt('wallpaper.bundled.photos.manifest.version'), 2);
     final refreshed = entries.singleWhere(
       (entry) => entry.sourceUrl == firstPhoto['sourceUrl'],
     );
