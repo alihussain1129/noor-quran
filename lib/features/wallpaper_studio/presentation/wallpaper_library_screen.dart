@@ -303,79 +303,170 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Expanded(child: Text('$title · ${entries.length}', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
-          if (entries.isNotEmpty) ...[
-            TextButton(onPressed: () => _setGroupEnabled(entries, true), child: const Text('Select all')),
-            TextButton(onPressed: () => _setGroupEnabled(entries, false), child: const Text('Unselect all')),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$title · ${entries.length}',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+            if (entries.isNotEmpty) ...[
+              TextButton(
+                onPressed: () => _setGroupEnabled(entries, true),
+                child: const Text('Select all'),
+              ),
+              TextButton(
+                onPressed: () => _setGroupEnabled(entries, false),
+                child: const Text('Unselect all'),
+              ),
+            ],
           ],
-        ]),
+        ),
         if (entries.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: NoorSpacing.md),
-            child: Text(
-              title == 'Downloaded wallpapers'
-                  ? 'No internet wallpapers downloaded yet. Browse online to save licensed photographs.'
-                  : 'No gallery wallpapers yet. Import a photo from your phone.',
-              style: Theme.of(context).textTheme.bodySmall,
+            padding: const EdgeInsets.symmetric(vertical: NoorSpacing.lg),
+            child: Center(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.photo_library_outlined,
+                    size: 42,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Your gallery is empty',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Add photos from your phone to build your own wallpaper collection.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
           )
         else
-          for (final item in entries)
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: Column(children: [
-                AspectRatio(
-                  aspectRatio: 9 / 13,
-                  child: Image.file(File(item.path), fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined))),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text(item.enabled ? 'Selected for automatic rotation' : 'Not selected for automatic rotation',
-                        style: Theme.of(context).textTheme.bodySmall),
-                      if (item.license != null || item.artist != null) ...[
-                        const SizedBox(height: 3),
-                        Text([
-                          if (item.license != null) 'License: ${item.license}',
-                          if (item.artist != null) 'Credit: ${item.artist}',
-                        ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall),
-                      ],
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: entries.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: NoorSpacing.sm,
+              mainAxisSpacing: NoorSpacing.sm,
+              childAspectRatio: 0.62,
+            ),
+            itemBuilder: (context, index) {
+              final item = entries[index];
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                margin: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          FilledButton.tonalIcon(
-                            onPressed: () => _toggle(item, !item.enabled),
-                            icon: Icon(item.enabled ? Icons.check_box_outline_blank_rounded : Icons.check_circle_outline_rounded),
-                            label: Text(item.enabled ? 'Unselect' : 'Select'),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: () => _remove(item),
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            label: const Text('Delete'),
-                          ),
-                          if (item.filePageUrl != null || item.license != null || item.licenseUrl != null || item.artist != null)
-                            IconButton(
-                              tooltip: 'View image credits',
-                              onPressed: () => _showAttribution(item),
-                              icon: const Icon(Icons.info_outline_rounded),
+                          Image.file(
+                            File(item.path),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Icon(Icons.broken_image_outlined),
                             ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: item.enabled
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Colors.black54,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      item.enabled
+                                          ? Icons.check_rounded
+                                          : Icons.pause_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      item.enabled ? 'Selected' : 'Paused',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(9, 8, 9, 5),
+                      child: Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.tonal(
+                              onPressed: () => _toggle(item, !item.enabled),
+                              style: FilledButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
+                              ),
+                              child: Text(item.enabled ? 'Unselect' : 'Select'),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          IconButton(
+                            tooltip: 'Delete wallpaper',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _remove(item),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
+              );
+            },
+          ),
       ],
     );
   }
