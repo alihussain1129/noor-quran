@@ -459,9 +459,7 @@ Future<AutoRunResult> _publishPlan({
         : 'a hadith';
     return AutoRunResult(
       true,
-      'New wallpaper ready: $label is now active. It appears the next '
-      'time the wallpaper is drawn, for example when you open the home '
-      'screen.',
+      'New wallpaper ready: $label is now active.',
       created: true,
       activated: true,
     );
