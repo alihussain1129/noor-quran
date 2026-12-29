@@ -189,15 +189,29 @@ Future<AutoRunResult> _run(
   final hadithPool =
       hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
   final wallpaperEntries = await WallpaperLibraryStore(prefs).load();
-  // Keep the wallpaper library intentionally simple: all 66 classic
-  // scenes are always available, alongside enabled photos imported by the user.
+  // Apply the user's saved selection before planning. An empty selection keeps
+  // the backwards-compatible "all" behaviour; __none__ explicitly excludes
+  // every personal-photo folder.
+  final selectedFolders = settings.selectedPhotoCategories.toSet();
+  final includeAllFolders = selectedFolders.isEmpty;
+  final excludeAllFolders = selectedFolders.contains('__none__');
   final photoEntries = {
-    for (final entry in wallpaperEntries.where((e) => e.enabled))
-      entry.id: entry,
+    for (final entry in wallpaperEntries)
+      if (entry.enabled &&
+          (includeAllFolders ||
+              (!excludeAllFolders && selectedFolders.contains(entry.collection))))
+        entry.id: entry,
   };
+  final selectedBackgrounds = settings.selectedBackgroundIds.toSet();
+  final allBuiltInCandidates = autoBackgroundCandidates(settings.textColor);
+  final builtInCandidates = selectedBackgrounds.isEmpty
+      ? allBuiltInCandidates
+      : allBuiltInCandidates
+          .where(selectedBackgrounds.contains)
+          .toList(growable: false);
   final candidates = [
     for (final entry in photoEntries.values) 'photo:${entry.id}',
-    ...autoBackgroundCandidates(settings.textColor),
+    ...builtInCandidates,
   ];
 
   final plan = planAutoGenerations(
