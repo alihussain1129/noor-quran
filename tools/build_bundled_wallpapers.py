@@ -212,7 +212,11 @@ CATEGORY_ANCHORS={
     "Islamic Heritage & Geometric Details":("tile","tilework","zellige","mosaic","geometric","muqarnas","arabesque","ornament","carving","pattern","stone","plaster","wood","detail","taj","tomb","mausoleum","sikandra","aisha bibi","fractals","arch"),
     "Cairo Night":("cairo","azhar","al azhar","mohandessin","khan el khalili","old cairo","giza","nile","masr"),
     "Gardens & Landscapes":("garden","landscape","desert","dune","palm","water","river","fountain","oasis","valley","mountain","park","terrace","green","lake","sunset","sky","beach","natural"),
-    "Quran & Spiritual Aesthetics":("quran","prayer","tasbih","misbaha","beads","rehal","musalla","rug","carpet","salah","sajjadah","mosque","mosque interior","prayer hall","mihrab","prayer mat","prayer beads","prayer rug"),
+    # Category membership already establishes Islamic/prayer context for many
+    # Commons files whose filenames use generic photographic descriptions.
+    # Keep the title gate broad enough to admit those real scenes while still
+    # excluding people, posters, calligraphy and document scans above.
+    "Quran & Spiritual Aesthetics":("quran","prayer","tasbih","misbaha","beads","rehal","musalla","rug","carpet","salah","sajjadah","mosque","mosque interior","prayer hall","mihrab","prayer mat","prayer beads","prayer rug","book","bookstand","book stand","wooden","holy","religious","islamic","interior","architecture","still life"),
     "Dates & Ramadan":("dates","ramadan","fanous","lantern","crescent","iftar","coffee","dallah","tea","dabino","qahwa","brass"),
     "Islamic Hospitality & Still Life":("dates","coffee","dallah","tea","cup","bowl","tray","lantern","fanous","hospitality","still life","brass","qahwa","dabino","prayer beads","ramadan","coffee pot","coffee service"),
 }
@@ -314,6 +318,11 @@ def categories_for_term(term):
             "Category:Quran on wooden stands",
             "Category:Quran covers",
             "Category:Misbahah",
+            "Category:Books",
+            "Category:Bookstands",
+            "Category:Religious objects",
+            "Category:Religious buildings",
+            "Category:Islamic art",
         ]
     if "ramadan" in value or "fanous" in value or "lantern" in value or "dates" in value or "coffee" in value or "dallah" in value or "tea" in value or "still life" in value or "brass" in value:
         return ["Category:Ramadan","Category:Ramadan lanterns","Category:Lanterns","Category:Fanous","Category:Ramadan decorations","Category:Ramadan in Egypt","Category:Lanterns in Egypt","Category:Islamic lanterns","Category:Dates (fruit)","Category:Arabic coffee","Category:Coffee pots","Category:Tea","Category:Prayer beads","Category:Ramadan in Cairo","Category:Dates","Category:Coffee","Category:Coffee service","Category:Arabic hospitality","Category:Traditional coffee pots","Category:Ramadan decorations in Egypt"]
