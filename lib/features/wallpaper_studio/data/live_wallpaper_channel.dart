@@ -38,6 +38,16 @@ Future<bool> openLivePicker() async {
   }
 }
 
+/// Asks the active Android wallpaper service to redraw from the newest
+/// generation immediately, rather than waiting for its next minute tick.
+Future<bool> refreshLiveWallpaper() async {
+  try {
+    return await _channel.invokeMethod<bool>('refresh') ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// True only when Android reports Noor as the current wallpaper.
 Future<bool> isLiveWallpaperActive() async {
   try {
