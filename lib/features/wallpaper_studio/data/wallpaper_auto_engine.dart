@@ -629,8 +629,8 @@ class _Advance {
   final bool created;
 }
 
-/// Activates a prepared generation when possible, otherwise builds one that starts now.
-/// different from what is showing. Never touches planned slots.
+/// Activates a prepared generation when possible; otherwise builds a fresh
+/// generation for now. Never changes the future planned slots.
 Future<_Advance> _advanceNow({
   required ProviderContainer container,
   required WallpaperGenerationStore store,
