@@ -310,9 +310,12 @@ def main():
                 if not infos: continue
                 info=infos[0]; original=info.get("url",""); thumb=info.get("thumburl",original); page_url=info.get("descriptionurl","")
                 if not (original.startswith("https://upload.wikimedia.org/") and thumb.startswith("https://upload.wikimedia.org/") and page_url.startswith("https://commons.wikimedia.org/wiki/")): continue
-                if original in seen or min(int(info.get("width",0)),int(info.get("height",0)))<700: continue
-                # Keep high-resolution sources; the phone wallpaper renderer crops
-                # landscape photos to the portrait viewport without stretching them.
+                width=int(info.get("width",0) or 0)
+                height=int(info.get("height",0) or 0)
+                if original in seen or min(width,height)<700: continue
+                # Exclude panoramas that cannot retain phone-wallpaper resolution
+                # after the build-time size limit is applied.
+                if max(width,height)/min(width,height)>2.0: continue
                 meta=info.get("extmetadata") or {}; lic=licence(meta)
                 if lic is None: continue
                 try: data=get_bytes(thumb)
