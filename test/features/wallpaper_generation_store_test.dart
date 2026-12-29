@@ -99,6 +99,38 @@ void main() {
     expect(pointer()['previous'], a);
   });
 
+  test('a verified prepared generation can be activated without republishing', () async {
+    final s = store();
+    final prepared = await pub(s);
+    final current = await pub(s);
+    expect(pointer()['active'], current);
+
+    expect(await s.activateExisting(prepared!), isTrue);
+    expect(pointer()['active'], prepared);
+    expect(pointer()['previous'], current);
+    expect((await s.resolveActive(verifyHashes: true))!.id, prepared);
+  });
+
+  test('a corrupt prepared generation cannot replace the active one', () async {
+    final s = store();
+    final prepared = await pub(s);
+    final current = await pub(s);
+    final layer = File('${root.path}/$prepared/layer.png');
+    final bytes = layer.readAsBytesSync();
+    bytes[bytes.length ~/ 2] ^= 0xFF;
+    layer.writeAsBytesSync(bytes);
+
+    expect(await s.activateExisting(prepared!), isFalse);
+    expect(pointer()['active'], current);
+  });
+
+  test('activation rejects an invalid generation id', () async {
+    final s = store();
+    final current = await pub(s);
+    expect(await s.activateExisting('../active.json'), isFalse);
+    expect(pointer()['active'], current);
+  });
+
   test('invalid input publishes nothing and leaves no files', () async {
     final s = store();
     expect(await s.publish(snapshotJson: '[1]'), isNull);
