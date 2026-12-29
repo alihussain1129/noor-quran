@@ -72,6 +72,7 @@ void main() {
     final bundledAssetPaths = bundledPhotos
         .map((photo) => photo['asset'] as String)
         .toSet();
+    expect(bundleManifest['version'], 2);
     expect(bundleManifest['count'], 100);
     expect(bundledPhotos, hasLength(100));
     expect(bundledAssetPaths, hasLength(100));
