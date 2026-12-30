@@ -54,6 +54,9 @@ jobs:
       - name: Validate self-hosted Quran sync gateway
         run: node --check backend/quran-foundation-sync-gateway/server.mjs
 
+      - name: Run offline content-tool unit tests
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+
       - name: Resolve dependencies
         run: flutter pub get
 
