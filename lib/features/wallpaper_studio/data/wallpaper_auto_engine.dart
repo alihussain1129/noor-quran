@@ -775,12 +775,14 @@ Future<_Advance> _advanceNow({
       if (key is String) recentKeys.add(key);
     }
   }
-  final freshPool = pool.where((item) => !recentKeys.contains(item.key)).toList();
-  final usablePool = freshPool.isEmpty ? pool : freshPool;
-  if (usablePool.isEmpty) {
+  final chosen = chooseContentAvoidingRecent(
+    pool: pool,
+    avoid: recentKeys,
+    random: Random(now.microsecondsSinceEpoch),
+  );
+  if (chosen == null) {
     return const _Advance(failure: 'No eligible Quran or Hadith content is available.');
   }
-  final chosen = usablePool[Random(now.microsecondsSinceEpoch).nextInt(usablePool.length)];
 
   final fixedId = backgroundIndexFor(settings.backgroundId) != null
       ? settings.backgroundId
