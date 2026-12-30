@@ -160,7 +160,23 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Check whether the public release tag already exists
+        id: release_tag_check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.0-wallpaper-studio-20261230"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "The public release already exists; it will be preserved without replacing its APK."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "The public release does not exist; CI may publish it."
+          fi
+
       - name: Publish signed APK as a public GitHub prerelease
+        if: steps.release_tag_check.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
