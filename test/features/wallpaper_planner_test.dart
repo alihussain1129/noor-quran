@@ -126,13 +126,18 @@ void main() {
     }
   });
 
-  test('random backgrounds preserve duplicate-entry weighting', () {
+  test('random backgrounds handle duplicate entries without repeating', () {
     final p = _plan(
       backgrounds: const ['a', 'b', 'b'],
       last: 'a',
       slots: 20,
     );
-    expect(p.every((slot) => slot.background == 'b'), isTrue);
+    final bgs = p.map((slot) => slot.background).toList();
+    expect(bgs.every((background) => ['a', 'b'].contains(background)), isTrue);
+    expect(bgs.first, isNot('a'));
+    for (var i = 1; i < bgs.length; i++) {
+      expect(bgs[i], isNot(bgs[i - 1]));
+    }
   });
 
   test('fixed background stays, and falls back to the first one', () {
