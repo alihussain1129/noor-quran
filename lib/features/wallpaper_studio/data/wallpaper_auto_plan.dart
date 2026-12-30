@@ -189,10 +189,12 @@ AutoPlan planAutoGenerations({
     final elapsedMinutes = now.difference(anchor).inMinutes;
     final cycleIndex = elapsedMinutes < 0 ? 0 : elapsedMinutes ~/ interval;
     final first = anchor.add(Duration(minutes: interval * cycleIndex));
+    // Always prepare one slot beyond the nominal planning horizon. This
+    // gives the native wallpaper service the next exact transition time even
+    // when the interval is longer than the three-day rolling horizon.
     final slotCount = min(
       WallpaperSettings.maximumCustomSlots,
-      ((days * 24 * 60) / interval)
-          .ceil()
+      (((days * 24 * 60) / interval).ceil() + 1)
           .clamp(1, WallpaperSettings.maximumCustomSlots),
     ).toInt();
     end = first.add(Duration(minutes: interval * slotCount));
