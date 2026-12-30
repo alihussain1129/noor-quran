@@ -227,10 +227,10 @@ class QuranAudioController extends ChangeNotifier {
     _timeline = ayahTimeline;
     _wordTimeline = null;
     _currentWord = null;
-    // Opening the reader at [startAyah] is navigation, not proof that this
-    // Ayah is currently being recited. Only a verified timeline may drive the
-    // live highlight.
-    _currentAyah = ayahTimeline?.spans.first.ayah;
+    // Opening the reader at [startAyah] is navigation, not proof that an
+    // Ayah is currently being recited. Even with a verified timeline, wait
+    // until the player's actual position enters its first span.
+    _currentAyah = null;
     _repeatAyah = false;
     _repeatSeekPending = false;
     notifyListeners();
@@ -269,6 +269,27 @@ class QuranAudioController extends ChangeNotifier {
       }
     });
   }
+  /// Attaches freshly calibrated timings to the recording that is already
+  /// playing. This avoids restarting a long Taraweeh recording after the
+  /// user finishes its one-time calibration.
+  bool setExternalAyahTimeline({
+    required String id,
+    required AyahTimeline timeline,
+  }) {
+    if (!_externalPlayback || _playingExternalId != id || _playingSurah == null) {
+      return false;
+    }
+    _timeline = timeline;
+    _wordTimeline = null;
+    _currentWord = null;
+    _currentAyah = null;
+    unawaited(_positionSub?.cancel());
+    _positionSub = _player.positionStream.listen(_onPosition);
+    _onPosition(_player.player.position);
+    notifyListeners();
+    return true;
+  }
+
   void _onPosition(Duration position) {
     if (_playingSurah == null) return;
     final ms = position.inMilliseconds;
