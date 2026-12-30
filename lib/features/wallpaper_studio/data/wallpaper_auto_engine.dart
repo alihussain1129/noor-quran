@@ -327,6 +327,7 @@ Future<AutoRunResult> _run(
       ayahPool: _ayahPool(),
       candidates: candidates,
       prayerScenes: prayerScenes,
+      builtinCatalog: builtinCatalog,
     );
   } finally {
     try {
@@ -379,6 +380,7 @@ Future<AutoRunResult> _publishPlan({
   required List<ContentRef> ayahPool,
   required List<String> candidates,
   required bool prayerScenes,
+  required BuiltinWallpaperCatalog builtinCatalog,
 }) async {
   final schedFile = File('${root.path}/schedule.json');
   Map<String, dynamic>? old;
