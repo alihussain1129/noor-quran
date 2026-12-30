@@ -436,8 +436,16 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           WallpaperRotationSection(
             rotation: settings.rotation,
             hasLocation: prayer.hasLocation,
+            testIntervalEnabled: settings.testIntervalEnabled,
+            testIntervalMinutes: settings.testIntervalMinutes,
             onChanged: (rotation) =>
                 _set((current) => current.copyWith(rotation: rotation)),
+            onTestIntervalChanged: (enabled) => _set(
+              (current) => current.copyWith(testIntervalEnabled: enabled),
+            ),
+            onTestIntervalMinutesChanged: (minutes) => _set(
+              (current) => current.copyWith(testIntervalMinutes: minutes),
+            ),
           ),
           _heading('Your wallpapers'),
           FutureBuilder<BuiltinWallpaperCatalog>(
