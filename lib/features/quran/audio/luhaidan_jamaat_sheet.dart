@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
@@ -38,6 +39,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   final QuranAudioDownloads _downloads = QuranAudioDownloads();
   final Map<String, double> _downloadProgress = {};
   final Set<String> _downloading = {};
+  bool _downloadingAll = false;
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
 
@@ -63,11 +65,39 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   Future<File?> _localFile(LuhaidanJamaatEpisode episode) async {
     final dir = await _downloads.audioDirectory();
     final file = File('${dir.path}/${_fileName(episode)}');
-    return await file.exists() && await file.length() > 0 ? file : null;
+    if (!await file.exists() || await file.length() == 0) return null;
+    final header = await file.openRead(0, 3).fold<List<int>>(
+      <int>[],
+      (bytes, chunk) => bytes..addAll(chunk),
+    );
+    return QuranAudioDownloads.hasMpegAudioHeader(header) ? file : null;
   }
 
-  Future<void> _download(LuhaidanJamaatEpisode episode) async {
-    if (_downloading.contains(episode.id)) return;
+  String _downloadErrorMessage(Object error) {
+    if (error is DioException) {
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.sendTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
+        return 'The download timed out. Check your connection and try again.';
+      }
+      final status = error.response?.statusCode;
+      if (status != null) {
+        return 'The recording server returned an error ($status). Please try again later.';
+      }
+      return 'Could not connect to the recording server. Check your connection and try again.';
+    }
+    if (error is StateError) {
+      return 'The server did not provide a valid MP3 recording. Please try again later.';
+    }
+    return 'Could not download this recording. Please try again.';
+  }
+
+  Future<bool> _download(
+    LuhaidanJamaatEpisode episode, {
+    bool showSuccess = true,
+    bool showFailure = true,
+  }) async {
+    if (_downloading.contains(episode.id)) return false;
     setState(() {
       _downloading.add(episode.id);
       _downloadProgress[episode.id] = 0;
@@ -82,9 +112,29 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
               (received / total).clamp(0.0, 1.0));
         },
       );
-      if (mounted) _message('Downloaded for offline listening: ${episode.title}');
+      if (mounted && showSuccess) {
+        _message('Downloaded for offline listening: ${episode.title}');
+      }
+      return true;
     } catch (error) {
-      if (mounted) _message('Download failed: $error');
+      // A completed destination remains usable even if post-download backup
+      // cleanup failed. Verify the actual MP3 before reporting an error.
+      File? completedFile;
+      try {
+        completedFile = await _localFile(episode);
+      } catch (_) {
+        // Report the original download failure below.
+      }
+      if (completedFile != null) {
+        if (mounted && showSuccess) {
+          _message('Downloaded for offline listening: ${episode.title}');
+        }
+        return true;
+      }
+      if (mounted && showFailure) {
+        _message(_downloadErrorMessage(error));
+      }
+      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -96,17 +146,37 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   }
 
   Future<void> _downloadAll(List<LuhaidanJamaatEpisode> episodes) async {
+    if (_downloadingAll) return;
+    setState(() => _downloadingAll = true);
     var completed = 0;
-    for (final episode in episodes) {
-      if (!mounted) return;
-      if (await _localFile(episode) != null) {
-        completed++;
-        continue;
+    var failed = 0;
+    try {
+      for (final episode in episodes) {
+        if (!mounted) return;
+        if (await _localFile(episode) != null) {
+          completed++;
+          continue;
+        }
+        if (await _download(
+          episode,
+          showSuccess: false,
+          showFailure: false,
+        )) {
+          completed++;
+        } else {
+          failed++;
+        }
       }
-      await _download(episode);
-      if (await _localFile(episode) != null) completed++;
+      if (mounted) {
+        _message(
+          failed == 0
+              ? 'Offline recordings ready: $completed of ${episodes.length}.'
+              : 'Offline recordings ready: $completed of ${episodes.length}. $failed could not be downloaded. You can retry those recordings.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _downloadingAll = false);
     }
-    if (mounted) _message('Offline recordings ready: $completed of ${episodes.length}.');
   }
 
   void _message(String message) {
@@ -118,7 +188,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
-      final timeline = await _alignmentStore.load(episode);
+      final timeline = await _alignmentStore.load(
+        episode,
+        actualDurationMs: episode.duration?.inMilliseconds,
+      );
       if (episode.hasQuranReference && timeline == null) {
         // Show the real Quran passage immediately, even before timing has
         // been calibrated. The reader starts at the publisher-identified
@@ -391,7 +464,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 ),
                 const SizedBox(height: 10),
                 FilledButton.tonalIcon(
-                  onPressed: _downloading.isNotEmpty
+                  onPressed: _downloadingAll || _downloading.isNotEmpty
                       ? null
                       : () async {
                           final episodes = await _episodes;
@@ -448,7 +521,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                         builder: (context, alignmentSnapshot) {
                           final isSynced = alignmentSnapshot.data != null;
                           final isCurrent = _audio.isExternalPlayback &&
-                              _audio.playingTitle == episode.title;
+                              _audio.playingExternalId == episode.id;
                           return ListTile(
                             leading: CircleAvatar(
                               child: Icon(isCurrent ? Icons.graphic_eq_rounded : Icons.mosque_rounded),
