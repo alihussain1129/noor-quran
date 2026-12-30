@@ -50,6 +50,7 @@ void main() {
       textColor: 0xFF112233,
       customIntervalEnabled: true,
       customIntervalMinutes: 1,
+      customIntervalAnchorMillis: DateTime(2026, 12, 30, 12).millisecondsSinceEpoch,
       shadowStrength: 0.2,
       overlayOpacity: 0.5,
       backgroundId: 'file:/data/x.jpg',
@@ -92,7 +93,7 @@ void main() {
     );
     expect(
       WallpaperSettings.fromJson({'customIntervalMinutes': 9999}).customIntervalMinutes,
-      1440,
+      9999,
     );
     expect(s.shadowStrength, 1);
     expect(s.hijriOffset, 1);
