@@ -103,6 +103,17 @@ String nextSequentialBackground(List<String> backgrounds, String? current) {
   return backgrounds[(index + 1) % backgrounds.length];
 }
 
+/// A prepared generation may be reused during sequential rotation only
+/// when its background is exactly the next item after the visible one.
+bool canReuseSequentialBackground({
+  required BackgroundMode mode,
+  required List<String> backgrounds,
+  required String? current,
+  required String prepared,
+}) =>
+    mode != BackgroundMode.sequential ||
+    prepared == nextSequentialBackground(backgrounds, current);
+
 /// Builds the upcoming schedule. The same inputs always give the same plan.
 /// Recent items are avoided; if the chosen kind of content has no source at
 /// all, the plan is empty rather than quietly using something else.
