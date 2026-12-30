@@ -244,6 +244,9 @@ class NoorWallpaperService : WallpaperService() {
             "fajr" to "Fajr", "dhuhr" to "Dhuhr", "asr" to "Asr",
             "maghrib" to "Maghrib", "isha" to "Isha",
         )
+        // adaptiveTextColor is called sequentially on the wallpaper main thread.
+        // Reuse its fixed 9x11 luminance sample buffer instead of allocating per region.
+        private val contrastSamples = DoubleArray(99)
         private var gen: NoorGeneration? = null
         private var genStamp = -2L
         private val badGenerations = HashMap<String, Long>()
@@ -356,7 +359,7 @@ class NoorWallpaperService : WallpaperService() {
             halfHeightFraction: Float = 0.045f,
         ): Int {
             if (screenWidth <= 0 || screenHeight <= 0) return fallback
-            val samples = DoubleArray(99)
+            val samples = contrastSamples
             var sampleIndex = 0
             val left = (centerX - halfWidthFraction).coerceIn(0f, 1f)
             val right = (centerX + halfWidthFraction).coerceIn(0f, 1f)
