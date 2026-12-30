@@ -376,6 +376,11 @@ AutoPlan planAutoGenerations({
   final contentCount = gens.length;
   for (var d = 0; d < days; d++) {
     final mid = DateTime(now.year, now.month, now.day + d);
+    // Do not append a date-refresh generation beyond the bounded rolling
+    // queue. It would make the plan contain work after coversUntil.
+    if (!mid.isBefore(end)) {
+      continue;
+    }
     var idx = -1;
     for (var i = 0; i < contentCount; i++) {
       if (!gens[i].start.isAfter(mid)) {
