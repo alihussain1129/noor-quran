@@ -149,6 +149,36 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
     final settings = ref.watch(wallpaperSettingsProvider);
     final scheme = Theme.of(context).colorScheme;
 
+    Future<void> updateTargets({
+      bool? customColorClock,
+      bool? customColorDates,
+      bool? customColorAyah,
+      bool? customColorTranslation,
+      bool? customColorReference,
+      bool? customColorPrayerTimes,
+      bool? customColorCountdown,
+    }) async {
+      await ref.read(wallpaperSettingsProvider.notifier).update(
+        (current) => current.copyWith(
+          customColorClock: customColorClock,
+          customColorDates: customColorDates,
+          customColorAyah: customColorAyah,
+          customColorTranslation: customColorTranslation,
+          customColorReference: customColorReference,
+          customColorPrayerTimes: customColorPrayerTimes,
+          customColorCountdown: customColorCountdown,
+        ),
+      );
+      final prefs = ref.read(sharedPrefsProvider);
+      if (prefs.getBool(kAutoEnabledKey) ?? false) {
+        await runAutoWallpaper(
+          ProviderScope.containerOf(context),
+          force: true,
+          advance: false,
+        );
+      }
+    }
+
     Future<void> update({
       WallpaperTextColorMode? mode,
       int? colour,
@@ -276,6 +306,55 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
               },
               icon: const Icon(Icons.colorize_rounded),
               label: const Text('Choose any colour'),
+            ),
+            const SizedBox(height: 24),
+            Text('Apply custom colour to', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(
+              'Turn on the elements that should use your chosen colour. Turn an element off to keep its intelligent background contrast.',
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Clock'),
+              value: settings.customColorClock,
+              onChanged: (value) => updateTargets(customColorClock: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Gregorian and Hijri dates'),
+              value: settings.customColorDates,
+              onChanged: (value) => updateTargets(customColorDates: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Arabic Ayat'),
+              value: settings.customColorAyah,
+              onChanged: (value) => updateTargets(customColorAyah: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Tarjuma'),
+              value: settings.customColorTranslation,
+              onChanged: (value) => updateTargets(customColorTranslation: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Ayah reference'),
+              value: settings.customColorReference,
+              onChanged: (value) => updateTargets(customColorReference: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Prayer names and times'),
+              value: settings.customColorPrayerTimes,
+              onChanged: (value) => updateTargets(customColorPrayerTimes: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Next-prayer countdown'),
+              value: settings.customColorCountdown,
+              onChanged: (value) => updateTargets(customColorCountdown: value),
             ),
             const SizedBox(height: 24),
             Container(
