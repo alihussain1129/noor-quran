@@ -411,7 +411,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         if (!attached) {
           throw StateError('The calibrated Taraweeh recording is no longer playing.');
         }
-        _message('Ayah sync timings saved. Live Quran tracking is now active without restarting the recording.');
+        _message('Ayah sync saved. Playback has moved to the first marked Ayah and live Quran tracking is active.');
       }
     } catch (_) {
       if (mounted) {
