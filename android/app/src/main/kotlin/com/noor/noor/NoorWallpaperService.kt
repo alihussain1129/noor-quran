@@ -90,14 +90,14 @@ internal object NoorGenerations {
     // schedule.json is replaced atomically by Flutter. Cache its parsed slots
     // by file metadata so the minute-by-minute draw path does not repeatedly
     // read and parse the same JSON document.
-    private var cachedScheduleStamp: String? = null
+    private var cachedScheduleStamp: Long = Long.MIN_VALUE
     private var cachedScheduleSlots: List<ScheduledSlot> = emptyList()
 
     /** The generation planned for [now] in schedule.json: the last slot that has started. */
     @Synchronized
     fun scheduledId(root: File, now: Long): String? {
         val file = File(root, SCHEDULE)
-        val stamp = "${file.exists()}:${file.lastModified()}:${file.length()}"
+        val stamp = if (file.exists()) file.lastModified() xor file.length() else -1L
         if (stamp != cachedScheduleStamp) {
             val parsed = ArrayList<ScheduledSlot>()
             try {
