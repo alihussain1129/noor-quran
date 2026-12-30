@@ -19,6 +19,26 @@ void main() {
       );
     });
 
+    test('custom colour is preserved even when a text panel is selected', () {
+      const custom = Color(0xFFFFA6B8);
+      expect(
+        wallpaperContentForegroundColor(
+          custom,
+          TextPanel.dark,
+          preserveRequestedColor: true,
+        ),
+        custom,
+      );
+      expect(
+        wallpaperContentForegroundColor(
+          custom,
+          TextPanel.cream,
+          preserveRequestedColor: true,
+        ),
+        custom,
+      );
+    });
+
     test('subtle and no-panel modes keep the wallpaper-adaptive colour', () {
       expect(
         wallpaperContentForegroundColor(Colors.black, TextPanel.subtle),
