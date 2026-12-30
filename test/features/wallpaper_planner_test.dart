@@ -117,6 +117,22 @@ void main() {
     expect(p.map((s) => s.background).toList(), ['a', 'b', 'c', 'a']);
   });
 
+  test('manual sequential updates move forward through every background', () {
+    const backgrounds = ['1', '2', '3', '4', '5'];
+    var current = '1';
+    final shown = <String>[];
+    for (var i = 0; i < 7; i++) {
+      current = nextSequentialBackground(backgrounds, current);
+      shown.add(current);
+    }
+    expect(shown, ['2', '3', '4', '5', '1', '2', '3']);
+  });
+
+  test('sequential updates start at the first background if current is unknown', () {
+    expect(nextSequentialBackground(['1', '2', '3'], 'removed'), '1');
+    expect(nextSequentialBackground(['1', '2', '3'], null), '1');
+  });
+
   test('random backgrounds never repeat back to back', () {
     final p = _plan(bgMode: BackgroundMode.random, last: 'a', slots: 30);
     final bgs = p.map((s) => s.background).toList();
