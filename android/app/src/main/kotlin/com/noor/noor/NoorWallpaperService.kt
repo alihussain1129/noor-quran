@@ -137,8 +137,18 @@ internal object NoorGenerations {
         return if (f.exists()) f.lastModified() xor f.length() else -1L
     }
 
-    private fun sha256(bytes: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     fun load(root: File, id: String): NoorGeneration? {
         if (!ID.matches(id)) return null
@@ -159,12 +169,11 @@ internal object NoorGenerations {
                 val spec = files.optJSONObject(name) ?: return null
                 val f = File(dir, name)
                 if (!f.isFile || f.length() != spec.optLong("size", -1L)) return null
-                val bytes = f.readBytes()
-                if (sha256(bytes) != spec.optString("sha256", "")) return null
+                if (sha256(f) != spec.optString("sha256", "")) return null
                 when (name) {
-                    "snapshot.json" -> snapshot = JSONObject(String(bytes, Charsets.UTF_8))
-                    "layer.png" -> layer = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
-                    "background.png" -> background = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+                    "snapshot.json" -> snapshot = JSONObject(f.readText(Charsets.UTF_8))
+                    "layer.png" -> layer = BitmapFactory.decodeFile(f.absolutePath) ?: return null
+                    "background.png" -> background = BitmapFactory.decodeFile(f.absolutePath) ?: return null
                 }
             }
             val snap = snapshot ?: return null
