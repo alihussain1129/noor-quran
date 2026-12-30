@@ -59,6 +59,12 @@ flutter:
     - assets/content/tafseer/
     - assets/content/reviews/
     - assets/prebuilt_tafseer/
+    - assets/wallpapers/builtin/manifest.json
+    - assets/wallpapers/builtin/mosques/
+    - assets/wallpapers/builtin/ramadan/
+    - assets/wallpapers/builtin/gardens/
+    - assets/wallpapers/builtin/deserts/
+    - assets/wallpapers/builtin/skies/
   uses-material-design: true
   generate: true
   fonts:

@@ -47,6 +47,7 @@ class WallpaperSettings {
     this.rotation = RotationInterval.daily,
     this.backgroundMode = BackgroundMode.sequential,
     this.selectedBackgroundIds = const [],
+    this.selectedBuiltinWallpaperIds = const [],
     this.selectedPhotoCategories = const [],
     this.showTafseer = false,
     this.translationPackId = '',
@@ -98,9 +99,12 @@ class WallpaperSettings {
   final RotationInterval rotation;
   final BackgroundMode backgroundMode;
 
-  /// Empty means every available built-in scene is eligible for auto rotation.
-  /// Otherwise only these built-in wallpaper IDs are used.
+  /// Legacy gradient selection retained for settings-file compatibility only.
+  /// It is no longer used by the built-in photographic wallpaper collection.
   final List<String> selectedBackgroundIds;
+
+  /// Empty means no bundled photographic wallpapers are selected for rotation.
+  final List<String> selectedBuiltinWallpaperIds;
 
   /// Empty means all personal-photo categories are eligible. The sentinel
   /// '__none__' means the user explicitly excluded every photo category.
@@ -165,6 +169,7 @@ class WallpaperSettings {
     RotationInterval? rotation,
     BackgroundMode? backgroundMode,
     List<String>? selectedBackgroundIds,
+    List<String>? selectedBuiltinWallpaperIds,
     List<String>? selectedPhotoCategories,
     bool? showTafseer,
     String? translationPackId,
@@ -216,6 +221,9 @@ class WallpaperSettings {
       selectedBackgroundIds: selectedBackgroundIds == null
           ? this.selectedBackgroundIds
           : List<String>.unmodifiable(selectedBackgroundIds.toSet()),
+      selectedBuiltinWallpaperIds: selectedBuiltinWallpaperIds == null
+          ? this.selectedBuiltinWallpaperIds
+          : List<String>.unmodifiable(selectedBuiltinWallpaperIds.toSet()),
       selectedPhotoCategories: selectedPhotoCategories == null
           ? this.selectedPhotoCategories
           : List<String>.unmodifiable(selectedPhotoCategories.toSet()),
@@ -290,6 +298,7 @@ class WallpaperSettings {
     'rotation': rotation.name,
     'backgroundMode': backgroundMode.name,
     'selectedBackgroundIds': selectedBackgroundIds,
+    'selectedBuiltinWallpaperIds': selectedBuiltinWallpaperIds,
     'selectedPhotoCategories': selectedPhotoCategories,
     'showTafseer': showTafseer,
     'translationPackId': translationPackId,
@@ -363,17 +372,28 @@ class WallpaperSettings {
       ),
       selectedBackgroundIds: j['selectedBackgroundIds'] is List
           ? (j['selectedBackgroundIds'] as List)
-              .whereType<String>()
-              .where((id) => id == '__none__' || id.startsWith('gradient:'))
-              .toSet()
-              .toList(growable: false)
+                .whereType<String>()
+                .where((id) => id == '__none__' || id.startsWith('gradient:'))
+                .toSet()
+                .toList(growable: false)
           : d.selectedBackgroundIds,
+      selectedBuiltinWallpaperIds: j['selectedBuiltinWallpaperIds'] is List
+          ? (j['selectedBuiltinWallpaperIds'] as List)
+                .whereType<String>()
+                .where(
+                  (id) => RegExp(
+                    r'^builtin:(mosques|ramadan|gardens|deserts|skies):[0-9]{3}$',
+                  ).hasMatch(id),
+                )
+                .toSet()
+                .toList(growable: false)
+          : d.selectedBuiltinWallpaperIds,
       selectedPhotoCategories: j['selectedPhotoCategories'] is List
           ? (j['selectedPhotoCategories'] as List)
-              .whereType<String>()
-              .where((value) => value.isNotEmpty)
-              .toSet()
-              .toList(growable: false)
+                .whereType<String>()
+                .where((value) => value.isNotEmpty)
+                .toSet()
+                .toList(growable: false)
           : d.selectedPhotoCategories,
       showTafseer: b('showTafseer', d.showTafseer),
       translationPackId: j['translationPackId'] is String

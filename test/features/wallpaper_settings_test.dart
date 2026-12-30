@@ -54,6 +54,10 @@ void main() {
       animations: true,
       dailyRotation: true,
       selectedBackgroundIds: const ['gradient:3', 'gradient:12'],
+      selectedBuiltinWallpaperIds: const [
+        'builtin:mosques:001',
+        'builtin:skies:013',
+      ],
       selectedPhotoCategories: const ['Makkah', 'Ramadan'],
     );
     final back = WallpaperSettings.fromJson(
@@ -61,6 +65,10 @@ void main() {
     );
     expect(back, s);
     expect(back.selectedBackgroundIds, ['gradient:3', 'gradient:12']);
+    expect(back.selectedBuiltinWallpaperIds, [
+      'builtin:mosques:001',
+      'builtin:skies:013',
+    ]);
     expect(back.selectedPhotoCategories, ['Makkah', 'Ramadan']);
   });
 
@@ -89,6 +97,21 @@ void main() {
       'selectedBackgroundIds': ['__none__'],
     });
     expect(none.selectedBackgroundIds, ['__none__']);
+    final builtin = WallpaperSettings.fromJson({
+      'selectedBuiltinWallpaperIds': [
+        'builtin:mosques:001',
+        'builtin:gardens:033',
+        'gradient:2',
+        'builtin:../../private:001',
+        'builtin:unknown:001',
+        3,
+      ],
+    });
+    expect(builtin.selectedBuiltinWallpaperIds, [
+      'builtin:mosques:001',
+      'builtin:gardens:033',
+    ]);
+    expect(const WallpaperSettings().selectedBuiltinWallpaperIds, isEmpty);
     final photoCategories = WallpaperSettings.fromJson({
       'selectedPhotoCategories': ['Makkah', 'Ramadan', 4, ''],
     });

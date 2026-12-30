@@ -1,0 +1,1453 @@
+{
+  "schemaVersion": 1,
+  "collection": "Noor Quran Built-in Wallpapers",
+  "categories": [
+    {
+      "id": "mosques",
+      "name": "Mosques and Islamic Architecture",
+      "imageCount": 60
+    },
+    {
+      "id": "ramadan",
+      "name": "Ramadan Lanterns and Still Life",
+      "imageCount": 14
+    },
+    {
+      "id": "gardens",
+      "name": "Islamic Gardens and Palm Scenes",
+      "imageCount": 33
+    },
+    {
+      "id": "deserts",
+      "name": "Deserts and Arabian Landscapes",
+      "imageCount": 22
+    },
+    {
+      "id": "skies",
+      "name": "Sunsets, Moons and Sky",
+      "imageCount": 13
+    }
+  ],
+  "images": [
+    {
+      "id": "builtin:gardens:001",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/001_IMG-20261229-WA2571.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA2571.jpg",
+      "bytes": 595014,
+      "sha256": "6d627fc09a35b61e7d1538d8eb9f5643cf7ecf488418a36c215a5b9ce6624c4f"
+    },
+    {
+      "id": "builtin:skies:002",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/002_IMG-20261229-WA4037.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA4037.jpg",
+      "bytes": 366642,
+      "sha256": "ba4f0404d218940fc65696fe40fd42572c7eadf4005f52cba104e7b8241c988f"
+    },
+    {
+      "id": "builtin:mosques:003",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/003_1798557516799.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557516799.jpg",
+      "bytes": 138226,
+      "sha256": "88bea0e61919629ba1a9968af6ae7509e946e05560bbfe41332f1655902e2d26"
+    },
+    {
+      "id": "builtin:skies:004",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/004_1798556438331.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556438331.jpg",
+      "bytes": 89910,
+      "sha256": "0205fd55e30d330a809f0d869fe34504edfece7b3eca9b2df0a68a9088fd0e66"
+    },
+    {
+      "id": "builtin:gardens:005",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/005_IMG-20261229-WA2066.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA2066.jpg",
+      "bytes": 318510,
+      "sha256": "c26a7630e1fa94aaad152a348d0e75990a55c80527251d00cec42d6667960572"
+    },
+    {
+      "id": "builtin:gardens:006",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/006_IMG-20261229-WA7090.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA7090.jpg",
+      "bytes": 492846,
+      "sha256": "cc60a7e891db5d7ee9982285ff823981cf9e0308a14b9497aff5f5fa8d0055e9"
+    },
+    {
+      "id": "builtin:skies:007",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/007_1798557869418.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557869418.jpg",
+      "bytes": 193854,
+      "sha256": "16a80176b5ca828a08a1a9a25dbd39de1c426becb57d70f1d8f03ea7383774a9"
+    },
+    {
+      "id": "builtin:mosques:008",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/008_1798557367709.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557367709.jpg",
+      "bytes": 183110,
+      "sha256": "1145ec65828afecf5d51d1379bee31783875c3beb74182fe4f62f105659c98d8"
+    },
+    {
+      "id": "builtin:gardens:009",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/009_IMG-20261229-WA1019.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA1019.jpg",
+      "bytes": 246966,
+      "sha256": "56785470a23d93e2da9ee3052cdbaf7186bc2eccd4e45ca403beb79a560d6eda"
+    },
+    {
+      "id": "builtin:mosques:010",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/010_1798556431553.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556431553.jpg",
+      "bytes": 132910,
+      "sha256": "7c31c9540c2522b0f15e351e947bd5fa878fb4df9fcd12d3357c3d30513e26c2"
+    },
+    {
+      "id": "builtin:deserts:011",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/011_1798557767758.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557767758.jpg",
+      "bytes": 97124,
+      "sha256": "1f995e619ebe2e73cdab1bc3c275c770e0d328c70b868b963a2c788a14815b6b"
+    },
+    {
+      "id": "builtin:deserts:012",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/012_1798557073501.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557073501.jpg",
+      "bytes": 175704,
+      "sha256": "7906fee74642c029f3176a5be583f7ac5c38bd4b243f3707a8e70febb545753d"
+    },
+    {
+      "id": "builtin:skies:013",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/013_1798556383628.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556383628.jpg",
+      "bytes": 113748,
+      "sha256": "335a5fc87dc235819f873c82eb5c6629274e8bddadc7a0c2b3dbbdaf683be2d8"
+    },
+    {
+      "id": "builtin:deserts:014",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/014_1798557837414.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557837414.jpg",
+      "bytes": 160684,
+      "sha256": "2ad7578e94728256fb625d9c66a0462d938269f45434210d2c9619d883f581b8"
+    },
+    {
+      "id": "builtin:mosques:015",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/015_1798557581962.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557581962.jpg",
+      "bytes": 134292,
+      "sha256": "efa501e485dd0ad3b19e35f3325ed3e629cccbc9e4dafda065f5c7a685c576a9"
+    },
+    {
+      "id": "builtin:gardens:016",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/016_IMG-20261229-WA9931.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA9931.jpg",
+      "bytes": 381576,
+      "sha256": "1a1419f89010eeb686c7a911f12059ba1c267409e8179bb36c41112ad2c13416"
+    },
+    {
+      "id": "builtin:skies:017",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/017_1798556376246.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556376246.jpg",
+      "bytes": 191022,
+      "sha256": "e75d6edbff980221d402fe349994f86e75013f2fd4260c895a8890777825aab1"
+    },
+    {
+      "id": "builtin:mosques:018",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/018_1798557793457.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557793457.jpg",
+      "bytes": 127158,
+      "sha256": "fe1a34daebe8703f7b3b5f8f8c26b1e22cac99f1ce565c4b5bad5292c65d814e"
+    },
+    {
+      "id": "builtin:gardens:019",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/019_IMG-20261229-WA5507.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA5507.jpg",
+      "bytes": 438994,
+      "sha256": "eac71121277069f925ae66e7d57c64e92fc385bcad9498bba7b5c2d732b6c9be"
+    },
+    {
+      "id": "builtin:deserts:020",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/020_1798557550460.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557550460.jpg",
+      "bytes": 193464,
+      "sha256": "6fd811eecd5ca127621f5426dbeab48c5cba7d18e39d197ccc4adb67e10a20b0"
+    },
+    {
+      "id": "builtin:gardens:021",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/021_1798557333869.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557333869.jpg",
+      "bytes": 163116,
+      "sha256": "95f7c9620af181cfd2209e5e3fbb0359c678fbee56dee17c22433acb589b7eea"
+    },
+    {
+      "id": "builtin:mosques:022",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/022_1798556381190.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556381190.jpg",
+      "bytes": 165654,
+      "sha256": "c0361425b1a2c438df059523c997b5b647d46db4c7f7c766086bbbe6992c8e02"
+    },
+    {
+      "id": "builtin:gardens:023",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/023_IMG-20261229-WA3191.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA3191.jpg",
+      "bytes": 372696,
+      "sha256": "aeb34f9f2a1262492948a9c761fb1521bd699823f77d64733e6ccade1357c803"
+    },
+    {
+      "id": "builtin:mosques:024",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/024_1798557281360.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557281360.jpg",
+      "bytes": 137250,
+      "sha256": "fd39053ab2a62eac5dc94683ae5f98181eb29513a9a4323b0838f91bdf28c4d4"
+    },
+    {
+      "id": "builtin:deserts:025",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/025_IMG-20261229-WA9347.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA9347.jpg",
+      "bytes": 416482,
+      "sha256": "664bfbaecdd988a8960c67b6bc92a7aa234f25c5973eef5f6d467a62cddf04c8"
+    },
+    {
+      "id": "builtin:deserts:026",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/026_IMG-20261229-WA6897.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA6897.jpg",
+      "bytes": 302012,
+      "sha256": "35dfc131c2c291a7a3f065d72f17a80f1f2d6d668d050839e75e0f440c79cd34"
+    },
+    {
+      "id": "builtin:mosques:027",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/027_1798556433279.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556433279.jpg",
+      "bytes": 96790,
+      "sha256": "497bd747fac7ddb50f1ded7036c65f60101df509253f9c8ddcff9e122e4ac841"
+    },
+    {
+      "id": "builtin:gardens:028",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/028_1798557306661.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798557306661.jpg",
+      "bytes": 218902,
+      "sha256": "e375d56d9604d88a48d00e2d97f765cc2041c6f04fc627a0212efc3566482888"
+    },
+    {
+      "id": "builtin:gardens:029",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/029_IMG-20261229-WA4277.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA4277.jpg",
+      "bytes": 305120,
+      "sha256": "3ca9b5f431087503ea66e9f64ff29fe5d99de4c8fac595211d11c4594955e017"
+    },
+    {
+      "id": "builtin:mosques:030",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/030_1798556379004.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556379004.jpg",
+      "bytes": 103466,
+      "sha256": "1ad06f4d3c72b92a6f2e2be45f7a9897494d6904b3211bb0efb64f7c42be7c7a"
+    },
+    {
+      "id": "builtin:mosques:031",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/031_IMG-20261229-WA5578.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA5578.jpg",
+      "bytes": 336824,
+      "sha256": "3f5bee2ad658c843b8a48dfb8cc2d88cb1dd5befed5b300a7f4d774ee06970fb"
+    },
+    {
+      "id": "builtin:skies:032",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/032_1798556655084.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556655084.jpg",
+      "bytes": 100112,
+      "sha256": "c4745b74cf9db50898f7708badcd2cd8655215250ec1ec65f74139dbe9230f3e"
+    },
+    {
+      "id": "builtin:mosques:033",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/033_IMG-20261229-WA3744.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA3744.jpg",
+      "bytes": 291446,
+      "sha256": "ff364c7699935de36fc38f55de28f88920d0dfc51e2d6f98c487b5ea09bfb504"
+    },
+    {
+      "id": "builtin:gardens:034",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/034_1798556146720.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556146720.jpg",
+      "bytes": 140738,
+      "sha256": "6f3f8522e316f773a1e9f1c578917af68f629b4285ff89786baecee8fa7d28c9"
+    },
+    {
+      "id": "builtin:mosques:035",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/035_IMG-20261229-WA1613.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA1613.jpg",
+      "bytes": 339874,
+      "sha256": "26fdebc93e4cb2d7cb0c8497c819603ba1ebc9c7ca2721487fd5b9355e0dd8c6"
+    },
+    {
+      "id": "builtin:deserts:036",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/036_1798556653007.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556653007.jpg",
+      "bytes": 138206,
+      "sha256": "6fd203c32260a989f8eca84c879aa8793e742c201c80c872bca6ceb598c120b5"
+    },
+    {
+      "id": "builtin:skies:037",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/037_IMG-20261229-WA0679.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA0679.jpg",
+      "bytes": 157208,
+      "sha256": "819739b5a4e97bb3f22856fbb6e989c456862e5171ef9a24b92168d42d068b90"
+    },
+    {
+      "id": "builtin:mosques:038",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/038_1798556151007.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556151007.jpg",
+      "bytes": 68592,
+      "sha256": "02f80dc6436397aaa3edc83aa681febc08553b41feaa00faeb105352051f0c1e"
+    },
+    {
+      "id": "builtin:gardens:039",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/039_IMG-20261229-WA8373.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA8373.jpg",
+      "bytes": 232402,
+      "sha256": "1e8de1d228d3c17fcd0682d7bbd1a99636b63331ccf7eba98a89778b2f503273"
+    },
+    {
+      "id": "builtin:mosques:040",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/040_IMG-20261229-WA6617.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA6617.jpg",
+      "bytes": 421328,
+      "sha256": "5968f220eb17d8afc0377257083192c9f8a30b5acc3f667152c6ddc22e21128f"
+    },
+    {
+      "id": "builtin:ramadan:041",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/041_1798609408708.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609408708.jpg",
+      "bytes": 155224,
+      "sha256": "3bffed8abea832752ae606492f5882fb54838c4d4558573ba62546d57b626d0f"
+    },
+    {
+      "id": "builtin:mosques:042",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/042_1798562876929.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562876929.jpg",
+      "bytes": 133902,
+      "sha256": "bc80128d72c575d93cb5a7a6e595897a98d479e23b34e3765a2eb83486c63b2a"
+    },
+    {
+      "id": "builtin:mosques:043",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/043_1798556610827.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556610827.jpg",
+      "bytes": 77100,
+      "sha256": "720bb0f43c282094a0f9338deedfbb3638db7fffc1c350906a5e37612ac3b5c4"
+    },
+    {
+      "id": "builtin:gardens:044",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/044_IMG-20261229-WA2087.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA2087.jpg",
+      "bytes": 307406,
+      "sha256": "191d112c42fe65eda4b08d5f330f1e659bb38ee4f72a4ce53136fcde2a9cb58d"
+    },
+    {
+      "id": "builtin:deserts:045",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/045_1798609311905.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609311905.jpg",
+      "bytes": 134084,
+      "sha256": "1f4024c470a707ce1a9a827b50fb4dc851fe5ca7a21b1ce8bfe6383f15c1fcb3"
+    },
+    {
+      "id": "builtin:skies:046",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/046_1798556612621.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556612621.jpg",
+      "bytes": 29750,
+      "sha256": "9d69b12613c60ad22d96976d4631fda92d808afd55faa56de1d3229025e84ba7"
+    },
+    {
+      "id": "builtin:ramadan:047",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/047_file_00000000f1cc920ba3dd16884b2ac6e2.webp",
+      "width": 941,
+      "height": 1672,
+      "originalName": "file_00000000f1cc920ba3dd16884b2ac6e2.png",
+      "bytes": 293268,
+      "sha256": "47f2505c71e2d00ca35c1ce060a416e2a8940ede2e6dde94019c0c351de16fc3"
+    },
+    {
+      "id": "builtin:ramadan:048",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/048_1798609411394.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609411394.jpg",
+      "bytes": 151522,
+      "sha256": "2a73dd82e302f4c1e4ef08a0a5eb508cf332b581bed84346bad11a4bc13c1dbc"
+    },
+    {
+      "id": "builtin:ramadan:049",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/049_1798556461908.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556461908.jpg",
+      "bytes": 80872,
+      "sha256": "6adfc6ca2d153d7c438fa308179299fe5cbc22b5747d0cdc514e478a83864084"
+    },
+    {
+      "id": "builtin:deserts:050",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/050_IMG-20261229-WA7267.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA7267.jpg",
+      "bytes": 232646,
+      "sha256": "2953933b440e31d832385baf7987838cfa5d6b3764c3e14022867e296d191c63"
+    },
+    {
+      "id": "builtin:mosques:051",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/051_file_000000001aac920bbbe0e916cc1d38c8.webp",
+      "width": 941,
+      "height": 1672,
+      "originalName": "file_000000001aac920bbbe0e916cc1d38c8.png",
+      "bytes": 247616,
+      "sha256": "01fb2b901a75b57231e004f1f7c863aa415316c9cb03f2ad55b1807ed240b748"
+    },
+    {
+      "id": "builtin:mosques:052",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/052_1798609510384.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609510384.jpg",
+      "bytes": 167568,
+      "sha256": "1ba42e9f3ad85f57a6b78135dcc4a610598a996dc7f8a74a4033c676c29e6aaa"
+    },
+    {
+      "id": "builtin:gardens:053",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/053_IMG-20261229-WA0907.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA0907.jpg",
+      "bytes": 386444,
+      "sha256": "4ceb3552d154fe81a41f861be35f6b52270181e74cbeaab09cb90dc6a9d96773"
+    },
+    {
+      "id": "builtin:deserts:054",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/054_IMG-20261229-WA6029.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA6029.jpg",
+      "bytes": 280590,
+      "sha256": "b9ce5f6f3ee6416a932d6ec659d620a4b0b95845bb4ca5eff7ba13a2cedc0907"
+    },
+    {
+      "id": "builtin:skies:055",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/055_1798609512750.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609512750.jpg",
+      "bytes": 156846,
+      "sha256": "1aebe0eb913110062aa54694508b4b667ace9e51054cd4f4fc857c09b5a4787d"
+    },
+    {
+      "id": "builtin:gardens:056",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/056_IMG-20261229-WA2663.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA2663.jpg",
+      "bytes": 245288,
+      "sha256": "07173e945e37dbb9237bcc04335b1b8609cd933840c10bb98f9439ba249f849e"
+    },
+    {
+      "id": "builtin:mosques:057",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/057_1798561761034.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798561761034.jpg",
+      "bytes": 120096,
+      "sha256": "113edc9dc08318a2836350919cb9614a9d61b40c8546a8e4c1c30cc04f92dc85"
+    },
+    {
+      "id": "builtin:deserts:058",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/058_IMG-20261229-WA6309.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA6309.jpg",
+      "bytes": 225124,
+      "sha256": "dc8304336a4e5f59e68de3ed8fc0a33bcc04cb4656e21dac8b6c9d468447a408"
+    },
+    {
+      "id": "builtin:mosques:059",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/059_1798562142641.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562142641.jpg",
+      "bytes": 216586,
+      "sha256": "c7a6774d2b855f2a628e2abfacdcf5f1241229102addca309bf8d3b42e5c029f"
+    },
+    {
+      "id": "builtin:deserts:060",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/060_1798609803004.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609803004.jpg",
+      "bytes": 276232,
+      "sha256": "ef90d965d34f9f72cbf569b224d8e38936b5a5160b9902d937c117e550dbb3e2"
+    },
+    {
+      "id": "builtin:deserts:061",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/061_1798609251062.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609251062.jpg",
+      "bytes": 98722,
+      "sha256": "85c0545454693cd3b1761b486b8db1582078bc6a7233d92faee5cae83b50c513"
+    },
+    {
+      "id": "builtin:ramadan:062",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/062_file_00000000db8492118e7ca760f4fec95b.webp",
+      "width": 941,
+      "height": 1672,
+      "originalName": "file_00000000db8492118e7ca760f4fec95b.png",
+      "bytes": 276680,
+      "sha256": "4a0026e741ee145e8c51050af70bcb17193abed52e7a9191bfd959b98d18a08d"
+    },
+    {
+      "id": "builtin:mosques:063",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/063_1798609660272.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609660272.jpg",
+      "bytes": 188330,
+      "sha256": "a4bba16950149b97b158f9861adbfdaa916a7ac3297d4ea8c544e6379ea8dd54"
+    },
+    {
+      "id": "builtin:mosques:064",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/064_1798609248761.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609248761.jpg",
+      "bytes": 100130,
+      "sha256": "c26e96486517bf1f41c467869a017e32421bf5183007e8c98dd9a6a2a522e993"
+    },
+    {
+      "id": "builtin:mosques:065",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/065_1798562512081.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562512081.jpg",
+      "bytes": 172594,
+      "sha256": "ab0577f5e953e2bfa42278221961a4626c6fe26642429aea594d6d86180da4b0"
+    },
+    {
+      "id": "builtin:skies:066",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/066_1798609810644.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609810644.jpg",
+      "bytes": 128820,
+      "sha256": "c7855f00bde33940e6934f04ba345133eede17f50bd610a94ba6f1408f68fd5e"
+    },
+    {
+      "id": "builtin:gardens:067",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/067_1798555976587.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798555976587.jpg",
+      "bytes": 109564,
+      "sha256": "8b75813d57b0d3c830fced0777c2f384609b7be92f659942d7861af8e45527e7"
+    },
+    {
+      "id": "builtin:mosques:068",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/068_1798562199109.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562199109.jpg",
+      "bytes": 231248,
+      "sha256": "511d1bab674ccedbda4a7bab01a64939a9d304c4cc8d365edcc081af0d241e14"
+    },
+    {
+      "id": "builtin:mosques:069",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/069_1798609256479.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609256479.jpg",
+      "bytes": 126350,
+      "sha256": "a05a01816bd017c32817d49c8bed9d270dcb5d9743b2d011b31d78bfbc2a7dad"
+    },
+    {
+      "id": "builtin:mosques:070",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/070_1798555945584.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798555945584.jpg",
+      "bytes": 181072,
+      "sha256": "fbba36d4cbbd9350dcb468398e147e5f3f8d599bb75f3a295cd599993080eb9b"
+    },
+    {
+      "id": "builtin:gardens:071",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/071_1798609818807.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609818807.jpg",
+      "bytes": 173112,
+      "sha256": "74f4383ee0eafd467988eeb6ba6bf90bb4d398e9629f94d63422c72a34c7ff63"
+    },
+    {
+      "id": "builtin:deserts:072",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/072_1798562496569.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562496569.jpg",
+      "bytes": 133502,
+      "sha256": "e0530446110b36538853d16f258ac57b0d8f8f09eef1c9ac28b2c9401431fba0"
+    },
+    {
+      "id": "builtin:gardens:073",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/073_1798609306209.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609306209.jpg",
+      "bytes": 134676,
+      "sha256": "4a2612f2e0e6e65ede169270f9a021e0b80cc2701c7dd9e3afc880543e9c3dda"
+    },
+    {
+      "id": "builtin:mosques:074",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/074_1798555982355.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798555982355.jpg",
+      "bytes": 87640,
+      "sha256": "9a473bb6359d4f6b29a44db2291f4677eeb30d0ae284608b2eb2cb9855aeb7d0"
+    },
+    {
+      "id": "builtin:mosques:075",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/075_1798609876704.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609876704.jpg",
+      "bytes": 205400,
+      "sha256": "1345a13bdb21c3058c1632941b2f8d4858c5b10df002e63334f4dcf512f35b64"
+    },
+    {
+      "id": "builtin:deserts:076",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/076_1798562872380.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562872380.jpg",
+      "bytes": 155784,
+      "sha256": "c9692ff81cacdaf097bacd13922eafdab69dd491c56cc71d1fbe6625ab660bcb"
+    },
+    {
+      "id": "builtin:ramadan:077",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/077_1798555943462.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798555943462.jpg",
+      "bytes": 91100,
+      "sha256": "f45d43d624a310a873ec80bd215fb744138d35bf4b12cf1b6bb926da6eec1b56"
+    },
+    {
+      "id": "builtin:deserts:078",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/078_1798609878362.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609878362.jpg",
+      "bytes": 124274,
+      "sha256": "c76ad2a34b1b4ce722544f8ea5ba9d1ffd97787719cb34b29a45d7d7bdd773de"
+    },
+    {
+      "id": "builtin:mosques:079",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/079_1798609657533.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609657533.jpg",
+      "bytes": 143406,
+      "sha256": "ce82a32d50778d430f4a9ce5bbb0fdd928495043a497e6d0282ad0712c8f8748"
+    },
+    {
+      "id": "builtin:ramadan:080",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/080_file_000000000358920b8d35a762f8d03055.webp",
+      "width": 941,
+      "height": 1672,
+      "originalName": "file_000000000358920b8d35a762f8d03055.png",
+      "bytes": 245700,
+      "sha256": "e7137070e6a42fc109dd36868adb01a65f32e12ee3df4a9fbbb0b08bcab5687c"
+    },
+    {
+      "id": "builtin:gardens:081",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/081_1798609807855.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609807855.jpg",
+      "bytes": 161190,
+      "sha256": "7e7c28065b051a44f584c491b698f2ad7d6da99a5bfef8d6012fc66aadee30a0"
+    },
+    {
+      "id": "builtin:skies:082",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/082_1798608823824.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608823824.jpg",
+      "bytes": 110262,
+      "sha256": "a87d33e38667b2bc2417dfe5e1b668670c1d827e82976ffefb74e740f7017ab7"
+    },
+    {
+      "id": "builtin:ramadan:083",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/083_1798555848902.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798555848902.jpg",
+      "bytes": 38042,
+      "sha256": "8af1addeaf49154a0bafab9044b967988c16ae6280610240425811e1bda92492"
+    },
+    {
+      "id": "builtin:deserts:085",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/085_1798609001062.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609001062.jpg",
+      "bytes": 153548,
+      "sha256": "8fb0ccb8c0b9821ad1c94ff2ac216b1de37a8b02353cf20b751cbb611a2789fb"
+    },
+    {
+      "id": "builtin:mosques:087",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/087_1798609307775.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609307775.jpg",
+      "bytes": 166604,
+      "sha256": "7d52e194bf002f7ee61a869ce3eedb8c0ae176955df910bc3d97a29d537c89ba"
+    },
+    {
+      "id": "builtin:gardens:088",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/088_1798609609957.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609609957.jpg",
+      "bytes": 209408,
+      "sha256": "96404b2bbece203ecd8e3985c94a77474fe5ea54c4274bd0ca00608e0808dc14"
+    },
+    {
+      "id": "builtin:ramadan:089",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/089_1798609406335.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609406335.jpg",
+      "bytes": 175960,
+      "sha256": "71c8b7bf331dcbeb6bc187e0c25138c1053303f7abc75aafff1f4fb1e9a2bc99"
+    },
+    {
+      "id": "builtin:mosques:090",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/090_1798609607664.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609607664.jpg",
+      "bytes": 204336,
+      "sha256": "9338125e34352a9381b1a2486a270e70a20d461cbbb65a5bac5d153fa1ec4168"
+    },
+    {
+      "id": "builtin:gardens:091",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/091_1798609602645.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609602645.jpg",
+      "bytes": 194602,
+      "sha256": "12eb9a078ee7e5adf555f4d6fdf1155c7a63ce0c388a7f35b128cf01204b4d99"
+    },
+    {
+      "id": "builtin:mosques:092",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/092_1798609654469.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609654469.jpg",
+      "bytes": 227300,
+      "sha256": "8fc134ffec0b6c617a2772a65419da56cc478005848456b0dc3c0ffcc955fb5e"
+    },
+    {
+      "id": "builtin:ramadan:093",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/093_1798609515042.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609515042.jpg",
+      "bytes": 148408,
+      "sha256": "265e6dd075928a88e973904d8bc695a0200c09451e43569e025077e509baf106"
+    },
+    {
+      "id": "builtin:mosques:094",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/094_1798607973826.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798607973826.jpg",
+      "bytes": 160258,
+      "sha256": "ff04b60908a4fd1460c6b5c72d8202698cb46bb371f965cc63267dd8575a207e"
+    },
+    {
+      "id": "builtin:gardens:095",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/095_1798609652995.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609652995.jpg",
+      "bytes": 128242,
+      "sha256": "8072207e2fdad4b16eaad85dc5fdc00969e006292cdf82e669be622a40903c0a"
+    },
+    {
+      "id": "builtin:gardens:096",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/096_1798609003524.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609003524.jpg",
+      "bytes": 143878,
+      "sha256": "8d775e8a97d7c6fe74f54d71c800c45d58e59d292ec5d1d2010b3f0f6eebc9ea"
+    },
+    {
+      "id": "builtin:gardens:097",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/097_1798608061089.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608061089.jpg",
+      "bytes": 145934,
+      "sha256": "9fe5c2deac66e894382ce69b5413df5a0648b1b90805f0e722a159212500d351"
+    },
+    {
+      "id": "builtin:mosques:098",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/098_1798609253836.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609253836.jpg",
+      "bytes": 91400,
+      "sha256": "12dca3193651e0121ea2ae327c5dfa0462869cf5f939938547e499e6b12a5553"
+    },
+    {
+      "id": "builtin:gardens:099",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/099_1798608204489.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608204489.jpg",
+      "bytes": 84416,
+      "sha256": "755a424655cb641e2240b1fff52ef823c4ef55cc0eb3835638174c41f1624850"
+    },
+    {
+      "id": "builtin:gardens:100",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/100_1798556656968.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556656968.jpg",
+      "bytes": 91582,
+      "sha256": "9377d2db2ad8d84b2859c081d2c4fac2b537ed12897f886d23c4d12e2cc6bfb4"
+    },
+    {
+      "id": "builtin:mosques:101",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/101_1798609147472.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609147472.jpg",
+      "bytes": 197006,
+      "sha256": "34d1373735966ae61f74eccd18f72efe21a33198cc32dfed81b90762f7cd9e4f"
+    },
+    {
+      "id": "builtin:mosques:102",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/102_1798608202200.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608202200.jpg",
+      "bytes": 129916,
+      "sha256": "4e485309597d6d711aa9108c08f1c0645de21df95aa0d04abd35a558163c0d2d"
+    },
+    {
+      "id": "builtin:mosques:103",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/103_1798556650928.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556650928.jpg",
+      "bytes": 163418,
+      "sha256": "3bab09829cc11c17c6d967a6c59dcf9480d8a18cc2f236f1fd128aa1ad142832"
+    },
+    {
+      "id": "builtin:mosques:104",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/104_1798609310143.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609310143.jpg",
+      "bytes": 139094,
+      "sha256": "3203b16c47f78d6e5d714303a82b237051a0c29ee0aae30d4ea8727ebd859b62"
+    },
+    {
+      "id": "builtin:mosques:105",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/105_1798556608505.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556608505.jpg",
+      "bytes": 88860,
+      "sha256": "c3cbdb545657f7ee5deeef37ebdbb7ef0dca9613041044e71af15ab54cbd1b3d"
+    },
+    {
+      "id": "builtin:mosques:106",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/106_1798556011714.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556011714.jpg",
+      "bytes": 141658,
+      "sha256": "fee9f0a22fe4f0634e1114e719754301e97999f2e439eca8f25c8d9027a3fa2f"
+    },
+    {
+      "id": "builtin:mosques:107",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/107_1798556614630.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556614630.jpg",
+      "bytes": 82348,
+      "sha256": "472c00dd85d5070f8c6d8de9e7e973773f279b410fe5f7d96f01a6e895f9f7c6"
+    },
+    {
+      "id": "builtin:mosques:108",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/108_1798556049046.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556049046.jpg",
+      "bytes": 64452,
+      "sha256": "0740e8db916600c7f5e68ff78f040f55c7a51afb4282ea761006754ed19d16c6"
+    },
+    {
+      "id": "builtin:mosques:109",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/109_1798556014427.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556014427.jpg",
+      "bytes": 84600,
+      "sha256": "9bbfb98ba5dade20f6d90fd17d0f3250050eef4b72200b09f34e173d83f0093c"
+    },
+    {
+      "id": "builtin:deserts:110",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/110_1798556144591.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556144591.jpg",
+      "bytes": 117542,
+      "sha256": "a39586ab34e77b7ce6022e72aa540c93041410f8b8c1eca1c4b5a5beb2b8924e"
+    },
+    {
+      "id": "builtin:skies:111",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/111_1798608820389.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608820389.jpg",
+      "bytes": 122812,
+      "sha256": "94353e6dbc8365b0130f56d35f7a676b1352db40c4a89e05d853612f9611d706"
+    },
+    {
+      "id": "builtin:deserts:112",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/112_1798556009138.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556009138.jpg",
+      "bytes": 45080,
+      "sha256": "fff4b668294ec2caa1ca0d2f214809ef3a5a00696939e4a7befb9b5b22e44ceb"
+    },
+    {
+      "id": "builtin:ramadan:113",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/113_1798556102529.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556102529.jpg",
+      "bytes": 137622,
+      "sha256": "1813796fd2ffc93cce281ca4c83ef4e1eaf72d78c21f1066a50b2c21ecaef720"
+    },
+    {
+      "id": "builtin:ramadan:114",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/114_1798608862354.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608862354.jpg",
+      "bytes": 89760,
+      "sha256": "64bef654ede41efb6d8d22298fb28e45b4ce257e22f94ba49733f446757697d5"
+    },
+    {
+      "id": "builtin:mosques:115",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/115_1798556046788.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556046788.jpg",
+      "bytes": 75234,
+      "sha256": "5ad025897fdbde461fbfea1abc9b716dfa180dfbf0e1a4ee64245d00cfc0e63a"
+    },
+    {
+      "id": "builtin:ramadan:116",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/116_1798556051522.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556051522.jpg",
+      "bytes": 107896,
+      "sha256": "cbbac94bf1f29013848091b9a4f3ad36355c6a4e80ed4e8010a71fd9386def3a"
+    },
+    {
+      "id": "builtin:gardens:117",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/117_1798608992691.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608992691.jpg",
+      "bytes": 185956,
+      "sha256": "8c9531bcec0f309d061f28f418d12fd7c38a274f48deffc636c8c1aa27b8fafe"
+    },
+    {
+      "id": "builtin:mosques:118",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/118_1798555978992.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798555978992.jpg",
+      "bytes": 127740,
+      "sha256": "bd53b4c3e3a3a98f688f93df2bf26681f69e8ea78e182f04d278a79769c1fadf"
+    },
+    {
+      "id": "builtin:gardens:119",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/119_1798608354615.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608354615.jpg",
+      "bytes": 192390,
+      "sha256": "1cf51db15e6fad94b07da227738994e4742d349438e1b58f5063d10a65816a8b"
+    },
+    {
+      "id": "builtin:deserts:120",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/120_1798608995532.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608995532.jpg",
+      "bytes": 156214,
+      "sha256": "015755815a6b505ce037e04e6a24ee539f9718a27e3ad862c92a978c96e255bc"
+    },
+    {
+      "id": "builtin:mosques:121",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/121_1798608145230.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608145230.jpg",
+      "bytes": 158810,
+      "sha256": "0c2f145b5baaa8cc7f395e8df7ca60230bb3afff3643648042d0d7d09c2883af"
+    },
+    {
+      "id": "builtin:mosques:122",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/122_1798608629333.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608629333.jpg",
+      "bytes": 108290,
+      "sha256": "5148851b02c443c35f798b028e84f854e988051848be7e2ee5ac0685c41a14ba"
+    },
+    {
+      "id": "builtin:mosques:123",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/123_1798609075335.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609075335.jpg",
+      "bytes": 172972,
+      "sha256": "526fbcfae68d9e300219e88c4f6c92e583c356c6df1fe6b5cd91056881bf5adc"
+    },
+    {
+      "id": "builtin:mosques:124",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/124_1798608114448.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608114448.jpg",
+      "bytes": 134730,
+      "sha256": "900161f5d3fa6624d2fb43fb1953ac9a5f08ca83a94cd66c1688595bf675ae9a"
+    },
+    {
+      "id": "builtin:mosques:125",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/125_1798608715208.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608715208.jpg",
+      "bytes": 141404,
+      "sha256": "2b898eb97d5d028b83120c14be8b93554c7aa1696d91d628daa5720fe57e76a5"
+    },
+    {
+      "id": "builtin:deserts:126",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/126_1798608207139.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608207139.jpg",
+      "bytes": 166702,
+      "sha256": "f95f19ae6d1a4eb171e0ca8c2f15112031d5b4a99773a2635512e6beaa00a160"
+    },
+    {
+      "id": "builtin:mosques:127",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/127_1798608626513.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608626513.jpg",
+      "bytes": 134996,
+      "sha256": "944d7dbf65aa623634a25296eeeb67532cf683e5aa0bdfa5783f11daf64e4556"
+    },
+    {
+      "id": "builtin:mosques:128",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/128_1798608209624.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608209624.jpg",
+      "bytes": 150632,
+      "sha256": "3d50fbe670a719398610032f7c545a5b47515f83d637de99828d2514d8cf3686"
+    },
+    {
+      "id": "builtin:gardens:129",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/129_IMG-20261229-WA7763.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA7763.jpg",
+      "bytes": 413036,
+      "sha256": "5562d9408e5ccdbcde1431fb5e71dc7125c70f9df9bcf724a4b9df21a266acd3"
+    },
+    {
+      "id": "builtin:ramadan:130",
+      "categoryId": "ramadan",
+      "asset": "assets/wallpapers/builtin/ramadan/130_file_000000002a7c9206a4f9644b302ef7e3.webp",
+      "width": 941,
+      "height": 1672,
+      "originalName": "file_000000002a7c9206a4f9644b302ef7e3.png",
+      "bytes": 261380,
+      "sha256": "1a95d7d6b119eaf4b531c09023bc5f70bf30bb4deb4a1c8e99243f04330b1e87"
+    },
+    {
+      "id": "builtin:mosques:131",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/131_1798556435738.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556435738.jpg",
+      "bytes": 124304,
+      "sha256": "a2fee89552f8afdff1fa3abac986ce2067acd04428051754be1eba3f72a0ad3c"
+    },
+    {
+      "id": "builtin:mosques:132",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/132_file_000000005e3c920bb62b2e9c7e6995c0.webp",
+      "width": 941,
+      "height": 1672,
+      "originalName": "file_000000005e3c920bb62b2e9c7e6995c0.png",
+      "bytes": 250806,
+      "sha256": "0d2c48484c2d62b6d0b046ce3c4f8de5c4f44380033ec65fe39d2597bf82feb4"
+    },
+    {
+      "id": "builtin:skies:133",
+      "categoryId": "skies",
+      "asset": "assets/wallpapers/builtin/skies/133_1798556464046.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798556464046.jpg",
+      "bytes": 111196,
+      "sha256": "9bb399183fa4327b1d8fd83b49dd75952e1abfd4d12a0798792e5e8f567d299b"
+    },
+    {
+      "id": "builtin:gardens:134",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/134_IMG-20261229-WA3664.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA3664.jpg",
+      "bytes": 256342,
+      "sha256": "03870308c7db1478a20188fffb2a5b566507973824434ecca7d739bf7bd34109"
+    },
+    {
+      "id": "builtin:mosques:135",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/135_1798562919008.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798562919008.jpg",
+      "bytes": 144066,
+      "sha256": "4abdfc110ad1cdaa4c2f298a9b14904cf3df6587fe2bb2384724ab6c1b94b55b"
+    },
+    {
+      "id": "builtin:gardens:136",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/136_IMG-20261229-WA1355.webp",
+      "width": 1080,
+      "height": 1920,
+      "originalName": "IMG-20261229-WA1355.jpg",
+      "bytes": 382690,
+      "sha256": "2c55db479a37bd2bd68967b7c73afad0d8ada61f9b2e7f72577ce091d31a28b4"
+    },
+    {
+      "id": "builtin:mosques:137",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/137_1798608278128.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608278128.jpg",
+      "bytes": 155832,
+      "sha256": "6a6a2e1ead38eb62c66b790cf222c50b7000ff1059d4bcf07105c7dae1caea2d"
+    },
+    {
+      "id": "builtin:mosques:138",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/138_1798608314532.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608314532.jpg",
+      "bytes": 130826,
+      "sha256": "a1b80898deb471276fe52507ec217167150b039c79a2de408c856b1dd00f7a3f"
+    },
+    {
+      "id": "builtin:mosques:139",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/139_1798608619850.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608619850.jpg",
+      "bytes": 162862,
+      "sha256": "bbbe667f8bde6ccfe52d0dbe520ce48dc97af8d2dbf3c68d221c0c684ca43b27"
+    },
+    {
+      "id": "builtin:deserts:140",
+      "categoryId": "deserts",
+      "asset": "assets/wallpapers/builtin/deserts/140_1798609812708.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609812708.jpg",
+      "bytes": 128462,
+      "sha256": "5ddbd4aca9d969bac4a9c248f98630691a779078091b2bf83377a20516246497"
+    },
+    {
+      "id": "builtin:mosques:141",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/141_1798608551850.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608551850.jpg",
+      "bytes": 171764,
+      "sha256": "27fdbc94608915a5f1dc6f902e29e3173812f049e30f558faa7c26c34e3cab4d"
+    },
+    {
+      "id": "builtin:gardens:142",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/142_1798609805320.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609805320.jpg",
+      "bytes": 280930,
+      "sha256": "4532717baeeec50dde4c8c5eae6bb68b164a58f23bf04fe285e56e04ff834496"
+    },
+    {
+      "id": "builtin:mosques:143",
+      "categoryId": "mosques",
+      "asset": "assets/wallpapers/builtin/mosques/143_1798608525529.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798608525529.jpg",
+      "bytes": 134838,
+      "sha256": "12efd40d3fd5efc521534a3910c665b94160daf1fcaefe8d085018c4004abccc"
+    },
+    {
+      "id": "builtin:gardens:144",
+      "categoryId": "gardens",
+      "asset": "assets/wallpapers/builtin/gardens/144_1798609874298.webp",
+      "width": 756,
+      "height": 1344,
+      "originalName": "1798609874298.jpg",
+      "bytes": 264680,
+      "sha256": "87932330a74e191c9313a754b2b0b2405aa02a63305b2d3ac5d95791286e60c1"
+    }
+  ]
+}

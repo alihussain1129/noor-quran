@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,67 +10,77 @@ import 'package:go_router/go_router.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/storage/prefs.dart';
 import '../data/wallpaper_auto_engine.dart';
-import '../data/wallpaper_backgrounds.dart';
+import '../data/builtin_wallpaper_catalog.dart';
+import '../data/wallpaper_ayah_bundle.dart';
 import '../data/wallpaper_content.dart';
-import '../data/wallpaper_renderer.dart';
+import '../data/wallpaper_image_renderer.dart';
 import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
-import 'scenery_painter.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
   const WallpaperLibraryScreen({super.key});
   @override
-  ConsumerState<WallpaperLibraryScreen> createState() => _WallpaperLibraryScreenState();
+  ConsumerState<WallpaperLibraryScreen> createState() =>
+      _WallpaperLibraryScreenState();
 }
 
-class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen> {
+class _WallpaperLibraryScreenState
+    extends ConsumerState<WallpaperLibraryScreen> {
   bool _busy = false;
   List<WallpaperImageEntry> _items = const [];
   List<String> _folders = const ['Unsorted'];
   String _selectedFolder = 'All';
+  String _selectedBuiltinCategory = 'all';
+  late Future<BuiltinWallpaperCatalog> _builtinCatalogFuture;
 
   @override
-  void initState() { super.initState(); _reload(); }
+  void initState() {
+    super.initState();
+    _builtinCatalogFuture = BuiltinWallpaperCatalog.load();
+    _reload();
+  }
 
-  Future<void> _previewBackground(
+  Future<void> _previewBuiltinWallpaper(
     BuildContext context,
-    WallpaperBackground background,
+    BuiltinWallpaperEntry entry,
+    String categoryName,
   ) async {
     try {
-      final now = DateTime.now();
-      final day = DateTime(now.year, now.month, now.day);
-      final snapshot = await ref.read(wallpaperSnapshotProvider(day).future);
-      final rawAyah = snapshot['ayah'];
-      final ayah = rawAyah is Map
-          ? Map<String, Object?>.from(rawAyah)
-          : const <String, Object?>{};
-      final arabic = ayah['arabic'] is String
-          ? ayah['arabic']! as String
-          : '';
-      final reference = ayah['reference'] is String
-          ? ayah['reference']! as String
-          : '';
-      final translation = ayah['translation'] is String
-          ? ayah['translation']! as String
-          : null;
-      final urdu = ayah['translationLang'] == 'urdu';
-      final png = await renderWallpaperPng(
-        WallpaperSpec(
-          width: 720,
-          height: 1560,
-          top: background.top,
-          bottom: background.bottom,
-          text: background.text,
-          accent: background.accent,
-          arabic: arabic,
-          reference: reference,
-          translation: translation,
-          urdu: urdu,
-          scenery: background.scenery,
-        ),
+      final settings = ref.read(wallpaperSettingsProvider);
+      final data = await rootBundle.load(entry.asset);
+      final background = await renderWallpaperImagePng(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        width: 720,
+        height: 1560,
       );
+      final now = DateTime.now();
+      final snapshot = await ref.read(
+        wallpaperSnapshotProvider(DateTime(now.year, now.month, now.day))
+            .future,
+      );
+      final ayah = snapshot['ayah'];
+      Uint8List? layer;
+      if (ayah is Map && ayah['surah'] is int && ayah['ayah'] is int) {
+        final container = ProviderScope.containerOf(context);
+        final bundle = await loadAyahBundleFor(
+          container: container,
+          settings: settings,
+          surah: ayah['surah'] as int,
+          ayah: ayah['ayah'] as int,
+        );
+        if (bundle != null) {
+          layer = await renderAyahLayer(
+            bundle: bundle,
+            settings: settings,
+            width: 720,
+            height: 1560,
+            backgroundPng: background,
+            backgroundOverlayOpacity: settings.overlayOpacity,
+          );
+        }
+      }
       if (!mounted) return;
       await showModalBottomSheet<void>(
         context: context,
@@ -84,57 +95,54 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               color: Theme.of(sheetContext).colorScheme.surface,
               borderRadius: BorderRadius.circular(24),
             ),
-            child: Column(children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
-                  ),
-                  child: SizedBox.expand(
-                    child: Image.memory(png, fit: BoxFit.contain),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Image.memory(layer ?? background, fit: BoxFit.contain),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              categoryName,
+                              style: Theme.of(sheetContext)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              layer == null
+                                  ? 'Photo preview'
+                                  : 'Photo with your current Ayah settings',
+                              style: Theme.of(sheetContext).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close preview',
+                        onPressed: () => Navigator.pop(sheetContext),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          background.scenery?.label ?? 'Noor wallpaper',
-                          style: Theme.of(sheetContext)
-                              .textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          reference.isEmpty
-                              ? 'Rendered with your saved wallpaper settings'
-                              : 'Live renderer preview · Ayah $reference',
-                          style: Theme.of(sheetContext).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Close preview',
-                    onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ]),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
       );
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not create wallpaper preview: $error')),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not preview this wallpaper: $error')),
+      );
     }
   }
 
@@ -142,13 +150,14 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
     final items = await store.load();
     final folders = await store.loadFolders();
-    if (mounted) setState(() {
-      _items = items;
-      _folders = folders;
-      if (_selectedFolder != 'All' && !_folders.contains(_selectedFolder)) {
-        _selectedFolder = 'All';
-      }
-    });
+    if (mounted)
+      setState(() {
+        _items = items;
+        _folders = folders;
+        if (_selectedFolder != 'All' && !_folders.contains(_selectedFolder)) {
+          _selectedFolder = 'All';
+        }
+      });
   }
 
   Future<void> _add() async {
@@ -207,9 +216,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       final message = failures.isEmpty
           ? '$added wallpaper${added == 1 ? '' : 's'} added to ${_selectedFolder == 'All' ? 'Unsorted' : _selectedFolder}.'
           : '$added added; ${failures.length} could not be imported.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -228,7 +236,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
   }
 
   Future<void> _toggle(WallpaperImageEntry item, bool enabled) async {
-    await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).setEnabled(item.id, enabled);
+    await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
+        .setEnabled(item.id, enabled);
     await _reload();
     await _refreshSchedule();
   }
@@ -241,16 +250,15 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     setState(() => _busy = true);
     try {
       final store = WallpaperLibraryStore(ref.read(sharedPrefsProvider));
-      await store.setEnabledMany(
-        items.map((item) => item.id),
-        enabled,
-      );
+      await store.setEnabledMany(items.map((item) => item.id), enabled);
       await _reload();
       await _refreshSchedule();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update wallpaper selection: $error')),
+          SnackBar(
+            content: Text('Could not update wallpaper selection: $error'),
+          ),
         );
       }
     } finally {
@@ -281,7 +289,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
             child: const Text('Create'),
           ),
         ],
@@ -290,7 +299,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
     controller.dispose();
     if (name == null || name.trim().isEmpty || !mounted) return;
     try {
-      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).createFolder(name);
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
+          .createFolder(name);
       await _reload();
       if (!mounted) return;
       setState(() => _selectedFolder = name.trim());
@@ -340,9 +350,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           .moveToFolder([item.id], selected);
       await _reload();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Moved to $selected.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Moved to $selected.')));
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -368,19 +377,30 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
     controller.dispose();
     if (nextName == null || nextName.trim().isEmpty || !mounted) return;
     try {
-      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).renameFolder(oldName, nextName);
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
+          .renameFolder(oldName, nextName);
       await _reload();
       if (mounted) setState(() => _selectedFolder = nextName.trim());
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not rename folder: $error')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not rename folder: $error')),
+        );
     }
   }
 
@@ -391,20 +411,32 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete folder?'),
-        content: Text('Photos in "$folder" will be moved to Unsorted. Their files will not be deleted.'),
+        content: Text(
+          'Photos in "$folder" will be moved to Unsorted. Their files will not be deleted.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep folder')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete folder')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep folder'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete folder'),
+          ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
     try {
-      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).deleteFolder(folder);
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
+          .deleteFolder(folder);
       await _reload();
       if (mounted) setState(() => _selectedFolder = 'All');
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete folder: $error')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete folder: $error')),
+        );
     }
   }
 
@@ -433,7 +465,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
 
     setState(() => _busy = true);
     try {
-      await WallpaperLibraryStore(ref.read(sharedPrefsProvider)).remove(item.id);
+      await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
+          .remove(item.id);
       await _reload();
       await _refreshSchedule();
       if (!mounted) return;
@@ -518,9 +551,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               item.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           Padding(
@@ -538,9 +570,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     item.collection,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -552,7 +583,9 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
               children: [
                 Expanded(
                   child: TextButton.icon(
-                    onPressed: _busy ? null : () => _toggle(item, !item.enabled),
+                    onPressed: _busy
+                        ? null
+                        : () => _toggle(item, !item.enabled),
                     icon: Icon(
                       item.enabled
                           ? Icons.check_circle_outline
@@ -570,16 +603,22 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     if (value == 'delete') _remove(item);
                   },
                   itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'move', child: ListTile(
-                      leading: Icon(Icons.drive_file_move_outline),
-                      title: Text('Move to folder'),
-                      contentPadding: EdgeInsets.zero,
-                    )),
-                    PopupMenuItem(value: 'delete', child: ListTile(
-                      leading: Icon(Icons.delete_outline_rounded),
-                      title: Text('Delete from Noor'),
-                      contentPadding: EdgeInsets.zero,
-                    )),
+                    PopupMenuItem(
+                      value: 'move',
+                      child: ListTile(
+                        leading: Icon(Icons.drive_file_move_outline),
+                        title: Text('Move to folder'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: Icon(Icons.delete_outline_rounded),
+                        title: Text('Delete from Noor'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -587,6 +626,353 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _renameBuiltinCategory(
+    BuiltinWallpaperCatalog catalog,
+    BuiltinWallpaperCategory category,
+    String currentName,
+  ) async {
+    final controller = TextEditingController(text: currentName);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Rename category'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 60,
+          decoration: const InputDecoration(labelText: 'Category name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    try {
+      final prefs = ref.read(sharedPrefsProvider);
+      await catalog.saveCategoryName(prefs, category.id, name);
+      setState(() {});
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not rename category: $error')),
+      );
+    }
+  }
+
+  Future<void> _setBuiltinWallpaperSelection(List<String> ids) async {
+    final catalog = await _builtinCatalogFuture;
+    final validIds = catalog.images.map((image) => image.id).toSet();
+    final selected = ids.where(validIds.contains).toSet().toList();
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(wallpaperSettingsProvider.notifier)
+          .update(
+            (current) =>
+                current.copyWith(selectedBuiltinWallpaperIds: selected),
+          );
+      await _refreshSchedule();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _toggleBuiltinWallpaper(
+    String id,
+    WallpaperSettings settings,
+  ) async {
+    final selected = settings.selectedBuiltinWallpaperIds.toSet();
+    if (!selected.add(id)) selected.remove(id);
+    await _setBuiltinWallpaperSelection(selected.toList(growable: false));
+  }
+
+  Widget _builtinTab() {
+    final settings = ref.watch(wallpaperSettingsProvider);
+    return FutureBuilder<BuiltinWallpaperCatalog>(
+      future: _builtinCatalogFuture,
+      builder: (context, catalogSnapshot) {
+        if (catalogSnapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (catalogSnapshot.hasError || !catalogSnapshot.hasData) {
+          return Center(
+            child: Text(
+              'Built-in wallpapers could not be loaded: ${catalogSnapshot.error}',
+            ),
+          );
+        }
+        final catalog = catalogSnapshot.data!;
+        return FutureBuilder<Map<String, String>>(
+          future: catalog.categoryNames(ref.watch(sharedPrefsProvider)),
+          builder: (context, namesSnapshot) {
+            final names =
+                namesSnapshot.data ??
+                {for (final c in catalog.categories) c.id: c.defaultName};
+            final visible = catalog.images
+                .where(
+                  (image) =>
+                      _selectedBuiltinCategory == 'all' ||
+                      image.categoryId == _selectedBuiltinCategory,
+                )
+                .toList(growable: false);
+            final validIds = catalog.images.map((image) => image.id).toSet();
+            final selected = settings.selectedBuiltinWallpaperIds
+                .where(validIds.contains)
+                .toSet();
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    NoorSpacing.md,
+                    NoorSpacing.md,
+                    NoorSpacing.md,
+                    NoorSpacing.sm,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Built-in photographs',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${catalog.images.length} photographs across ${catalog.categories.length} categories. Select the images you want included in automatic rotation. New photographs are not selected automatically.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: NoorSpacing.sm),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${selected.length} of ${catalog.images.length} selected',
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed:
+                                  _busy ||
+                                      selected.length == catalog.images.length
+                                  ? null
+                                  : () => _setBuiltinWallpaperSelection(
+                                      catalog.images
+                                          .map((image) => image.id)
+                                          .toList(),
+                                    ),
+                              child: const Text('Select all'),
+                            ),
+                            TextButton(
+                              onPressed: _busy || selected.isEmpty
+                                  ? null
+                                  : () =>
+                                        _setBuiltinWallpaperSelection(const []),
+                              child: const Text('Clear'),
+                            ),
+                          ],
+                        ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: const Text('All'),
+                                  selected: _selectedBuiltinCategory == 'all',
+                                  onSelected: (_) => setState(
+                                    () => _selectedBuiltinCategory = 'all',
+                                  ),
+                                ),
+                              ),
+                              for (final category in catalog.categories)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(
+                                      names[category.id] ??
+                                          category.defaultName,
+                                    ),
+                                    selected:
+                                        _selectedBuiltinCategory == category.id,
+                                    onSelected: (_) => setState(
+                                      () => _selectedBuiltinCategory =
+                                          category.id,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (_selectedBuiltinCategory != 'all') ...[
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton.icon(
+                                onPressed:
+                                    namesSnapshot.connectionState ==
+                                        ConnectionState.waiting
+                                    ? null
+                                    : () async {
+                                        final category = catalog.categories
+                                            .firstWhere(
+                                              (item) =>
+                                                  item.id ==
+                                                  _selectedBuiltinCategory,
+                                            );
+                                        await catalog.resetCategoryName(
+                                          ref.read(sharedPrefsProvider),
+                                          category.id,
+                                        );
+                                        if (mounted) setState(() {});
+                                      },
+                                icon: const Icon(
+                                  Icons.restart_alt_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Reset name'),
+                              ),
+                              TextButton.icon(
+                                onPressed:
+                                    namesSnapshot.connectionState ==
+                                        ConnectionState.waiting
+                                    ? null
+                                    : () {
+                                        final category = catalog.categories
+                                            .firstWhere(
+                                              (item) =>
+                                                  item.id ==
+                                                  _selectedBuiltinCategory,
+                                            );
+                                        _renameBuiltinCategory(
+                                          catalog,
+                                          category,
+                                          names[category.id] ??
+                                              category.defaultName,
+                                        );
+                                      },
+                                icon: const Icon(Icons.edit_outlined, size: 18),
+                                label: const Text('Rename category'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  sliver: SliverGrid(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final entry = visible[index];
+                      final isSelected = selected.contains(entry.id);
+                      final categoryName =
+                          names[entry.categoryId] ?? entry.categoryId;
+                      return Material(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(18),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => _previewBuiltinWallpaper(
+                            context,
+                            entry,
+                            categoryName,
+                          ),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(entry.asset, fit: BoxFit.cover),
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: Material(
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Colors.black54,
+                                  shape: const CircleBorder(),
+                                  child: IconButton(
+                                    tooltip: isSelected
+                                        ? 'Remove from automatic rotation'
+                                        : 'Include in automatic rotation',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 38,
+                                      height: 38,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _toggleBuiltinWallpaper(
+                                            entry.id,
+                                            settings,
+                                          ),
+                                    icon: Icon(
+                                      isSelected
+                                          ? Icons.check_rounded
+                                          : Icons.add_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                left: 8,
+                                right: 8,
+                                bottom: 8,
+                                child: Text(
+                                  categoryName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    shadows: [
+                                      Shadow(
+                                        blurRadius: 6,
+                                        color: Colors.black,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }, childCount: visible.length),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 230,
+                          crossAxisSpacing: NoorSpacing.sm,
+                          mainAxisSpacing: NoorSpacing.sm,
+                          childAspectRatio: 0.62,
+                        ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
@@ -607,30 +993,44 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             children: [
               const Icon(Icons.wallpaper_rounded, size: 30),
               const SizedBox(height: 12),
-              Text('Your wallpaper studio',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                'Your wallpaper studio',
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 6),
-              const Text('Choose one of the 66 classic Noor scenes or add your own photos from Gallery.'),
+              const Text(
+                'Choose from 142 built-in photographs or add your own photos from Gallery.',
+              ),
               const SizedBox(height: 16),
-              Row(children: [
-                _statPill('66 classic', Icons.auto_awesome_outlined),
-                const SizedBox(width: 8),
-                _statPill('${_items.length} saved', Icons.photo_library_outlined),
-              ]),
+              Row(
+                children: [
+                  _statPill('142 photos', Icons.auto_awesome_outlined),
+                  const SizedBox(width: 8),
+                  _statPill(
+                    '${_items.length} saved',
+                    Icons.photo_library_outlined,
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
-              Text('$enabled personal photos selected for automatic rotation',
-                style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                '$enabled personal photos selected for automatic rotation',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               const SizedBox(height: 4),
-              Text('$imported personal photos saved on this device',
-                style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                '$imported personal photos saved on this device',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),
         const SizedBox(height: NoorSpacing.lg),
         _homeAction(
           icon: Icons.collections_bookmark_outlined,
-          title: 'Classic Noor Wallpapers',
-          subtitle: 'Explore the 66 original built-in scenes.',
+          title: 'Built-in photographs',
+          subtitle: 'Explore and select the 142 built-in photographs.',
           onTap: () => DefaultTabController.of(tabContext).animateTo(1),
         ),
         _homeAction(
@@ -642,7 +1042,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         _homeAction(
           icon: Icons.tune_rounded,
           title: 'Live wallpaper settings',
-          subtitle: 'Configure content, clock, appearance and automatic changes.',
+          subtitle:
+              'Configure content, clock, appearance and automatic changes.',
           onTap: () => context.push('/wallpaper/auto'),
         ),
       ],
@@ -655,11 +1056,14 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
       borderRadius: BorderRadius.circular(30),
     ),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 16),
-      const SizedBox(width: 6),
-      Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-    ]),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    ),
   );
 
   Widget _homeAction({
@@ -677,229 +1081,6 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       onTap: onTap,
     ),
   );
-
-  Future<void> _setBuiltInSelection(List<String> ids) async {
-    final allIds = {
-      for (var i = 0; i < wallpaperBackgrounds.length; i++)
-        backgroundIdFor(i),
-    };
-    // Ignore IDs from older wallpaper catalogs. The visible count and
-    // saved selection must describe only scenes that exist in this build.
-    final selected = ids.where(allIds.contains).toSet();
-    final saved = selected.isEmpty
-        ? const <String>['__none__']
-        : selected.length == allIds.length
-        ? const <String>[]
-        : selected.toList(growable: false);
-    await ref.read(wallpaperSettingsProvider.notifier).update(
-      (current) => current.copyWith(selectedBackgroundIds: saved),
-    );
-    await _refreshSchedule();
-  }
-
-  Future<void> _toggleBuiltInSelection(
-    String id,
-    WallpaperSettings settings,
-  ) async {
-    final selected = settings.selectedBackgroundIds.isEmpty
-        ? {
-            for (var i = 0; i < wallpaperBackgrounds.length; i++)
-              backgroundIdFor(i),
-          }
-        : settings.selectedBackgroundIds.contains('__none__')
-        ? <String>{}
-        : settings.selectedBackgroundIds.toSet();
-    if (!selected.add(id)) selected.remove(id);
-    await _setBuiltInSelection(selected.toList(growable: false));
-  }
-
-  Widget _classicTab() {
-    final entries = wallpaperBackgrounds;
-    final settings = ref.watch(wallpaperSettingsProvider);
-    final allSelected = settings.selectedBackgroundIds.isEmpty;
-    final noneSelected = settings.selectedBackgroundIds.contains('__none__');
-    final selectedCount = allSelected
-        ? entries.length
-        : noneSelected
-        ? 0
-        : settings.selectedBackgroundIds
-            .where((id) => entries.asMap().keys.any((index) => backgroundIdFor(index) == id))
-            .toSet()
-            .length;
-    bool isSelected(int index) =>
-        allSelected ||
-        (!noneSelected && settings.selectedBackgroundIds.contains(backgroundIdFor(index)));
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            NoorSpacing.md, NoorSpacing.md, NoorSpacing.md, NoorSpacing.sm,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Classic Noor Wallpapers',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Choose the built-in scenes that can appear in automatic rotation. Tap a scene to preview it.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: NoorSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '$selectedCount of ${entries.length} selected',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _busy || allSelected
-                          ? null
-                          : () => _setBuiltInSelection(
-                                entries.asMap().keys.map(backgroundIdFor).toList(),
-                              ),
-                      child: const Text('Select all'),
-                    ),
-                    TextButton(
-                      onPressed: _busy || selectedCount == 0
-                          ? null
-                          : () => _setBuiltInSelection(const []),
-                      child: const Text('Clear'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.all(NoorSpacing.md),
-          sliver: SliverGrid(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final background = entries[index];
-                final label = background.scenery?.label ??
-                    'Noor wallpaper ${index + 1}';
-                final selected = isSelected(index);
-                return Material(
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(18),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => _previewBackground(context, background),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (background.scenery != null)
-                          CustomPaint(
-                            painter: SceneryPainter(background.scenery!),
-                          )
-                        else
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [background.top, background.bottom],
-                              ),
-                            ),
-                          ),
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Material(
-                            color: selected
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.black54,
-                            shape: const CircleBorder(),
-                            child: IconButton(
-                              tooltip: selected ? 'Remove from automatic rotation' : 'Include in automatic rotation',
-                              visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 38,
-                                height: 38,
-                              ),
-                              padding: EdgeInsets.zero,
-                              onPressed: _busy
-                                  ? null
-                                  : () => _toggleBuiltInSelection(
-                                        backgroundIdFor(index),
-                                        settings,
-                                      ),
-                              icon: Icon(
-                                selected
-                                    ? Icons.check_rounded
-                                    : Icons.add_rounded,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.fromLTRB(10, 24, 10, 10),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.transparent,
-                                  Colors.black.withValues(alpha: 0.72),
-                                ],
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    label,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const Icon(
-                                  Icons.visibility_outlined,
-                                  color: Colors.white,
-                                  size: 19,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-              childCount: entries.length,
-            ),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 230,
-              crossAxisSpacing: NoorSpacing.sm,
-              mainAxisSpacing: NoorSpacing.sm,
-              childAspectRatio: 0.62,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _myWallpapersTab() {
     final gallery = _items.where((item) => item.sourceUrl == null).toList();
@@ -922,15 +1103,17 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                       children: [
                         Text(
                           'My Gallery',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           '${gallery.length} personal photos · ${_folders.length} folders',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                         ),
                       ],
@@ -938,7 +1121,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   ),
                   FilledButton.tonalIcon(
                     onPressed: _busy ? null : _add,
-                    icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                    icon: const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 18,
+                    ),
                     label: const Text('Add photos'),
                   ),
                 ],
@@ -962,7 +1148,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.55),
+                    color: Theme.of(context).colorScheme.outlineVariant
+                        .withValues(alpha: 0.55),
                   ),
                 ),
                 child: Row(
@@ -1002,7 +1189,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                   ),
                   FilledButton.tonalIcon(
                     onPressed: _busy ? null : _createFolder,
-                    icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                    icon: const Icon(
+                      Icons.create_new_folder_outlined,
+                      size: 18,
+                    ),
                     label: const Text('New folder'),
                   ),
                 ],
@@ -1018,7 +1208,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                       child: FilterChip(
                         label: Text('All · ${gallery.length}'),
                         selected: _selectedFolder == 'All',
-                        onSelected: (_) => setState(() => _selectedFolder = 'All'),
+                        onSelected: (_) =>
+                            setState(() => _selectedFolder = 'All'),
                       ),
                     ),
                     for (final folder in _folders)
@@ -1030,7 +1221,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                             '$folder · ${gallery.where((item) => item.collection == folder).length}',
                           ),
                           selected: _selectedFolder == folder,
-                          onSelected: (_) => setState(() => _selectedFolder = folder),
+                          onSelected: (_) =>
+                              setState(() => _selectedFolder = folder),
                         ),
                       ),
                   ],
@@ -1045,28 +1237,45 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                       if (value == 'delete') _deleteSelectedFolder();
                     },
                     itemBuilder: (context) => const [
-                      PopupMenuItem(value: 'rename', child: Text('Rename folder')),
-                      PopupMenuItem(value: 'delete', child: Text('Delete folder')),
+                      PopupMenuItem(
+                        value: 'rename',
+                        child: Text('Rename folder'),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text('Delete folder'),
+                      ),
                     ],
                     child: const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.more_horiz_rounded, size: 18),
-                        SizedBox(width: 4),
-                        Text('Folder options'),
-                      ]),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.more_horiz_rounded, size: 18),
+                          SizedBox(width: 4),
+                          Text('Folder options'),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               const SizedBox(height: 8),
-              Row(children: [
-                Expanded(child: Text(
-                  _selectedFolder == 'All' ? 'All gallery wallpapers' : _selectedFolder,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                )),
-                Text('$selectedCount / ${visibleGallery.length} selected',
-                  style: Theme.of(context).textTheme.labelMedium),
-              ]),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _selectedFolder == 'All'
+                          ? 'All gallery wallpapers'
+                          : _selectedFolder,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Text(
+                    '$selectedCount / ${visibleGallery.length} selected',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               if (gallery.isEmpty)
                 Container(
@@ -1098,9 +1307,8 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
                     Expanded(
                       child: Text(
                         '$selectedCount selected',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     TextButton.icon(
@@ -1124,7 +1332,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         if (visibleGallery.isNotEmpty)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              NoorSpacing.md, 0, NoorSpacing.md, NoorSpacing.md,
+              NoorSpacing.md,
+              0,
+              NoorSpacing.md,
+              NoorSpacing.md,
             ),
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate(
@@ -1141,7 +1352,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
-            NoorSpacing.md, 0, NoorSpacing.md, NoorSpacing.lg,
+            NoorSpacing.md,
+            0,
+            NoorSpacing.md,
+            NoorSpacing.lg,
           ),
           sliver: SliverToBoxAdapter(
             child: FilledButton.icon(
@@ -1163,11 +1377,16 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
         children: [
           const Icon(Icons.tune_rounded, size: 42),
           const SizedBox(height: 12),
-          Text('Live wallpaper settings',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            'Live wallpaper settings',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
-          const Text('Manage Quran and Hadith content, clock, prayer details, text appearance, wallpaper rotation and live wallpaper activation in one organized settings area.',
-            textAlign: TextAlign.center),
+          const Text(
+            'Manage Quran and Hadith content, clock, prayer details, text appearance, wallpaper rotation and live wallpaper activation in one organized settings area.',
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: NoorSpacing.lg),
           FilledButton.icon(
             onPressed: () => context.push('/wallpaper/auto'),
@@ -1185,7 +1404,10 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Wallpaper Studio', style: TextStyle(fontWeight: FontWeight.w800)),
+          title: const Text(
+            'Wallpaper Studio',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
           actions: [
             IconButton(
               tooltip: 'Import a wallpaper',
@@ -1197,8 +1419,14 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
             isScrollable: true,
             tabs: [
               Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
-              Tab(icon: Icon(Icons.collections_bookmark_outlined), text: 'Classic 66'),
-              Tab(icon: Icon(Icons.photo_library_outlined), text: 'My Wallpapers'),
+              Tab(
+                icon: Icon(Icons.collections_bookmark_outlined),
+                text: 'Built-in',
+              ),
+              Tab(
+                icon: Icon(Icons.photo_library_outlined),
+                text: 'My Wallpapers',
+              ),
               Tab(icon: Icon(Icons.tune_rounded), text: 'Live Settings'),
             ],
           ),
@@ -1207,7 +1435,7 @@ class _WallpaperLibraryScreenState extends ConsumerState<WallpaperLibraryScreen>
           builder: (tabContext) => TabBarView(
             children: [
               _homeTab(tabContext),
-              _classicTab(),
+              _builtinTab(),
               _myWallpapersTab(),
               _liveSettingsTab(),
             ],

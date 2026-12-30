@@ -102,7 +102,7 @@ class _WallpaperStudioWithAutoState
                     Expanded(
                       child: Text(
                         enabled
-                            ? 'Auto change is on. The scene and text follow the Auto settings.'
+                            ? 'Auto change is on. Photographs and text follow the Auto settings.'
                             : 'Auto change is off. Tap to set it up.',
                         style: TextStyle(
                           color: cs.onSecondaryContainer,
@@ -233,14 +233,15 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   Future<void> _set(WallpaperSettings Function(WallpaperSettings) change) =>
       ref.read(wallpaperSettingsProvider.notifier).update(change);
 
-
-  Future<void> _setPhotoGroup(List<WallpaperImageEntry> photos, SharedPreferences prefs, bool selected, bool autoEnabled) async {
+  Future<void> _setPhotoGroup(
+    List<WallpaperImageEntry> photos,
+    SharedPreferences prefs,
+    bool selected,
+    bool autoEnabled,
+  ) async {
     try {
       final store = WallpaperLibraryStore(prefs);
-      await store.setEnabledMany(
-        photos.map((photo) => photo.id),
-        selected,
-      );
+      await store.setEnabledMany(photos.map((photo) => photo.id), selected);
       if (!mounted) return;
       setState(() {});
       if (autoEnabled) {
@@ -249,7 +250,9 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update wallpaper selection: $error')),
+          SnackBar(
+            content: Text('Could not update wallpaper selection: $error'),
+          ),
         );
       }
     }
@@ -265,41 +268,74 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Expanded(child: Text('$title · $selectedCount of ${photos.length} selected', style: const TextStyle(fontWeight: FontWeight.w700))),
-          if (photos.isNotEmpty) ...[
-            TextButton(onPressed: _busy ? null : () => _setPhotoGroup(photos, prefs, true, autoEnabled), child: const Text('Select all')),
-            TextButton(onPressed: _busy ? null : () => _setPhotoGroup(photos, prefs, false, autoEnabled), child: const Text('Clear')),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$title · $selectedCount of ${photos.length} selected',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (photos.isNotEmpty) ...[
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => _setPhotoGroup(photos, prefs, true, autoEnabled),
+                child: const Text('Select all'),
+              ),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => _setPhotoGroup(photos, prefs, false, autoEnabled),
+                child: const Text('Clear'),
+              ),
+            ],
           ],
-        ]),
+        ),
         if (photos.isEmpty)
-          const Text('No gallery wallpapers added yet. Add photos from your phone in Wallpaper Studio.')
+          const Text(
+            'No gallery wallpapers added yet. Add photos from your phone in Wallpaper Studio.',
+          )
         else
           for (final photo in photos)
             CheckboxListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
               value: photo.enabled,
-              title: Text(photo.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+              title: Text(
+                photo.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               subtitle: const Text('Saved privately on this device'),
               secondary: const Icon(Icons.image_outlined),
-              onChanged: _busy ? null : (checked) async {
-                if (checked == null) return;
-                try {
-                  await WallpaperLibraryStore(prefs).setEnabled(photo.id, checked);
-                  if (!mounted) return;
-                  setState(() {});
-                  if (autoEnabled) {
-                    await runAutoWallpaper(ProviderScope.containerOf(context), force: true);
-                  }
-                } catch (error) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Could not update wallpaper selection: $error')),
-                    );
-                  }
-                }
-              },
+              onChanged: _busy
+                  ? null
+                  : (checked) async {
+                      if (checked == null) return;
+                      try {
+                        await WallpaperLibraryStore(prefs)
+                            .setEnabled(photo.id, checked);
+                        if (!mounted) return;
+                        setState(() {});
+                        if (autoEnabled) {
+                          await runAutoWallpaper(
+                            ProviderScope.containerOf(context),
+                            force: true,
+                          );
+                        }
+                      } catch (error) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Could not update wallpaper selection: $error',
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
             ),
       ],
     );
@@ -363,13 +399,15 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final prayer = ref.watch(prayerSettingsProvider);
     final hadith = ref.watch(hadithLibraryProvider);
     final enabled = prefs.getBool(kAutoEnabledKey) ?? false;
-    final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;
     final status = _statusText(prefs);
     final byPrayer = settings.rotation == RotationInterval.byPrayer;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Live wallpaper', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Live wallpaper',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
@@ -383,10 +421,14 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Personalise your live wallpaper',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  'Personalise your live wallpaper',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
                 SizedBox(height: 5),
-                Text('Choose your Quran or Hadith content and change schedule. Noor uses all 66 classic scenes plus any gallery photos you enable.'),
+                Text(
+                  'Choose your Quran or Hadith content and change schedule. Noor rotates through the built-in photographs and personal Gallery photos you select.',
+                ),
               ],
             ),
           ),
@@ -492,19 +534,29 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(NoorSpacing.md),
-              child: Row(children: [
-                const Icon(Icons.auto_awesome_rounded, size: 28),
-                const SizedBox(width: NoorSpacing.md),
-                Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('66 classic Noor wallpapers', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text('All original built-in scenes are included automatically.', style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                )),
-                const Icon(Icons.check_circle_rounded),
-              ]),
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_awesome_rounded, size: 28),
+                  const SizedBox(width: NoorSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${settings.selectedBuiltinWallpaperIds.length} of 142 built-in photographs selected',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Choose photographs in the Built-in tab. New photographs are opt-in; none are selected by default.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.check_circle_rounded),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: NoorSpacing.sm),
@@ -533,44 +585,30 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               );
             },
           ),
-          _heading('Scene'),
+          _heading('Photograph order'),
           Wrap(
             spacing: NoorSpacing.sm,
             runSpacing: NoorSpacing.sm,
             children: [
-              for (final m in const [BackgroundMode.sequential, BackgroundMode.random])
+              for (final m in const [
+                BackgroundMode.sequential,
+                BackgroundMode.random,
+              ])
                 ChoiceChip(
                   label: Text(switch (m) {
                     BackgroundMode.fixed => 'Fixed',
                     BackgroundMode.random => 'Random',
                     BackgroundMode.sequential => 'One after another',
                   }),
-                  selected: (settings.backgroundMode == BackgroundMode.fixed ? BackgroundMode.sequential : settings.backgroundMode) == m,
+                  selected:
+                      (settings.backgroundMode == BackgroundMode.fixed
+                          ? BackgroundMode.sequential
+                          : settings.backgroundMode) ==
+                      m,
                   onSelected: (_) => _set((x) => x.copyWith(backgroundMode: m)),
                 ),
             ],
           ),
-          if (byPrayer)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Prayer-specific built-in scenes'),
-              subtitle: const Text(
-                'When no personal photos are enabled: dawn at Fajr, daytime at Dhuhr/Asr, '
-                'dusk at Maghrib and night at Isha. Personal images rotate '
-                'through the full collection.',
-              ),
-              value: prayerScenes,
-              onChanged: (v) async {
-                await prefs.setBool(kAutoPrayerScenesKey, v);
-                if (mounted) {
-                  setState(() {});
-                  final container = ProviderScope.containerOf(context);
-                  if (prefs.getBool(kAutoEnabledKey) ?? false) {
-                    unawaited(runAutoWallpaper(container, force: true));
-                  }
-                }
-              },
-            ),
           const SizedBox(height: NoorSpacing.lg),
           FilledButton.icon(
             onPressed: (_busy || !enabled) ? null : _updateNow,

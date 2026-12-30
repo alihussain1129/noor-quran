@@ -7,6 +7,7 @@ import 'dart:ui' show Color;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show getDatabasesPath;
@@ -16,14 +17,13 @@ import '../../prayer/data/prayer_settings.dart';
 import '../../quran/data/quran_models.dart';
 import '../../quran/data/quran_providers.dart';
 import '../../quran/data/surah_meta_data.dart';
-import '../presentation/scenery_painter.dart';
 import 'hadith_layer.dart';
 import 'hadith_library.dart';
 import 'hadith_source.dart';
 import 'hadith_wallpaper_snapshot.dart';
 import 'wallpaper_auto_plan.dart';
 import 'wallpaper_occasion.dart';
-import 'wallpaper_backgrounds.dart';
+import 'builtin_wallpaper_catalog.dart';
 import 'wallpaper_generation_store.dart';
 import 'wallpaper_library.dart';
 import 'wallpaper_image_renderer.dart';
@@ -68,12 +68,6 @@ class AutoRunResult {
   /// active.json was read back and points at the new generation.
   final bool activated;
 }
-
-/// All built-in scenes are eligible because each generated wallpaper now
-/// chooses its own foreground colour from the actual background pixels.
-List<String> autoBackgroundCandidates(int textColor) => [
-  for (var i = 0; i < wallpaperBackgrounds.length; i++) backgroundIdFor(i),
-];
 
 /// The folder the Android wallpaper reads. The app asks Android once and
 /// remembers it; the background job then uses the saved path.
@@ -182,7 +176,8 @@ Future<AutoRunResult> _run(
               : RotationInterval.daily,
         )
       : settings;
-  final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;
+  // Classic prayer-specific gradient scenes are no longer part of the library.
+  const prayerScenes = false;
   final width = prefs.getInt(kAutoWidthKey) ?? 1080;
   final height = prefs.getInt(kAutoHeightKey) ?? 2340;
 
@@ -203,20 +198,28 @@ Future<AutoRunResult> _run(
     for (final entry in wallpaperEntries)
       if (entry.enabled &&
           (includeAllFolders ||
-              (!excludeAllFolders && selectedFolders.contains(entry.collection))))
+              (!excludeAllFolders &&
+                  selectedFolders.contains(entry.collection))))
         entry.id: entry,
   };
-  final selectedBackgrounds = settings.selectedBackgroundIds.toSet();
-  final allBuiltInCandidates = autoBackgroundCandidates(settings.textColor);
-  final builtInCandidates = selectedBackgrounds.isEmpty
-      ? allBuiltInCandidates
-      : allBuiltInCandidates
-          .where(selectedBackgrounds.contains)
-          .toList(growable: false);
+  final builtinCatalog = await BuiltinWallpaperCatalog.load();
+  final selectedBuiltinIds = settings.selectedBuiltinWallpaperIds.toSet();
+  final validBuiltinIds = builtinCatalog.images
+      .map((image) => image.id)
+      .toSet();
+  final builtInCandidates = selectedBuiltinIds
+      .where(validBuiltinIds.contains)
+      .toList(growable: false);
   final candidates = [
     for (final entry in photoEntries.values) 'photo:${entry.id}',
     ...builtInCandidates,
   ];
+  if (candidates.isEmpty) {
+    return const AutoRunResult(
+      false,
+      'Select at least one built-in photograph or an enabled Gallery photo in Wallpaper Studio before starting automatic changes.',
+    );
+  }
 
   final plan = planAutoGenerations(
     now: now,
@@ -378,8 +381,7 @@ Future<AutoRunResult> _publishPlan({
   }
   final o = old;
   final reusable = (o != null && o['fp'] == fingerprint) ? o : null;
-  final canReuseGenerations =
-      o != null && o['renderFp'] == renderFingerprint;
+  final canReuseGenerations = o != null && o['renderFp'] == renderFingerprint;
 
   // Update Now is deliberately a single-generation operation. Rebuilding
   // every upcoming slot here can render dozens of full-resolution images and
@@ -598,8 +600,7 @@ Future<AutoRunResult> _publishPlan({
             File('${root.path}/$mid/manifest.json').existsSync() &&
             !gens.any(
               (g) =>
-                  g.start.millisecondsSinceEpoch > ms &&
-                  !g.start.isAfter(now),
+                  g.start.millisecondsSinceEpoch > ms && !g.start.isAfter(now),
             )) {
           slotsJson.add(Map<String, Object?>.from(e));
         }
@@ -704,7 +705,8 @@ Future<_Advance> _advanceNow({
   if (settings.rotation != RotationInterval.manual) {
     for (final generation in plan.generations) {
       if (generation.start.isAfter(now) &&
-          (generation.content.key != curKey || generation.background != curBg)) {
+          (generation.content.key != curKey ||
+              generation.background != curBg)) {
         nextPlanned = generation;
         break;
       }
@@ -766,10 +768,10 @@ Future<_Advance> _advanceNow({
   );
   final recentKeys = <String>{curKey};
   if (raw is List) {
-    final recentSlots = raw
-        .whereType<Map<String, dynamic>>()
-        .toList()
-      ..sort((a, b) => ((b['s'] as int?) ?? 0).compareTo((a['s'] as int?) ?? 0));
+    final recentSlots = raw.whereType<Map<String, dynamic>>().toList()
+      ..sort(
+        (a, b) => ((b['s'] as int?) ?? 0).compareTo((a['s'] as int?) ?? 0),
+      );
     for (final slot in recentSlots.take(200)) {
       final key = slot['c'];
       if (key is String) recentKeys.add(key);
@@ -781,12 +783,14 @@ Future<_Advance> _advanceNow({
     random: Random(now.microsecondsSinceEpoch),
   );
   if (chosen == null) {
-    return const _Advance(failure: 'No eligible Quran or Hadith content is available.');
+    return const _Advance(
+      failure: 'No eligible Quran or Hadith content is available.',
+    );
   }
 
-  final fixedId = backgroundIndexFor(settings.backgroundId) != null
-      ? settings.backgroundId
-      : 'gradient:0';
+  final fixedId = candidates.isNotEmpty
+      ? candidates.first
+      : nextPlanned.background;
   final String bg;
   if (nextPlanned.background != curBg) {
     bg = nextPlanned.background;
@@ -865,35 +869,27 @@ Future<String?> _buildGeneration({
         height: height,
         blackOverlayOpacity: settings.overlayOpacity,
       );
+    } else if (g.background.startsWith('builtin:')) {
+      final catalog = await BuiltinWallpaperCatalog.load();
+      final entry = catalog.images
+          .where((item) => item.id == g.background)
+          .firstOrNull;
+      if (entry == null) return null;
+      final data = await rootBundle.load(entry.asset);
+      background = await renderWallpaperImagePng(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        width: width,
+        height: height,
+      );
+      adaptiveColor = await adaptiveWallpaperTextColor(
+        background,
+        width: width,
+        height: height,
+        blackOverlayOpacity: settings.overlayOpacity,
+      );
     } else {
-      final index = backgroundIndexFor(g.background);
-      if (index == null) {
-        adaptiveColor = Color(settings.textColor);
-      } else {
-        final selected = wallpaperBackgrounds[index];
-        final scene = selected.scenery;
-        if (scene != null) {
-          background = scenes[g.background] ??= await renderSceneryPng(
-            scene,
-            width: width,
-            height: height,
-          );
-          adaptiveColor = await adaptiveWallpaperTextColor(
-            background,
-            width: width,
-            height: height,
-            blackOverlayOpacity: settings.overlayOpacity,
-          );
-        } else {
-          // Text sits around the middle of the screen, so sample the
-          // corresponding point of a simple top-to-bottom gradient.
-          final bandColor = Color.lerp(selected.top, selected.bottom, 0.54)!;
-          adaptiveColor = adaptiveWallpaperTextColorForColor(
-            bandColor,
-            blackOverlayOpacity: settings.overlayOpacity,
-          );
-        }
-      }
+      // Never silently fall back to a legacy gradient or scenery background.
+      return null;
     }
 
     final slotSettings = settings.copyWith(
