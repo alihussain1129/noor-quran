@@ -941,11 +941,14 @@ Future<String?> _buildGeneration({
       );
     }
 
+    final effectiveTextColor = settings.textColorMode == WallpaperTextColorMode.custom
+        ? Color(settings.textColor)
+        : adaptiveColor;
     final slotSettings = settings.copyWith(
       backgroundId: g.background,
-      textColor: adaptiveColor.toARGB32(),
+      textColor: effectiveTextColor.toARGB32(),
     );
-    final color = adaptiveColor;
+    final color = effectiveTextColor;
     final slotDay = DateTime(g.start.year, g.start.month, g.start.day);
     final Map<String, Object?> snapshot;
     Uint8List? layer;

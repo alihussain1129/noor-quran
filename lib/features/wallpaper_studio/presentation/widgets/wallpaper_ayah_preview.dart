@@ -92,7 +92,11 @@ class WallpaperAyahPreviewState extends State<WallpaperAyahPreview> {
           );
         }
       }
-      final previewSettings = s.copyWith(textColor: adaptiveColor.toARGB32());
+      final previewSettings = s.copyWith(
+        textColor: s.textColorMode == WallpaperTextColorMode.custom
+            ? s.textColor
+            : adaptiveColor.toARGB32(),
+      );
       final png = await renderAyahLayer(
         bundle: bundle,
         settings: previewSettings,

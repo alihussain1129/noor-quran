@@ -256,6 +256,7 @@ class NoorWallpaperService : WallpaperService() {
         // adaptiveTextColor is called sequentially on the wallpaper main thread.
         // Reuse its fixed 9x11 luminance sample buffer instead of allocating per region.
         private val contrastSamples = DoubleArray(99)
+        private var useCustomTextColor = false
         // Reuse drawing primitives across minute-by-minute redraws.
         private val backgroundPaint = Paint()
         private val overlayPaint = Paint()
@@ -375,7 +376,7 @@ class NoorWallpaperService : WallpaperService() {
             halfWidthFraction: Float = 0.32f,
             halfHeightFraction: Float = 0.045f,
         ): Int {
-            if (screenWidth <= 0 || screenHeight <= 0) return fallback
+            if (useCustomTextColor || screenWidth <= 0 || screenHeight <= 0) return fallback
             val samples = contrastSamples
             var sampleIndex = 0
             val left = (centerX - halfWidthFraction).coerceIn(0f, 1f)
@@ -607,6 +608,7 @@ class NoorWallpaperService : WallpaperService() {
             } else {
                 0xFFF7F5EFL.toInt()
             }
+            useCustomTextColor = st?.optString("textColorMode", "intelligent") == "custom"
             val shadowOn = flag("shadow", true)
             val strength = (st?.optDouble("shadowStrength", 0.6) ?: 0.6).toFloat()
             val overlay = (st?.optDouble("overlayOpacity", 0.35) ?: 0.35).toFloat().coerceIn(0f, 0.8f)

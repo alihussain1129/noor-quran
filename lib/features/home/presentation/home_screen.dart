@@ -51,6 +51,7 @@ class HomeScreen extends ConsumerWidget {
       (Icons.auto_stories_rounded, l.itemHadith, '/more/hadith'),
       (Icons.calendar_month_rounded, l.itemCalendar, '/more/calendar'),
       (Icons.wallpaper_rounded, l.tabWallpaper, '/wallpaper'),
+      (Icons.palette_outlined, 'Customize fonts', '/wallpaper/customize'),
       (Icons.grid_view_rounded, l.tabMore, '/more'),
     ];
 

@@ -17,6 +17,8 @@ enum BackgroundMode { fixed, random, sequential }
 /// Panel drawn behind the ayah text so it stays readable.
 enum TextPanel { none, subtle, cream, dark }
 
+enum WallpaperTextColorMode { intelligent, custom }
+
 /// Everything the user can change about the wallpaper. The Arabic of an ayah
 /// is never part of this: it always comes from the verified Quran data.
 class WallpaperSettings {
@@ -36,6 +38,7 @@ class WallpaperSettings {
     this.align = WallpaperAlign.center,
     this.font = WallpaperFont.manrope,
     this.textColor = 0xFFF7F5EF,
+    this.textColorMode = WallpaperTextColorMode.intelligent,
     this.shadow = true,
     this.shadowStrength = 0.6,
     this.overlayOpacity = 0.35,
@@ -82,6 +85,7 @@ class WallpaperSettings {
 
   /// ARGB.
   final int textColor;
+  final WallpaperTextColorMode textColorMode;
   final bool shadow;
   final double shadowStrength;
   final double overlayOpacity;
@@ -158,6 +162,7 @@ class WallpaperSettings {
     WallpaperAlign? align,
     WallpaperFont? font,
     int? textColor,
+    WallpaperTextColorMode? textColorMode,
     bool? shadow,
     double? shadowStrength,
     double? overlayOpacity,
@@ -204,6 +209,7 @@ class WallpaperSettings {
       align: align ?? this.align,
       font: font ?? this.font,
       textColor: (textColor ?? this.textColor) & 0xFFFFFFFF,
+      textColorMode: textColorMode ?? this.textColorMode,
       shadow: shadow ?? this.shadow,
       shadowStrength: _clampD(shadowStrength ?? this.shadowStrength, 0, 1),
       overlayOpacity: _clampD(
@@ -287,6 +293,7 @@ class WallpaperSettings {
     'align': align.name,
     'font': font.name,
     'textColor': textColor,
+    'textColorMode': textColorMode.name,
     'shadow': shadow,
     'shadowStrength': shadowStrength,
     'overlayOpacity': overlayOpacity,
@@ -356,6 +363,7 @@ class WallpaperSettings {
       align: e('align', WallpaperAlign.values, d.align),
       font: e('font', WallpaperFont.values, d.font),
       textColor: color is int ? color & 0xFFFFFFFF : d.textColor,
+      textColorMode: e('textColorMode', WallpaperTextColorMode.values, d.textColorMode),
       shadow: b('shadow', d.shadow),
       shadowStrength: n('shadowStrength', d.shadowStrength, 0, 1),
       overlayOpacity: n('overlayOpacity', d.overlayOpacity, 0, maxOverlay),
