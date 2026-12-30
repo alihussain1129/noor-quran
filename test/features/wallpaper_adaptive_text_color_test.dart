@@ -87,6 +87,29 @@ void main() {
     });
   });
 
+  testWidgets(
+    'combined rendering matches the standalone contrast sampler',
+    (tester) async {
+      await tester.runAsync(() async {
+        final source = await _solidWallpaper(Colors.white);
+        final rendered = await renderWallpaperImageWithTextColor(
+          source,
+          width: 360,
+          height: 780,
+          blackOverlayOpacity: 0.8,
+        );
+        final separatelySampled = await adaptiveWallpaperTextColor(
+          rendered.png,
+          width: 360,
+          height: 780,
+          blackOverlayOpacity: 0.8,
+        );
+        expect(rendered.textColor, separatelySampled);
+        expect(rendered.textColor.computeLuminance(), greaterThan(0.9));
+      });
+    },
+  );
+
   test('gradient backgrounds include the live wallpaper dark overlay', () {
     final color = adaptiveWallpaperTextColorForColor(
       Colors.white,
