@@ -60,10 +60,10 @@ Requirements: Flutter SDK compatible with the Dart constraint in `pubspec.yaml`,
 flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --reporter expanded
-flutter build apk --release --target-platform android-arm64
+python3 -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
-The GitHub Actions workflow runs analysis, tests, Android compilation, content staging/validation, and release packaging. The distributable release job uses repository Actions secrets for signing. Never commit a keystore, signing properties, passwords, or private API credentials.
+The GitHub Actions workflow runs analysis, Flutter tests, offline content-tool tests, Android compilation, and content staging/validation on normal pushes and pull requests. A signed distributable APK build is separate and requires an explicit manual workflow opt-in. It uses repository Actions secrets for signing. Never commit a keystore, signing properties, passwords, or private API credentials.
 
 ## Project status and ownership
 
