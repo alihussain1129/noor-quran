@@ -31,6 +31,7 @@ This directory contains maintained product guides, technical references, plans, 
 ## Audits and historical evidence
 
 - [Audit records](audit/NOOR_AUDIT_SUMMARY.md) — dated findings and supporting reports.
+- [Backup and restore source audit (2026-11-25)](audit/backup_restore_audit_20261125.md) — historical inventory and implementation evidence.
 - [Release readiness audit](audit/NOOR_RELEASE_READINESS.md)
 - [Test results audit](audit/NOOR_TEST_RESULTS.md)
 - [Implementation report](IMPLEMENTATION_REPORT.md)
