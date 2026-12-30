@@ -749,7 +749,7 @@ class NoorWallpaperService : WallpaperService() {
                             halfWidthFraction = (colW / w * 0.42f).coerceIn(0.035f, 0.12f),
                             halfHeightFraction = 0.025f,
                         )
-                        val c = if (isNext && Color.luminance(localColor) > 0.5f) gold else localColor
+                        val c = if (!useCustomTextColor && isNext && Color.luminance(localColor) > 0.5f) gold else localColor
                         val label = primaryTextPaint
                         configureTextPaint(label, 11f * k, c, Paint.Align.CENTER, false, shadowOn, strength, k)
                         val time = secondaryTextPaint
@@ -776,7 +776,7 @@ class NoorWallpaperService : WallpaperService() {
                     )
                     val p = textPaint(
                         16f * k,
-                        if (Color.luminance(nextColor) > 0.5f) gold else nextColor,
+                        if (!useCustomTextColor && Color.luminance(nextColor) > 0.5f) gold else nextColor,
                         Paint.Align.CENTER,
                         true,
                         shadowOn,
