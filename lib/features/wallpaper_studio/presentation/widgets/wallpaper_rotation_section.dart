@@ -18,19 +18,19 @@ class WallpaperRotationSection extends StatelessWidget {
     required this.rotation,
     required this.hasLocation,
     required this.onChanged,
-    required this.testIntervalEnabled,
-    required this.testIntervalMinutes,
-    required this.onTestIntervalChanged,
-    required this.onTestIntervalMinutesChanged,
+    required this.customIntervalEnabled,
+    required this.customIntervalMinutes,
+    required this.onCustomIntervalChanged,
+    required this.onCustomIntervalMinutesChanged,
   });
 
   final RotationInterval rotation;
   final bool hasLocation;
   final ValueChanged<RotationInterval> onChanged;
-  final bool testIntervalEnabled;
-  final int testIntervalMinutes;
-  final ValueChanged<bool> onTestIntervalChanged;
-  final ValueChanged<int> onTestIntervalMinutesChanged;
+  final bool customIntervalEnabled;
+  final int customIntervalMinutes;
+  final ValueChanged<bool> onCustomIntervalChanged;
+  final ValueChanged<int> onCustomIntervalMinutesChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -65,35 +65,33 @@ class WallpaperRotationSection extends StatelessWidget {
         const SizedBox(height: NoorSpacing.md),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Test wallpaper changes'),
+          title: const Text('Use a custom interval'),
           subtitle: const Text(
-            'Temporarily change the wallpaper at a shorter interval, then '
-            'return automatically to your selected schedule.',
+            'Change the wallpaper at your chosen interval continuously.',
           ),
-          value: testIntervalEnabled,
-          onChanged: onTestIntervalChanged,
+          value: customIntervalEnabled,
+          onChanged: onCustomIntervalChanged,
         ),
-        if (testIntervalEnabled) ...[
+        if (customIntervalEnabled) ...[
           Row(
             children: [
-              const Expanded(child: Text('Test interval')),
+              const Expanded(child: Text('Change every')),
               Text(
-                '$testIntervalMinutes ${testIntervalMinutes == 1 ? 'minute' : 'minutes'}',
+                '$customIntervalMinutes ${customIntervalMinutes == 1 ? 'minute' : 'minutes'}',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ],
           ),
           Slider(
-            value: testIntervalMinutes.toDouble(),
+            value: customIntervalMinutes.toDouble(),
             min: 1,
-            max: 60,
-            divisions: 59,
-            label: '$testIntervalMinutes min',
-            onChanged: (value) => onTestIntervalMinutesChanged(value.round()),
+            max: 1440,
+            divisions: 1439,
+            label: '$customIntervalMinutes min',
+            onChanged: (value) => onCustomIntervalMinutesChanged(value.round()),
           ),
           Text(
-            'The test runs for up to ${WallpaperSettings.maximumTestChanges} changes. '
-            'After that, your normal schedule resumes. Set 1 minute for the fastest test.',
+            'Your custom interval stays active until you change this setting. Choose from 1 minute to 24 hours.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
