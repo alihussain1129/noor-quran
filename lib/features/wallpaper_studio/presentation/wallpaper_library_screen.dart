@@ -34,12 +34,19 @@ class _WallpaperLibraryScreenState
   String _selectedFolder = 'All';
   String _selectedBuiltinCategory = 'all';
   late Future<BuiltinWallpaperCatalog> _builtinCatalogFuture;
+  late Future<Map<String, String>> _builtinCategoryNamesFuture;
 
   @override
   void initState() {
     super.initState();
     _builtinCatalogFuture = BuiltinWallpaperCatalog.load();
+    _builtinCategoryNamesFuture = _loadBuiltinCategoryNames();
     _reload();
+  }
+
+  Future<Map<String, String>> _loadBuiltinCategoryNames() async {
+    final catalog = await _builtinCatalogFuture;
+    return catalog.categoryNames(ref.read(sharedPrefsProvider));
   }
 
   Future<void> _previewBuiltinWallpaper(
@@ -662,7 +669,10 @@ class _WallpaperLibraryScreenState
     try {
       final prefs = ref.read(sharedPrefsProvider);
       await catalog.saveCategoryName(prefs, category.id, name);
-      setState(() {});
+      if (!mounted) return;
+      setState(() {
+        _builtinCategoryNamesFuture = _loadBuiltinCategoryNames();
+      });
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -715,7 +725,7 @@ class _WallpaperLibraryScreenState
         }
         final catalog = catalogSnapshot.data!;
         return FutureBuilder<Map<String, String>>(
-          future: catalog.categoryNames(ref.watch(sharedPrefsProvider)),
+          future: _builtinCategoryNamesFuture,
           builder: (context, namesSnapshot) {
             final names =
                 namesSnapshot.data ??
@@ -839,7 +849,12 @@ class _WallpaperLibraryScreenState
                                           ref.read(sharedPrefsProvider),
                                           category.id,
                                         );
-                                        if (mounted) setState(() {});
+                                        if (mounted) {
+                                          setState(() {
+                                            _builtinCategoryNamesFuture =
+                                                _loadBuiltinCategoryNames();
+                                          });
+                                        }
                                       },
                                 icon: const Icon(
                                   Icons.restart_alt_rounded,
@@ -899,7 +914,14 @@ class _WallpaperLibraryScreenState
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.asset(entry.asset, fit: BoxFit.cover),
+                              Image.asset(
+                                entry.asset,
+                                fit: BoxFit.cover,
+                                cacheWidth: 480,
+                                cacheHeight: 720,
+                                filterQuality: FilterQuality.low,
+                                gaplessPlayback: true,
+                              ),
                               Positioned(
                                 top: 6,
                                 right: 6,
