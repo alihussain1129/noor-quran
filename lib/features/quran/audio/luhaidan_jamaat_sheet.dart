@@ -14,18 +14,25 @@ import 'quran_audio_downloads.dart';
 import 'luhaidan_jamaat_repository.dart';
 import 'luhaidan_taraweeh_alignment.dart';
 
-Future<void> showLuhaidanJamaatSheet(BuildContext context) {
+Future<void> showLuhaidanJamaatSheet(
+  BuildContext context, {
+  required void Function(int surah, int ayah) onPlaybackStarted,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => const _LuhaidanJamaatSheet(),
+    builder: (_) => _LuhaidanJamaatSheet(
+      onPlaybackStarted: onPlaybackStarted,
+    ),
   );
 }
 
 class _LuhaidanJamaatSheet extends StatefulWidget {
-  const _LuhaidanJamaatSheet();
+  const _LuhaidanJamaatSheet({required this.onPlaybackStarted});
+
+  final void Function(int surah, int ayah) onPlaybackStarted;
 
   @override
   State<_LuhaidanJamaatSheet> createState() => _LuhaidanJamaatSheetState();
@@ -207,10 +214,8 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           startAyah: episode.startAyah,
         );
         if (!mounted) return;
-        unawaited(context.push(
-          '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
-        ));
         await _calibrate(episode, playbackAlreadyStarted: true);
+        if (mounted) _openReader(episode);
         return;
       }
       await _audio.playExternal(
@@ -226,12 +231,9 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
       if (!mounted) return;
       if (episode.hasSurahReference) {
-        // A named Surah is enough to show the Quran text. When the publisher
-        // omits the Ayah range, open from the beginning without inventing a
-        // range or enabling inaccurate live highlighting.
-        await context.push(
-          '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah ?? 1}',
-        );
+        // Dismiss both audio sheets before navigating, otherwise the reader
+        // is pushed underneath the modal and appears not to open.
+        _openReader(episode);
       } else {
         _message(
           'This recording is playing, but the publisher did not identify a Surah. Quran text and live Ayah highlighting cannot be matched safely.',
@@ -244,6 +246,15 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         );
       }
     }
+  }
+
+  void _openReader(LuhaidanJamaatEpisode episode) {
+    final surah = episode.surahNumber;
+    if (!mounted || surah == null) return;
+    // Close this episode sheet first. The parent Quran-audio sheet is closed
+    // by its callback before the reader route is pushed.
+    Navigator.of(context).pop();
+    widget.onPlaybackStarted(surah, episode.startAyah ?? 1);
   }
 
   Future<void> _calibrate(
@@ -268,11 +279,6 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           surah: episode.surahNumber,
           startAyah: episode.startAyah,
         );
-        if (mounted) {
-          unawaited(context.push(
-            '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
-          ));
-        }
       }
       final player = QuranAudioPlayer.instance.player;
       if (player.duration == null) {
@@ -597,7 +603,12 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                     if (episode.hasQuranReference)
                                       IconButton(
                                         tooltip: isSynced ? 'Recalibrate Ayah sync' : 'Calibrate Ayah sync',
-                                        onPressed: _calibratingId != null ? null : () => _calibrate(episode),
+                                        onPressed: _calibratingId != null
+                                            ? null
+                                            : () async {
+                                                await _calibrate(episode);
+                                                if (mounted) _openReader(episode);
+                                              },
                                         icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
                                       ),
                                     StreamBuilder<PlayerState>(
