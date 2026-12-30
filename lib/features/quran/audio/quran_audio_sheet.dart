@@ -169,9 +169,13 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     await _loadFiles();
 
     final savedFile = _savedPlaybackPath.isEmpty
-        ? null
+        ? _files[surah]
         : File(_savedPlaybackPath);
-    final hasLocalFile = savedFile != null && await savedFile.exists();
+    final existingSavedFile = savedFile != null && await savedFile.exists()
+        ? savedFile
+        : _files[surah];
+    final hasLocalFile = existingSavedFile != null &&
+        await existingSavedFile.exists();
     final streamUrl = _savedPlaybackUrl.isNotEmpty
         ? _savedPlaybackUrl
         : _audioUriForReciter(surah, isLuhaidan).toString();
@@ -179,7 +183,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     try {
       final synced = await _audio.play(
         surah: surah,
-        path: hasLocalFile ? savedFile.path : '',
+        path: hasLocalFile ? existingSavedFile.path : '',
         db: _db,
         startingAyah: 1,
         initialPosition: Duration(milliseconds: _savedPlaybackPositionMs),
@@ -548,6 +552,13 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   }
 
   Future<void> _stream(int surah) async {
+    // Prefer the downloaded file whenever it exists. This prevents the
+    // primary Play action from contacting the CDN while the device is offline.
+    final downloaded = _files[surah];
+    if (downloaded != null && await downloaded.exists()) {
+      await _play(surah);
+      return;
+    }
     final startingAyah = surah == widget.surah ? widget.ayah : 1;
     try {
       final synced = await _audio.play(
