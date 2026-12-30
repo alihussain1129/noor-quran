@@ -679,6 +679,14 @@ class NoorWallpaperService : WallpaperService() {
                 textColor,
                 custom = useCustomTextColor && flag("customColorClock", true),
             )
+            val hideDup = onLock && flag("hideClockOnLock", true)
+            if (flag("showClock", true) && !hideDup) {
+                val text = (if (use24) clock24Formatter else clock12Formatter).format(date)
+                val p = textPaint(64f * k * scale, clockColor, pAlign, true, shadowOn, strength, k)
+                fit(p, text, w - 56f * k)
+                canvas.drawText(text, x, y, p)
+                y += 36f * k * scale
+            }
             val dateColor = adaptiveTextColor(
                 backgroundForSampling,
                 w.toInt(),
@@ -689,14 +697,6 @@ class NoorWallpaperService : WallpaperService() {
                 textColor,
                 custom = useCustomTextColor && flag("customColorDates", true),
             )
-            val hideDup = onLock && flag("hideClockOnLock", true)
-            if (flag("showClock", true) && !hideDup) {
-                val text = (if (use24) clock24Formatter else clock12Formatter).format(date)
-                val p = textPaint(64f * k * scale, clockColor, pAlign, true, shadowOn, strength, k)
-                fit(p, text, w - 56f * k)
-                canvas.drawText(text, x, y, p)
-                y += 36f * k * scale
-            }
             if (flag("showGregorian", true) && !hideDup) {
                 val text = gregorianFormatter.format(date)
                 val p = textPaint(15f * k, dateColor, pAlign, false, shadowOn, strength, k)
