@@ -231,6 +231,19 @@ class NoorWallpaperService : WallpaperService() {
         private var background: Bitmap? = null
         private var backgroundStamp = -1L
         private var baseTypeface: Typeface? = null
+        private var regularTypeface: Typeface? = null
+        private var boldTypeface: Typeface? = null
+        private val clock12Formatter = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+        private val clock24Formatter = SimpleDateFormat("HH:mm", Locale.ENGLISH)
+        private val gregorianFormatter = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH)
+        private val dateKeyFormatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        private val prayer12Formatter = SimpleDateFormat("h:mm", Locale.ENGLISH)
+        private val prayer24Formatter = SimpleDateFormat("HH:mm", Locale.ENGLISH)
+        private val prayerOrder = listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+        private val prayerNames = mapOf(
+            "fajr" to "Fajr", "dhuhr" to "Dhuhr", "asr" to "Asr",
+            "maghrib" to "Maghrib", "isha" to "Isha",
+        )
         private var gen: NoorGeneration? = null
         private var genStamp = -2L
         private val badGenerations = HashMap<String, Long>()
@@ -321,7 +334,10 @@ class NoorWallpaperService : WallpaperService() {
                 Typeface.DEFAULT
             }
             baseTypeface = base
-            return Typeface.create(base, if (bold) Typeface.BOLD else Typeface.NORMAL)
+            if (bold) {
+                return boldTypeface ?: Typeface.create(base, Typeface.BOLD).also { boldTypeface = it }
+            }
+            return regularTypeface ?: Typeface.create(base, Typeface.NORMAL).also { regularTypeface = it }
         }
 
         /// Samples the wallpaper behind one lock-screen text region after
@@ -608,14 +624,14 @@ class NoorWallpaperService : WallpaperService() {
             )
             val hideDup = onLock && flag("hideClockOnLock", true)
             if (flag("showClock", true) && !hideDup) {
-                val text = SimpleDateFormat(if (use24) "HH:mm" else "h:mm a", Locale.ENGLISH).format(date)
+                val text = (if (use24) clock24Formatter else clock12Formatter).format(date)
                 val p = textPaint(64f * k * scale, clockColor, pAlign, true, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
                 y += 36f * k * scale
             }
             if (flag("showGregorian", true) && !hideDup) {
-                val text = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH).format(date)
+                val text = gregorianFormatter.format(date)
                 val p = textPaint(15f * k, clockColor, pAlign, false, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
@@ -624,7 +640,7 @@ class NoorWallpaperService : WallpaperService() {
 
             // Everything below depends on today's data. If the snapshot is from
             // another day, hide it rather than show a wrong date or time.
-            val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date)
+            val todayKey = dateKeyFormatter.format(date)
             val fresh = snap != null && snap.optString("dateKey") == todayKey
 
             val hijri = if (fresh && !hideDup && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
@@ -637,11 +653,8 @@ class NoorWallpaperService : WallpaperService() {
 
             val prayers = if (fresh) snap?.optJSONObject("prayers") else null
             if (prayers != null && prayers.length() >= 5) {
-                val order = listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
-                val names = mapOf(
-                    "fajr" to "Fajr", "dhuhr" to "Dhuhr", "asr" to "Asr",
-                    "maghrib" to "Maghrib", "isha" to "Isha",
-                )
+                val order = prayerOrder
+                val names = prayerNames
                 var nextKey: String? = null
                 var nextAt = 0L
                 var nextIsTomorrow = false
@@ -660,7 +673,7 @@ class NoorWallpaperService : WallpaperService() {
                     nextIsTomorrow = true
                 }
                 val nk: String? = nextKey
-                val timeFmt = SimpleDateFormat(if (use24) "HH:mm" else "h:mm", Locale.ENGLISH)
+                val timeFmt = if (use24) prayer24Formatter else prayer12Formatter
                 val gold = 0xFFC6A66BL.toInt()
                 val baseline = h * 0.84f
                 val showTable = flag("showPrayerTable", true)
