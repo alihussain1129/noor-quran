@@ -37,6 +37,7 @@ Future<Uint8List> renderHadithLayerPng({
   double shadowStrength = 0.6,
   Uint8List? backgroundPng,
   double backgroundOverlayOpacity = 0,
+  bool adaptTextColor = true,
 }) async {
   if (width <= 0 || height <= 0) {
     throw const HadithLayerException('The screen size is not valid.');
@@ -177,7 +178,7 @@ Future<Uint8List> renderHadithLayerPng({
 
   try {
     var sampleY = band.top + (band.height - totalOf(chosen)) / 2;
-    if (backgroundPng != null) {
+    if (adaptTextColor && backgroundPng != null) {
       for (final painter in chosen) {
         final span = painter.text;
         if (span is TextSpan && span.text != null && span.style != null) {
