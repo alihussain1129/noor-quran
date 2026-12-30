@@ -34,6 +34,7 @@ Future<void> showQuranAudioSheet(
   required int surah,
   required int ayah,
   ValueChanged<int>? onAyahChanged,
+  void Function(int surah, int ayah)? onPlaybackStarted,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -44,6 +45,7 @@ Future<void> showQuranAudioSheet(
       surah: surah,
       ayah: ayah,
       onAyahChanged: onAyahChanged,
+      onPlaybackStarted: onPlaybackStarted,
     ),
   );
 }
@@ -53,11 +55,13 @@ class _QuranAudioSheet extends ConsumerStatefulWidget {
     required this.surah,
     required this.ayah,
     this.onAyahChanged,
+    this.onPlaybackStarted,
   });
 
   final int surah;
   final int ayah;
   final ValueChanged<int>? onAyahChanged;
+  final void Function(int surah, int ayah)? onPlaybackStarted;
 
   @override
   ConsumerState<_QuranAudioSheet> createState() => _QuranAudioSheetState();
@@ -569,10 +573,12 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: _wordTimingUrl(surah),
       );
       if (!mounted) return;
+      // Opening playback from the Surah audio list should take the user
+      // directly to the corresponding reader, even when timing data is absent.
+      Navigator.of(context).pop();
+      widget.onPlaybackStarted?.call(surah, startingAyah);
       if (!synced && _playingSurah == surah) {
-        _message('Audio is playing, but Ayah timing is unavailable.');
-      } else if (synced) {
-        Navigator.of(context).pop();
+        // The reader remains usable; live Ayah highlighting is simply omitted.
       }
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'played'));
@@ -599,10 +605,12 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: _wordTimingUrl(surah),
       );
       if (!mounted) return;
+      // Streaming playback also opens the matching reader regardless of
+      // whether verified word timing could be loaded.
+      Navigator.of(context).pop();
+      widget.onPlaybackStarted?.call(surah, startingAyah);
       if (!synced) {
-        _message('Audio is playing, but verified word timing is unavailable.');
-      } else {
-        Navigator.of(context).pop();
+        // Keep playback running without showing an unverified Ayah highlight.
       }
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'streamed'));
