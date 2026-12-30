@@ -569,11 +569,11 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${_passageLabel(episode)}\\n'
+                                  '${_passageLabel(episode)}\n'
                                   '${_formatDate(episode.publishedAt)} · '
                                   '${_formatDuration(episode.duration)} · '
                                   '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : episode.hasSurahReference ? 'Ayah range not supplied' : 'No verified Surah reference'}'
-                                  '${liveAyah == null ? '' : '\\nNOW RECITING · AYAH $liveAyah'}',
+                                  '${liveAyah == null ? '' : '\nNOW RECITING · AYAH $liveAyah'}',
                                 ),
                             isThreeLine: true,
                             trailing: Wrap(
