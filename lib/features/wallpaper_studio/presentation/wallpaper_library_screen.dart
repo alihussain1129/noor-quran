@@ -21,6 +21,7 @@ import 'widgets/wallpaper_gallery_card.dart';
 import 'widgets/wallpaper_studio_overview_tab.dart';
 import 'widgets/wallpaper_my_wallpapers_tab.dart';
 import 'widgets/wallpaper_builtin_library_tab.dart';
+import 'widgets/wallpaper_builtin_preview_sheet.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
@@ -97,56 +98,10 @@ class _WallpaperLibraryScreenState
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (sheetContext) => SafeArea(
-          child: Container(
-            height: MediaQuery.sizeOf(sheetContext).height * 0.86,
-            margin: const EdgeInsets.all(12),
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Theme.of(sheetContext).colorScheme.surface,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Image.memory(layer ?? background, fit: BoxFit.contain),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              categoryName,
-                              style: Theme.of(sheetContext)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              layer == null
-                                  ? 'Photo preview'
-                                  : 'Photo with your current Ayah settings',
-                              style: Theme.of(sheetContext).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Close preview',
-                        onPressed: () => Navigator.pop(sheetContext),
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        builder: (_) => WallpaperBuiltinPreviewSheet(
+          imageBytes: layer ?? background,
+          categoryName: categoryName,
+          includesAyah: layer != null,
         ),
       );
     } catch (error) {
