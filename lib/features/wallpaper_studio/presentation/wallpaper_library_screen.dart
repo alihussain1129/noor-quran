@@ -20,6 +20,7 @@ import '../data/wallpaper_settings_store.dart';
 import 'widgets/wallpaper_gallery_card.dart';
 import 'widgets/wallpaper_gallery_header.dart';
 import 'widgets/wallpaper_builtin_card.dart';
+import 'widgets/wallpaper_builtin_library_header.dart';
 import 'widgets/wallpaper_studio_overview_tab.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
@@ -621,139 +622,52 @@ class _WallpaperLibraryScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Built-in photographs',
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${catalog.images.length} photographs across ${catalog.categories.length} categories. Select the images you want included in automatic rotation. New photographs are not selected automatically.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: NoorSpacing.sm),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${selected.length} of ${catalog.images.length} selected',
-                                style: Theme.of(context).textTheme.labelLarge
-                                    ?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed:
-                                  _busy ||
-                                      selected.length == catalog.images.length
-                                  ? null
-                                  : () => _setBuiltinWallpaperSelection(
-                                      catalog.images
-                                          .map((image) => image.id)
-                                          .toList(),
-                                    ),
-                              child: const Text('Select all'),
-                            ),
-                            TextButton(
-                              onPressed: _busy || selected.isEmpty
-                                  ? null
-                                  : () =>
-                                        _setBuiltinWallpaperSelection(const []),
-                              child: const Text('Clear'),
-                            ),
-                          ],
-                        ),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: const Text('All'),
-                                  selected: _selectedBuiltinCategory == 'all',
-                                  onSelected: (_) => setState(
-                                    () => _selectedBuiltinCategory = 'all',
-                                  ),
-                                ),
-                              ),
-                              for (final category in catalog.categories)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: ChoiceChip(
-                                    label: Text(
-                                      names[category.id] ??
-                                          category.defaultName,
-                                    ),
-                                    selected:
-                                        _selectedBuiltinCategory == category.id,
-                                    onSelected: (_) => setState(
-                                      () => _selectedBuiltinCategory =
-                                          category.id,
-                                    ),
-                                  ),
-                                ),
-                            ],
+                        WallpaperBuiltinLibraryHeader(
+                          categories: catalog.categories,
+                          categoryNames: names,
+                          selectedCategoryId: _selectedBuiltinCategory,
+                          selectedCount: selected.length,
+                          totalCount: catalog.images.length,
+                          busy: _busy,
+                          categoryNamesLoading:
+                              namesSnapshot.connectionState ==
+                                  ConnectionState.waiting,
+                          onSelectCategory: (id) => setState(
+                            () => _selectedBuiltinCategory = id,
                           ),
-                        ),
-                        if (_selectedBuiltinCategory != 'all') ...[
-                          const SizedBox(height: 6),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              TextButton.icon(
-                                onPressed:
-                                    namesSnapshot.connectionState ==
-                                        ConnectionState.waiting
-                                    ? null
-                                    : () async {
-                                        final category = catalog.categories
-                                            .firstWhere(
-                                              (item) =>
-                                                  item.id ==
-                                                  _selectedBuiltinCategory,
-                                            );
-                                        await catalog.resetCategoryName(
-                                          ref.read(sharedPrefsProvider),
-                                          category.id,
-                                        );
-                                        if (mounted) {
-                                          setState(() {
-                                            _builtinCategoryNamesFuture =
-                                                _loadBuiltinCategoryNames();
-                                          });
-                                        }
-                                      },
-                                icon: const Icon(
-                                  Icons.restart_alt_rounded,
-                                  size: 18,
-                                ),
-                                label: const Text('Reset name'),
-                              ),
-                              TextButton.icon(
-                                onPressed:
-                                    namesSnapshot.connectionState ==
-                                        ConnectionState.waiting
-                                    ? null
-                                    : () {
-                                        final category = catalog.categories
-                                            .firstWhere(
-                                              (item) =>
-                                                  item.id ==
-                                                  _selectedBuiltinCategory,
-                                            );
-                                        _renameBuiltinCategory(
-                                          catalog,
-                                          category,
-                                          names[category.id] ??
-                                              category.defaultName,
-                                        );
-                                      },
-                                icon: const Icon(Icons.edit_outlined, size: 18),
-                                label: const Text('Rename category'),
-                              ),
-                            ],
+                          onSelectAll: () => _setBuiltinWallpaperSelection(
+                            catalog.images
+                                .map((image) => image.id)
+                                .toList(),
                           ),
-                        ],
+                          onClear: () =>
+                              _setBuiltinWallpaperSelection(const []),
+                          onResetCategoryName: () async {
+                            final category = catalog.categories.firstWhere(
+                              (item) => item.id == _selectedBuiltinCategory,
+                            );
+                            await catalog.resetCategoryName(
+                              ref.read(sharedPrefsProvider),
+                              category.id,
+                            );
+                            if (mounted) {
+                              setState(() {
+                                _builtinCategoryNamesFuture =
+                                    _loadBuiltinCategoryNames();
+                              });
+                            }
+                          },
+                          onRenameCategory: () {
+                            final category = catalog.categories.firstWhere(
+                              (item) => item.id == _selectedBuiltinCategory,
+                            );
+                            _renameBuiltinCategory(
+                              catalog,
+                              category,
+                              names[category.id] ?? category.defaultName,
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
