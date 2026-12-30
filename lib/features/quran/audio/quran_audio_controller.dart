@@ -72,6 +72,7 @@ class QuranAudioController extends ChangeNotifier {
     String? reciterId,
     String? audioUrl,
     String? wordTimingUrl,
+    VoidCallback? onPlaybackStarted,
   }) async {
     final generation = ++_generation;
     _playbackSession++;
@@ -127,6 +128,11 @@ class QuranAudioController extends ChangeNotifier {
       rethrow;
     }
     if (generation != _generation) return false;
+
+    // Notify the UI as soon as the audio source is ready and playback has
+    // started. Timing downloads continue afterwards and must not delay opening
+    // the corresponding Surah reader.
+    onPlaybackStarted?.call();
 
     await _savePlaybackIdentity(
       surah: surah,
