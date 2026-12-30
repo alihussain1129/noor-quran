@@ -116,6 +116,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
+        case DioExceptionType.transformTimeout:
           return 'The audio request timed out. Check your connection and try again.';
         case DioExceptionType.connectionError:
           return 'No internet connection is available. Try a downloaded recording or reconnect.';
