@@ -289,7 +289,14 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
           ],
         ),
         bottomNavigationBar: const QuranMiniPlayer(),
-        body: ayahs.when(
+        body: Column(
+          children: [
+            if (QuranAudioController.instance.isExternalPlayback &&
+                QuranAudioController.instance.playingSurah == n &&
+                QuranAudioController.instance.hasTiming)
+              _LiveJamaatBanner(ayah: _ayah),
+            Expanded(
+              child: ayahs.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text('$e')),
           data: (list) {
@@ -376,7 +383,57 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   : null,
             );
           },
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _LiveJamaatBanner extends StatelessWidget {
+  const _LiveJamaatBanner({required this.ayah});
+
+  final int ayah;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = NoorReaderPalette.of(context);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        NoorSpacing.md,
+        NoorSpacing.sm,
+        NoorSpacing.md,
+        0,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: NoorSpacing.md,
+        vertical: NoorSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF176B4D).withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(NoorRadius.card),
+        border: Border.all(
+          color: const Color(0xFF27966B).withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.graphic_eq_rounded, color: Color(0xFF27966B)),
+          const SizedBox(width: NoorSpacing.sm),
+          Expanded(
+            child: Text(
+              'Live Jamaat / Taraweeh · Now reciting Ayah $ayah',
+              style: TextStyle(
+                color: palette.text,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const Icon(Icons.auto_awesome_rounded, color: Color(0xFF27966B)),
+        ],
       ),
     );
   }
