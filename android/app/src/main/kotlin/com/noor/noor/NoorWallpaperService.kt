@@ -85,27 +85,50 @@ internal object NoorGenerations {
         return out
     }
 
+    private data class ScheduledSlot(val start: Long, val id: String)
+
+    // schedule.json is replaced atomically by Flutter. Cache its parsed slots
+    // by file metadata so the minute-by-minute draw path does not repeatedly
+    // read and parse the same JSON document.
+    private var cachedScheduleStamp: String? = null
+    private var cachedScheduleSlots: List<ScheduledSlot> = emptyList()
+
     /** The generation planned for [now] in schedule.json: the last slot that has started. */
+    @Synchronized
     fun scheduledId(root: File, now: Long): String? {
-        return try {
-            val j = JSONObject(File(root, SCHEDULE).readText())
-            if (j.optInt("v", -1) != 1) return null
-            val slots = j.optJSONArray("slots") ?: return null
-            var best: String? = null
-            var bestStart = Long.MIN_VALUE
-            for (i in 0 until slots.length()) {
-                val s = slots.optJSONObject(i) ?: continue
-                val start = s.optLong("s", Long.MAX_VALUE)
-                val id = s.optString("id", "")
-                if (start <= now && start >= bestStart && ID.matches(id)) {
-                    best = id
-                    bestStart = start
+        val file = File(root, SCHEDULE)
+        val stamp = "${file.exists()}:${file.lastModified()}:${file.length()}"
+        if (stamp != cachedScheduleStamp) {
+            val parsed = ArrayList<ScheduledSlot>()
+            try {
+                val j = JSONObject(file.readText())
+                if (j.optInt("v", -1) == 1) {
+                    val slots = j.optJSONArray("slots")
+                    if (slots != null) {
+                        for (i in 0 until slots.length()) {
+                            val slot = slots.optJSONObject(i) ?: continue
+                            val start = slot.optLong("s", Long.MAX_VALUE)
+                            val id = slot.optString("id", "")
+                            if (ID.matches(id) && start != Long.MAX_VALUE) {
+                                parsed.add(ScheduledSlot(start, id))
+                            }
+                        }
+                    }
                 }
+            } catch (e: Exception) {
+                // Missing or corrupt schedule: cache an empty result until it changes.
             }
-            best
-        } catch (e: Exception) {
-            null
+            cachedScheduleSlots = parsed
+            cachedScheduleStamp = stamp
         }
+
+        var best: ScheduledSlot? = null
+        for (slot in cachedScheduleSlots) {
+            if (slot.start <= now && (best == null || slot.start >= best.start)) {
+                best = slot
+            }
+        }
+        return best?.id
     }
 
     /** Changes whenever schedule.json is replaced; -1 when it does not exist. */
