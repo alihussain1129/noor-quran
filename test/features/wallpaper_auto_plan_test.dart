@@ -178,12 +178,24 @@ void main() {
 
     expect(plan.generations, isNotEmpty);
     expect(plan.generations.first.start, DateTime(2026, 11, 22, 10, 30));
-    for (var i = 1; i < plan.generations.length; i++) {
+    final customSlots = plan.generations
+        .where(
+          (generation) =>
+              generation.start.difference(DateTime(2026, 11, 22, 10, 30))
+                  .inMinutes %
+              37 ==
+              0,
+        )
+        .toList();
+    expect(customSlots, isNotEmpty);
+    for (var i = 1; i < customSlots.length; i++) {
       expect(
-        plan.generations[i].start.difference(plan.generations[i - 1].start),
+        customSlots[i].start.difference(customSlots[i - 1].start),
         const Duration(minutes: 37),
       );
     }
+    // Midnight date refreshes preserve the current content and are
+    // intentionally additional to the user's custom change interval.
   });
 
   test('hadith only with no hadith gives an empty plan and a reason', () {
