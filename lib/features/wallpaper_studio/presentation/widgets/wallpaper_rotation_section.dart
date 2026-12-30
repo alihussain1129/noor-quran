@@ -18,11 +18,19 @@ class WallpaperRotationSection extends StatelessWidget {
     required this.rotation,
     required this.hasLocation,
     required this.onChanged,
+    required this.testIntervalEnabled,
+    required this.testIntervalMinutes,
+    required this.onTestIntervalChanged,
+    required this.onTestIntervalMinutesChanged,
   });
 
   final RotationInterval rotation;
   final bool hasLocation;
   final ValueChanged<RotationInterval> onChanged;
+  final bool testIntervalEnabled;
+  final int testIntervalMinutes;
+  final ValueChanged<bool> onTestIntervalChanged;
+  final ValueChanged<int> onTestIntervalMinutesChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +62,41 @@ class WallpaperRotationSection extends StatelessWidget {
               ),
           ],
         ),
+        const SizedBox(height: NoorSpacing.md),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Test wallpaper changes'),
+          subtitle: const Text(
+            'Temporarily change the wallpaper at a shorter interval, then '
+            'return automatically to your selected schedule.',
+          ),
+          value: testIntervalEnabled,
+          onChanged: onTestIntervalChanged,
+        ),
+        if (testIntervalEnabled) ...[
+          Row(
+            children: [
+              const Expanded(child: Text('Test interval')),
+              Text(
+                '$testIntervalMinutes ${testIntervalMinutes == 1 ? 'minute' : 'minutes'}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          Slider(
+            value: testIntervalMinutes.toDouble(),
+            min: 1,
+            max: 60,
+            divisions: 59,
+            label: '$testIntervalMinutes min',
+            onChanged: (value) => onTestIntervalMinutesChanged(value.round()),
+          ),
+          Text(
+            'The test runs for up to ${WallpaperSettings.maximumTestChanges} changes. '
+            'After that, your normal schedule resumes. Set 1 minute for the fastest test.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         if (rotation == RotationInterval.byPrayer && !hasLocation)
           const Padding(
             padding: EdgeInsets.only(top: NoorSpacing.sm),
