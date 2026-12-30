@@ -4,22 +4,52 @@ Noor is an offline-first Islamic companion for Android, built with Flutter and D
 
 **Created and maintained by Ali Hussain.**
 
+[![Flutter CI](https://github.com/alihussain1129/noor-quran/actions/workflows/flutter-ci.yml/badge.svg?branch=feature/live-wallpaper-studio-optimization)](https://github.com/alihussain1129/noor-quran/actions/workflows/flutter-ci.yml)
+
+## Get Noor for Android
+
+The current public download is a **prerelease ARM64 APK**. It is not presented as a stable Play Store release.
+
+- [Download Noor 1.0.0 — Wallpaper Studio (ARM64)](https://github.com/alihussain1129/noor-quran/releases/tag/v1.0.0-wallpaper-studio-20261230)
+- [Download APK directly](https://github.com/alihussain1129/noor-quran/releases/download/v1.0.0-wallpaper-studio-20261230/app-release.apk)
+- [All GitHub releases](https://github.com/alihussain1129/noor-quran/releases)
+
+Install only if your Android device supports ARM64 APKs. Android may ask you to allow installation from your browser or file manager. Review the release notes before installing.
+
 ## Features
 
-- Quran reader with Arabic text, reading progress, bookmarks, search, and supported translation and tafseer packs.
-- Prayer-time calculations, location-aware settings, prayer notifications, Qibla direction, and Hijri calendar tools.
-- Ramadan tools, including reading goals, optional daily worship checklist, and a private fasting journal.
-- Hadith and dua libraries with source-aware content handling.
-- Wallpaper Studio with scheduled wallpaper changes, bundled offline backgrounds, and occasion-aware Quran Ayat or Hadith selection.
-- Quran recitation playback with reciter selection and word-synchronized highlighting when verified timing data matches the recording and verse.
-- Password-protected encrypted backup and restore for supported app data.
-- Optional self-hosted Quran Foundation content-sync gateway; the gateway is not required for reading content already installed on the device.
+- **Quran:** Arabic reading, reading progress, bookmarks, search, translations, and supported tafseer packs.
+- **Prayer:** prayer-time calculations, location-aware settings, prayer notifications, Qibla direction, and Hijri calendar tools.
+- **Hadith and duas:** offline libraries with source-aware content handling.
+- **Ramadan:** reading goals, optional daily worship checklist, and a private fasting journal.
+- **Wallpaper Studio:** scheduled wallpaper changes, bundled offline backgrounds, and occasion-aware selection of a single Quran Ayat or Hadith item.
+- **Recitation:** audio playback, reciter selection, and word-synchronized highlighting when verified timing data matches the recording and verse.
+- **Personal data:** password-protected encrypted backup and restore for supported app data.
+- **Optional content sync:** a self-hosted Quran Foundation content-sync gateway. It is not required to read content already installed on the device.
 
 ## Offline behavior
 
-Noor keeps supported installed reading content and personal data on the device. Network access is needed for features that fetch or stream remote content, such as online recitation or optional content refresh. Wallpaper backgrounds included in the app are available offline.
+Noor keeps supported installed reading content and personal data on the device. Network access is needed for features that fetch or stream remote content, such as online recitation or optional content refresh. Bundled Quran, Hadith, and wallpaper content is available offline as included in the installed build.
 
-Content availability depends on the installed dataset. Noor does not treat a source as approved for redistribution merely because it can be downloaded. Review the source, attribution, and terms before adding or redistributing content.
+Content availability depends on the installed dataset. A source is not approved for redistribution merely because it can be downloaded. Review source terms, attribution, and redistribution permissions before adding or shipping content.
+
+## Project structure
+
+The codebase is organized to support future feature growth without turning shared infrastructure into a dependency of every feature.
+
+- `lib/app/` — application startup, routing, shell, theme, design system, and locale wiring.
+- `lib/core/` — shared infrastructure such as storage, database, backup, content, fonts, localization, and sync.
+- `lib/features/<feature>/` — feature-owned data, presentation, and other feature-specific code.
+- `lib/shared/` — reusable UI pieces that are genuinely shared across features.
+- `assets/` — bundled application content, fonts, and wallpaper backgrounds.
+- `test/` — automated tests organized around app, core, and feature behavior.
+- `android/` — Android platform integration and native services.
+- `backend/` — optional self-hosted services that support the app.
+- `tools/` — content preparation, validation, import, and staging utilities.
+- `scripts/` — project-level helper scripts.
+- `docs/` and `audit/` — maintained documentation and dated audit evidence.
+
+See the [architecture guide](docs/ARCHITECTURE.md), [documentation index](docs/README.md), and [contribution guide](CONTRIBUTING.md) before adding a feature or changing shared infrastructure.
 
 ## Build and test
 
@@ -32,20 +62,9 @@ flutter test --reporter expanded
 flutter build apk --release --target-platform android-arm64
 ```
 
-The GitHub Actions workflow runs analysis, tests, Android compilation, wallpaper validation, and release packaging. The distributable release job uses repository Actions secrets for signing; never commit a keystore, signing properties, passwords, or private API credentials.
+The GitHub Actions workflow runs analysis, tests, Android compilation, content staging/validation, and release packaging. The distributable release job uses repository Actions secrets for signing. Never commit a keystore, signing properties, passwords, or private API credentials.
 
-## Documentation
+## Project status and ownership
 
-- [Backup and restore](docs/BACKUP_AND_RESTORE.md)
-- [Offline-first content contract](docs/OFFLINE_FIRST_CONTENT_CONTRACT.md)
-- [Content sources](docs/CONTENT_SOURCES.md)
-- [Content licensing review](docs/CONTENT_LICENSES.md)
-- [Occasion-aware wallpaper and Ramadan behavior](docs/OCCASION_WALLPAPER_AND_RAMADAN_PLAN.md)
-- [Wallpaper library](docs/AUTOMATIC_WALLPAPER_LIBRARY.md)
-- [Self-hosted Quran Foundation sync gateway](backend/quran-foundation-sync-gateway/README.md)
+Noor Quran is an actively developed personal project created and maintained by **Ali Hussain**. The current release channel and branch status are described in GitHub Releases and Actions; a successful CI run does not replace testing on physical devices.
 
-Historical audit reports are retained under `docs/`. They describe the state at the date shown in each report; use current CI results and current source code for present build status.
-
-## Project ownership
-
-Noor Quran is a personal project created and maintained by **Ali Hussain**.
