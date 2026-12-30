@@ -30,6 +30,7 @@ Run the relevant focused tests while developing, then run the full project check
 flutter pub get
 flutter analyze --no-fatal-infos
 flutter test --reporter expanded
+python3 -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
 For Android release packaging, use the repository workflow so signing is handled through protected Actions secrets. Never place signing material in the repository.
