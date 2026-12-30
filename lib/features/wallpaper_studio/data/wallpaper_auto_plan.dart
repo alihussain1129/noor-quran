@@ -173,6 +173,21 @@ AutoPlan planAutoGenerations({
   }
 
   final slots = <_Slot>[];
+  DateTime? testEnd;
+  if (settings.testIntervalEnabled) {
+    final interval = settings.testIntervalMinutes.clamp(1, 1440);
+    final first = DateTime(
+      now.year, now.month, now.day, now.hour, now.minute,
+    );
+    for (var i = 0; i < WallpaperSettings.maximumTestChanges; i++) {
+      final start = first.add(Duration(minutes: interval * i));
+      if (!start.isBefore(end)) break;
+      slots.add(_Slot(start, 2000000000 + i, null));
+    }
+    testEnd = first.add(
+      Duration(minutes: interval * WallpaperSettings.maximumTestChanges),
+    );
+  }
   switch (rotation) {
     case RotationInterval.byPrayer:
       for (var d = -1; d < days; d++) {
@@ -208,6 +223,15 @@ AutoPlan planAutoGenerations({
       break;
   }
 
+  if (testEnd != null) {
+    // The short test sequence is deliberately capped. Once it ends, the
+    // user's normal prayer/daily/weekly rotation resumes in the same schedule.
+    final normalSlots = List<_Slot>.from(slots);
+    slots.removeWhere((slot) => slot.counter >= 2000000000);
+    for (final slot in normalSlots) {
+      if (!slot.start.isBefore(testEnd)) slots.add(slot);
+    }
+  }
   slots.sort((a, b) => a.start.compareTo(b.start));
   var first = 0;
   for (var i = 0; i < slots.length; i++) {
