@@ -120,9 +120,32 @@ List<PlanSlot> buildPlan({
 
     final window = min(recentWindow, pool.length - 1).clamp(0, recentWindow);
     final avoid = recent.take(window).toSet();
-    final fresh = pool.where((c) => !avoid.contains(c.key)).toList();
-    final from0 = fresh.isEmpty ? pool : fresh;
-    final chosen = from0[r.nextInt(from0.length)];
+
+    // Count eligible items first, then select the same random index by
+    // scanning the source pool. This preserves the old deterministic choice
+    // while avoiding a temporary filtered list for every scheduled slot.
+    var freshCount = 0;
+    for (final candidate in pool) {
+      if (!avoid.contains(candidate.key)) {
+        freshCount++;
+      }
+    }
+    final ContentRef chosen;
+    if (freshCount == 0) {
+      chosen = pool[r.nextInt(pool.length)];
+    } else {
+      var target = r.nextInt(freshCount);
+      ContentRef? selected;
+      for (final candidate in pool) {
+        if (avoid.contains(candidate.key)) continue;
+        if (target == 0) {
+          selected = candidate;
+          break;
+        }
+        target--;
+      }
+      chosen = selected!;
+    }
     recent.insert(0, chosen.key);
 
     final String bg;
