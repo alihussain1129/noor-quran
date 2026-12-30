@@ -9,9 +9,9 @@ This directory contains repository-level validation, release checks, and generat
 | `gen_quran_structure.py` | Validates `data/quran-data.xml` and generates the Quran juz/page start-position source file. |
 | `gen_surah_meta.py` | Validates the same source and generates the Surah metadata source file. |
 | `validate_tafseer_pack.dart` | Read-only validation of a supplied Tafseer pack JSON file. It does not approve its licence. |
-| `pre_push.sh` | Runs Flutter analysis and the full Flutter test suite. It does not stage, commit, or push changes. |
+| `pre_push.sh` | Checks tracked secrets/backups, runs Dart analysis, Flutter tests, and offline content-tool tests. It does not stage, commit, or push changes. |
 | `check_release_assets.sh` | Blocks a release while unreviewed plain-text translation files remain in the bundled translations directory. |
-| `release_check.sh` | Runs the release asset guard, analysis, and tests, then reports whether the release checks passed. |
+| `release_check.sh` | Runs the release asset guard, Dart analysis, Flutter tests, and offline content-tool tests, then reports whether the release checks passed. |
 | `release_build_check.sh` | Performs a local Android release build and checks the APK contents/signature. Its `--local` mode is debug-signed and must never be distributed. |
 
 ## Quran metadata generators
