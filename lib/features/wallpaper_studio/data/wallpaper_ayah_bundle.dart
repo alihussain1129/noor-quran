@@ -231,8 +231,14 @@ Future<Uint8List> renderAyahLayer({
     panel: settings.panel,
     backgroundPng: backgroundPng,
     backgroundOverlayOpacity: backgroundOverlayOpacity,
-    adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom,
+    adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom ||
+        !settings.customColorAyah ||
+        !settings.customColorTranslation ||
+        !settings.customColorReference,
     preserveRequestedColor: settings.textColorMode == WallpaperTextColorMode.custom,
+    customColorAyah: settings.customColorAyah,
+    customColorTranslation: settings.customColorTranslation,
+    customColorReference: settings.customColorReference,
     onNotice: onNotice,
   );
 }
