@@ -713,7 +713,7 @@ class NoorWallpaperService : WallpaperService() {
             val hijri = if (fresh && !hideDup && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
             if (hijri != null) {
                 val text = "${hijri.optInt("day")} ${hijri.optString("monthName")} ${hijri.optInt("year")} AH"
-                val p = textPaint(15f * k, clockColor, pAlign, false, shadowOn, strength, k)
+                val p = textPaint(15f * k, dateColor, pAlign, false, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
             }
