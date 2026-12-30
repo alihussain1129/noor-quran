@@ -27,7 +27,7 @@ dependencies:
   sqflite_common: ^2.5.17
   path: ^1.9.1
   crypto: ^3.0.8
-  adhan_dart: ^2.0.1
+  adhan_dart: ^2.0.2
   geolocator: ^14.2.0
   flutter_compass: ^0.8.1
   gal: ^3.0.1
