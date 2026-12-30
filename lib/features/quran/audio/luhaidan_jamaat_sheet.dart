@@ -384,7 +384,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                         Navigator.pop(dialogContext, true);
                       }
                     } catch (error) {
-                      update(() => calibrationError = '$error');
+                      update(() => calibrationError = 'Could not save these Ayah timings. Check that the marks are in order and try again.');
                     }
                   },
                   icon: Icon(isFinishing ? Icons.check_rounded : Icons.flag_rounded),
@@ -511,7 +511,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                           const SizedBox(height: 12),
                           const Text('Could not load the Taraweeh recordings.', textAlign: TextAlign.center),
                           const SizedBox(height: 8),
-                          Text(snapshot.error.toString(), textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+                          const Text('Check your connection and try again. If the recording is unavailable, you can retry later.', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
                           const SizedBox(height: 12),
                           FilledButton.icon(
                             onPressed: () => setState(() => _episodes = _repository.fetchEpisodes(refresh: true)),
