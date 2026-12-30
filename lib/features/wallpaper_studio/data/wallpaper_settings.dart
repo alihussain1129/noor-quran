@@ -39,6 +39,13 @@ class WallpaperSettings {
     this.font = WallpaperFont.manrope,
     this.textColor = 0xFFF7F5EF,
     this.textColorMode = WallpaperTextColorMode.intelligent,
+    this.customColorClock = true,
+    this.customColorDates = true,
+    this.customColorAyah = true,
+    this.customColorTranslation = true,
+    this.customColorReference = true,
+    this.customColorPrayerTimes = true,
+    this.customColorCountdown = true,
     this.customIntervalEnabled = false,
     this.customIntervalMinutes = 1,
     this.customIntervalAnchorMillis,
@@ -89,6 +96,15 @@ class WallpaperSettings {
   /// ARGB.
   final int textColor;
   final WallpaperTextColorMode textColorMode;
+  /// Per-element opt-ins for the custom font colour. Defaults preserve the
+  /// previous behaviour: custom mode colours every text group.
+  final bool customColorClock;
+  final bool customColorDates;
+  final bool customColorAyah;
+  final bool customColorTranslation;
+  final bool customColorReference;
+  final bool customColorPrayerTimes;
+  final bool customColorCountdown;
   final bool customIntervalEnabled;
   final int customIntervalMinutes;
   /// Stable start of the current custom-rotation cycle, persisted across refreshes.
@@ -172,6 +188,13 @@ class WallpaperSettings {
     WallpaperFont? font,
     int? textColor,
     WallpaperTextColorMode? textColorMode,
+    bool? customColorClock,
+    bool? customColorDates,
+    bool? customColorAyah,
+    bool? customColorTranslation,
+    bool? customColorReference,
+    bool? customColorPrayerTimes,
+    bool? customColorCountdown,
     bool? customIntervalEnabled,
     int? customIntervalMinutes,
     int? customIntervalAnchorMillis,
@@ -222,6 +245,13 @@ class WallpaperSettings {
       font: font ?? this.font,
       textColor: (textColor ?? this.textColor) & 0xFFFFFFFF,
       textColorMode: textColorMode ?? this.textColorMode,
+      customColorClock: customColorClock ?? this.customColorClock,
+      customColorDates: customColorDates ?? this.customColorDates,
+      customColorAyah: customColorAyah ?? this.customColorAyah,
+      customColorTranslation: customColorTranslation ?? this.customColorTranslation,
+      customColorReference: customColorReference ?? this.customColorReference,
+      customColorPrayerTimes: customColorPrayerTimes ?? this.customColorPrayerTimes,
+      customColorCountdown: customColorCountdown ?? this.customColorCountdown,
       customIntervalEnabled: customIntervalEnabled ?? this.customIntervalEnabled,
       customIntervalMinutes: (customIntervalMinutes ?? this.customIntervalMinutes).clamp(1, maximumCustomIntervalMinutes),
       customIntervalAnchorMillis: customIntervalAnchorMillis ?? this.customIntervalAnchorMillis,
@@ -309,6 +339,13 @@ class WallpaperSettings {
     'font': font.name,
     'textColor': textColor,
     'textColorMode': textColorMode.name,
+    'customColorClock': customColorClock,
+    'customColorDates': customColorDates,
+    'customColorAyah': customColorAyah,
+    'customColorTranslation': customColorTranslation,
+    'customColorReference': customColorReference,
+    'customColorPrayerTimes': customColorPrayerTimes,
+    'customColorCountdown': customColorCountdown,
     'customIntervalEnabled': customIntervalEnabled,
     'customIntervalMinutes': customIntervalMinutes,
     'customIntervalAnchorMillis': customIntervalAnchorMillis,
@@ -382,6 +419,13 @@ class WallpaperSettings {
       font: e('font', WallpaperFont.values, d.font),
       textColor: color is int ? color & 0xFFFFFFFF : d.textColor,
       textColorMode: e('textColorMode', WallpaperTextColorMode.values, d.textColorMode),
+      customColorClock: b('customColorClock', d.customColorClock),
+      customColorDates: b('customColorDates', d.customColorDates),
+      customColorAyah: b('customColorAyah', d.customColorAyah),
+      customColorTranslation: b('customColorTranslation', d.customColorTranslation),
+      customColorReference: b('customColorReference', d.customColorReference),
+      customColorPrayerTimes: b('customColorPrayerTimes', d.customColorPrayerTimes),
+      customColorCountdown: b('customColorCountdown', d.customColorCountdown),
       customIntervalEnabled: b('customIntervalEnabled', b('testIntervalEnabled', d.customIntervalEnabled)),
       customIntervalMinutes: (j['customIntervalMinutes'] ?? j['testIntervalMinutes']) is int
           ? ((j['customIntervalMinutes'] ?? j['testIntervalMinutes']) as int).clamp(1, maximumCustomIntervalMinutes)
