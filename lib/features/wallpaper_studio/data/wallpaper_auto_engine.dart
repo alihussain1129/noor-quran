@@ -333,25 +333,47 @@ Future<AutoRunResult> _run(
     );
   } finally {
     try {
-      lock.deleteSync();
+      _releaseEngineLock(lock);
     } catch (_) {
       // Already gone.
     }
   }
 }
 
-Future<File?> _takeEngineLock(Directory root) async {
+typedef _EngineLock = ({File file, String token, Timer heartbeat});
+
+Future<_EngineLock?> _takeEngineLock(Directory root) async {
   final f = File('${root.path}/auto.lock');
   for (var attempt = 0; attempt < 2; attempt++) {
     try {
       f.createSync(exclusive: true);
-      f.writeAsStringSync('${DateTime.now().millisecondsSinceEpoch}');
-      return f;
+      final token = List.generate(
+        16,
+        (_) => Random.secure().nextInt(16).toRadixString(16),
+      ).join();
+      f.writeAsStringSync(token, flush: true);
+      final heartbeat = Timer.periodic(const Duration(minutes: 1), (_) {
+        try {
+          if (f.existsSync() && f.readAsStringSync() == token) {
+            f.setLastModifiedSync(DateTime.now());
+          }
+        } catch (_) {
+          // Ownership is checked again before release.
+        }
+      });
+      return (file: f, token: token, heartbeat: heartbeat);
     } on FileSystemException {
       try {
         final age = DateTime.now().difference(f.lastModifiedSync());
         if (age > const Duration(minutes: 10)) {
-          f.deleteSync();
+          // Rename atomically so concurrent waiters cannot both take over.
+          final stale = File('${root.path}/auto.lock.stale-${Random.secure().nextInt(1 << 32)}');
+          try {
+            f.renameSync(stale.path);
+            stale.deleteSync();
+          } catch (_) {
+            // Another waiter may already have taken it over.
+          }
           continue;
         }
       } catch (_) {
@@ -361,6 +383,18 @@ Future<File?> _takeEngineLock(Directory root) async {
     }
   }
   return null;
+}
+
+void _releaseEngineLock(_EngineLock lock) {
+  lock.heartbeat.cancel();
+  try {
+    if (lock.file.existsSync() &&
+        lock.file.readAsStringSync() == lock.token) {
+      lock.file.deleteSync();
+    }
+  } catch (_) {
+    // The lock was already removed or replaced by another run.
+  }
 }
 
 Future<AutoRunResult> _publishPlan({
