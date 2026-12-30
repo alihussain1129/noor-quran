@@ -263,6 +263,11 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 surah: n,
                 ayah: _ayah,
                 onAyahChanged: _setAyah,
+                onPlaybackStarted: (surah, ayah) {
+                  if (surah != n) {
+                    unawaited(context.push('/quran/surah/$surah?ayah=$ayah'));
+                  }
+                },
               ),
             ),
             IconButton(
@@ -380,6 +385,11 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 surah: n,
                 ayah: index,
                 onAyahChanged: _setAyah,
+                onPlaybackStarted: (surah, ayah) {
+                  if (surah != n) {
+                    unawaited(context.push('/quran/surah/$surah?ayah=$ayah'));
+                  }
+                },
               ),
               onTafseer: () => unawaited(_openTafseer(n, index)),
               onPrevSurah: n > 1
