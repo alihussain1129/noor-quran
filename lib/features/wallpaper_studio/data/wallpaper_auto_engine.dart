@@ -416,6 +416,7 @@ Future<AutoRunResult> _publishPlan({
       container: container,
       store: store,
       scenes: scenes,
+      builtinCatalog: builtinCatalog,
       old: o,
       plan: plan,
       fallback: gens[currentIndex],
@@ -558,6 +559,7 @@ Future<AutoRunResult> _publishPlan({
           container: container,
           store: store,
           scenes: scenes,
+          builtinCatalog: builtinCatalog,
           settings: settings,
           prayer: prayer,
           hadith: hadith,
@@ -666,6 +668,7 @@ Future<_Advance> _advanceNow({
   required ProviderContainer container,
   required WallpaperGenerationStore store,
   required Map<String, _PreparedWallpaperBackground> scenes,
+  required BuiltinWallpaperCatalog builtinCatalog,
   required Map<String, dynamic>? old,
   required AutoPlan plan,
   required AutoGeneration fallback,
@@ -824,6 +827,7 @@ Future<_Advance> _advanceNow({
     container: container,
     store: store,
     scenes: scenes,
+    builtinCatalog: builtinCatalog,
     settings: settings,
     prayer: prayer,
     hadith: hadith,
@@ -850,6 +854,7 @@ Future<String?> _buildGeneration({
   required ProviderContainer container,
   required WallpaperGenerationStore store,
   required Map<String, _PreparedWallpaperBackground> scenes,
+  required BuiltinWallpaperCatalog builtinCatalog,
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
@@ -882,8 +887,7 @@ Future<String?> _buildGeneration({
         if (!await imageFile.exists()) return null;
         sourceBytes = await imageFile.readAsBytes();
       } else if (g.background.startsWith('builtin:')) {
-        final catalog = await BuiltinWallpaperCatalog.load();
-        final entry = catalog.images
+        final entry = builtinCatalog.images
             .where((item) => item.id == g.background)
             .firstOrNull;
         if (entry == null) return null;
