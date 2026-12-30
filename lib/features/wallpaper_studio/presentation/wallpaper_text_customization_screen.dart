@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/storage/prefs.dart';
+import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 
@@ -27,12 +29,22 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
     Future<void> update({
       WallpaperTextColorMode? mode,
       int? colour,
-    }) => ref.read(wallpaperSettingsProvider.notifier).update(
-      (current) => current.copyWith(
-        textColorMode: mode,
-        textColor: colour,
-      ),
-    );
+    }) async {
+      await ref.read(wallpaperSettingsProvider.notifier).update(
+        (current) => current.copyWith(
+          textColorMode: mode,
+          textColor: colour,
+        ),
+      );
+      final prefs = ref.read(sharedPrefsProvider);
+      if (prefs.getBool(kAutoEnabledKey) ?? false) {
+        await runAutoWallpaper(
+          ProviderScope.containerOf(context),
+          force: true,
+          advance: true,
+        );
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(
