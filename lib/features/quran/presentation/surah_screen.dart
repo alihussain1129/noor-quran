@@ -73,8 +73,14 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
   }
 
   void _onAudio() {
+    if (!mounted) return;
     final audio = QuranAudioController.instance;
-    if (!mounted || audio.playingSurah != widget.number) return;
+    if (audio.playingSurah != widget.number) {
+      // Playback can stop or switch to another Surah. Rebuild so the live
+      // Taraweeh banner and recited-Ayah decoration are cleared immediately.
+      setState(() {});
+      return;
+    }
     final ayah = audio.currentAyah;
     if (ayah == null || ayah == _ayah) {
       // Rebuild the live status even when playback has entered a verified
