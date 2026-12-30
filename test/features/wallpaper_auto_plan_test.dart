@@ -84,6 +84,48 @@ void main() {
     }
   });
 
+  test('all five prayer timestamps activate their own latest scheduled slot', () {
+    final day = DateTime(2026, 11, 22);
+    final plan = _plan(DateTime(day.year, day.month, day.day, 0, 1));
+    final prayers = prayerTimesFor(_lahore, day)
+        .where((time) => time.isPrayer)
+        .toList();
+    final prayerSlots = plan.generations
+        .where((generation) => prayers.any((time) => time.time == generation.start))
+        .toList();
+
+    expect(prayers, hasLength(5));
+    expect(prayerSlots, hasLength(5));
+    for (var i = 0; i < prayers.length; i++) {
+      expect(prayerSlots[i].start, prayers[i].time);
+    }
+
+    // Android selects the last slot whose start is not after the current
+    // time. This also verifies catch-up after one or more missed transitions.
+    for (final prayer in prayers) {
+      final afterTransition = prayer.time.add(const Duration(seconds: 1));
+      final active = plan.generations
+          .where((generation) => !generation.start.isAfter(afterTransition))
+          .last;
+      expect(active.start, prayer.time, reason: prayer.kind.name);
+    }
+
+    final afterMissedTransitions = DateTime(day.year, day.month, day.day, 23, 59);
+    final caughtUp = plan.generations
+        .where((generation) =>
+            !generation.start.isAfter(afterMissedTransitions))
+        .last;
+    expect(caughtUp.start, prayers.last.time);
+    expect(
+      prayerSlots.map((generation) => generation.content.key).toSet(),
+      hasLength(5),
+    );
+    expect(
+      prayerSlots.map((generation) => generation.background).toSet(),
+      hasLength(5),
+    );
+  });
+
   test('planning again later gives the same wallpaper for the same slot', () {
     final a = _plan(morning).generations;
     final b = _plan(DateTime(2026, 11, 22, 13, 45)).generations;
