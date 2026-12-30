@@ -404,18 +404,14 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         if (timeline == null) {
           throw StateError('Saved Ayah timing could not be reloaded.');
         }
-        await _audio.playExternal(
+        final attached = _audio.setExternalAyahTimeline(
           id: episode.id,
-          title: episode.title,
-          audioUrl: episode.audioUrl.toString(),
-          localFilePath: (await _localFile(episode))?.path,
-          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
-          reciterId: 'mp3quran:luhaidan',
-          surah: episode.surahNumber,
-          startAyah: episode.startAyah,
-          ayahTimeline: timeline,
+          timeline: timeline,
         );
-        _message('Ayah sync timings saved. The Quran reader will now follow this recording.');
+        if (!attached) {
+          throw StateError('The calibrated Taraweeh recording is no longer playing.');
+        }
+        _message('Ayah sync timings saved. Live Quran tracking is now active without restarting the recording.');
       }
     } catch (_) {
       if (mounted) {
