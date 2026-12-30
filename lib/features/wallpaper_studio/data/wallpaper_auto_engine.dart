@@ -69,6 +69,17 @@ class AutoRunResult {
   final bool activated;
 }
 
+/// A small, per-run cache of fully prepared background pixels and their
+/// contrast colour. The cache is deliberately bounded to two entries so a
+/// large personal photo collection cannot turn schedule generation into a
+/// long-lived memory spike.
+class _PreparedWallpaperBackground {
+  const _PreparedWallpaperBackground(this.bytes, this.textColor);
+
+  final Uint8List bytes;
+  final Color textColor;
+}
+
 /// The folder the Android wallpaper reads. The app asks Android once and
 /// remembers it; the background job then uses the saved path.
 Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
@@ -654,7 +665,7 @@ class _Advance {
 Future<_Advance> _advanceNow({
   required ProviderContainer container,
   required WallpaperGenerationStore store,
-  required Map<String, Uint8List> scenes,
+  required Map<String, _PreparedWallpaperBackground> scenes,
   required Map<String, dynamic>? old,
   required AutoPlan plan,
   required AutoGeneration fallback,
@@ -838,7 +849,7 @@ Future<_Advance> _advanceNow({
 Future<String?> _buildGeneration({
   required ProviderContainer container,
   required WallpaperGenerationStore store,
-  required Map<String, Uint8List> scenes,
+  required Map<String, _PreparedWallpaperBackground> scenes,
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
@@ -848,48 +859,62 @@ Future<String?> _buildGeneration({
   required int height,
 }) async {
   try {
-    // Render the selected background first so the text colour is chosen from
-    // the actual pixels behind the ayah, rather than a fixed user preference.
-    Uint8List? background;
+    // Reuse recently prepared backgrounds within this run. Rotation plans
+    // often use the same photograph for adjacent content slots; rendering and
+    // contrast-sampling it again wastes substantial CPU and temporary memory.
+    final cacheKey =
+        '${g.background}|${width}x${height}|${settings.overlayOpacity}';
+    final cached = scenes.remove(cacheKey);
+    Uint8List background;
     Color adaptiveColor;
-    if (g.background.startsWith('photo:')) {
-      final id = g.background.substring('photo:'.length);
-      final entry = photoEntries[id];
-      if (entry == null) return null;
-      final imageFile = File(entry.path);
-      if (!await imageFile.exists()) return null;
-      background = await renderWallpaperImagePng(
-        await imageFile.readAsBytes(),
-        width: width,
-        height: height,
-      );
-      adaptiveColor = await adaptiveWallpaperTextColor(
-        background,
-        width: width,
-        height: height,
-        blackOverlayOpacity: settings.overlayOpacity,
-      );
-    } else if (g.background.startsWith('builtin:')) {
-      final catalog = await BuiltinWallpaperCatalog.load();
-      final entry = catalog.images
-          .where((item) => item.id == g.background)
-          .firstOrNull;
-      if (entry == null) return null;
-      final data = await rootBundle.load(entry.asset);
-      background = await renderWallpaperImagePng(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        width: width,
-        height: height,
-      );
-      adaptiveColor = await adaptiveWallpaperTextColor(
-        background,
-        width: width,
-        height: height,
-        blackOverlayOpacity: settings.overlayOpacity,
-      );
+    if (cached != null) {
+      background = cached.bytes;
+      adaptiveColor = cached.textColor;
+      // Reinsert to make this a tiny least-recently-used cache.
+      scenes[cacheKey] = cached;
     } else {
-      // Never silently fall back to a legacy gradient or scenery background.
-      return null;
+      late final Uint8List sourceBytes;
+      if (g.background.startsWith('photo:')) {
+        final id = g.background.substring('photo:'.length);
+        final entry = photoEntries[id];
+        if (entry == null) return null;
+        final imageFile = File(entry.path);
+        if (!await imageFile.exists()) return null;
+        sourceBytes = await imageFile.readAsBytes();
+      } else if (g.background.startsWith('builtin:')) {
+        final catalog = await BuiltinWallpaperCatalog.load();
+        final entry = catalog.images
+            .where((item) => item.id == g.background)
+            .firstOrNull;
+        if (entry == null) return null;
+        final data = await rootBundle.load(entry.asset);
+        sourceBytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+      } else {
+        // Never silently fall back to a legacy gradient or scenery background.
+        return null;
+      }
+
+      background = await renderWallpaperImagePng(
+        sourceBytes,
+        width: width,
+        height: height,
+      );
+      adaptiveColor = await adaptiveWallpaperTextColor(
+        background,
+        width: width,
+        height: height,
+        blackOverlayOpacity: settings.overlayOpacity,
+      );
+      if (scenes.length >= 2) {
+        scenes.remove(scenes.keys.first);
+      }
+      scenes[cacheKey] = _PreparedWallpaperBackground(
+        background,
+        adaptiveColor,
+      );
     }
 
     final slotSettings = settings.copyWith(
