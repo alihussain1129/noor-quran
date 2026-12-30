@@ -272,18 +272,18 @@ class QuranAudioController extends ChangeNotifier {
   /// Attaches freshly calibrated timings to the recording that is already
   /// playing. This avoids restarting a long Taraweeh recording after the
   /// user finishes its one-time calibration.
-  bool setExternalAyahTimeline({
+  Future<bool> setExternalAyahTimeline({
     required String id,
     required AyahTimeline timeline,
-  }) {
+  }) async {
     if (!_externalPlayback || _playingExternalId != id || _playingSurah == null) {
       return false;
     }
+    await _positionSub?.cancel();
     _timeline = timeline;
     _wordTimeline = null;
     _currentWord = null;
     _currentAyah = null;
-    unawaited(_positionSub?.cancel());
     _positionSub = _player.positionStream.listen(_onPosition);
     _onPosition(_player.player.position);
     notifyListeners();
