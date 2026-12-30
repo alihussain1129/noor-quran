@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/storage/prefs.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/builtin_wallpaper_catalog.dart';
