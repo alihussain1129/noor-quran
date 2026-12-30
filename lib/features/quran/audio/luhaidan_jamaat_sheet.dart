@@ -404,7 +404,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         if (timeline == null) {
           throw StateError('Saved Ayah timing could not be reloaded.');
         }
-        final attached = _audio.setExternalAyahTimeline(
+        final attached = await _audio.setExternalAyahTimeline(
           id: episode.id,
           timeline: timeline,
         );
