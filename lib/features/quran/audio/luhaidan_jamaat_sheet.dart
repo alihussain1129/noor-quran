@@ -73,7 +73,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       _downloadProgress[episode.id] = 0;
     });
     try {
-      final file = await _downloads.download(
+      await _downloads.download(
         source: episode.audioUrl,
         fileName: _fileName(episode),
         onProgress: (received, total) {
