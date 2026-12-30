@@ -221,7 +221,10 @@ class QuranAudioController extends ChangeNotifier {
     _timeline = ayahTimeline;
     _wordTimeline = null;
     _currentWord = null;
-    _currentAyah = ayahTimeline?.spans.first.ayah ?? startAyah;
+    // Opening the reader at [startAyah] is navigation, not proof that this
+    // Ayah is currently being recited. Only a verified timeline may drive the
+    // live highlight.
+    _currentAyah = ayahTimeline?.spans.first.ayah;
     _repeatAyah = false;
     _repeatSeekPending = false;
     notifyListeners();
