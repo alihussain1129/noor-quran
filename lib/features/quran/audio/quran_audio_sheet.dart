@@ -213,7 +213,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         : _audioUriForReciter(surah, isLuhaidan).toString();
 
     try {
-      final synced = await _audio.play(
+      await _audio.play(
         surah: surah,
         path: hasLocalFile ? existingSavedFile.path : '',
         db: _db,
