@@ -225,13 +225,16 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         ayahTimeline: timeline,
       );
       if (!mounted) return;
-      if (episode.hasQuranReference && timeline != null) {
+      if (episode.hasSurahReference) {
+        // A named Surah is enough to show the Quran text. When the publisher
+        // omits the Ayah range, open from the beginning without inventing a
+        // range or enabling inaccurate live highlighting.
         await context.push(
-          '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah}',
+          '/quran/surah/${episode.surahNumber}?ayah=${episode.startAyah ?? 1}',
         );
-      } else if (!episode.hasQuranReference) {
+      } else {
         _message(
-          'This recording is playing. The publisher did not supply a clear Surah and Ayah range, so Quran highlighting is disabled rather than guessed.',
+          'This recording is playing, but the publisher did not identify a Surah. Quran text and live Ayah highlighting cannot be matched safely.',
         );
       }
     } catch (error) {
@@ -431,8 +434,11 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   }
 
   String _passageLabel(LuhaidanJamaatEpisode episode) {
-    if (!episode.hasQuranReference) return 'Surah/Ayah range not supplied';
+    if (!episode.hasSurahReference) return 'Surah reference not supplied';
     final meta = surahMetaData[episode.surahNumber! - 1];
+    if (!episode.hasQuranReference) {
+      return '${meta.transliteration} · Ayah range not supplied';
+    }
     final range = episode.startAyah == episode.endAyah
         ? 'Ayah ${episode.startAyah}'
         : 'Ayahs ${episode.startAyah}–${episode.endAyah}';
@@ -537,7 +543,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                               '${_passageLabel(episode)}\n'
                               '${_formatDate(episode.publishedAt)} · '
                               '${_formatDuration(episode.duration)} · '
-                              '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : 'No verified passage range'}',
+                              '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : episode.hasSurahReference ? 'Ayah range not supplied' : 'No verified Surah reference'}',
                             ),
                             isThreeLine: true,
                             trailing: Wrap(
