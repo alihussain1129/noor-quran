@@ -22,6 +22,7 @@ import '../data/wallpaper_settings_store.dart';
 import 'wallpaper_library_screen.dart';
 import 'wallpaper_content_section.dart';
 import 'widgets/wallpaper_auto_photo_group.dart';
+import 'widgets/wallpaper_content_mode_section.dart';
 import 'widgets/wallpaper_rotation_section.dart';
 import 'widgets/wallpaper_special_occasions_card.dart';
 
@@ -421,20 +422,12 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               );
             },
           ),
-          _heading('What to show'),
-          SegmentedButton<ContentMode>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: ContentMode.quran, label: Text('Quran')),
-              ButtonSegment(value: ContentMode.hadith, label: Text('Hadith')),
-              ButtonSegment(value: ContentMode.mixed, label: Text('Mixed')),
-            ],
-            selected: {settings.contentMode},
-            onSelectionChanged: (s) =>
-                _set((x) => x.copyWith(contentMode: s.first)),
+          WallpaperContentModeSection(
+            mode: settings.contentMode,
+            hadithStatus: _hadithStatus(hadith),
+            onChanged: (mode) =>
+                _set((current) => current.copyWith(contentMode: mode)),
           ),
-          const SizedBox(height: NoorSpacing.sm),
-          Text(_hadithStatus(hadith)),
           WallpaperContentSection(
             settings: settings,
             onChanged: (v) => _set((_) => v),
