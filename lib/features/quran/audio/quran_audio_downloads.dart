@@ -52,7 +52,14 @@ class QuranAudioDownloads {
     // same-directory renames used for replacement.
     if (await backup.exists()) {
       if (await destination.exists()) {
-        await backup.delete();
+        // A stale backup must not make an otherwise valid offline recording
+        // appear unavailable. Cleanup is best-effort when the destination is
+        // already safely in place.
+        try {
+          await backup.delete();
+        } catch (_) {
+          // The next download attempt can retry this cleanup.
+        }
       } else {
         await backup.rename(destination.path);
       }
@@ -94,7 +101,16 @@ class QuranAudioDownloads {
         }
         rethrow;
       }
-      if (await backup.exists()) await backup.delete();
+      if (await backup.exists()) {
+        // The new recording has already been committed at [destination].
+        // Failure to remove the old backup must not report the download as
+        // failed when the playable file is safely available.
+        try {
+          await backup.delete();
+        } catch (_) {
+          // Leave the backup for a later recovery/cleanup attempt.
+        }
+      }
       return destination;
     } catch (_) {
       if (await partial.exists()) await partial.delete();
