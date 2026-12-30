@@ -48,6 +48,13 @@ void main() {
       align: WallpaperAlign.end,
       font: WallpaperFont.naskh,
       textColor: 0xFF112233,
+      customColorClock: false,
+      customColorDates: true,
+      customColorAyah: false,
+      customColorTranslation: true,
+      customColorReference: false,
+      customColorPrayerTimes: true,
+      customColorCountdown: false,
       customIntervalEnabled: true,
       customIntervalMinutes: 1,
       customIntervalAnchorMillis: DateTime(2026, 12, 30, 12).millisecondsSinceEpoch,
@@ -67,6 +74,11 @@ void main() {
       jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>,
     );
     expect(back, s);
+    expect(back.customColorClock, isFalse);
+    expect(back.customColorAyah, isFalse);
+    expect(back.customColorTranslation, isTrue);
+    expect(back.customColorReference, isFalse);
+    expect(back.customColorCountdown, isFalse);
     expect(back.selectedBackgroundIds, ['gradient:3', 'gradient:12']);
     expect(back.selectedBuiltinWallpaperIds, [
       'builtin:mosques:001',
