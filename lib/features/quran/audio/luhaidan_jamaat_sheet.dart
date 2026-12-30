@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../data/surah_meta_data.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
+import 'quran_audio_downloads.dart';
 import 'luhaidan_jamaat_repository.dart';
 import 'luhaidan_taraweeh_alignment.dart';
 
@@ -33,6 +35,9 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   final LuhaidanTaraweehAlignmentStore _alignmentStore =
       LuhaidanTaraweehAlignmentStore();
   final QuranAudioController _audio = QuranAudioController.instance;
+  final QuranAudioDownloads _downloads = QuranAudioDownloads();
+  final Map<String, double> _downloadProgress = {};
+  final Set<String> _downloading = {};
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
 
@@ -46,6 +51,62 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     final next = _repository.fetchEpisodes(refresh: true);
     setState(() => _episodes = next);
     await next;
+  }
+
+  String _fileName(LuhaidanJamaatEpisode episode) {
+    final id = episode.id.codeUnits
+        .map((unit) => unit.toRadixString(16).padLeft(2, '0'))
+        .join();
+    return 'jamaat_$id.mp3';
+  }
+
+  Future<File?> _localFile(LuhaidanJamaatEpisode episode) async {
+    final dir = await _downloads.audioDirectory();
+    final file = File('${dir.path}/${_fileName(episode)}');
+    return await file.exists() && await file.length() > 0 ? file : null;
+  }
+
+  Future<void> _download(LuhaidanJamaatEpisode episode) async {
+    if (_downloading.contains(episode.id)) return;
+    setState(() {
+      _downloading.add(episode.id);
+      _downloadProgress[episode.id] = 0;
+    });
+    try {
+      final file = await _downloads.download(
+        source: episode.audioUrl,
+        fileName: _fileName(episode),
+        onProgress: (received, total) {
+          if (!mounted || total <= 0) return;
+          setState(() => _downloadProgress[episode.id] =
+              (received / total).clamp(0.0, 1.0));
+        },
+      );
+      if (mounted) _message('Downloaded for offline listening: ${episode.title}');
+    } catch (error) {
+      if (mounted) _message('Download failed: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _downloading.remove(episode.id);
+          _downloadProgress.remove(episode.id);
+        });
+      }
+    }
+  }
+
+  Future<void> _downloadAll(List<LuhaidanJamaatEpisode> episodes) async {
+    var completed = 0;
+    for (final episode in episodes) {
+      if (!mounted) return;
+      if (await _localFile(episode) != null) {
+        completed++;
+        continue;
+      }
+      await _download(episode);
+      if (await _localFile(episode) != null) completed++;
+    }
+    if (mounted) _message('Offline recordings ready: $completed of ${episodes.length}.');
   }
 
   void _message(String message) {
@@ -66,6 +127,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           id: episode.id,
           title: episode.title,
           audioUrl: episode.audioUrl.toString(),
+          localFilePath: (await _localFile(episode))?.path,
           artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
           reciterId: 'mp3quran:luhaidan',
           surah: episode.surahNumber,
@@ -82,6 +144,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         id: episode.id,
         title: episode.title,
         audioUrl: episode.audioUrl.toString(),
+        localFilePath: (await _localFile(episode))?.path,
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
         surah: episode.surahNumber,
@@ -119,6 +182,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           id: episode.id,
           title: episode.title,
           audioUrl: episode.audioUrl.toString(),
+          localFilePath: (await _localFile(episode))?.path,
           artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
           reciterId: 'mp3quran:luhaidan',
           surah: episode.surahNumber,
@@ -261,6 +325,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           id: episode.id,
           title: episode.title,
           audioUrl: episode.audioUrl.toString(),
+          localFilePath: (await _localFile(episode))?.path,
           artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
           reciterId: 'mp3quran:luhaidan',
           surah: episode.surahNumber,
@@ -324,10 +389,16 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                   'Where the publisher names the Surah and Ayah range, Noor opens that Quran passage. Each recording needs its own one-time timing calibration before live Ayah highlighting is enabled.',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Streaming from the public podcast feed. Offline downloads are not enabled because separate storage permission has not been confirmed.',
-                  style: theme.textTheme.bodySmall,
+                const SizedBox(height: 10),
+                FilledButton.tonalIcon(
+                  onPressed: _downloading.isNotEmpty
+                      ? null
+                      : () async {
+                          final episodes = await _episodes;
+                          if (mounted) await _downloadAll(episodes);
+                        },
+                  icon: const Icon(Icons.download_for_offline_rounded),
+                  label: const Text('Download Taraweeh & Jamaat for offline'),
                 ),
               ],
             ),
@@ -394,6 +465,27 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                               spacing: 2,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
+                                FutureBuilder<File?>(
+                                  future: _localFile(episode),
+                                  builder: (context, fileSnapshot) {
+                                    final downloaded = fileSnapshot.data != null;
+                                    final downloading = _downloading.contains(episode.id);
+                                    return IconButton(
+                                      tooltip: downloaded ? 'Downloaded for offline' : 'Download recording',
+                                      onPressed: downloading || downloaded ? null : () => _download(episode),
+                                      icon: downloading
+                                          ? SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                value: _downloadProgress[episode.id],
+                                              ),
+                                            )
+                                          : Icon(downloaded ? Icons.download_done_rounded : Icons.download_rounded),
+                                    );
+                                  },
+                                ),
                                 if (episode.hasQuranReference)
                                   IconButton(
                                     tooltip: isSynced ? 'Recalibrate Ayah sync' : 'Calibrate Ayah sync',
