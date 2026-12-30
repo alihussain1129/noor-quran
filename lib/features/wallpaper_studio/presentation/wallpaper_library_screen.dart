@@ -504,11 +504,12 @@ class _WallpaperLibraryScreenState
   }
 
   Future<void> _setBuiltinWallpaperSelection(List<String> ids) async {
-    final catalog = await _builtinCatalogFuture;
-    final validIds = catalog.images.map((image) => image.id).toSet();
-    final selected = ids.where(validIds.contains).toSet().toList();
+    if (_busy) return;
     setState(() => _busy = true);
     try {
+      final catalog = await _builtinCatalogFuture;
+      final validIds = catalog.images.map((image) => image.id).toSet();
+      final selected = ids.where(validIds.contains).toSet().toList();
       await ref
           .read(wallpaperSettingsProvider.notifier)
           .update(
@@ -516,6 +517,14 @@ class _WallpaperLibraryScreenState
                 current.copyWith(selectedBuiltinWallpaperIds: selected),
           );
       await _refreshSchedule();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not update built-in wallpapers: $error'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
