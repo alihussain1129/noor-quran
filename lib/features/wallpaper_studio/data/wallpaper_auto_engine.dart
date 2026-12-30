@@ -590,6 +590,18 @@ Future<AutoRunResult> _publishPlan({
       'Nothing could be prepared. The wallpaper was not changed.',
     );
   }
+  // Never publish a partial prayer schedule. If even one planned generation
+  // could not be prepared, omitting its slot would make Android keep showing
+  // the previous Ayat until the following successful slot. Preserve the
+  // existing schedule and retry the complete plan on the next refresh instead.
+  if (failed > 0 || ids.length != gens.length) {
+    _log('schedule not published: prepared ${ids.length}/${gens.length} generations');
+    return AutoRunResult(
+      false,
+      'Some scheduled wallpapers could not be prepared. The existing schedule '
+      'was kept and will be retried.',
+    );
+  }
 
   final slotsJson = <Map<String, Object?>>[
     for (var i = 0; i < gens.length; i++)
