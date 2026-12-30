@@ -68,7 +68,7 @@ Future<String?> _registerBackgroundJob() async {
       kAutoTaskName,
       kAutoTaskName,
       frequency: const Duration(minutes: 15),
-      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
     );
     return null;
   } catch (e) {
