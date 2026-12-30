@@ -644,5 +644,3 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     );
   }
 }
-  }
-}
