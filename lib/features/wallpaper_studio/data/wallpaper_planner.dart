@@ -68,6 +68,33 @@ List<DateTime> slotStarts(DateTime from, int count, RotationInterval r) {
   }
 }
 
+/// Selects uniformly from items not present in [avoid], falling back to the
+/// complete pool when every item is recent. Scans the source instead of
+/// allocating a filtered copy of a potentially large Quran/Hadith pool.
+ContentRef? chooseContentAvoidingRecent({
+  required List<ContentRef> pool,
+  required Set<String> avoid,
+  required Random random,
+}) {
+  if (pool.isEmpty) return null;
+
+  var eligibleCount = 0;
+  for (final candidate in pool) {
+    if (!avoid.contains(candidate.key)) eligibleCount++;
+  }
+  if (eligibleCount == 0) {
+    return pool[random.nextInt(pool.length)];
+  }
+
+  var target = random.nextInt(eligibleCount);
+  for (final candidate in pool) {
+    if (avoid.contains(candidate.key)) continue;
+    if (target == 0) return candidate;
+    target--;
+  }
+  return null;
+}
+
 /// Builds the upcoming schedule. The same inputs always give the same plan.
 /// Recent items are avoided; if the chosen kind of content has no source at
 /// all, the plan is empty rather than quietly using something else.
