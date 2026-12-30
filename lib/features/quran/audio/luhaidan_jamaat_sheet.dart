@@ -188,10 +188,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
-      final timeline = await _alignmentStore.load(
-        episode,
-        actualDurationMs: episode.duration?.inMilliseconds,
-      );
+      // Podcast RSS duration is rounded publisher metadata, not the
+      // decoded media duration. The exact audio URL and passage identify this
+      // calibration; don't reject it using an approximate feed duration.
+      final timeline = await _alignmentStore.load(episode);
       if (episode.hasQuranReference && timeline == null) {
         // Show the real Quran passage immediately, even before timing has
         // been calibrated. The reader starts at the publisher-identified
@@ -397,10 +397,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
 
       if (saved == true && mounted) {
-        final timeline = await _alignmentStore.load(
-          episode,
-          actualDurationMs: episode.duration?.inMilliseconds,
-        );
+        final timeline = await _alignmentStore.load(episode);
         if (timeline == null) {
           throw StateError('Saved Ayah timing could not be reloaded.');
         }
