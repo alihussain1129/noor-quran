@@ -32,7 +32,7 @@ dependencies:
   flutter_compass: ^0.8.1
   gal: ^3.0.1
   async_wallpaper: ^3.7.0
-  workmanager: ^0.10.10
+  workmanager: ^0.10.11
   share_plus: ^13.3.1
   just_audio: ^0.10.6
   just_audio_background: ^0.0.1-beta.17
