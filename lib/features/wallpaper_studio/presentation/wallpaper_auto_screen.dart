@@ -441,10 +441,20 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             onChanged: (rotation) =>
                 _set((current) => current.copyWith(rotation: rotation)),
             onCustomIntervalChanged: (enabled) => _set(
-              (current) => current.copyWith(customIntervalEnabled: enabled),
+              (current) => current.copyWith(
+                customIntervalEnabled: enabled,
+                customIntervalAnchorMillis: enabled &&
+                        !current.customIntervalEnabled
+                    ? DateTime.now().millisecondsSinceEpoch
+                    : current.customIntervalAnchorMillis,
+              ),
             ),
             onCustomIntervalMinutesChanged: (minutes) => _set(
-              (current) => current.copyWith(customIntervalMinutes: minutes),
+              (current) => current.copyWith(
+                customIntervalMinutes: minutes,
+                customIntervalAnchorMillis:
+                    DateTime.now().millisecondsSinceEpoch,
+              ),
             ),
           ),
           _heading('Your wallpapers'),
