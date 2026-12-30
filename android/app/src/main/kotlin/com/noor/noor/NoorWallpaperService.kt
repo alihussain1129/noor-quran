@@ -375,8 +375,9 @@ class NoorWallpaperService : WallpaperService() {
             fallback: Int,
             halfWidthFraction: Float = 0.32f,
             halfHeightFraction: Float = 0.045f,
+            custom: Boolean = useCustomTextColor,
         ): Int {
-            if (useCustomTextColor || screenWidth <= 0 || screenHeight <= 0) return fallback
+            if (custom || screenWidth <= 0 || screenHeight <= 0) return fallback
             val samples = contrastSamples
             var sampleIndex = 0
             val left = (centerX - halfWidthFraction).coerceIn(0f, 1f)
@@ -676,6 +677,17 @@ class NoorWallpaperService : WallpaperService() {
                 (y / h).coerceIn(0f, 1f),
                 overlay,
                 textColor,
+                custom = useCustomTextColor && flag("customColorClock", true),
+            )
+            val dateColor = adaptiveTextColor(
+                backgroundForSampling,
+                w.toInt(),
+                h.toInt(),
+                (x / w).coerceIn(0f, 1f),
+                (y / h).coerceIn(0f, 1f),
+                overlay,
+                textColor,
+                custom = useCustomTextColor && flag("customColorDates", true),
             )
             val hideDup = onLock && flag("hideClockOnLock", true)
             if (flag("showClock", true) && !hideDup) {
@@ -687,7 +699,7 @@ class NoorWallpaperService : WallpaperService() {
             }
             if (flag("showGregorian", true) && !hideDup) {
                 val text = gregorianFormatter.format(date)
-                val p = textPaint(15f * k, clockColor, pAlign, false, shadowOn, strength, k)
+                val p = textPaint(15f * k, dateColor, pAlign, false, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
                 y += 24f * k
@@ -748,8 +760,9 @@ class NoorWallpaperService : WallpaperService() {
                             textColor,
                             halfWidthFraction = (colW / w * 0.42f).coerceIn(0.035f, 0.12f),
                             halfHeightFraction = 0.025f,
+                            custom = useCustomTextColor && flag("customColorPrayerTimes", true),
                         )
-                        val c = if (!useCustomTextColor && isNext && Color.luminance(localColor) > 0.5f) gold else localColor
+                        val c = if (!(useCustomTextColor && flag("customColorPrayerTimes", true)) && isNext && Color.luminance(localColor) > 0.5f) gold else localColor
                         val label = primaryTextPaint
                         configureTextPaint(label, 11f * k, c, Paint.Align.CENTER, false, shadowOn, strength, k)
                         val time = secondaryTextPaint
@@ -773,10 +786,11 @@ class NoorWallpaperService : WallpaperService() {
                         textColor,
                         halfWidthFraction = 0.28f,
                         halfHeightFraction = 0.03f,
+                        custom = useCustomTextColor && flag("customColorCountdown", true),
                     )
                     val p = textPaint(
                         16f * k,
-                        if (!useCustomTextColor && Color.luminance(nextColor) > 0.5f) gold else nextColor,
+                        if (!(useCustomTextColor && flag("customColorCountdown", true)) && Color.luminance(nextColor) > 0.5f) gold else nextColor,
                         Paint.Align.CENTER,
                         true,
                         shadowOn,
