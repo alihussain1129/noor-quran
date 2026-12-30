@@ -237,8 +237,12 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           'This recording is playing, but the publisher did not identify a Surah. Quran text and live Ayah highlighting cannot be matched safely.',
         );
       }
-    } catch (error) {
-      if (mounted) _message('Could not play this recording: $error');
+    } catch (_) {
+      if (mounted) {
+        _message(
+          'This recording could not start. If it is saved offline, try downloading it again.',
+        );
+      }
     }
   }
 
@@ -413,8 +417,12 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         );
         _message('Ayah sync timings saved. The Quran reader will now follow this recording.');
       }
-    } catch (error) {
-      if (mounted) _message('Could not calibrate this recording: $error');
+    } catch (_) {
+      if (mounted) {
+        _message(
+          'Ayah sync could not be saved. Please check the recording and try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _calibratingId = null);
     }
