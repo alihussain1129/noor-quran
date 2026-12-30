@@ -23,6 +23,7 @@ import 'wallpaper_library_screen.dart';
 import 'wallpaper_content_section.dart';
 import 'widgets/wallpaper_auto_photo_group.dart';
 import 'widgets/wallpaper_rotation_section.dart';
+import 'widgets/wallpaper_special_occasions_card.dart';
 
 /// The Wallpaper tab with a strip on top that opens the Auto change settings.
 class WallpaperStudioWithAuto extends ConsumerStatefulWidget {
