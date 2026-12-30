@@ -18,6 +18,7 @@ import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'widgets/wallpaper_gallery_card.dart';
+import 'widgets/wallpaper_gallery_header.dart';
 import 'widgets/wallpaper_builtin_card.dart';
 import 'widgets/wallpaper_studio_overview_tab.dart';
 
@@ -827,187 +828,19 @@ class _WallpaperLibraryScreenState
           padding: const EdgeInsets.all(NoorSpacing.md),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'My Gallery',
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${gallery.length} personal photos · ${_folders.length} folders',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: _busy ? null : _add,
-                    icon: const Icon(
-                      Icons.add_photo_alternate_outlined,
-                      size: 18,
-                    ),
-                    label: const Text('Add photos'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Your photos stay private on this device. Original Gallery files are never changed.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: NoorSpacing.md),
-              Container(
-                padding: const EdgeInsets.all(NoorSpacing.md),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Theme.of(context).colorScheme.secondaryContainer,
-                      Theme.of(context).colorScheme.surfaceContainerHigh,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outlineVariant
-                        .withValues(alpha: 0.55),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.photo_library_outlined,
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
-                      size: 30,
-                    ),
-                    const SizedBox(width: NoorSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${gallery.length} personal wallpapers',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 3),
-                          const Text(
-                            'Choose which photos can appear in automatic rotation.',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: NoorSpacing.md),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Your folders',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: _busy ? null : _createFolder,
-                    icon: const Icon(
-                      Icons.create_new_folder_outlined,
-                      size: 18,
-                    ),
-                    label: const Text('New folder'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 42,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        label: Text('All · ${gallery.length}'),
-                        selected: _selectedFolder == 'All',
-                        onSelected: (_) =>
-                            setState(() => _selectedFolder = 'All'),
-                      ),
-                    ),
-                    for (final folder in _folders)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          avatar: const Icon(Icons.folder_outlined, size: 16),
-                          label: Text(
-                            '$folder · ${gallery.where((item) => item.collection == folder).length}',
-                          ),
-                          selected: _selectedFolder == folder,
-                          onSelected: (_) =>
-                              setState(() => _selectedFolder = folder),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (_selectedFolder != 'All' && _selectedFolder != 'Unsorted')
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'rename') _renameSelectedFolder();
-                      if (value == 'delete') _deleteSelectedFolder();
-                    },
-                    itemBuilder: (context) => const [
-                      PopupMenuItem(
-                        value: 'rename',
-                        child: Text('Rename folder'),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Delete folder'),
-                      ),
-                    ],
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.more_horiz_rounded, size: 18),
-                          SizedBox(width: 4),
-                          Text('Folder options'),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _selectedFolder == 'All'
-                          ? 'All gallery wallpapers'
-                          : _selectedFolder,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  Text(
-                    '$selectedCount / ${visibleGallery.length} selected',
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                ],
+              WallpaperGalleryHeader(
+                gallery: gallery,
+                folders: _folders,
+                selectedFolder: _selectedFolder,
+                busy: _busy,
+                selectedCount: selectedCount,
+                visibleCount: visibleGallery.length,
+                onAdd: _add,
+                onCreateFolder: _createFolder,
+                onSelectFolder: (folder) =>
+                    setState(() => _selectedFolder = folder),
+                onRenameFolder: _renameSelectedFolder,
+                onDeleteFolder: _deleteSelectedFolder,
               ),
               const SizedBox(height: 8),
               if (gallery.isEmpty)
