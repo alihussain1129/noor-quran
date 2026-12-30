@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -122,6 +123,46 @@ void main() {
         hadith: const [],
       );
       expect(r, isEmpty);
+    });
+  });
+
+  group('allocation-free recent-content selection', () {
+    test('excludes recent items whenever alternatives exist', () {
+      final pool = _ayat(100);
+      for (var seed = 0; seed < 100; seed++) {
+        final chosen = chooseContentAvoidingRecent(
+          pool: pool,
+          avoid: {'ayah:2:1', 'ayah:2:2', 'ayah:2:50'},
+          random: Random(seed),
+        );
+        expect(chosen, isNotNull);
+        expect(
+          {'ayah:2:1', 'ayah:2:2', 'ayah:2:50'},
+          isNot(contains(chosen!.key)),
+          reason: 'seed $seed',
+        );
+      }
+    });
+
+    test('falls back to the complete pool when every item is recent', () {
+      final pool = _ayat(3);
+      final chosen = chooseContentAvoidingRecent(
+        pool: pool,
+        avoid: {for (final item in pool) item.key},
+        random: Random(7),
+      );
+      expect(pool, contains(chosen));
+    });
+
+    test('returns null for an empty pool', () {
+      expect(
+        chooseContentAvoidingRecent(
+          pool: const [],
+          avoid: const {},
+          random: Random(1),
+        ),
+        isNull,
+      );
     });
   });
 
