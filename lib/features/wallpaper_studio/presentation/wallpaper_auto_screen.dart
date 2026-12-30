@@ -144,7 +144,21 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   bool _busy = false;
   bool _failed = false;
   String? _message;
+  late Future<List<WallpaperImageEntry>> _galleryFuture;
   late final Future<bool> _active = isLiveWallpaperActive();
+
+  @override
+  void initState() {
+    super.initState();
+    _galleryFuture = _loadGallery();
+  }
+
+  Future<List<WallpaperImageEntry>> _loadGallery() =>
+      WallpaperLibraryStore(ref.read(sharedPrefsProvider)).load();
+
+  void _refreshGallery() {
+    setState(() => _galleryFuture = _loadGallery());
+  }
 
   ({int width, int height}) _screenSize() {
     final screen = View.of(context).physicalSize;
@@ -243,7 +257,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
       final store = WallpaperLibraryStore(prefs);
       await store.setEnabledMany(photos.map((photo) => photo.id), selected);
       if (!mounted) return;
-      setState(() {});
+      _refreshGallery();
       if (autoEnabled) {
         await runAutoWallpaper(ProviderScope.containerOf(context), force: true);
       }
@@ -317,7 +331,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                         await WallpaperLibraryStore(prefs)
                             .setEnabled(photo.id, checked);
                         if (!mounted) return;
-                        setState(() {});
+                        _refreshGallery();
                         if (autoEnabled) {
                           await runAutoWallpaper(
                             ProviderScope.containerOf(context),
@@ -561,7 +575,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           ),
           const SizedBox(height: NoorSpacing.sm),
           FutureBuilder<List<WallpaperImageEntry>>(
-            future: WallpaperLibraryStore(prefs).load(),
+            future: _galleryFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Padding(
