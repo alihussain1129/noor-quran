@@ -164,7 +164,7 @@ AutoPlan planAutoGenerations({
         'Set your location in the Prayer tab.';
   }
   final end = DateTime(now.year, now.month, now.day + days);
-  if (rotation == RotationInterval.manual) {
+  if (rotation == RotationInterval.manual && !settings.testIntervalEnabled) {
     return AutoPlan(
       generations: const [],
       coversUntil: end,
