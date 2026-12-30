@@ -429,8 +429,19 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           Container(
             padding: const EdgeInsets.all(NoorSpacing.md),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  Theme.of(context).colorScheme.secondaryContainer,
+                  Theme.of(context).colorScheme.surfaceContainerHigh,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant
+                    .withValues(alpha: 0.55),
+              ),
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,7 +452,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                 ),
                 SizedBox(height: 5),
                 Text(
-                  'Choose your Quran or Hadith content and change schedule. Noor rotates through the built-in photographs and personal Gallery photos you select.',
+                  'Choose what appears, when your wallpaper changes, and which photographs Noor uses. Your settings are saved automatically.',
                 ),
               ],
             ),
