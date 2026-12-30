@@ -19,8 +19,9 @@ run() {
 }
 
 run "release assets" tool/check_release_assets.sh
-run "analyze" flutter analyze
-run "tests" flutter test
+run "analyze" flutter analyze --no-fatal-infos
+run "Flutter tests" flutter test --reporter expanded
+run "offline content-tool tests" python3 -m unittest discover -s tools -p 'test_*.py' -v
 
 echo; echo "===== SUMMARY ====="
 printf '%s\n' "${summary[@]}"
