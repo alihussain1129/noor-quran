@@ -411,7 +411,7 @@ Future<AutoRunResult> _publishPlan({
       if (!gens[i].start.isAfter(now)) currentIndex = i;
     }
     final store = WallpaperGenerationStore(root);
-    final scenes = <String, Uint8List>{};
+    final scenes = <String, _PreparedWallpaperBackground>{};
     final adv = await _advanceNow(
       container: container,
       store: store,
@@ -536,7 +536,7 @@ Future<AutoRunResult> _publishPlan({
   ];
 
   final store = WallpaperGenerationStore(root);
-  final scenes = <String, Uint8List>{};
+  final scenes = <String, _PreparedWallpaperBackground>{};
   final ids = <int, String>{};
   var built = 0;
   var failed = 0;
