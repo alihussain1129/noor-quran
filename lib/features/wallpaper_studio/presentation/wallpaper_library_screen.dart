@@ -18,10 +18,10 @@ import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'widgets/wallpaper_gallery_card.dart';
-import 'widgets/wallpaper_gallery_header.dart';
 import 'widgets/wallpaper_builtin_card.dart';
 import 'widgets/wallpaper_builtin_library_header.dart';
 import 'widgets/wallpaper_studio_overview_tab.dart';
+import 'widgets/wallpaper_my_wallpapers_tab.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
@@ -735,117 +735,19 @@ class _WallpaperLibraryScreenState
     final visibleGallery = _selectedFolder == 'All'
         ? gallery
         : gallery.where((item) => item.collection == _selectedFolder).toList();
-    final selectedCount = visibleGallery.where((item) => item.enabled).length;
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.all(NoorSpacing.md),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              WallpaperGalleryHeader(
-                gallery: gallery,
-                folders: _folders,
-                selectedFolder: _selectedFolder,
-                busy: _busy,
-                selectedCount: selectedCount,
-                visibleCount: visibleGallery.length,
-                onAdd: _add,
-                onCreateFolder: _createFolder,
-                onSelectFolder: (folder) =>
-                    setState(() => _selectedFolder = folder),
-                onRenameFolder: _renameSelectedFolder,
-                onDeleteFolder: _deleteSelectedFolder,
-              ),
-              const SizedBox(height: 8),
-              if (gallery.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(NoorSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: const Column(
-                    children: [
-                      Icon(Icons.photo_library_outlined, size: 34),
-                      SizedBox(height: 8),
-                      Text(
-                        'Your Gallery is empty',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Add photos from your phone to build your own wallpaper collection.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '$selectedCount selected',
-                        style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: _busy || selectedCount == visibleGallery.length
-                          ? null
-                          : () => _setGroupEnabled(visibleGallery, true),
-                      icon: const Icon(Icons.select_all_rounded, size: 17),
-                      label: const Text('Select all'),
-                    ),
-                    TextButton(
-                      onPressed: _busy || selectedCount == 0
-                          ? null
-                          : () => _setGroupEnabled(visibleGallery, false),
-                      child: const Text('Clear'),
-                    ),
-                  ],
-                ),
-            ]),
-          ),
-        ),
-        if (visibleGallery.isNotEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              NoorSpacing.md,
-              0,
-              NoorSpacing.md,
-              NoorSpacing.md,
-            ),
-            sliver: SliverGrid(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => _galleryCard(visibleGallery[index]),
-                childCount: visibleGallery.length,
-              ),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 230,
-                crossAxisSpacing: NoorSpacing.sm,
-                mainAxisSpacing: NoorSpacing.sm,
-                childAspectRatio: 0.66,
-              ),
-            ),
-          ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            NoorSpacing.md,
-            0,
-            NoorSpacing.md,
-            NoorSpacing.lg,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: FilledButton.icon(
-              onPressed: _busy ? null : _add,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Add photos from Gallery'),
-            ),
-          ),
-        ),
-      ],
+    return WallpaperMyWallpapersTab(
+      gallery: gallery,
+      visibleGallery: visibleGallery,
+      folders: _folders,
+      selectedFolder: _selectedFolder,
+      busy: _busy,
+      onAdd: _add,
+      onCreateFolder: _createFolder,
+      onSelectFolder: (folder) => setState(() => _selectedFolder = folder),
+      onRenameFolder: _renameSelectedFolder,
+      onDeleteFolder: _deleteSelectedFolder,
+      onSetGroupEnabled: _setGroupEnabled,
+      itemBuilder: _galleryCard,
     );
   }
 
