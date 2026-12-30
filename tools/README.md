@@ -17,7 +17,13 @@ This directory contains content preparation, validation, import, and staging uti
 | `record_owner_review.py` | Writes an owner-attested source review only after the owner has personally checked the actual terms and explicitly confirms the required permissions. |
 | `record_saadi_review.sh` | Displays the pending Sa'di source-review requirements; it does not approve the source. |
 
-The matching `test_*.py` files exercise the content builders, importers, review helpers, and staging utilities. Run the relevant tests when changing a tool. The CI workflow currently validates the gateway, builds/stages the offline Tafseer asset, analyzes Flutter/Dart, compiles Android Kotlin, and runs the Flutter test suite.
+The matching `test_*.py` files exercise the content builders, importers, review helpers, and staging utilities. They use synthetic fixtures and temporary directories; they do not fetch live sources or modify bundled content. Run the complete offline tool suite from the repository root:
+
+```bash
+python3 -m unittest discover -s tools -p 'test_*.py' -v
+```
+
+Run the relevant tests when changing a tool. CI runs this suite alongside gateway syntax validation, offline Tafseer staging, Dart analysis, Android Kotlin compilation, and Flutter tests.
 
 ## Retained historical patch helpers
 
