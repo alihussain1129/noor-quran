@@ -18,10 +18,9 @@ import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'widgets/wallpaper_gallery_card.dart';
-import 'widgets/wallpaper_builtin_card.dart';
-import 'widgets/wallpaper_builtin_library_header.dart';
 import 'widgets/wallpaper_studio_overview_tab.dart';
 import 'widgets/wallpaper_my_wallpapers_tab.dart';
+import 'widgets/wallpaper_builtin_library_tab.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
@@ -578,138 +577,35 @@ class _WallpaperLibraryScreenState
 
   Widget _builtinTab() {
     final settings = ref.watch(wallpaperSettingsProvider);
-    return FutureBuilder<BuiltinWallpaperCatalog>(
-      future: _builtinCatalogFuture,
-      builder: (context, catalogSnapshot) {
-        if (catalogSnapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (catalogSnapshot.hasError || !catalogSnapshot.hasData) {
-          return Center(
-            child: Text(
-              'Built-in wallpapers could not be loaded: ${catalogSnapshot.error}',
-            ),
-          );
-        }
-        final catalog = catalogSnapshot.data!;
-        return FutureBuilder<Map<String, String>>(
-          future: _builtinCategoryNamesFuture,
-          builder: (context, namesSnapshot) {
-            final names =
-                namesSnapshot.data ??
-                {for (final c in catalog.categories) c.id: c.defaultName};
-            final visible = catalog.images
-                .where(
-                  (image) =>
-                      _selectedBuiltinCategory == 'all' ||
-                      image.categoryId == _selectedBuiltinCategory,
-                )
-                .toList(growable: false);
-            final validIds = catalog.images.map((image) => image.id).toSet();
-            final selected = settings.selectedBuiltinWallpaperIds
-                .where(validIds.contains)
-                .toSet();
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    NoorSpacing.md,
-                    NoorSpacing.md,
-                    NoorSpacing.md,
-                    NoorSpacing.sm,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        WallpaperBuiltinLibraryHeader(
-                          categories: catalog.categories,
-                          categoryNames: names,
-                          selectedCategoryId: _selectedBuiltinCategory,
-                          selectedCount: selected.length,
-                          totalCount: catalog.images.length,
-                          busy: _busy,
-                          categoryNamesLoading:
-                              namesSnapshot.connectionState ==
-                                  ConnectionState.waiting,
-                          onSelectCategory: (id) => setState(
-                            () => _selectedBuiltinCategory = id,
-                          ),
-                          onSelectAll: () => _setBuiltinWallpaperSelection(
-                            catalog.images
-                                .map((image) => image.id)
-                                .toList(),
-                          ),
-                          onClear: () =>
-                              _setBuiltinWallpaperSelection(const []),
-                          onResetCategoryName: () async {
-                            final category = catalog.categories.firstWhere(
-                              (item) => item.id == _selectedBuiltinCategory,
-                            );
-                            await catalog.resetCategoryName(
-                              ref.read(sharedPrefsProvider),
-                              category.id,
-                            );
-                            if (mounted) {
-                              setState(() {
-                                _builtinCategoryNamesFuture =
-                                    _loadBuiltinCategoryNames();
-                              });
-                            }
-                          },
-                          onRenameCategory: () {
-                            final category = catalog.categories.firstWhere(
-                              (item) => item.id == _selectedBuiltinCategory,
-                            );
-                            _renameBuiltinCategory(
-                              catalog,
-                              category,
-                              names[category.id] ?? category.defaultName,
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.all(NoorSpacing.md),
-                  sliver: SliverGrid(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final entry = visible[index];
-                      final isSelected = selected.contains(entry.id);
-                      final categoryName =
-                          names[entry.categoryId] ?? entry.categoryId;
-                      return WallpaperBuiltinCard(
-                        entry: entry,
-                        categoryName: categoryName,
-                        selected: isSelected,
-                        busy: _busy,
-                        onPreview: () => _previewBuiltinWallpaper(
-                          context,
-                          entry,
-                          categoryName,
-                        ),
-                        onToggle: () => _toggleBuiltinWallpaper(
-                          entry.id,
-                          settings,
-                        ),
-                      );
-                    }, childCount: visible.length),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 230,
-                          crossAxisSpacing: NoorSpacing.sm,
-                          mainAxisSpacing: NoorSpacing.sm,
-                          childAspectRatio: 0.62,
-                        ),
-                  ),
-                ),
-              ],
-            );
-          },
+    return WallpaperBuiltinLibraryTab(
+      catalogFuture: _builtinCatalogFuture,
+      categoryNamesFuture: _builtinCategoryNamesFuture,
+      settings: settings,
+      selectedCategoryId: _selectedBuiltinCategory,
+      busy: _busy,
+      onSelectCategory: (id) =>
+          setState(() => _selectedBuiltinCategory = id),
+      onSelectAll: (catalog) => _setBuiltinWallpaperSelection(
+        catalog.images.map((image) => image.id).toList(),
+      ),
+      onClear: () => _setBuiltinWallpaperSelection(const []),
+      onResetCategoryName: (catalog, category) async {
+        await catalog.resetCategoryName(
+          ref.read(sharedPrefsProvider),
+          category.id,
         );
+        if (mounted) {
+          setState(() {
+            _builtinCategoryNamesFuture = _loadBuiltinCategoryNames();
+          });
+        }
       },
+      onRenameCategory: (catalog, category, currentName) =>
+          _renameBuiltinCategory(catalog, category, currentName),
+      onPreview: (context, entry, categoryName) =>
+          _previewBuiltinWallpaper(context, entry, categoryName),
+      onToggle: (entryId) =>
+          _toggleBuiltinWallpaper(entryId, settings),
     );
   }
 
