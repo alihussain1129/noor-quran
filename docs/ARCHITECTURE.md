@@ -12,8 +12,9 @@ lib/
   shared/       Small reusable UI components shared by multiple features
 assets/         Bundled content, fonts, and visual resources
 backend/        Optional self-hosted supporting services
-tools/          Content import, build, validation, and staging utilities
-scripts/        Project-level helper commands
+tool/           Project checks, release validation, Quran metadata generators
+tools/          Content import, source review, build, validation, and staging
+scripts/        Retained project shell workflows and historical helpers
 test/           Automated tests
 docs/           Maintained guides, specifications, and audit records
 ```
@@ -56,6 +57,14 @@ Use for small presentation components reused by more than one feature. Do not us
 - `tools/content_sources/` contains source material used by content preparation workflows; it is not a general application runtime folder.
 
 Before adding or updating content, verify its provenance, attribution, redistribution rights, format, integrity, and offline behavior. Never remove or regenerate a content database simply because it is large.
+
+### Project tooling
+
+- `tool/` contains project-level checks, release validation, and generators for Quran metadata. See [tool/README.md](../tool/README.md) before running these commands.
+- `tools/` contains content preparation, source review, import, validation, and staging workflows. See [tools/README.md](../tools/README.md).
+- `scripts/` contains retained shell workflows. Some are historical and may be tied to old workspace paths; read [scripts/README.md](../scripts/README.md) before use.
+
+Keep these responsibilities explicit rather than mixing project checks, content preparation, and historical shell workflows. Do not move or remove source data or scripts until their references and current use have been checked.
 
 ### Backend and optional services
 
