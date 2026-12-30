@@ -29,6 +29,7 @@ class QuranAudioController extends ChangeNotifier {
   int? _playingSurah;
   String? _playingReciterId;
   String? _playingTitle;
+  String? _playingExternalId;
   bool _externalPlayback = false;
   int _playbackSession = 0;
   AyahTimeline? _timeline;
@@ -47,6 +48,7 @@ class QuranAudioController extends ChangeNotifier {
   int? get playingSurah => _playingSurah;
   String? get playingReciterId => _playingReciterId;
   String? get playingTitle => _playingTitle;
+  String? get playingExternalId => _playingExternalId;
   bool get isExternalPlayback => _externalPlayback;
   int get playbackSession => _playbackSession;
   AyahTimeline? get timeline => _timeline;
@@ -83,6 +85,7 @@ class QuranAudioController extends ChangeNotifier {
     _playingSurah = surah;
     _playingReciterId = reciterId;
     _playingTitle = 'Surah $surah';
+    _playingExternalId = null;
     _externalPlayback = false;
     _timeline = null;
     _wordTimeline = null;
@@ -213,6 +216,7 @@ class QuranAudioController extends ChangeNotifier {
     _playingSurah = surah ?? 0;
     _playingReciterId = reciterId;
     _playingTitle = title;
+    _playingExternalId = id;
     _externalPlayback = true;
     _timeline = ayahTimeline;
     _wordTimeline = null;
@@ -463,6 +467,7 @@ class QuranAudioController extends ChangeNotifier {
     _playingSurah = null;
     _playingReciterId = null;
     _playingTitle = null;
+    _playingExternalId = null;
     _externalPlayback = false;
     _timeline = null;
     _wordTimeline = null;
