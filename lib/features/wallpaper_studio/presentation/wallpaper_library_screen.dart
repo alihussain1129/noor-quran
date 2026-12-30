@@ -22,6 +22,7 @@ import 'widgets/wallpaper_studio_overview_tab.dart';
 import 'widgets/wallpaper_my_wallpapers_tab.dart';
 import 'widgets/wallpaper_builtin_library_tab.dart';
 import 'widgets/wallpaper_builtin_preview_sheet.dart';
+import 'widgets/wallpaper_library_dialogs.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
@@ -137,25 +138,9 @@ class _WallpaperLibraryScreenState
       );
       if (picked.isEmpty || !mounted) return;
 
-      final accepted = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Add selected photos?'),
-          content: Text(
-            '${picked.length} photo${picked.length == 1 ? '' : 's'} will be copied into Noor. '
-            'Your original gallery photos will remain untouched.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Add photos'),
-            ),
-          ],
-        ),
+      final accepted = await showAddPhotosConfirmation(
+        context,
+        photoCount: picked.length,
       );
       if (accepted != true || !mounted) return;
 
@@ -233,36 +218,7 @@ class _WallpaperLibraryScreenState
   }
 
   Future<void> _createFolder() async {
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Create wallpaper folder'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            labelText: 'Folder name',
-            hintText: 'e.g. Makkah, Madinah, Nature',
-          ),
-          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Create'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
+    final name = await showCreateFolderDialog(context);
     if (name == null || name.trim().isEmpty || !mounted) return;
     try {
       await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
@@ -280,35 +236,10 @@ class _WallpaperLibraryScreenState
   }
 
   Future<void> _moveToFolder(WallpaperImageEntry item) async {
-    var target = item.collection;
-    final selected = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Move wallpaper'),
-          content: DropdownButtonFormField<String>(
-            initialValue: _folders.contains(target) ? target : 'Unsorted',
-            decoration: const InputDecoration(labelText: 'Choose folder'),
-            items: [
-              for (final folder in _folders)
-                DropdownMenuItem(value: folder, child: Text(folder)),
-            ],
-            onChanged: (value) {
-              if (value != null) setDialogState(() => target = value);
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, target),
-              child: const Text('Move'),
-            ),
-          ],
-        ),
-      ),
+    final selected = await showMoveWallpaperDialog(
+      context,
+      folders: _folders,
+      currentFolder: item.collection,
     );
     if (selected == null || !mounted) return;
     try {
@@ -330,32 +261,7 @@ class _WallpaperLibraryScreenState
   Future<void> _renameSelectedFolder() async {
     final oldName = _selectedFolder;
     if (oldName == 'All' || oldName == 'Unsorted') return;
-    final controller = TextEditingController(text: oldName);
-    final nextName = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Rename folder'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          decoration: const InputDecoration(labelText: 'New folder name'),
-          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
+    final nextName = await showRenameFolderDialog(context, oldName);
     if (nextName == null || nextName.trim().isEmpty || !mounted) return;
     try {
       await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
@@ -373,25 +279,7 @@ class _WallpaperLibraryScreenState
   Future<void> _deleteSelectedFolder() async {
     final folder = _selectedFolder;
     if (folder == 'All' || folder == 'Unsorted') return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete folder?'),
-        content: Text(
-          'Photos in "$folder" will be moved to Unsorted. Their files will not be deleted.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep folder'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete folder'),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await confirmDeleteWallpaperFolder(context, folder);
     if (confirmed != true || !mounted) return;
     try {
       await WallpaperLibraryStore(ref.read(sharedPrefsProvider))
@@ -407,26 +295,7 @@ class _WallpaperLibraryScreenState
   }
 
   Future<void> _remove(WallpaperImageEntry item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove wallpaper?'),
-        content: Text(
-          '“${item.name}” will be removed from Noor. '
-          'The original photo in your phone Gallery will not be deleted.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep photo'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await confirmRemoveWallpaper(context, item.name);
     if (confirmed != true || !mounted || _busy) return;
 
     setState(() => _busy = true);
