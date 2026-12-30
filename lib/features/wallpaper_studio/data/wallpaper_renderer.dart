@@ -129,7 +129,10 @@ Future<Color> _adaptiveTextColorForSpec(WallpaperSpec s) async {
 
 Future<Uint8List> renderWallpaperPng(WallpaperSpec s) async {
   await ensureWallpaperFont();
-  final adaptiveText = await _adaptiveTextColorForSpec(s);
+  // WallpaperSpec.text is the effective colour selected by the caller. It is
+  // already adaptive in intelligent mode and user-selected in custom mode.
+  // Recomputing it here silently discarded custom colours for Ayat/translation.
+  final adaptiveText = s.text;
   final textShadow = adaptiveText.computeLuminance() > 0.5
       ? Colors.black.withValues(alpha: 0.48)
       : Colors.white.withValues(alpha: 0.38);
