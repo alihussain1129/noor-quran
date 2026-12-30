@@ -1007,8 +1007,19 @@ class _WallpaperLibraryScreenState
         Container(
           padding: const EdgeInsets.all(NoorSpacing.lg),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.secondaryContainer,
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [
+                Theme.of(context).colorScheme.secondaryContainer,
+                Theme.of(context).colorScheme.surfaceContainerHigh,
+              ],
+            ),
             borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant
+                  .withValues(alpha: 0.55),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1022,7 +1033,7 @@ class _WallpaperLibraryScreenState
               ),
               const SizedBox(height: 6),
               const Text(
-                'Choose from 142 built-in photographs or add your own photos from Gallery.',
+                'Build a calm, personal wallpaper from Noor’s built-in photographs and your own private Gallery collection.',
               ),
               const SizedBox(height: 16),
               Row(
