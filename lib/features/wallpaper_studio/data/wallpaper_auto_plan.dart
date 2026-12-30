@@ -182,8 +182,10 @@ AutoPlan planAutoGenerations({
     );
     final slotCount = min(
       WallpaperSettings.maximumCustomSlots,
-      ((days * 24 * 60) / interval).ceil().clamp(1, WallpaperSettings.maximumCustomSlots),
-    );
+      ((days * 24 * 60) / interval)
+          .ceil()
+          .clamp(1, WallpaperSettings.maximumCustomSlots),
+    ).toInt();
     end = first.add(Duration(minutes: interval * slotCount));
     for (var i = 0; i < slotCount; i++) {
       final start = first.add(Duration(minutes: interval * i));
