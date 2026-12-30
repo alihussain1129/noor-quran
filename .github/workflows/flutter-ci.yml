@@ -73,7 +73,7 @@ jobs:
 
   distributable-release:
     # Signing secrets are never exposed to pull-request builds.
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification')) || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification'))
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization')) || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization'))
     needs: analyze-test-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
