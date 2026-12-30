@@ -174,12 +174,21 @@ AutoPlan planAutoGenerations({
 
   final slots = <_Slot>[];
   if (settings.customIntervalEnabled) {
-    // Keep a bounded rolling queue of prepared generations. The worker
-    // refreshes it before it runs out, even for a one-minute interval.
-    final interval = settings.customIntervalMinutes.clamp(1, 1440);
-    final first = DateTime(
-      now.year, now.month, now.day, now.hour, now.minute,
+    // Keep a bounded rolling queue of prepared generations. The anchor is
+    // saved when the user enables or changes the interval, so background
+    // refreshes never restart a multi-day countdown or change a wallpaper early.
+    final interval = settings.customIntervalMinutes.clamp(
+      1,
+      WallpaperSettings.maximumCustomIntervalMinutes,
     );
+    final anchor = settings.customIntervalAnchorMillis == null
+        ? DateTime(now.year, now.month, now.day, now.hour, now.minute)
+        : DateTime.fromMillisecondsSinceEpoch(
+            settings.customIntervalAnchorMillis!,
+          );
+    final elapsedMinutes = now.difference(anchor).inMinutes;
+    final cycleIndex = elapsedMinutes < 0 ? 0 : elapsedMinutes ~/ interval;
+    final first = anchor.add(Duration(minutes: interval * cycleIndex));
     final slotCount = min(
       WallpaperSettings.maximumCustomSlots,
       ((days * 24 * 60) / interval)
@@ -189,7 +198,7 @@ AutoPlan planAutoGenerations({
     end = first.add(Duration(minutes: interval * slotCount));
     for (var i = 0; i < slotCount; i++) {
       final start = first.add(Duration(minutes: interval * i));
-      slots.add(_Slot(start, 2000000000 + i, null));
+      slots.add(_Slot(start, 2000000000 + cycleIndex + i, null));
     }
   }
   if (!settings.customIntervalEnabled) {
