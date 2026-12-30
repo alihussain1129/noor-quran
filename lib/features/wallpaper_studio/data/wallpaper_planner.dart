@@ -159,9 +159,27 @@ List<PlanSlot> buildPlan({
           final i = prevBg == null ? -1 : backgrounds.indexOf(prevBg);
           bg = backgrounds[(i + 1) % backgrounds.length];
         case BackgroundMode.random:
-          final others = backgrounds.where((b) => b != prevBg).toList();
-          final from1 = others.isEmpty ? backgrounds : others;
-          bg = from1[r.nextInt(from1.length)];
+          // Select by index without allocating a filtered background list.
+          // Counting and scanning preserve the old list order and weighting,
+          // including duplicate entries and the all-equal fallback.
+          var alternativeCount = 0;
+          for (final candidate in backgrounds) {
+            if (candidate != prevBg) alternativeCount++;
+          }
+          final useAlternatives = alternativeCount > 0;
+          var target = r.nextInt(
+            useAlternatives ? alternativeCount : backgrounds.length,
+          );
+          var selected = backgrounds.first;
+          for (final candidate in backgrounds) {
+            if (useAlternatives && candidate == prevBg) continue;
+            if (target == 0) {
+              selected = candidate;
+              break;
+            }
+            target--;
+          }
+          bg = selected;
       }
     }
     prevBg = bg;
