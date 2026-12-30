@@ -8,6 +8,12 @@ on:
     branches:
       - "**"
   workflow_dispatch:
+    inputs:
+      build_distributable:
+        description: "Build and publish a signed ARM64 APK (only for an explicitly approved release)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -75,8 +81,9 @@ jobs:
   distributable-release:
     permissions:
       contents: write
-    # Signing secrets are never exposed to pull-request builds.
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization')
+    # Release signing and publication require an explicit manual opt-in.
+    # Ordinary pushes, pull requests, and default manual verification never build or publish an APK.
+    if: github.event_name == 'workflow_dispatch' && inputs.build_distributable == true
     needs: analyze-test-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
