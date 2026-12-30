@@ -226,11 +226,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: isLuhaidan ? _wordTimingUrlFor(surah) : null,
       );
       if (!mounted) return;
-      if (synced) {
-        Navigator.of(context).pop();
-      } else {
-        _message('Recitation resumed, but synchronized timing is unavailable.');
-      }
+      // Resume opens the corresponding reader as well, using the synchronized
+      // Ayah when available and the beginning otherwise.
+      final readerAyah = _audio.currentAyah ?? 1;
+      Navigator.of(context).pop();
+      widget.onPlaybackStarted?.call(surah, readerAyah);
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'resumed'));
     }
@@ -564,7 +564,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
 
     final startingAyah = surah == widget.surah ? widget.ayah : 1;
     try {
-      final synced = await _audio.play(
+      await _audio.play(
         surah: surah,
         path: file.path,
         db: _db,
@@ -577,9 +577,6 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       // directly to the corresponding reader, even when timing data is absent.
       Navigator.of(context).pop();
       widget.onPlaybackStarted?.call(surah, startingAyah);
-      if (!synced && _playingSurah == surah) {
-        // The reader remains usable; live Ayah highlighting is simply omitted.
-      }
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'played'));
     }
@@ -595,7 +592,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     }
     final startingAyah = surah == widget.surah ? widget.ayah : 1;
     try {
-      final synced = await _audio.play(
+      await _audio.play(
         surah: surah,
         path: '',
         db: _db,
@@ -609,9 +606,6 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       // whether verified word timing could be loaded.
       Navigator.of(context).pop();
       widget.onPlaybackStarted?.call(surah, startingAyah);
-      if (!synced) {
-        // Keep playback running without showing an unverified Ayah highlight.
-      }
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'streamed'));
     }
