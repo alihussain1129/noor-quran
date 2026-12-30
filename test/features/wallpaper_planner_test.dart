@@ -126,6 +126,15 @@ void main() {
     }
   });
 
+  test('random backgrounds preserve duplicate-entry weighting', () {
+    final p = _plan(
+      backgrounds: const ['a', 'b', 'b'],
+      last: 'a',
+      slots: 20,
+    );
+    expect(p.every((slot) => slot.background == 'b'), isTrue);
+  });
+
   test('fixed background stays, and falls back to the first one', () {
     final p = _plan(bgMode: BackgroundMode.fixed, fixed: 'b');
     expect(p.every((s) => s.background == 'b'), isTrue);
