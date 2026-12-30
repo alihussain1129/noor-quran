@@ -350,7 +350,6 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final hadith = ref.watch(hadithLibraryProvider);
     final enabled = prefs.getBool(kAutoEnabledKey) ?? false;
     final status = _statusText(prefs);
-    final byPrayer = settings.rotation == RotationInterval.byPrayer;
 
     return Scaffold(
       appBar: AppBar(
@@ -480,8 +479,14 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           FutureBuilder<BuiltinWallpaperCatalog>(
             future: BuiltinWallpaperCatalog.load(),
             builder: (context, catalogSnapshot) {
-              final total = catalogSnapshot.data?.images.length;
-              final selectedCount = settings.selectedBuiltinWallpaperIds.length;
+              final catalog = catalogSnapshot.data;
+              final total = catalog?.images.length;
+              final selectedIds = settings.selectedBuiltinWallpaperIds.toSet();
+              final selectedCount = catalog == null
+                  ? selectedIds.length
+                  : catalog.images
+                        .where((image) => selectedIds.contains(image.id))
+                        .length;
               final countLabel = total == null
                   ? '$selectedCount built-in photographs selected'
                   : '$selectedCount of $total built-in photographs selected';
