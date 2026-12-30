@@ -27,6 +27,34 @@ void main() {
     expect(plan.coversUntil, DateTime(2026, 12, 30, 13, 12));
   });
 
+  test('three-day custom interval keeps its original anchor across refreshes', () {
+    final anchor = DateTime(2026, 12, 30, 10, 30);
+    final settings = const WallpaperSettings().copyWith(
+      rotation: RotationInterval.daily,
+      customIntervalEnabled: true,
+      customIntervalMinutes: 3 * 24 * 60,
+      customIntervalAnchorMillis: anchor.millisecondsSinceEpoch,
+    );
+    AutoPlan planAt(DateTime now) => planAutoGenerations(
+      now: now,
+      settings: settings,
+      prayer: const PrayerSettings(),
+      ayahPool: const [ContentRef(ContentKind.ayah, '1:1')],
+      hadithPool: const [],
+      backgroundCandidates: const ['builtin:mosques:001'],
+      days: 3,
+    );
+
+    final first = planAt(DateTime(2026, 12, 30, 11));
+    final refreshed = planAt(DateTime(2027, 1, 1, 22));
+    final atNextChange = planAt(DateTime(2027, 1, 2, 10, 30));
+
+    expect(first.generations.first.start, anchor);
+    expect(refreshed.generations.first.start, anchor);
+    expect(refreshed.coversUntil, DateTime(2027, 1, 2, 10, 30));
+    expect(atNextChange.generations.first.start, DateTime(2027, 1, 2, 10, 30));
+  });
+
   test('custom interval works when normal rotation is manual', () {
     final plan = planAutoGenerations(
       now: DateTime(2026, 12, 30, 12),
