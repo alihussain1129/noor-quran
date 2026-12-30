@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// App-private storage downloader. Callers resolve an HTTPS URL from the
@@ -124,7 +123,6 @@ class QuranAudioDownloads {
   /// Rejects HTML error pages and other non-audio responses saved with an
   /// .mp3 extension. MP3 streams normally begin with an ID3 tag or an MPEG
   /// audio frame sync word.
-  @visibleForTesting
   static bool hasMpegAudioHeader(List<int> bytes) {
     if (bytes.length < 3) return false;
     final hasId3 = bytes[0] == 0x49 &&
