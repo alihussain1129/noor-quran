@@ -231,6 +231,8 @@ Future<Uint8List> renderAyahLayer({
     panel: settings.panel,
     backgroundPng: backgroundPng,
     backgroundOverlayOpacity: backgroundOverlayOpacity,
+    adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom,
+    preserveRequestedColor: settings.textColorMode == WallpaperTextColorMode.custom,
     onNotice: onNotice,
   );
 }
