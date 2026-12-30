@@ -267,7 +267,6 @@ class NoorWallpaperService : WallpaperService() {
         private var backgroundShader: LinearGradient? = null
         private var gen: NoorGeneration? = null
         private var genStamp = -2L
-        private val badGenerations = HashMap<String, Long>()
 
         private val tick = object : Runnable {
             override fun run() {
@@ -519,17 +518,16 @@ class NoorWallpaperService : WallpaperService() {
             loadingStamp = stamp
             try {
                 generationLoader.execute {
-                    val now = System.currentTimeMillis()
                     var found: NoorGeneration? = null
+                    // A failed read/decode can be transient (for example while
+                    // Flutter is publishing files). Retry on the next minute
+                    // tick instead of permanently caching this schedule stamp.
                     for (id in NoorGenerations.candidateIds(root, sched)) {
-                        val failedAt = badGenerations[id]
-                        if (failedAt != null && now - failedAt < 600_000L) continue
                         val candidate = NoorGenerations.load(root, id)
                         if (candidate != null) {
                             found = candidate
                             break
                         }
-                        badGenerations[id] = now
                     }
 
                     handler.post {
@@ -561,9 +559,10 @@ class NoorWallpaperService : WallpaperService() {
                             genStamp = stamp
                             if (old != null && old !== loaded) old.recycle()
                         } else {
-                            // Keep the currently displayed generation. Do not
-                            // repeatedly hash/decode damaged files every minute.
-                            genStamp = stamp
+                            // Keep the current image as a safe fallback, but do
+                            // not mark this stamp as loaded. The next tick must
+                            // retry so a temporarily unavailable scheduled
+                            // generation can still replace the stale Ayat.
                         }
                         loadingStamp = -2L
                         if (visible) draw()
