@@ -108,13 +108,13 @@ class WallpaperBuiltinLibraryTab extends StatelessWidget {
                         final category = catalog.categories.firstWhere(
                           (item) => item.id == selectedCategoryId,
                         );
-                        return onResetCategoryName(catalog, category);
+                        onResetCategoryName(catalog, category);
                       },
                       onRenameCategory: () {
                         final category = catalog.categories.firstWhere(
                           (item) => item.id == selectedCategoryId,
                         );
-                        return onRenameCategory(
+                        onRenameCategory(
                           catalog,
                           category,
                           names[category.id] ?? category.defaultName,
