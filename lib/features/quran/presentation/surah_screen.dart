@@ -1198,7 +1198,7 @@ class _AyahView extends StatelessWidget {
                         SizedBox(width: NoorSpacing.sm),
                         Expanded(
                           child: Text(
-                            'NOW RECITING · LIVE TARAWEeh HIGHLIGHT',
+                            'NOW RECITING · LIVE TARAWEEH HIGHLIGHT',
                             style: TextStyle(
                               color: _recitedGreen,
                               fontWeight: FontWeight.w800,
