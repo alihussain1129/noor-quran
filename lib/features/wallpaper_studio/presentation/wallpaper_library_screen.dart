@@ -1391,39 +1391,10 @@ class _WallpaperLibraryScreenState
     );
   }
 
-  Widget _liveSettingsTab() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(NoorSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.tune_rounded, size: 42),
-          const SizedBox(height: 12),
-          Text(
-            'Live wallpaper settings',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Manage Quran and Hadith content, clock, prayer details, text appearance, wallpaper rotation and live wallpaper activation in one organized settings area.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: NoorSpacing.lg),
-          FilledButton.icon(
-            onPressed: () => context.push('/wallpaper/auto'),
-            icon: const Icon(Icons.settings_rounded),
-            label: const Text('Open live wallpaper settings'),
-          ),
-        ],
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text(
@@ -1440,7 +1411,7 @@ class _WallpaperLibraryScreenState
           bottom: const TabBar(
             isScrollable: true,
             tabs: [
-              Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
+              Tab(icon: Icon(Icons.home_outlined), text: 'Overview'),
               Tab(
                 icon: Icon(Icons.collections_bookmark_outlined),
                 text: 'Built-in',
@@ -1449,7 +1420,6 @@ class _WallpaperLibraryScreenState
                 icon: Icon(Icons.photo_library_outlined),
                 text: 'My Wallpapers',
               ),
-              Tab(icon: Icon(Icons.tune_rounded), text: 'Live Settings'),
             ],
           ),
         ),
@@ -1459,7 +1429,6 @@ class _WallpaperLibraryScreenState
               _homeTab(tabContext),
               _builtinTab(),
               _myWallpapersTab(),
-              _liveSettingsTab(),
             ],
           ),
         ),
