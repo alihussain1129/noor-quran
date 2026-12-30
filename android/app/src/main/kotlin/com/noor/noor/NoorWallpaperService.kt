@@ -256,6 +256,14 @@ class NoorWallpaperService : WallpaperService() {
         // adaptiveTextColor is called sequentially on the wallpaper main thread.
         // Reuse its fixed 9x11 luminance sample buffer instead of allocating per region.
         private val contrastSamples = DoubleArray(99)
+        // Reuse drawing primitives across minute-by-minute redraws.
+        private val backgroundPaint = Paint()
+        private val overlayPaint = Paint()
+        private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val primaryTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val secondaryTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var backgroundShaderHeight = 0
+        private var backgroundShader: LinearGradient? = null
         private var gen: NoorGeneration? = null
         private var genStamp = -2L
         private val badGenerations = HashMap<String, Long>()
@@ -416,21 +424,39 @@ class NoorWallpaperService : WallpaperService() {
             return if (darkWorst >= lightWorst) dark else light
         }
 
-        private fun textPaint(
-            size: Float, color: Int, align: Paint.Align, bold: Boolean,
-            shadowOn: Boolean, strength: Float, k: Float,
-        ): Paint {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            p.textSize = size
-            p.color = color
-            p.textAlign = align
-            p.typeface = typeface(bold)
+        private fun configureTextPaint(
+            paint: Paint,
+            size: Float,
+            color: Int,
+            align: Paint.Align,
+            bold: Boolean,
+            shadowOn: Boolean,
+            strength: Float,
+            k: Float,
+        ) {
+            paint.reset()
+            paint.isAntiAlias = true
+            paint.textSize = size
+            paint.color = color
+            paint.textAlign = align
+            paint.typeface = typeface(bold)
             if (shadowOn) {
                 val a = (strength.coerceIn(0f, 1f) * 255).toInt()
                 val halo = if (Color.luminance(color) < 0.5f) Color.WHITE else Color.BLACK
-                p.setShadowLayer(6f * k, 0f, 2f * k, Color.argb(a, Color.red(halo), Color.green(halo), Color.blue(halo)))
+                paint.setShadowLayer(
+                    6f * k,
+                    0f,
+                    2f * k,
+                    Color.argb(a, Color.red(halo), Color.green(halo), Color.blue(halo)),
+                )
             }
-            return p
+        }
+
+        private fun textPaint(
+            size: Float, color: Int, align: Paint.Align, bold: Boolean,
+            shadowOn: Boolean, strength: Float, k: Float,
+        ): Paint = primaryTextPaint.also {
+            configureTextPaint(it, size, color, align, bold, shadowOn, strength, k)
         }
 
         private fun fit(p: Paint, text: String, maxWidth: Float) {
@@ -590,23 +616,28 @@ class NoorWallpaperService : WallpaperService() {
             }
 
             // Background: brand dark green gradient, then the darkness overlay.
-            val bg = Paint()
-            bg.shader = LinearGradient(
-                0f, 0f, 0f, h, 0xFF092D2DL.toInt(), 0xFF125352L.toInt(), Shader.TileMode.CLAMP,
-            )
-            canvas.drawRect(0f, 0f, w, h, bg)
+            if (backgroundShader == null || backgroundShaderHeight != h.toInt()) {
+                backgroundShaderHeight = h.toInt()
+                backgroundShader = LinearGradient(
+                    0f, 0f, 0f, h,
+                    0xFF092D2DL.toInt(),
+                    0xFF125352L.toInt(),
+                    Shader.TileMode.CLAMP,
+                )
+            }
+            backgroundPaint.shader = backgroundShader
+            canvas.drawRect(0f, 0f, w, h, backgroundPaint)
             var backgroundForSampling: Bitmap? = null
             if (h >= w) {
                 val scene = if (g != null) g.background else loadBackground()
                 if (scene != null) {
                     backgroundForSampling = scene
-                    canvas.drawBitmap(scene, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+                    canvas.drawBitmap(scene, null, RectF(0f, 0f, w, h), bitmapPaint)
                 }
             }
             if (overlay > 0f) {
-                val o = Paint()
-                o.color = Color.argb((overlay * 255).toInt(), 0, 0, 0)
-                canvas.drawRect(0f, 0f, w, h, o)
+                overlayPaint.color = Color.argb((overlay * 255).toInt(), 0, 0, 0)
+                canvas.drawRect(0f, 0f, w, h, overlayPaint)
             }
 
             // The ayah layer made by Flutter (only when the snapshot carries one).
@@ -615,7 +646,7 @@ class NoorWallpaperService : WallpaperService() {
             if (h >= w && hasContent) {
                 val bmp = if (g != null) g.layer else loadLayer()
                 if (bmp != null) {
-                    canvas.drawBitmap(bmp, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+                    canvas.drawBitmap(bmp, null, RectF(0f, 0f, w, h), bitmapPaint)
                 }
             }
 
@@ -707,8 +738,10 @@ class NoorWallpaperService : WallpaperService() {
                             halfHeightFraction = 0.025f,
                         )
                         val c = if (isNext && Color.luminance(localColor) > 0.5f) gold else localColor
-                        val label = textPaint(11f * k, c, Paint.Align.CENTER, false, shadowOn, strength, k)
-                        val time = textPaint(15f * k, c, Paint.Align.CENTER, true, shadowOn, strength, k)
+                        val label = primaryTextPaint
+                        configureTextPaint(label, 11f * k, c, Paint.Align.CENTER, false, shadowOn, strength, k)
+                        val time = secondaryTextPaint
+                        configureTextPaint(time, 15f * k, c, Paint.Align.CENTER, true, shadowOn, strength, k)
                         canvas.drawText(names[key] ?: key, cx, baseline - 22f * k, label)
                         canvas.drawText(timeFmt.format(Date(prayers.optLong(key, 0L))), cx, baseline, time)
                     }
