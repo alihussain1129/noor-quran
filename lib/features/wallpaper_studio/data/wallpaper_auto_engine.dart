@@ -901,17 +901,14 @@ Future<String?> _buildGeneration({
         return null;
       }
 
-      background = await renderWallpaperImagePng(
+      final rendered = await renderWallpaperImageWithTextColor(
         sourceBytes,
-        width: width,
-        height: height,
-      );
-      adaptiveColor = await adaptiveWallpaperTextColor(
-        background,
         width: width,
         height: height,
         blackOverlayOpacity: settings.overlayOpacity,
       );
+      background = rendered.png;
+      adaptiveColor = rendered.textColor;
       if (scenes.length >= 2) {
         scenes.remove(scenes.keys.first);
       }
