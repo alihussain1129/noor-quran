@@ -133,6 +133,37 @@ void main() {
     expect(nextSequentialBackground(['1', '2', '3'], null), '1');
   });
 
+  test('prepared sequential wallpaper is reused only when it is next', () {
+    const backgrounds = ['1', '2', '3', '4', '5'];
+    expect(
+      canReuseSequentialBackground(
+        mode: BackgroundMode.sequential,
+        backgrounds: backgrounds,
+        current: '1',
+        prepared: '2',
+      ),
+      isTrue,
+    );
+    expect(
+      canReuseSequentialBackground(
+        mode: BackgroundMode.sequential,
+        backgrounds: backgrounds,
+        current: '1',
+        prepared: '1',
+      ),
+      isFalse,
+    );
+    expect(
+      canReuseSequentialBackground(
+        mode: BackgroundMode.random,
+        backgrounds: backgrounds,
+        current: '1',
+        prepared: '1',
+      ),
+      isTrue,
+    );
+  });
+
   test('random backgrounds never repeat back to back', () {
     final p = _plan(bgMode: BackgroundMode.random, last: 'a', slots: 30);
     final bgs = p.map((s) => s.background).toList();
