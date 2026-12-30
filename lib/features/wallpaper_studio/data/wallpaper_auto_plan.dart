@@ -226,11 +226,9 @@ AutoPlan planAutoGenerations({
   if (testEnd != null) {
     // The short test sequence is deliberately capped. Once it ends, the
     // user's normal prayer/daily/weekly rotation resumes in the same schedule.
-    final normalSlots = List<_Slot>.from(slots);
-    slots.removeWhere((slot) => slot.counter >= 2000000000);
-    for (final slot in normalSlots) {
-      if (!slot.start.isBefore(testEnd)) slots.add(slot);
-    }
+    slots.removeWhere(
+      (slot) => slot.counter < 2000000000 && slot.start.isBefore(testEnd),
+    );
   }
   slots.sort((a, b) => a.start.compareTo(b.start));
   var first = 0;
