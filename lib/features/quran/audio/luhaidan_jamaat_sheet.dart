@@ -511,7 +511,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                           const SizedBox(height: 12),
                           const Text('Could not load the Taraweeh recordings.', textAlign: TextAlign.center),
                           const SizedBox(height: 8),
-                          const Text('Check your connection and try again. If the recording is unavailable, you can retry later.', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+                          Text('Check your connection and try again. If the recording is unavailable, you can retry later.', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
                           const SizedBox(height: 12),
                           FilledButton.icon(
                             onPressed: () => setState(() => _episodes = _repository.fetchEpisodes(refresh: true)),
