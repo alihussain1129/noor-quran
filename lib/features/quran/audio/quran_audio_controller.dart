@@ -193,10 +193,14 @@ class QuranAudioController extends ChangeNotifier {
     int? surah,
     int? startAyah,
     AyahTimeline? ayahTimeline,
+    String? localFilePath,
   }) async {
     final uri = Uri.tryParse(audioUrl);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+    if (localFilePath == null && (uri == null || uri.scheme != 'https' || uri.host.isEmpty)) {
       throw ArgumentError('External recitation URL must use HTTPS.');
+    }
+    if (localFilePath != null && !await File(localFilePath).exists()) {
+      throw StateError('The downloaded recording is no longer available.');
     }
     final generation = ++_generation;
     _playbackSession++;
@@ -218,12 +222,21 @@ class QuranAudioController extends ChangeNotifier {
     _repeatSeekPending = false;
     notifyListeners();
     try {
-      await _player.playUrl(
-        uri,
-        mediaId: 'jamaat:$id',
-        title: title,
-        artist: artist,
-      );
+      if (localFilePath != null) {
+        await _player.playFile(
+          localFilePath,
+          mediaId: 'jamaat:$id',
+          title: title,
+          artist: artist,
+        );
+      } else {
+        await _player.playUrl(
+          uri!,
+          mediaId: 'jamaat:$id',
+          title: title,
+          artist: artist,
+        );
+      }
     } catch (_) {
       if (generation == _generation) {
         _reset();
