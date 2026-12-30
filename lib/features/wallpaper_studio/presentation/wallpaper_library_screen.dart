@@ -18,6 +18,7 @@ import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'widgets/wallpaper_gallery_card.dart';
+import 'widgets/wallpaper_builtin_card.dart';
 
 /// Main Wallpaper tab: automatic rotation library and personal image collection.
 class WallpaperLibraryScreen extends ConsumerStatefulWidget {
@@ -763,85 +764,19 @@ class _WallpaperLibraryScreenState
                       final isSelected = selected.contains(entry.id);
                       final categoryName =
                           names[entry.categoryId] ?? entry.categoryId;
-                      return Material(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(18),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () => _previewBuiltinWallpaper(
-                            context,
-                            entry,
-                            categoryName,
-                          ),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.asset(
-                                entry.asset,
-                                fit: BoxFit.cover,
-                                cacheWidth: 360,
-                                cacheHeight: 540,
-                                filterQuality: FilterQuality.low,
-                                gaplessPlayback: true,
-                              ),
-                              Positioned(
-                                top: 6,
-                                right: 6,
-                                child: Material(
-                                  color: isSelected
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Colors.black54,
-                                  shape: const CircleBorder(),
-                                  child: IconButton(
-                                    tooltip: isSelected
-                                        ? 'Remove from automatic rotation'
-                                        : 'Include in automatic rotation',
-                                    visualDensity: VisualDensity.compact,
-                                    constraints: const BoxConstraints.tightFor(
-                                      width: 38,
-                                      height: 38,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _toggleBuiltinWallpaper(
-                                            entry.id,
-                                            settings,
-                                          ),
-                                    icon: Icon(
-                                      isSelected
-                                          ? Icons.check_rounded
-                                          : Icons.add_rounded,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 8,
-                                right: 8,
-                                bottom: 8,
-                                child: Text(
-                                  categoryName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    shadows: [
-                                      Shadow(
-                                        blurRadius: 6,
-                                        color: Colors.black,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                      return WallpaperBuiltinCard(
+                        entry: entry,
+                        categoryName: categoryName,
+                        selected: isSelected,
+                        busy: _busy,
+                        onPreview: () => _previewBuiltinWallpaper(
+                          context,
+                          entry,
+                          categoryName,
+                        ),
+                        onToggle: () => _toggleBuiltinWallpaper(
+                          entry.id,
+                          settings,
                         ),
                       );
                     }, childCount: visible.length),
