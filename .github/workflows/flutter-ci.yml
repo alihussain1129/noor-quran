@@ -72,6 +72,8 @@ jobs:
 
 
   distributable-release:
+    permissions:
+      contents: write
     # Signing secrets are never exposed to pull-request builds.
     if: (github.event_name == 'push' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization')) || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization'))
     needs: analyze-test-build
@@ -157,4 +159,18 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish signed APK as a public GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.0-wallpaper-studio-20261230"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          gh release create "$TAG" "$APK#Noor Quran ARM64 signed APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Noor 1.0.0 — Wallpaper Studio (ARM64)" \
+            --notes "Signed, obfuscated ARM64 Android APK built from the wallpaper optimization branch. APK signature verified by CI. This is a public prerelease build."
 
