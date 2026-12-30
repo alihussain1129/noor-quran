@@ -260,6 +260,7 @@ class NoorWallpaperService : WallpaperService() {
         private val backgroundPaint = Paint()
         private val overlayPaint = Paint()
         private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val bitmapDestination = RectF()
         private val primaryTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val secondaryTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var backgroundShaderHeight = 0
@@ -627,12 +628,13 @@ class NoorWallpaperService : WallpaperService() {
             }
             backgroundPaint.shader = backgroundShader
             canvas.drawRect(0f, 0f, w, h, backgroundPaint)
+            bitmapDestination.set(0f, 0f, w, h)
             var backgroundForSampling: Bitmap? = null
             if (h >= w) {
                 val scene = if (g != null) g.background else loadBackground()
                 if (scene != null) {
                     backgroundForSampling = scene
-                    canvas.drawBitmap(scene, null, RectF(0f, 0f, w, h), bitmapPaint)
+                    canvas.drawBitmap(scene, null, bitmapDestination, bitmapPaint)
                 }
             }
             if (overlay > 0f) {
@@ -646,7 +648,7 @@ class NoorWallpaperService : WallpaperService() {
             if (h >= w && hasContent) {
                 val bmp = if (g != null) g.layer else loadLayer()
                 if (bmp != null) {
-                    canvas.drawBitmap(bmp, null, RectF(0f, 0f, w, h), bitmapPaint)
+                    canvas.drawBitmap(bmp, null, bitmapDestination, bitmapPaint)
                 }
             }
 
