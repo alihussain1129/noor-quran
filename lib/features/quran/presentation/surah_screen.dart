@@ -74,8 +74,12 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 
   void _onAudio() {
     final audio = QuranAudioController.instance;
+    if (!mounted || audio.playingSurah != widget.number) return;
     final ayah = audio.currentAyah;
-    if (!mounted || ayah == null || audio.playingSurah != widget.number) {
+    if (ayah == null || ayah == _ayah) {
+      // Rebuild the live status even when playback has entered a verified
+      // timing gap or the first synchronized Ayah matches the opening route.
+      setState(() {});
       return;
     }
     _setAyah(ayah);
@@ -294,7 +298,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
             if (QuranAudioController.instance.isExternalPlayback &&
                 QuranAudioController.instance.playingSurah == n &&
                 QuranAudioController.instance.hasTiming)
-              _LiveJamaatBanner(ayah: _ayah),
+              _LiveJamaatBanner(ayah: QuranAudioController.instance.currentAyah),
             Expanded(
               child: ayahs.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -395,7 +399,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
 class _LiveJamaatBanner extends StatelessWidget {
   const _LiveJamaatBanner({required this.ayah});
 
-  final int ayah;
+  final int? ayah;
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +429,9 @@ class _LiveJamaatBanner extends StatelessWidget {
           const SizedBox(width: NoorSpacing.sm),
           Expanded(
             child: Text(
-              'Live Jamaat / Taraweeh · Now reciting Ayah $ayah',
+              ayah == null
+                  ? 'Live Jamaat / Taraweeh · Between Ayahs'
+                  : 'Live Jamaat / Taraweeh · Now reciting Ayah $ayah',
               style: TextStyle(
                 color: palette.text,
                 fontWeight: FontWeight.w700,
