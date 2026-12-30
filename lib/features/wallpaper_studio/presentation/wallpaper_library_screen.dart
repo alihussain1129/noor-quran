@@ -517,8 +517,8 @@ class _WallpaperLibraryScreenState
                 Image.file(
                   File(item.path),
                   fit: BoxFit.cover,
-                  cacheWidth: 480,
-                  cacheHeight: 720,
+                  cacheWidth: 360,
+                  cacheHeight: 540,
                   filterQuality: FilterQuality.low,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: cs.surfaceContainerHighest,
@@ -917,8 +917,8 @@ class _WallpaperLibraryScreenState
                               Image.asset(
                                 entry.asset,
                                 fit: BoxFit.cover,
-                                cacheWidth: 480,
-                                cacheHeight: 720,
+                                cacheWidth: 360,
+                                cacheHeight: 540,
                                 filterQuality: FilterQuality.low,
                                 gaplessPlayback: true,
                               ),
