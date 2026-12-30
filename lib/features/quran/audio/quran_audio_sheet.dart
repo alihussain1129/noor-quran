@@ -110,6 +110,33 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   Database get _db => ref.read(databaseProvider);
   QuranAudioPlayer get _player => QuranAudioPlayer.instance;
 
+  String _audioErrorMessage(Object error, {required String action}) {
+    if (error is DioException) {
+      switch (error.type) {
+        case DioExceptionType.connectionTimeout:
+        case DioExceptionType.sendTimeout:
+        case DioExceptionType.receiveTimeout:
+          return 'The audio request timed out. Check your connection and try again.';
+        case DioExceptionType.connectionError:
+          return 'No internet connection is available. Try a downloaded recording or reconnect.';
+        case DioExceptionType.badResponse:
+          return 'The audio service is temporarily unavailable. Please try again later.';
+        case DioExceptionType.cancel:
+          return 'The audio $action was cancelled.';
+        case DioExceptionType.badCertificate:
+        case DioExceptionType.unknown:
+          return 'The audio could not be $action. Please try again.';
+      }
+    }
+    if (error is FileSystemException) {
+      return 'No access to downloaded audio storage. Check device storage and try again.';
+    }
+    if (error is StateError) {
+      return 'The audio file could not be verified. Download it again or try another recording.';
+    }
+    return 'The audio could not be $action. Please try again.';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -200,7 +227,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         _message('Recitation resumed, but synchronized timing is unavailable.');
       }
     } catch (error) {
-      if (mounted) _message('Could not resume the last recitation: $error');
+      if (mounted) _message(_audioErrorMessage(error, action: 'resumed'));
     }
   }
 
@@ -241,7 +268,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _message('Could not read downloaded audio: $error');
+      _message(_audioErrorMessage(error, action: 'loaded'));
     }
   }
 
@@ -279,7 +306,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
           audioLicence?.offlineStorageAllowed == true;
     } catch (error) {
       if (mounted) {
-        _message('Could not verify offline audio permission: $error');
+        _message('Could not check offline audio permission. Please try again later.');
       }
       return;
     }
@@ -329,7 +356,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       bytes = null;
     } catch (error) {
       if (!mounted) return;
-      _message('Could not verify this audio file: $error');
+      _message(_audioErrorMessage(error, action: 'verified'));
       return;
     }
 
@@ -427,17 +454,17 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       if (!mounted) return;
       setState(() {
         _progress.remove(surah);
-        if (!cancelled) _errors[surah] = error.message ?? 'Download failed';
+        if (!cancelled) _errors[surah] = _audioErrorMessage(error, action: 'downloaded');
       });
-      if (!cancelled) _message('Download failed: ${error.message}');
+      if (!cancelled) _message(_audioErrorMessage(error, action: 'downloaded'));
     } catch (error) {
       await _markFailed(surah, 'failed');
       if (!mounted) return;
       setState(() {
         _progress.remove(surah);
-        _errors[surah] = error.toString();
+        _errors[surah] = _audioErrorMessage(error, action: 'downloaded');
       });
-      _message('Download failed: $error');
+      _message(_audioErrorMessage(error, action: 'downloaded'));
     } finally {
       _cancellations.remove(surah);
       if (mounted) setState(() {});
@@ -547,7 +574,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         Navigator.of(context).pop();
       }
     } catch (error) {
-      if (mounted) _message('Could not play this audio: $error');
+      if (mounted) _message(_audioErrorMessage(error, action: 'played'));
     }
   }
 
@@ -577,7 +604,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         Navigator.of(context).pop();
       }
     } catch (error) {
-      if (mounted) _message('Could not stream this audio: $error');
+      if (mounted) _message(_audioErrorMessage(error, action: 'streamed'));
     }
   }
 
@@ -631,7 +658,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       });
       _message('Downloaded audio deleted.');
     } catch (error) {
-      _message('Could not delete audio: $error');
+      _message(_audioErrorMessage(error, action: 'deleted'));
     }
   }
 
