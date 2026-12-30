@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../presentation/scenery_painter.dart';
-import 'wallpaper_image_renderer.dart';
 
 /// Draws a wallpaper straight onto a canvas, with no widgets, so it also works
 /// in a background isolate. The Quran font is loaded here under its own family
