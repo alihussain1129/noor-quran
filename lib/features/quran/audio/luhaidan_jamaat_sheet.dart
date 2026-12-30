@@ -575,66 +575,66 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                   '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : episode.hasSurahReference ? 'Ayah range not supplied' : 'No verified Surah reference'}'
                                   '${liveAyah == null ? '' : '\nNOW RECITING · AYAH $liveAyah'}',
                                 ),
-                            isThreeLine: true,
-                            trailing: Wrap(
-                              spacing: 2,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                FutureBuilder<File?>(
-                                  future: _localFile(episode),
-                                  builder: (context, fileSnapshot) {
-                                    final downloaded = fileSnapshot.data != null;
-                                    final downloading = _downloading.contains(episode.id);
-                                    return IconButton(
-                                      tooltip: downloaded ? 'Downloaded for offline' : 'Download recording',
-                                      onPressed: _downloadingAll || downloading || downloaded ? null : () => _download(episode),
-                                      icon: downloading
-                                          ? SizedBox(
-                                              width: 22,
-                                              height: 22,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                value: _downloadProgress[episode.id],
-                                              ),
-                                            )
-                                          : Icon(downloaded ? Icons.download_done_rounded : Icons.download_rounded),
-                                    );
-                                  },
+                                isThreeLine: true,
+                                trailing: Wrap(
+                                  spacing: 2,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    FutureBuilder<File?>(
+                                      future: _localFile(episode),
+                                      builder: (context, fileSnapshot) {
+                                        final downloaded = fileSnapshot.data != null;
+                                        final downloading = _downloading.contains(episode.id);
+                                        return IconButton(
+                                          tooltip: downloaded ? 'Downloaded for offline' : 'Download recording',
+                                          onPressed: _downloadingAll || downloading || downloaded ? null : () => _download(episode),
+                                          icon: downloading
+                                              ? SizedBox(
+                                                  width: 22,
+                                                  height: 22,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    value: _downloadProgress[episode.id],
+                                                  ),
+                                                )
+                                              : Icon(downloaded ? Icons.download_done_rounded : Icons.download_rounded),
+                                        );
+                                      },
+                                    ),
+                                    if (episode.hasQuranReference)
+                                      IconButton(
+                                        tooltip: isSynced ? 'Recalibrate Ayah sync' : 'Calibrate Ayah sync',
+                                        onPressed: _calibratingId != null ? null : () => _calibrate(episode),
+                                        icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
+                                      ),
+                                    StreamBuilder<PlayerState>(
+                                      stream: QuranAudioPlayer.instance.player.playerStateStream,
+                                      builder: (context, playerSnapshot) {
+                                        final isPlaying = isCurrent && (playerSnapshot.data?.playing ?? false);
+                                        return IconButton.filledTonal(
+                                          tooltip: isCurrent ? (isPlaying ? 'Pause' : 'Resume') : 'Play',
+                                          onPressed: _calibratingId != null
+                                              ? null
+                                              : () {
+                                                  if (isCurrent) {
+                                                    _audio.togglePlay();
+                                                  } else {
+                                                    _play(episode);
+                                                  }
+                                                },
+                                          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                                        );
+                                      },
+                                    ),
+                                  ],
                                 ),
-                                if (episode.hasQuranReference)
-                                  IconButton(
-                                    tooltip: isSynced ? 'Recalibrate Ayah sync' : 'Calibrate Ayah sync',
-                                    onPressed: _calibratingId != null ? null : () => _calibrate(episode),
-                                    icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
-                                  ),
-                                StreamBuilder<PlayerState>(
-                                  stream: QuranAudioPlayer.instance.player.playerStateStream,
-                                  builder: (context, playerSnapshot) {
-                                    final isPlaying = isCurrent && (playerSnapshot.data?.playing ?? false);
-                                    return IconButton.filledTonal(
-                                      tooltip: isCurrent ? (isPlaying ? 'Pause' : 'Resume') : 'Play',
-                                      onPressed: _calibratingId != null
-                                          ? null
-                                          : () {
-                                              if (isCurrent) {
-                                                _audio.togglePlay();
-                                              } else {
-                                                _play(episode);
-                                              }
-                                            },
-                                      icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
+                              );
+                            },
                           );
                         },
                       );
                     },
-                  );
-              },
-            ),
+                  ),
           ),
         ],
       ),
