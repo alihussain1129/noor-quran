@@ -183,7 +183,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     try {
       final synced = await _audio.play(
         surah: surah,
-        path: hasLocalFile ? existingSavedFile!.path : '',
+        path: hasLocalFile ? existingSavedFile.path : '',
         db: _db,
         startingAyah: 1,
         initialPosition: Duration(milliseconds: _savedPlaybackPositionMs),
