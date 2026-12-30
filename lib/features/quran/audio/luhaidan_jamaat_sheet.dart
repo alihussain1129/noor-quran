@@ -390,7 +390,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
 
       if (saved == true && mounted) {
-        final timeline = await _alignmentStore.load(episode);
+        final timeline = await _alignmentStore.load(
+          episode,
+          actualDurationMs: episode.duration?.inMilliseconds,
+        );
         if (timeline == null) {
           throw StateError('Saved Ayah timing could not be reloaded.');
         }
@@ -517,7 +520,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                     itemBuilder: (context, index) {
                       final episode = episodes[index];
                       return FutureBuilder<AyahTimeline?>(
-                        future: _alignmentStore.load(episode),
+                        future: _alignmentStore.load(
+                          episode,
+                          actualDurationMs: episode.duration?.inMilliseconds,
+                        ),
                         builder: (context, alignmentSnapshot) {
                           final isSynced = alignmentSnapshot.data != null;
                           final isCurrent = _audio.isExternalPlayback &&
