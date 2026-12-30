@@ -48,6 +48,8 @@ void main() {
       align: WallpaperAlign.end,
       font: WallpaperFont.naskh,
       textColor: 0xFF112233,
+      testIntervalEnabled: true,
+      testIntervalMinutes: 1,
       shadowStrength: 0.2,
       overlayOpacity: 0.5,
       backgroundId: 'file:/data/x.jpg',
@@ -84,6 +86,14 @@ void main() {
     });
     expect(s.clockScale, WallpaperSettings.maxClockScale);
     expect(s.overlayOpacity, 0);
+    expect(
+      WallpaperSettings.fromJson({'testIntervalMinutes': 0}).testIntervalMinutes,
+      1,
+    );
+    expect(
+      WallpaperSettings.fromJson({'testIntervalMinutes': 9999}).testIntervalMinutes,
+      1440,
+    );
     expect(s.shadowStrength, 1);
     expect(s.hijriOffset, 1);
     expect(s.align, WallpaperAlign.center);
