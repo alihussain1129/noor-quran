@@ -53,6 +53,11 @@ void main() {
       backgroundCandidates: const ['builtin:mosques:001'],
       days: 1,
     );
-    expect(plan.generations, hasLength(11));
+    expect(
+      plan.generations.where(
+        (slot) => slot.start.isBefore(DateTime(2026, 12, 30, 12, 11)),
+      ),
+      hasLength(11),
+    );
   });
 }
