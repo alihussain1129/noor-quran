@@ -224,13 +224,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             : _savedPlaybackReciter,
         audioUrl: hasLocalFile ? null : streamUrl,
         wordTimingUrl: isLuhaidan ? _wordTimingUrlFor(surah) : null,
+        onPlaybackStarted: () => _openReaderAfterPlayback(surah, 1),
       );
-      if (!mounted) return;
-      // Resume opens the corresponding reader as well, using the synchronized
-      // Ayah when available and the beginning otherwise.
-      final readerAyah = _audio.currentAyah ?? 1;
-      Navigator.of(context).pop();
-      widget.onPlaybackStarted?.call(surah, readerAyah);
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'resumed'));
     }
@@ -555,6 +550,12 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     });
   }
 
+  void _openReaderAfterPlayback(int surah, int ayah) {
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    widget.onPlaybackStarted?.call(surah, ayah);
+  }
+
   Future<void> _play(int surah) async {
     final file = _files[surah];
     if (file == null || !await file.exists()) {
@@ -571,12 +572,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         startingAyah: startingAyah,
         reciterId: _reciterId,
         wordTimingUrl: _wordTimingUrl(surah),
+        onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
       );
-      if (!mounted) return;
-      // Opening playback from the Surah audio list should take the user
-      // directly to the corresponding reader, even when timing data is absent.
-      Navigator.of(context).pop();
-      widget.onPlaybackStarted?.call(surah, startingAyah);
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'played'));
     }
@@ -600,12 +597,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         reciterId: _reciterId,
         audioUrl: _audioUri(surah).toString(),
         wordTimingUrl: _wordTimingUrl(surah),
+        onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
       );
-      if (!mounted) return;
-      // Streaming playback also opens the matching reader regardless of
-      // whether verified word timing could be loaded.
-      Navigator.of(context).pop();
-      widget.onPlaybackStarted?.call(surah, startingAyah);
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'streamed'));
     }
