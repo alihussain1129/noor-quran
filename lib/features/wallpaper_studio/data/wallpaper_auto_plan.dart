@@ -163,8 +163,8 @@ AutoPlan planAutoGenerations({
         'No location is saved, so the wallpaper changes every 12 hours. '
         'Set your location in the Prayer tab.';
   }
-  final end = DateTime(now.year, now.month, now.day + days);
-  if (rotation == RotationInterval.manual && !settings.testIntervalEnabled) {
+  var end = DateTime(now.year, now.month, now.day + days);
+  if (rotation == RotationInterval.manual && !settings.customIntervalEnabled) {
     return AutoPlan(
       generations: const [],
       coversUntil: end,
@@ -173,22 +173,23 @@ AutoPlan planAutoGenerations({
   }
 
   final slots = <_Slot>[];
-  DateTime? testEnd;
-  if (settings.testIntervalEnabled) {
-    final interval = settings.testIntervalMinutes.clamp(1, 1440);
+  if (settings.customIntervalEnabled) {
+    // Keep a bounded rolling queue of prepared generations. The worker
+    // refreshes it before it runs out, even for a one-minute interval.
+    final interval = settings.customIntervalMinutes.clamp(1, 1440);
     final first = DateTime(
       now.year, now.month, now.day, now.hour, now.minute,
     );
-    for (var i = 0; i <= WallpaperSettings.maximumTestChanges; i++) {
+    end = first.add(
+      Duration(minutes: interval * WallpaperSettings.maximumCustomSlots),
+    );
+    for (var i = 0; i < WallpaperSettings.maximumCustomSlots; i++) {
       final start = first.add(Duration(minutes: interval * i));
-      if (!start.isBefore(end)) break;
       slots.add(_Slot(start, 2000000000 + i, null));
     }
-    testEnd = first.add(
-      Duration(minutes: interval * WallpaperSettings.maximumTestChanges),
-    );
   }
-  switch (rotation) {
+  if (!settings.customIntervalEnabled) {
+    switch (rotation) {
     case RotationInterval.byPrayer:
       for (var d = -1; d < days; d++) {
         final day = DateTime(now.year, now.month, now.day + d);
@@ -221,16 +222,7 @@ AutoPlan planAutoGenerations({
       }
     case RotationInterval.manual:
       break;
-  }
-
-  final boundedTestEnd = testEnd;
-  if (boundedTestEnd != null) {
-    // The short test sequence is deliberately capped. Once it ends, the
-    // user's normal prayer/daily/weekly rotation resumes in the same schedule.
-    slots.removeWhere(
-      (slot) =>
-          slot.counter < 2000000000 && slot.start.isBefore(boundedTestEnd),
-    );
+    }
   }
   slots.sort((a, b) => a.start.compareTo(b.start));
   var first = 0;
