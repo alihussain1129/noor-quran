@@ -1154,6 +1154,9 @@ class _AyahView extends StatelessWidget {
       size: size,
       height: height,
     ).copyWith(color: p.parchmentText);
+    final isLiveRecited = audio.isExternalPlayback &&
+        audio.playingSurah == surah &&
+        audio.currentAyah == ayah.number;
     final VoidCallback? prev = current > 1
         ? () => onSelect(current - 1)
         : onPrevSurah;
@@ -1170,9 +1173,57 @@ class _AyahView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 header,
-                _Parchment(
-                  palette: p,
-                  child: Column(
+                if (isLiveRecited)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: NoorSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: NoorSpacing.md,
+                      vertical: NoorSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _recitedGreen.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(NoorRadius.card),
+                      border: Border.all(
+                        color: _recitedGreen.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.graphic_eq_rounded,
+                          color: _recitedGreen,
+                          size: 18,
+                        ),
+                        SizedBox(width: NoorSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'NOW RECITING · LIVE TARAWEeh HIGHLIGHT',
+                            style: TextStyle(
+                              color: _recitedGreen,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.35,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(NoorRadius.card),
+                    border: Border.all(
+                      color: isLiveRecited
+                          ? _recitedGreen
+                          : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: _Parchment(
+                    palette: p,
+                    child: Column(
                     children: [
                       if (current == 1 && bismillah != null)
                         Padding(
@@ -1210,6 +1261,7 @@ class _AyahView extends StatelessWidget {
                       AyahBadge(number: ayah.number, palette: p, size: 48),
                     ],
                   ),
+                ),
                 ),
                 const SizedBox(height: NoorSpacing.md),
                 AyahTranslations(
