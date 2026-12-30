@@ -407,9 +407,17 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Al-Furqan 25:4  •  Fajr in 10h 23m',
+                    'Al-Furqan 25:4',
                     style: TextStyle(
                       color: settings.customColorReference
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
+                    ),
+                  ),
+                  Text(
+                    'Fajr in 10h 23m',
+                    style: TextStyle(
+                      color: settings.customColorCountdown
                           ? Color(settings.textColor)
                           : const Color(0xFFFDFCF7),
                     ),
