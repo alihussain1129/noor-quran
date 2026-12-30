@@ -41,6 +41,7 @@ class WallpaperSettings {
     this.textColorMode = WallpaperTextColorMode.intelligent,
     this.customIntervalEnabled = false,
     this.customIntervalMinutes = 1,
+    this.customIntervalAnchorMillis,
     this.shadow = true,
     this.shadowStrength = 0.6,
     this.overlayOpacity = 0.35,
@@ -90,6 +91,9 @@ class WallpaperSettings {
   final WallpaperTextColorMode textColorMode;
   final bool customIntervalEnabled;
   final int customIntervalMinutes;
+  /// Stable start of the current custom-rotation cycle, persisted across refreshes.
+  final int? customIntervalAnchorMillis;
+  static const maximumCustomIntervalMinutes = 525600; // 365 days.
   static const maximumCustomSlots = 72;
   final bool shadow;
   final double shadowStrength;
@@ -170,6 +174,7 @@ class WallpaperSettings {
     WallpaperTextColorMode? textColorMode,
     bool? customIntervalEnabled,
     int? customIntervalMinutes,
+    int? customIntervalAnchorMillis,
     bool? shadow,
     double? shadowStrength,
     double? overlayOpacity,
@@ -218,7 +223,8 @@ class WallpaperSettings {
       textColor: (textColor ?? this.textColor) & 0xFFFFFFFF,
       textColorMode: textColorMode ?? this.textColorMode,
       customIntervalEnabled: customIntervalEnabled ?? this.customIntervalEnabled,
-      customIntervalMinutes: (customIntervalMinutes ?? this.customIntervalMinutes).clamp(1, 1440),
+      customIntervalMinutes: (customIntervalMinutes ?? this.customIntervalMinutes).clamp(1, maximumCustomIntervalMinutes),
+      customIntervalAnchorMillis: customIntervalAnchorMillis ?? this.customIntervalAnchorMillis,
       shadow: shadow ?? this.shadow,
       shadowStrength: _clampD(shadowStrength ?? this.shadowStrength, 0, 1),
       overlayOpacity: _clampD(
@@ -305,6 +311,7 @@ class WallpaperSettings {
     'textColorMode': textColorMode.name,
     'customIntervalEnabled': customIntervalEnabled,
     'customIntervalMinutes': customIntervalMinutes,
+    'customIntervalAnchorMillis': customIntervalAnchorMillis,
     'shadow': shadow,
     'shadowStrength': shadowStrength,
     'overlayOpacity': overlayOpacity,
@@ -377,8 +384,11 @@ class WallpaperSettings {
       textColorMode: e('textColorMode', WallpaperTextColorMode.values, d.textColorMode),
       customIntervalEnabled: b('customIntervalEnabled', b('testIntervalEnabled', d.customIntervalEnabled)),
       customIntervalMinutes: (j['customIntervalMinutes'] ?? j['testIntervalMinutes']) is int
-          ? ((j['customIntervalMinutes'] ?? j['testIntervalMinutes']) as int).clamp(1, 1440)
+          ? ((j['customIntervalMinutes'] ?? j['testIntervalMinutes']) as int).clamp(1, maximumCustomIntervalMinutes)
           : d.customIntervalMinutes,
+      customIntervalAnchorMillis: j['customIntervalAnchorMillis'] is int
+          ? j['customIntervalAnchorMillis'] as int
+          : d.customIntervalAnchorMillis,
       shadow: b('shadow', d.shadow),
       shadowStrength: n('shadowStrength', d.shadowStrength, 0, 1),
       overlayOpacity: n('overlayOpacity', d.overlayOpacity, 0, maxOverlay),
