@@ -237,7 +237,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           Text(
             settings.textColorMode == WallpaperTextColorMode.intelligent
                 ? 'Noor automatically chooses a readable colour for each wallpaper background.'
-                : 'Your selected colour is used consistently for the clock, dates, Ayat, translation, reference, countdown and prayer timetable.',
+                : 'Your chosen colour is applied only to the elements you enable below. All other text keeps intelligent contrast.',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -368,7 +368,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   Text(
                     '7:11 PM',
                     style: TextStyle(
-                      color: Color(settings.textColor),
+                      color: settings.customColorClock
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
                       fontSize: 34,
                       fontWeight: FontWeight.w300,
                     ),
@@ -376,14 +378,20 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   Text(
                     'Wednesday, 30 December 2026  •  20 Rajab 1448 AH',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(settings.textColor)),
+                    style: TextStyle(
+                      color: settings.customColorDates
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'وَقَالَ الَّذِينَ كَفَرُوا',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(settings.textColor),
+                      color: settings.customColorAyah
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
                       fontSize: 23,
                     ),
                   ),
@@ -391,19 +399,29 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                     'اور کافروں نے کہا',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(settings.textColor),
+                      color: settings.customColorTranslation
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
                       fontSize: 20,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     'Al-Furqan 25:4  •  Fajr in 10h 23m',
-                    style: TextStyle(color: Color(settings.textColor)),
+                    style: TextStyle(
+                      color: settings.customColorReference
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
+                    ),
                   ),
                   Text(
                     'Fajr     Dhuhr     Asr     Maghrib     Isha',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(settings.textColor)),
+                    style: TextStyle(
+                      color: settings.customColorPrayerTimes
+                          ? Color(settings.textColor)
+                          : const Color(0xFFFDFCF7),
+                    ),
                   ),
                 ],
               ),
