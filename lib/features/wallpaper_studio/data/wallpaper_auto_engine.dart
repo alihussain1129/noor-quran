@@ -100,11 +100,15 @@ Future<void> clearAutoWallpaperSchedule(SharedPreferences prefs) async {
   }
 }
 
-List<ContentRef> _ayahPool() => [
+// The Quran's Ayah index is immutable. Build it once and reuse it for
+// every schedule refresh instead of allocating thousands of ContentRefs.
+final List<ContentRef> _cachedAyahPool = List<ContentRef>.unmodifiable([
   for (final s in surahMetaData)
     for (var a = 1; a <= s.ayahs; a++)
       ContentRef(ContentKind.ayah, '${s.number}:$a'),
-];
+]);
+
+List<ContentRef> _ayahPool() => _cachedAyahPool;
 
 /// Plans and prepares the next days of wallpapers and writes schedule.json.
 /// Safe to call often: it does nothing when the schedule is still fresh.
