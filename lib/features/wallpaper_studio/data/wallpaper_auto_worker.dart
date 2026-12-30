@@ -67,7 +67,7 @@ Future<String?> _registerBackgroundJob() async {
     await Workmanager().registerPeriodicTask(
       kAutoTaskName,
       kAutoTaskName,
-      frequency: const Duration(hours: 6),
+      frequency: const Duration(minutes: 15),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
     );
     return null;
