@@ -170,7 +170,9 @@ Future<AutoRunResult> _run(
       ? savedSettings.copyWith(backgroundMode: BackgroundMode.sequential)
       : savedSettings;
   final prayer = container.read(prayerSettingsProvider);
-  if (settings.rotation == RotationInterval.manual && !advance) {
+  if (settings.rotation == RotationInterval.manual &&
+      !settings.customIntervalEnabled &&
+      !advance) {
     await clearAutoWallpaperSchedule(prefs);
     return const AutoRunResult(
       true,
@@ -1034,6 +1036,7 @@ Future<String?> _buildGeneration({
         shadowStrength: slotSettings.shadowStrength,
         backgroundPng: background,
         backgroundOverlayOpacity: settings.overlayOpacity,
+        adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom,
       );
     }
 
