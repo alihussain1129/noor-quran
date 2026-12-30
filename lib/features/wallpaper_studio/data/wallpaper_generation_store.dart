@@ -216,6 +216,12 @@ class WallpaperGenerationStore {
           return null;
         }
         final timer = Timer.periodic(heartbeatEvery, (_) {
+          // A stale lock may have been atomically moved aside and replaced
+          // while this publisher was still doing work. Never refresh the
+          // replacement owner's heartbeat through the shared lock path.
+          if (!file.existsSync() || file.readAsStringSync() != token) {
+            return;
+          }
           try {
             file.setLastModifiedSync(DateTime.now());
           } catch (_) {
