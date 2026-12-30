@@ -540,19 +540,41 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                         ),
                         builder: (context, alignmentSnapshot) {
                           final isSynced = alignmentSnapshot.data != null;
-                          final isCurrent = _audio.isExternalPlayback &&
-                              _audio.playingExternalId == episode.id;
-                          return ListTile(
-                            leading: CircleAvatar(
-                              child: Icon(isCurrent ? Icons.graphic_eq_rounded : Icons.mosque_rounded),
-                            ),
-                            title: Text(episode.title),
-                            subtitle: Text(
-                              '${_passageLabel(episode)}\n'
-                              '${_formatDate(episode.publishedAt)} · '
-                              '${_formatDuration(episode.duration)} · '
-                              '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : episode.hasSurahReference ? 'Ayah range not supplied' : 'No verified Surah reference'}',
-                            ),
+                          return ListenableBuilder(
+                            listenable: _audio,
+                            builder: (context, _) {
+                              final isCurrent = _audio.isExternalPlayback &&
+                                  _audio.playingExternalId == episode.id;
+                              final liveAyah = isCurrent ? _audio.currentAyah : null;
+                              return ListTile(
+                                selected: isCurrent,
+                                selectedTileColor: const Color(0xFF1E8E4E).withValues(alpha: 0.12),
+                                tileColor: isCurrent
+                                    ? const Color(0xFF1E8E4E).withValues(alpha: 0.08)
+                                    : null,
+                                leading: CircleAvatar(
+                                  backgroundColor: isCurrent
+                                      ? const Color(0xFF1E8E4E).withValues(alpha: 0.18)
+                                      : null,
+                                  child: Icon(
+                                    isCurrent ? Icons.graphic_eq_rounded : Icons.mosque_rounded,
+                                    color: isCurrent ? const Color(0xFF1E8E4E) : null,
+                                  ),
+                                ),
+                                title: Text(
+                                  episode.title,
+                                  style: TextStyle(
+                                    fontWeight: isCurrent ? FontWeight.w800 : null,
+                                    color: isCurrent ? const Color(0xFF1E8E4E) : null,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${_passageLabel(episode)}\\n'
+                                  '${_formatDate(episode.publishedAt)} · '
+                                  '${_formatDuration(episode.duration)} · '
+                                  '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : episode.hasSurahReference ? 'Ayah range not supplied' : 'No verified Surah reference'}'
+                                  '${liveAyah == null ? '' : '\\nNOW RECITING · AYAH $liveAyah'}',
+                                ),
                             isThreeLine: true,
                             trailing: Wrap(
                               spacing: 2,
