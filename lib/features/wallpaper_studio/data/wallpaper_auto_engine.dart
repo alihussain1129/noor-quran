@@ -806,7 +806,9 @@ Future<_Advance> _advanceNow({
       ? candidates.first
       : nextPlanned.background;
   final String bg;
-  if (nextPlanned.background != curBg) {
+  if (settings.backgroundMode == BackgroundMode.sequential) {
+    bg = nextSequentialBackground(candidates, curBg);
+  } else if (nextPlanned.background != curBg) {
     bg = nextPlanned.background;
   } else if (settings.backgroundMode == BackgroundMode.fixed) {
     bg = fixedId;
