@@ -95,6 +95,14 @@ ContentRef? chooseContentAvoidingRecent({
   return null;
 }
 
+/// Returns the next background in the user's selected sequence.
+/// If [current] is not in the current candidate list, starts at the first item.
+String nextSequentialBackground(List<String> backgrounds, String? current) {
+  if (backgrounds.isEmpty) return current ?? 'gradient:0';
+  final index = current == null ? -1 : backgrounds.indexOf(current);
+  return backgrounds[(index + 1) % backgrounds.length];
+}
+
 /// Builds the upcoming schedule. The same inputs always give the same plan.
 /// Recent items are avoided; if the chosen kind of content has no source at
 /// all, the plan is empty rather than quietly using something else.
