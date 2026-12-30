@@ -171,10 +171,8 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
       );
       final prefs = ref.read(sharedPrefsProvider);
       if (prefs.getBool(kAutoEnabledKey) ?? false) {
-        await runAutoWallpaper(
+        await refreshActiveWallpaperText(
           ProviderScope.containerOf(context),
-          force: true,
-          advance: false,
         );
       }
     }
@@ -191,12 +189,8 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
       );
       final prefs = ref.read(sharedPrefsProvider);
       if (prefs.getBool(kAutoEnabledKey) ?? false) {
-        await runAutoWallpaper(
+        await refreshActiveWallpaperText(
           ProviderScope.containerOf(context),
-          force: true,
-          // Re-render the active content with the new colour; changing a
-          // presentation preference must not advance to a different Ayah.
-          advance: false,
         );
       }
     }
