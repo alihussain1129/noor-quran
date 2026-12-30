@@ -41,10 +41,11 @@ Color wallpaperContentForegroundColor(
 }
 
 class _Item {
-  const _Item(this.p, this.gap, {this.rule = false});
+  const _Item(this.p, this.gap, {this.rule = false, this.customColor = false});
   final TextPainter p;
   final double gap;
   final bool rule;
+  final bool customColor;
 }
 
 double _itemsHeight(List<_Item> items) =>
@@ -89,6 +90,9 @@ Future<Uint8List> renderContentLayerPng({
   double backgroundOverlayOpacity = 0,
   bool adaptTextColor = true,
   bool preserveRequestedColor = false,
+  bool customColorAyah = true,
+  bool customColorTranslation = true,
+  bool customColorReference = true,
   void Function(String code)? onNotice,
 }) async {
   final ar = arabic;
@@ -152,12 +156,13 @@ Future<Uint8List> renderContentLayerPng({
   List<_Item>? attempt(double scale, String? tfText) {
     final items = <_Item>[];
     final gap = 10 * k * contentSpacing;
-    void add(TextPainter p, {double? g, bool rule = false}) {
+    void add(TextPainter p, {double? g, bool rule = false, bool customColor = false}) {
       items.add(
         _Item(
           p,
           items.isEmpty ? 0 : (g ?? gap),
           rule: rule && items.isNotEmpty,
+          customColor: customColor,
         ),
       );
     }
@@ -177,6 +182,7 @@ Future<Uint8List> renderContentLayerPng({
           ),
           TextDirection.rtl,
         ),
+        customColor: preserveRequestedColor && customColorAyah,
       );
     }
     if (tr != null && hasTranslation) {
@@ -193,6 +199,7 @@ Future<Uint8List> renderContentLayerPng({
           ),
           urdu ? TextDirection.rtl : TextDirection.ltr,
         ),
+        customColor: preserveRequestedColor && customColorTranslation,
       );
     }
     if (tfText != null || hasTafseerNote) {
@@ -204,6 +211,7 @@ Future<Uint8List> renderContentLayerPng({
           p,
           g: sectionStart ? 18 * k * contentSpacing : null,
           rule: sectionStart,
+          customColor: preserveRequestedColor && customColorAyah,
         );
         sectionStart = false;
       }
@@ -267,6 +275,7 @@ Future<Uint8List> renderContentLayerPng({
         ),
         referenceIsArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
+      customColor: preserveRequestedColor && customColorReference,
     );
     if (nt != null && nt.isNotEmpty) {
       add(
@@ -295,6 +304,7 @@ Future<Uint8List> renderContentLayerPng({
           ),
           TextDirection.ltr,
         ),
+        customColor: preserveRequestedColor && customColorReference,
       );
     }
     return _itemsHeight(items) <= avail ? items : null;
@@ -340,12 +350,12 @@ Future<Uint8List> renderContentLayerPng({
   // Choose the foreground independently for each actual text block. A
   // bright translation must not inherit white from a dark Arabic region,
   // and a dark reference must not inherit black from a bright upper region.
-  if (adaptTextColor && backgroundPng != null && panel == TextPanel.none) {
+  if (adaptTextColor && backgroundPng != null) {
     var sampleY = top;
     for (final item in items) {
       sampleY += item.gap;
       final span = item.p.text;
-      if (span is TextSpan && span.text != null && span.style != null) {
+      if (!item.customColor && span is TextSpan && span.text != null && span.style != null) {
         final sampleRegion = Rect.fromLTRB(
           (band.left + pad) / w,
           sampleY / h,
@@ -372,7 +382,8 @@ Future<Uint8List> renderContentLayerPng({
         item.p.text = TextSpan(
           text: span.text,
           style: originalStyle.copyWith(
-            color: localColor.withValues(alpha: alpha),
+            color: wallpaperContentForegroundColor(localColor, panel)
+                .withValues(alpha: alpha),
             shadows: localShadows,
           ),
         );
