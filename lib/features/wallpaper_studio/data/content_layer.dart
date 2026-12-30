@@ -27,12 +27,18 @@ List<String> tafseerFitCandidates(String text) {
 /// Keeps text readable on the panel that is actually drawn behind it.
 /// A dark translucent panel always needs light text; a cream panel uses the
 /// matching dark green. Other panels retain the wallpaper-adaptive colour.
-Color wallpaperContentForegroundColor(Color adaptiveColor, TextPanel panel) =>
-    switch (panel) {
+Color wallpaperContentForegroundColor(
+  Color adaptiveColor,
+  TextPanel panel, {
+  bool preserveRequestedColor = false,
+}) {
+  if (preserveRequestedColor) return adaptiveColor;
+  return switch (panel) {
       TextPanel.dark => Colors.white,
       TextPanel.cream => const Color(0xFF123D2F),
       TextPanel.none || TextPanel.subtle => adaptiveColor,
     };
+}
 
 class _Item {
   const _Item(this.p, this.gap, {this.rule = false});
@@ -81,6 +87,8 @@ Future<Uint8List> renderContentLayerPng({
   TextPanel panel = TextPanel.none,
   Uint8List? backgroundPng,
   double backgroundOverlayOpacity = 0,
+  bool adaptTextColor = true,
+  bool preserveRequestedColor = false,
   void Function(String code)? onNotice,
 }) async {
   final ar = arabic;
@@ -112,7 +120,11 @@ Future<Uint8List> renderContentLayerPng({
   final pad = panel == TextPanel.none ? 0.0 : 16 * k;
   final textWidth = band.width - 2 * pad;
   final avail = band.height - 2 * pad;
-  final c = wallpaperContentForegroundColor(color, panel);
+  final c = wallpaperContentForegroundColor(
+    color,
+    panel,
+    preserveRequestedColor: preserveRequestedColor,
+  );
   final useShadow = shadow && panel != TextPanel.cream;
   final halo = adaptiveWallpaperShadowColor(c);
   final shadows = useShadow
@@ -328,7 +340,7 @@ Future<Uint8List> renderContentLayerPng({
   // Choose the foreground independently for each actual text block. A
   // bright translation must not inherit white from a dark Arabic region,
   // and a dark reference must not inherit black from a bright upper region.
-  if (backgroundPng != null && panel == TextPanel.none) {
+  if (adaptTextColor && backgroundPng != null && panel == TextPanel.none) {
     var sampleY = top;
     for (final item in items) {
       sampleY += item.gap;
