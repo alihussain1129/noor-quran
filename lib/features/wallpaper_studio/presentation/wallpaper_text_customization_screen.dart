@@ -164,7 +164,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
         await runAutoWallpaper(
           ProviderScope.containerOf(context),
           force: true,
-          advance: true,
+          // Re-render the active content with the new colour; changing a
+          // presentation preference must not advance to a different Ayah.
+          advance: false,
         );
       }
     }
