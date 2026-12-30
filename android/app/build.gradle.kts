@@ -69,7 +69,7 @@ flutter {
 
 dependencies {
     // Used by native prayer-alarm workers that recalculate after system time changes.
-    implementation("androidx.work:work-runtime-ktx:2.10.5")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 }
 
 // Release safeguard: a release build must be signed with the real key.
