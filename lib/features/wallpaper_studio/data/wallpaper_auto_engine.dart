@@ -731,7 +731,14 @@ Future<_Advance> _advanceNow({
   // A valid generation for the exact next planned slot is already rendered.
   // Reuse it only when the render fingerprint matches and its date boundary
   // is the same local day; otherwise build a fresh generation below.
+  final preparedBackgroundIsNext = canReuseSequentialBackground(
+    mode: settings.backgroundMode,
+    backgrounds: candidates,
+    current: curBg,
+    prepared: nextPlanned.background,
+  );
   if (allowPreparedReuse &&
+      preparedBackgroundIsNext &&
       settings.rotation != RotationInterval.manual &&
       nextPlanned.start.year == now.year &&
       nextPlanned.start.month == now.month &&
