@@ -179,7 +179,7 @@ AutoPlan planAutoGenerations({
     final first = DateTime(
       now.year, now.month, now.day, now.hour, now.minute,
     );
-    for (var i = 0; i < WallpaperSettings.maximumTestChanges; i++) {
+    for (var i = 0; i <= WallpaperSettings.maximumTestChanges; i++) {
       final start = first.add(Duration(minutes: interval * i));
       if (!start.isBefore(end)) break;
       slots.add(_Slot(start, 2000000000 + i, null));
