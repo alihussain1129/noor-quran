@@ -32,6 +32,123 @@ class WallpaperRotationSection extends StatelessWidget {
   final ValueChanged<bool> onCustomIntervalChanged;
   final ValueChanged<int> onCustomIntervalMinutesChanged;
 
+  String _durationLabel(int totalMinutes) {
+    final days = totalMinutes ~/ 1440;
+    final hours = (totalMinutes % 1440) ~/ 60;
+    final minutes = totalMinutes % 60;
+    return [
+      if (days > 0) '$days ${days == 1 ? 'day' : 'days'}',
+      if (hours > 0) '$hours ${hours == 1 ? 'hour' : 'hours'}',
+      if (minutes > 0) '$minutes ${minutes == 1 ? 'minute' : 'minutes'}',
+    ].join(' ');
+  }
+
+  Future<void> _editCustomInterval(BuildContext context) async {
+    final days = TextEditingController(text: '${customIntervalMinutes ~/ 1440}');
+    final hours = TextEditingController(
+      text: '${(customIntervalMinutes % 1440) ~/ 60}',
+    );
+    final minutes = TextEditingController(
+      text: '${customIntervalMinutes % 60}',
+    );
+    String? error;
+    final result = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Custom wallpaper interval'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Choose how long each wallpaper should stay.'),
+              const SizedBox(height: NoorSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: days,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Days'),
+                    ),
+                  ),
+                  const SizedBox(width: NoorSpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: hours,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Hours'),
+                    ),
+                  ),
+                  const SizedBox(width: NoorSpacing.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: minutes,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Minutes'),
+                    ),
+                  ),
+                ],
+              ),
+              if (error != null) ...[
+                const SizedBox(height: NoorSpacing.sm),
+                Text(
+                  error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: NoorSpacing.sm),
+              Text(
+                'From 1 minute up to 365 days.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final d = int.tryParse(days.text.trim());
+                final h = int.tryParse(hours.text.trim());
+                final m = int.tryParse(minutes.text.trim());
+                if (d == null ||
+                    h == null ||
+                    m == null ||
+                    d < 0 ||
+                    d > 365 ||
+                    h < 0 ||
+                    h > 23 ||
+                    m < 0 ||
+                    m > 59 ||
+                    (d == 0 && h == 0 && m == 0)) {
+                  setDialogState(() {
+                    error = 'Enter 0–365 days, 0–23 hours and 0–59 minutes. '
+                        'The total must be at least 1 minute.';
+                  });
+                  return;
+                }
+                final total = d * 1440 + h * 60 + m;
+                if (total > WallpaperSettings.maximumCustomIntervalMinutes) {
+                  setDialogState(() => error = 'The maximum is 365 days.');
+                  return;
+                }
+                Navigator.pop(dialogContext, total);
+              },
+              child: const Text('Save interval'),
+            ),
+          ],
+        ),
+      ),
+    );
+    days.dispose();
+    hours.dispose();
+    minutes.dispose();
+    if (result != null) onCustomIntervalMinutesChanged(result);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -67,7 +184,8 @@ class WallpaperRotationSection extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           title: const Text('Use a custom interval'),
           subtitle: const Text(
-            'Change the wallpaper at your chosen interval continuously.',
+            'Set any interval from 1 minute up to 365 days. '
+            'Your choice stays active until you change it.',
           ),
           value: customIntervalEnabled,
           onChanged: onCustomIntervalChanged,
@@ -75,23 +193,22 @@ class WallpaperRotationSection extends StatelessWidget {
         if (customIntervalEnabled) ...[
           Row(
             children: [
-              const Expanded(child: Text('Change every')),
-              Text(
-                '$customIntervalMinutes ${customIntervalMinutes == 1 ? 'minute' : 'minutes'}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              Expanded(
+                child: Text(
+                  'Change every ${_durationLabel(customIntervalMinutes)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _editCustomInterval(context),
+                icon: const Icon(Icons.edit_rounded, size: 18),
+                label: const Text('Choose time'),
               ),
             ],
           ),
-          Slider(
-            value: customIntervalMinutes.toDouble(),
-            min: 1,
-            max: 1440,
-            divisions: 1439,
-            label: '$customIntervalMinutes min',
-            onChanged: (value) => onCustomIntervalMinutesChanged(value.round()),
-          ),
           Text(
-            'Your custom interval stays active until you change this setting. Choose from 1 minute to 24 hours.',
+            'The countdown stays anchored to when you enable or change this interval. '
+            'Background refreshes will not restart it.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
