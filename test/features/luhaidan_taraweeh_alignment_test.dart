@@ -32,6 +32,8 @@ void main() {
     expect(loaded, isNotNull);
     expect(loaded!.spans.map((span) => span.ayah), [19, 20, 21, 22, 23]);
     expect(loaded.ayahAt(3600), 21);
+    // A missing/rounded RSS duration must not invalidate the exact episode URL.
+    expect(await store.load(_episode()), isNotNull);
   });
 
   test('does not reuse timing if the publisher changes the episode audio URL', () async {
