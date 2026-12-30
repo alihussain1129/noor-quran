@@ -522,7 +522,16 @@ class NoorWallpaperService : WallpaperService() {
                     // A failed read/decode can be transient (for example while
                     // Flutter is publishing files). Retry on the next minute
                     // tick instead of permanently caching this schedule stamp.
-                    for (id in NoorGenerations.candidateIds(root, sched)) {
+                    // When a scheduled slot exists, only accept that exact
+                    // generation. Falling back to active/previous here would
+                    // cache the new schedule stamp against an old Ayat and
+                    // prevent the scheduled generation from ever being retried.
+                    val candidates = if (sched != null) {
+                        listOf(sched)
+                    } else {
+                        NoorGenerations.candidateIds(root)
+                    }
+                    for (id in candidates) {
                         val candidate = NoorGenerations.load(root, id)
                         if (candidate != null) {
                             found = candidate
