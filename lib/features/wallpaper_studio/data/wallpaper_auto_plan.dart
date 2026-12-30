@@ -180,10 +180,12 @@ AutoPlan planAutoGenerations({
     final first = DateTime(
       now.year, now.month, now.day, now.hour, now.minute,
     );
-    end = first.add(
-      Duration(minutes: interval * WallpaperSettings.maximumCustomSlots),
+    final slotCount = min(
+      WallpaperSettings.maximumCustomSlots,
+      ((days * 24 * 60) / interval).ceil().clamp(1, WallpaperSettings.maximumCustomSlots),
     );
-    for (var i = 0; i < WallpaperSettings.maximumCustomSlots; i++) {
+    end = first.add(Duration(minutes: interval * slotCount));
+    for (var i = 0; i < slotCount; i++) {
       final start = first.add(Duration(minutes: interval * i));
       slots.add(_Slot(start, 2000000000 + i, null));
     }
