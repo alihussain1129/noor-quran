@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - "**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -75,7 +76,7 @@ jobs:
     permissions:
       contents: write
     # Signing secrets are never exposed to pull-request builds.
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization')) || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization'))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/al-luhaidan-word-sync' || github.ref == 'refs/heads/feature/wallpaper-library-simplification' || github.ref == 'refs/heads/feature/live-wallpaper-studio-optimization')
     needs: analyze-test-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
