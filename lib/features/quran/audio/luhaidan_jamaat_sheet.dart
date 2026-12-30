@@ -551,7 +551,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                     final downloading = _downloading.contains(episode.id);
                                     return IconButton(
                                       tooltip: downloaded ? 'Downloaded for offline' : 'Download recording',
-                                      onPressed: downloading || downloaded ? null : () => _download(episode),
+                                      onPressed: _downloadingAll || downloading || downloaded ? null : () => _download(episode),
                                       icon: downloading
                                           ? SizedBox(
                                               width: 22,
