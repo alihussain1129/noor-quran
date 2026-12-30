@@ -71,6 +71,24 @@ void main() {
       expect(episodes[4].endAyah, 75);
     });
 
+    test('keeps a named Surah available when the publisher omits its Ayah range', () {
+      final reference = LuhaidanJamaatRepository.parseQuranReference(
+        'Surah Al-Insan (Without Effects) | سوره الإنسان (بدون مؤثرات) - محمد اللحيدان',
+      );
+      expect(reference.surahNumber, 76);
+      expect(reference.startAyah, isNull);
+      expect(reference.endAyah, isNull);
+
+      final episode = LuhaidanJamaatRepository.parsePodcastFeed('''
+        <rss version="2.0"><channel><item>
+          <title>Surah Al-Insan (Without Effects) | سوره الإنسان (بدون مؤثرات) - محمد اللحيدان</title>
+          <enclosure url="https://media.example.org/insan.mp3"/>
+        </item></channel></rss>
+      ''').single;
+      expect(episode.hasSurahReference, isTrue);
+      expect(episode.hasQuranReference, isFalse);
+    });
+
     test('does not guess an unspecified Quran passage', () {
       final reference = LuhaidanJamaatRepository.parseQuranReference(
         'Beautiful recitation by Sheikh Muhammad Al-Luhaidan',
