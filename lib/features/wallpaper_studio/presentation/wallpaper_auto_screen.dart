@@ -22,14 +22,7 @@ import '../data/wallpaper_settings_store.dart';
 import 'wallpaper_library_screen.dart';
 import 'wallpaper_content_section.dart';
 import 'widgets/wallpaper_auto_photo_group.dart';
-
-String _rotationLabel(RotationInterval r) => switch (r) {
-  RotationInterval.manual => 'Manual (never changes)',
-  RotationInterval.every12h => 'Every 12 hours',
-  RotationInterval.daily => 'Daily',
-  RotationInterval.weekly => 'Weekly',
-  RotationInterval.byPrayer => 'At each prayer time',
-};
+import 'widgets/wallpaper_rotation_section.dart';
 
 /// The Wallpaper tab with a strip on top that opens the Auto change settings.
 class WallpaperStudioWithAuto extends ConsumerStatefulWidget {
@@ -477,27 +470,12 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               ),
             ),
           ),
-          _heading('When to change'),
-          Wrap(
-            spacing: NoorSpacing.sm,
-            runSpacing: NoorSpacing.sm,
-            children: [
-              for (final r in RotationInterval.values)
-                ChoiceChip(
-                  label: Text(_rotationLabel(r)),
-                  selected: settings.rotation == r,
-                  onSelected: (_) => _set((x) => x.copyWith(rotation: r)),
-                ),
-            ],
+          WallpaperRotationSection(
+            rotation: settings.rotation,
+            hasLocation: prayer.hasLocation,
+            onChanged: (rotation) =>
+                _set((current) => current.copyWith(rotation: rotation)),
           ),
-          if (byPrayer && !prayer.hasLocation)
-            const Padding(
-              padding: EdgeInsets.only(top: NoorSpacing.sm),
-              child: Text(
-                'No location is saved yet, so it will change every 12 hours. '
-                'Set your location in the Prayer tab.',
-              ),
-            ),
           _heading('Your wallpapers'),
           FutureBuilder<BuiltinWallpaperCatalog>(
             future: BuiltinWallpaperCatalog.load(),
