@@ -161,6 +161,31 @@ void main() {
     );
   });
 
+  test('custom interval overrides manual rotation and schedules exact times', () {
+    final now = DateTime(2026, 11, 22, 10, 30, 42);
+    final plan = planAutoGenerations(
+      now: now,
+      settings: const WallpaperSettings(
+        rotation: RotationInterval.manual,
+        customIntervalEnabled: true,
+        customIntervalMinutes: 37,
+      ),
+      prayer: _lahore,
+      ayahPool: _ayat(),
+      hadithPool: const [],
+      backgroundCandidates: _scenes,
+    );
+
+    expect(plan.generations, isNotEmpty);
+    expect(plan.generations.first.start, DateTime(2026, 11, 22, 10, 30));
+    for (var i = 1; i < plan.generations.length; i++) {
+      expect(
+        plan.generations[i].start.difference(plan.generations[i - 1].start),
+        const Duration(minutes: 37),
+      );
+    }
+  });
+
   test('hadith only with no hadith gives an empty plan and a reason', () {
     final plan = _plan(morning, mode: ContentMode.hadith);
     expect(plan.generations, isEmpty);
