@@ -93,6 +93,100 @@ Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
   return Directory(p.join(p.dirname(dbDir), 'files', 'noor_wallpaper'));
 }
 
+/// Re-renders only the currently displayed Quran wallpaper after a text
+/// presentation change. It deliberately leaves schedule.json and all prepared
+/// future generations untouched, avoiding a full rotation-plan rebuild.
+Future<AutoRunResult> refreshActiveWallpaperText(
+  ProviderContainer container,
+) async {
+  final prefs = container.read(sharedPrefsProvider);
+  if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
+    return const AutoRunResult(true, 'Automatic wallpaper is off.');
+  }
+
+  try {
+    final root = await resolveGenerationRoot(prefs);
+    final store = WallpaperGenerationStore(root);
+    final active = await store.resolveActive();
+    if (active == null) {
+      return const AutoRunResult(false, 'No active wallpaper generation was found.');
+    }
+
+    final snapshotFile = active.file('snapshot.json');
+    final snapshot = jsonDecode(await snapshotFile.readAsString());
+    if (snapshot is! Map<String, dynamic>) {
+      return const AutoRunResult(false, 'The active wallpaper data is invalid.');
+    }
+    final oldSettings = snapshot['settings'];
+    if (oldSettings is! Map) {
+      return const AutoRunResult(false, 'The active wallpaper settings are missing.');
+    }
+
+    final current = container.read(wallpaperSettingsProvider);
+    final savedColor = oldSettings['textColor'];
+    final effective = current.copyWith(
+      backgroundId: oldSettings['backgroundId'] is String
+          ? oldSettings['backgroundId'] as String
+          : current.backgroundId,
+      textColor: current.textColorMode == WallpaperTextColorMode.custom
+          ? current.textColor
+          : (savedColor is int ? savedColor : current.textColor),
+    );
+
+    Uint8List? background;
+    if (active.hasBackground) {
+      background = await active.file('background.png').readAsBytes();
+    }
+    Uint8List? layer;
+    final ayah = snapshot['ayah'];
+    if (ayah is Map) {
+      final surah = ayah['surah'];
+      final number = ayah['ayah'];
+      final arabic = ayah['arabic'];
+      if (surah is int && number is int && arabic is String) {
+        final bundle = await loadAyahBundle(
+          container: container,
+          settings: effective,
+          surah: surah,
+          ayah: number,
+          arabic: arabic,
+        );
+        final width = prefs.getInt(kAutoWidthKey) ?? 1080;
+        final height = prefs.getInt(kAutoHeightKey) ?? 1920;
+        if (effective.showAyah) {
+          layer = await renderAyahLayer(
+            bundle: bundle,
+            settings: effective,
+            width: width,
+            height: height,
+            backgroundPng: background,
+            backgroundOverlayOpacity: effective.overlayOpacity,
+          );
+        }
+      }
+    }
+
+    snapshot['settings'] = effective.toJson();
+    final published = await store.publish(
+      snapshotJson: jsonEncode(snapshot),
+      layer: layer ?? (active.hasLayer ? await active.file('layer.png').readAsBytes() : null),
+      background: background,
+    );
+    if (published == null) {
+      return const AutoRunResult(false, 'The updated text colour could not be activated.');
+    }
+    return const AutoRunResult(
+      true,
+      'Wallpaper text colour updated.',
+      created: true,
+      activated: true,
+    );
+  } catch (error, stack) {
+    _log('active text refresh failed: $error\\n$stack');
+    return const AutoRunResult(false, 'The wallpaper text colour could not be updated.');
+  }
+}
+
 /// Removes future rotation slots while preserving the currently active
 /// generation and all wallpaper files. Android then keeps showing that image.
 Future<void> clearAutoWallpaperSchedule(SharedPreferences prefs) async {
