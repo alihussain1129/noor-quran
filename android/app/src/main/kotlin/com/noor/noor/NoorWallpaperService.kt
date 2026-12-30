@@ -340,7 +340,8 @@ class NoorWallpaperService : WallpaperService() {
             halfHeightFraction: Float = 0.045f,
         ): Int {
             if (screenWidth <= 0 || screenHeight <= 0) return fallback
-            val samples = ArrayList<Double>(99)
+            val samples = DoubleArray(99)
+            var sampleIndex = 0
             val left = (centerX - halfWidthFraction).coerceIn(0f, 1f)
             val right = (centerX + halfWidthFraction).coerceIn(0f, 1f)
             val top = (centerY - halfHeightFraction).coerceIn(0f, 1f)
@@ -368,13 +369,13 @@ class NoorWallpaperService : WallpaperService() {
                         (Color.green(source) * (1f - darkness)).toInt().coerceIn(0, 255),
                         (Color.blue(source) * (1f - darkness)).toInt().coerceIn(0, 255),
                     )
-                    samples.add(Color.luminance(visible).toDouble())
+                    samples[sampleIndex++] = Color.luminance(visible).toDouble()
                 }
             }
-            if (samples.isEmpty()) return fallback
+            if (sampleIndex == 0) return fallback
             samples.sort()
-            val low = samples[((samples.size - 1) * 0.25).toInt()]
-            val high = samples[((samples.size - 1) * 0.75).toInt()]
+            val low = samples[((sampleIndex - 1) * 0.25).toInt()]
+            val high = samples[((sampleIndex - 1) * 0.75).toInt()]
             val dark = 0xFF171A18.toInt()
             val light = 0xFFFDFCF7.toInt()
             fun contrast(foreground: Double, background: Double): Double {
