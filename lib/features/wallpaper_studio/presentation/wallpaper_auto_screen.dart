@@ -20,6 +20,7 @@ import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
 import 'wallpaper_library_screen.dart';
 import 'wallpaper_content_section.dart';
+import 'widgets/wallpaper_auto_photo_group.dart';
 
 String _rotationLabel(RotationInterval r) => switch (r) {
   RotationInterval.manual => 'Manual (never changes)',
@@ -272,87 +273,28 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     }
   }
 
-  Widget _photoSelectionGroup({
-    required String title,
-    required List<WallpaperImageEntry> photos,
-    required SharedPreferences prefs,
-    required bool autoEnabled,
-  }) {
-    final selectedCount = photos.where((photo) => photo.enabled).length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '$title · $selectedCount of ${photos.length} selected',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-            if (photos.isNotEmpty) ...[
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => _setPhotoGroup(photos, prefs, true, autoEnabled),
-                child: const Text('Select all'),
-              ),
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => _setPhotoGroup(photos, prefs, false, autoEnabled),
-                child: const Text('Clear'),
-              ),
-            ],
-          ],
-        ),
-        if (photos.isEmpty)
-          const Text(
-            'No gallery wallpapers added yet. Add photos from your phone in Wallpaper Studio.',
-          )
-        else
-          for (final photo in photos)
-            CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              value: photo.enabled,
-              title: Text(
-                photo.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: const Text('Saved privately on this device'),
-              secondary: const Icon(Icons.image_outlined),
-              onChanged: _busy
-                  ? null
-                  : (checked) async {
-                      if (checked == null) return;
-                      try {
-                        await WallpaperLibraryStore(prefs)
-                            .setEnabled(photo.id, checked);
-                        if (!mounted) return;
-                        _refreshGallery();
-                        if (autoEnabled) {
-                          await runAutoWallpaper(
-                            ProviderScope.containerOf(context),
-                            force: true,
-                          );
-                        }
-                      } catch (error) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Could not update wallpaper selection: $error',
-                              ),
-                            ),
-                          );
-                        }
-                      }
-                    },
-            ),
-      ],
-    );
+  Future<void> _setPhotoEnabled(
+    WallpaperImageEntry photo,
+    SharedPreferences prefs,
+    bool enabled,
+    bool autoEnabled,
+  ) async {
+    try {
+      await WallpaperLibraryStore(prefs).setEnabled(photo.id, enabled);
+      if (!mounted) return;
+      _refreshGallery();
+      if (autoEnabled) {
+        await runAutoWallpaper(ProviderScope.containerOf(context), force: true);
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not update wallpaper selection: $error'),
+          ),
+        );
+      }
+    }
   }
 
   String? _statusText(SharedPreferences prefs) {
@@ -600,11 +542,16 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(NoorSpacing.md),
-                  child: _photoSelectionGroup(
+                  child: WallpaperAutoPhotoGroup(
                     title: 'My gallery',
                     photos: gallery,
-                    prefs: prefs,
-                    autoEnabled: enabled,
+                    busy: _busy,
+                    onSelectAll: () =>
+                        _setPhotoGroup(gallery, prefs, true, enabled),
+                    onClear: () =>
+                        _setPhotoGroup(gallery, prefs, false, enabled),
+                    onToggle: (photo, selected) =>
+                        _setPhotoEnabled(photo, prefs, selected, enabled),
                   ),
                 ),
               );
