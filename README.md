@@ -45,8 +45,8 @@ The codebase is organized to support future feature growth without turning share
 - `test/` — automated tests organized around app, core, and feature behavior.
 - `android/` — Android platform integration and native services.
 - `backend/` — optional self-hosted services that support the app.
-- `tools/` — content preparation, validation, import, and staging utilities.
-- `scripts/` — project-level helper scripts.
+- `tools/` — content preparation, validation, import, and staging utilities ([tool guide](tools/README.md)).
+- `scripts/` — project helper scripts and retained historical workflows ([script guide](scripts/README.md)).
 - `docs/` and `audit/` — maintained documentation and dated audit evidence.
 
 See the [architecture guide](docs/ARCHITECTURE.md), [documentation index](docs/README.md), and [contribution guide](CONTRIBUTING.md) before adding a feature or changing shared infrastructure.
