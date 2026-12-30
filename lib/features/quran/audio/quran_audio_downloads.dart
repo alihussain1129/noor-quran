@@ -112,9 +112,19 @@ class QuranAudioDownloads {
       }
       return destination;
     } catch (_) {
-      if (await partial.exists()) await partial.delete();
-      if (await backup.exists() && !await destination.exists()) {
-        await backup.rename(destination.path);
+      // Cleanup and recovery are best-effort: a secondary filesystem error
+      // must not replace the original download error or delete a valid file.
+      try {
+        if (await partial.exists()) await partial.delete();
+      } catch (_) {
+        // A later download can replace the stale partial file.
+      }
+      try {
+        if (await backup.exists() && !await destination.exists()) {
+          await backup.rename(destination.path);
+        }
+      } catch (_) {
+        // Preserve the original exception for the caller.
       }
       rethrow;
     }
