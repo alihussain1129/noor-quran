@@ -51,6 +51,14 @@ void main() {
 
     expect(first.generations.first.start, anchor);
     expect(refreshed.generations.first.start, anchor);
+    expect(
+      refreshed.generations.first.content.key,
+      first.generations.first.content.key,
+    );
+    expect(
+      refreshed.generations.first.background,
+      first.generations.first.background,
+    );
     expect(refreshed.coversUntil, DateTime(2027, 1, 2, 10, 30));
     expect(atNextChange.generations.first.start, DateTime(2027, 1, 2, 10, 30));
   });
