@@ -15,6 +15,7 @@ import '../data/hadith_source.dart';
 import '../data/live_wallpaper_channel.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_auto_worker.dart';
+import '../data/builtin_wallpaper_catalog.dart';
 import '../data/wallpaper_library.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
@@ -498,33 +499,43 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
               ),
             ),
           _heading('Your wallpapers'),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(NoorSpacing.md),
-              child: Row(
-                children: [
-                  const Icon(Icons.auto_awesome_rounded, size: 28),
-                  const SizedBox(width: NoorSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${settings.selectedBuiltinWallpaperIds.length} of 142 built-in photographs selected',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+          FutureBuilder<BuiltinWallpaperCatalog>(
+            future: BuiltinWallpaperCatalog.load(),
+            builder: (context, catalogSnapshot) {
+              final total = catalogSnapshot.data?.images.length;
+              final selectedCount = settings.selectedBuiltinWallpaperIds.length;
+              final countLabel = total == null
+                  ? '$selectedCount built-in photographs selected'
+                  : '$selectedCount of $total built-in photographs selected';
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_awesome_rounded, size: 28),
+                      const SizedBox(width: NoorSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              countLabel,
+                              style: const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Choose photographs in the Built-in tab. New photographs are opt-in; none are selected by default.',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Choose photographs in the Built-in tab. New photographs are opt-in; none are selected by default.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
+                      ),
+                      const Icon(Icons.check_circle_rounded),
+                    ],
                   ),
-                  const Icon(Icons.check_circle_rounded),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: NoorSpacing.sm),
           FutureBuilder<List<WallpaperImageEntry>>(
