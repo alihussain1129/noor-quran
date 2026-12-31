@@ -25,10 +25,11 @@ internal object PrayerAlarmScheduler {
         if (alarms.length() == 0) return "no_future_prayers"
 
         // Persist before arming so Android can restore the next alarm after boot.
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val persisted = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SCHEDULE, json)
             .commit()
+        if (!persisted) return "storage_unavailable"
 
         val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
