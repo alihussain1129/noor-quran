@@ -192,31 +192,23 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<int?> _decodedDurationMs() async {
+    final player = QuranAudioPlayer.instance.player;
+    if (player.duration != null) return player.duration!.inMilliseconds;
+    try {
+      await player.durationStream
+          .firstWhere((duration) => duration != null)
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {
+      // Some streams do not expose a decoded duration. In that case a saved
+      // timing map cannot be checked against the current media version.
+    }
+    return player.duration?.inMilliseconds;
+  }
+
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
-      // Podcast RSS duration is rounded publisher metadata, not the
-      // decoded media duration. The exact audio URL and passage identify this
-      // calibration; don't reject it using an approximate feed duration.
-      final timeline = await _alignmentStore.load(episode);
-      if (episode.hasQuranReference && timeline == null) {
-        // Show the real Quran passage immediately, even before timing has
-        // been calibrated. The reader starts at the publisher-identified
-        // Ayah; live movement begins only after this episode has its own map.
-        await _audio.playExternal(
-          id: episode.id,
-          title: episode.title,
-          audioUrl: episode.audioUrl.toString(),
-          localFilePath: (await _localFile(episode))?.path,
-          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
-          reciterId: 'mp3quran:luhaidan',
-          surah: episode.surahNumber,
-          startAyah: episode.startAyah,
-        );
-        if (!mounted) return;
-        await _calibrate(episode, playbackAlreadyStarted: true);
-        if (mounted) _openReader(episode);
-        return;
-      }
+      final savedTimeline = await _alignmentStore.load(episode);
       await _audio.playExternal(
         id: episode.id,
         title: episode.title,
@@ -226,9 +218,36 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         reciterId: 'mp3quran:luhaidan',
         surah: episode.surahNumber,
         startAyah: episode.startAyah,
-        ayahTimeline: timeline,
       );
       if (!mounted) return;
+
+      // A publisher can replace an MP3 at the same URL. Validate saved Ayah
+      // boundaries against the duration decoded from the actual recording
+      // before allowing live Quran highlighting to use them.
+      final durationMs = savedTimeline == null ? null : await _decodedDurationMs();
+      final timeline = savedTimeline == null || durationMs == null
+          ? null
+          : await _alignmentStore.load(
+              episode,
+              actualDurationMs: durationMs,
+            );
+
+      if (episode.hasQuranReference && timeline == null) {
+        await _calibrate(episode, playbackAlreadyStarted: true);
+        if (mounted) _openReader(episode);
+        return;
+      }
+
+      if (timeline != null) {
+        final attached = await _audio.setExternalAyahTimeline(
+          id: episode.id,
+          timeline: timeline,
+        );
+        if (!attached) {
+          throw StateError('The calibrated Taraweeh recording is no longer playing.');
+        }
+      }
+
       if (episode.hasSurahReference) {
         // Dismiss both audio sheets before navigating, otherwise the reader
         // is pushed underneath the modal and appears not to open.
