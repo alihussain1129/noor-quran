@@ -7,8 +7,8 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/translation_providers.dart';
 import '../data/translation_settings.dart';
 
-/// Non-English translations can be managed individually. English has an
-/// additional master switch, off by default. Hidden packs stay installed.
+/// Every installed pack has an individual visibility switch. English also
+/// has a master switch, off by default. Hidden packs stay installed.
 class TranslationToggles extends ConsumerWidget {
   const TranslationToggles({super.key});
 
