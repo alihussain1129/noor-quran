@@ -36,6 +36,41 @@ void main() {
     expect(await store.load(_episode()), isNotNull);
   });
 
+  test('reuses an exact saved calibration when decoded duration is unavailable', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final spans = [
+      for (var ayah = 19; ayah <= 23; ayah++)
+        AyahSpan(ayah, (ayah - 19) * 1800, (ayah - 18) * 1800),
+    ];
+    await store.save(_episode(), spans: spans, durationMs: 10000);
+
+    final loaded = await store.loadForPlayback(
+      _episode(),
+      actualDuration: () async => null,
+    );
+
+    expect(loaded, isNotNull);
+    expect(loaded!.ayahAt(3600), 21);
+  });
+
+  test('rejects a saved calibration when the decoded duration changes', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final spans = [
+      for (var ayah = 19; ayah <= 23; ayah++)
+        AyahSpan(ayah, (ayah - 19) * 1800, (ayah - 18) * 1800),
+    ];
+    await store.save(_episode(), spans: spans, durationMs: 10000);
+
+    final loaded = await store.loadForPlayback(
+      _episode(),
+      actualDuration: () async => 16000,
+    );
+
+    expect(loaded, isNull);
+  });
+
   test('does not reuse timing if the publisher changes the episode audio URL', () async {
     final prefs = await SharedPreferences.getInstance();
     final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
