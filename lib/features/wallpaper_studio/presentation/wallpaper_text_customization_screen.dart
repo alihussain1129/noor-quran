@@ -148,39 +148,6 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
     final settings = ref.watch(wallpaperSettingsProvider);
     final scheme = Theme.of(context).colorScheme;
 
-    Future<void> updateTargets({
-      bool? customColorClock,
-      bool? customColorDates,
-      bool? customColorAyah,
-      bool? customColorTranslation,
-      bool? customColorReference,
-      bool? customColorPrayerTimes,
-      bool? customColorCountdown,
-    }) async {
-      await ref.read(wallpaperSettingsProvider.notifier).update(
-        (current) => current.copyWith(
-          customColorClock: customColorClock,
-          customColorDates: customColorDates,
-          customColorAyah: customColorAyah,
-          customColorTranslation: customColorTranslation,
-          customColorReference: customColorReference,
-          customColorPrayerTimes: customColorPrayerTimes,
-          customColorCountdown: customColorCountdown,
-        ),
-      );
-      if (!context.mounted) return;
-      final result = await refreshActiveWallpaperText(
-        ProviderScope.containerOf(context),
-      );
-      if (!result.ok &&
-          result.message != 'No active wallpaper generation was found.' &&
-          context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result.message)),
-        );
-      }
-    }
-
     Future<void> update({
       WallpaperTextColorMode? mode,
       int? colour,
@@ -245,7 +212,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           Text(
             settings.textColorMode == WallpaperTextColorMode.intelligent
                 ? 'Noor automatically chooses a readable colour for each wallpaper background.'
-                : 'Your chosen colour is applied only to the elements you enable below. All other text keeps intelligent contrast.',
+                : 'Your chosen colour is applied consistently to the clock, dates, Ayat, translation, reference, prayer names and times, and countdown.',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -316,53 +283,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
               label: const Text('Choose any colour'),
             ),
             const SizedBox(height: 24),
-            Text('Apply custom colour to', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
             Text(
-              'Turn on the elements that should use your chosen colour. Turn an element off to keep its intelligent background contrast.',
+              'One colour is used consistently for every text element on the wallpaper.',
               style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Clock'),
-              value: settings.customColorClock,
-              onChanged: (value) => updateTargets(customColorClock: value),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Gregorian and Hijri dates'),
-              value: settings.customColorDates,
-              onChanged: (value) => updateTargets(customColorDates: value),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Arabic Ayat'),
-              value: settings.customColorAyah,
-              onChanged: (value) => updateTargets(customColorAyah: value),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Tarjuma'),
-              value: settings.customColorTranslation,
-              onChanged: (value) => updateTargets(customColorTranslation: value),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Ayah reference'),
-              value: settings.customColorReference,
-              onChanged: (value) => updateTargets(customColorReference: value),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Prayer names and times'),
-              value: settings.customColorPrayerTimes,
-              onChanged: (value) => updateTargets(customColorPrayerTimes: value),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Next-prayer countdown'),
-              value: settings.customColorCountdown,
-              onChanged: (value) => updateTargets(customColorCountdown: value),
             ),
             const SizedBox(height: 24),
             Container(
@@ -376,9 +299,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   Text(
                     '7:11 PM',
                     style: TextStyle(
-                      color: settings.customColorClock
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                       fontSize: 34,
                       fontWeight: FontWeight.w300,
                     ),
@@ -387,9 +308,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                     'Wednesday, 30 December 2026  •  20 Rajab 1448 AH',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: settings.customColorDates
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -397,9 +316,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                     'وَقَالَ الَّذِينَ كَفَرُوا',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: settings.customColorAyah
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                       fontSize: 23,
                     ),
                   ),
@@ -407,9 +324,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                     'اور کافروں نے کہا',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: settings.customColorTranslation
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                       fontSize: 20,
                     ),
                   ),
@@ -417,26 +332,20 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   Text(
                     'Al-Furqan 25:4',
                     style: TextStyle(
-                      color: settings.customColorReference
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                     ),
                   ),
                   Text(
                     'Fajr in 10h 23m',
                     style: TextStyle(
-                      color: settings.customColorCountdown
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                     ),
                   ),
                   Text(
                     'Fajr     Dhuhr     Asr     Maghrib     Isha',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: settings.customColorPrayerTimes
-                          ? Color(settings.textColor)
-                          : const Color(0xFFFDFCF7),
+                      color: Color(settings.textColor),
                     ),
                   ),
                 ],
