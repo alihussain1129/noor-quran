@@ -151,11 +151,13 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
     Future<void> update({
       WallpaperTextColorMode? mode,
       int? colour,
+      Map<String, int>? textColors,
     }) async {
       await ref.read(wallpaperSettingsProvider.notifier).update(
         (current) => current.copyWith(
           textColorMode: mode,
           textColor: colour,
+          textColors: textColors,
         ),
       );
       final result = await refreshActiveWallpaperText(
@@ -166,6 +168,17 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           SnackBar(content: Text(result.message)),
         );
       }
+    }
+
+    Future<void> updateElementColour(String key) async {
+      final colour = await _pickColour(
+        context,
+        settings.textColorFor(key),
+      );
+      if (colour == null) return;
+      await update(
+        textColors: {...settings.textColors, key: colour},
+      );
     }
 
     return Scaffold(
@@ -215,7 +228,12 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           if (settings.textColorMode == WallpaperTextColorMode.custom) ...[
-            Text('Font colour', style: Theme.of(context).textTheme.titleMedium),
+            Text('Global font colour', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(
+              'This is the default colour for Quran text and any element without its own colour.',
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -269,22 +287,54 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () async {
                 final colour = await _pickColour(context, settings.textColor);
-                if (colour != null) {
-                  await update(colour: colour);
-                }
+                if (colour != null) await update(colour: colour);
               },
               icon: const Icon(Icons.colorize_rounded),
-              label: const Text('Choose any colour'),
+              label: const Text('Choose global colour'),
             ),
             const SizedBox(height: 24),
+            Text('Independent text colours', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
             Text(
-              'One colour is used consistently for every text element on the wallpaper.',
+              'Set a different colour for each item. Unchanged items continue using the global colour.',
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
+            const SizedBox(height: 8),
+            for (final item in const [
+              ('clock', 'Clock'),
+              ('dates', 'Gregorian and Hijri dates'),
+              ('prayerNames', 'Prayer names'),
+              ('prayerTimes', 'Prayer times'),
+              ('countdown', 'Next-prayer countdown'),
+            ])
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(item.$2),
+                subtitle: Text(
+                  '#${settings.textColorFor(item.$1).toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: Color(settings.textColorFor(item.$1)),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: scheme.outlineVariant),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.colorize_rounded),
+                  ],
+                ),
+                onTap: () => updateElementColour(item.$1),
+              ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(20),
