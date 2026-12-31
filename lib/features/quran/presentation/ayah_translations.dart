@@ -47,7 +47,7 @@ class AyahTranslations extends ConsumerWidget {
               packs.where(
                 (p) =>
                     !hidden.contains(p.id) &&
-                    (isUrduPack(p) || (showEnglish && isEnglishPack(p))),
+                    (!isEnglishPack(p) || showEnglish),
               ),
             );
             if (shown.isEmpty) return const SizedBox.shrink();
@@ -114,8 +114,7 @@ class _PackLine extends ConsumerWidget {
 
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
-    final language = pack.language.toLowerCase();
-    final urdu = language == 'ur' || language.startsWith('ur-');
+    final urdu = isUrduPack(pack);
     final fontFamily = urdu
         ? (urduFont == UrduReaderFont.nastaliq ? 'NotoNastaliqUrdu' : 'NotoNaskhArabic')
         : (isEnglishPack(pack) && englishFont == EnglishReaderFont.manrope ? 'Manrope' : null);
