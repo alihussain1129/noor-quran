@@ -87,6 +87,30 @@ void main() {
     expect(back.selectedPhotoCategories, ['Makkah', 'Ramadan']);
   });
 
+  test('wallpaper typography presets and per-element styles persist safely', () {
+    final original = const WallpaperSettings().copyWith(
+      typography: const WallpaperTypography(
+        clock: WallpaperTextStyle(
+          preset: WallpaperFontPreset.iphone,
+          scale: 1.25,
+          bold: true,
+          letterSpacing: 1.2,
+        ),
+        dates: WallpaperTextStyle(preset: WallpaperFontPreset.serif, italic: true),
+        prayers: WallpaperTextStyle(preset: WallpaperFontPreset.custom, customFamily: 'monospace'),
+        countdown: WallpaperTextStyle(preset: WallpaperFontPreset.rounded, scale: 0.8),
+      ),
+    );
+    final restored = WallpaperSettings.fromJson(
+      jsonDecode(jsonEncode(original.toJson())) as Map<String, Object?>,
+    );
+    expect(restored, original);
+    expect(restored.typography.clock.preset, WallpaperFontPreset.iphone);
+    expect(restored.typography.dates.italic, isTrue);
+    expect(restored.typography.prayers.androidFamily, 'monospace');
+    expect(restored.typography.countdown.scale, 0.8);
+  });
+
   test('out-of-range and wrong-typed values are repaired', () {
     final s = WallpaperSettings.fromJson({
       'clockScale': 99,
