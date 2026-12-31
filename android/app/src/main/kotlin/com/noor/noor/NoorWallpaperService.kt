@@ -610,10 +610,11 @@ class NoorWallpaperService : WallpaperService() {
                 val style = textStyle(group)
                 val preset = style?.optString("preset", "system") ?: "system"
                 val family = when (preset) {
-                    "iphone" -> "sans-serif-light"
-                    "samsung" -> "sans-serif"
-                    "pixel" -> "sans-serif-medium"
-                    "serif" -> "serif"
+                    "airy", "iphone" -> "sans-serif-light"
+                    "system", "balanced", "samsung" -> "sans-serif"
+                    "crisp", "pixel" -> "sans-serif-medium"
+                    "condensed" -> "sans-serif-condensed"
+                    "editorial", "serif" -> "serif"
                     "rounded" -> "sans-serif-rounded"
                     "mono" -> "monospace"
                     "custom" -> when (style?.optString("customFamily", "sans-serif") ?: "sans-serif") {
