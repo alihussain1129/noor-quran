@@ -210,6 +210,18 @@ class NoorWallpaperService : WallpaperService() {
     private inner class NoorEngine : Engine() {
         private val lockStateReceiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: android.content.Intent?) {
+                if (intent?.action == NoorWallpaperStore.ACTION_REFRESH) {
+                    // A newly published generation can have the same pointer
+                    // file length and filesystem timestamp as the previous
+                    // one. Invalidate cached native bitmaps/generation on the
+                    // explicit refresh signal instead of relying on metadata
+                    // stamps alone; otherwise font-colour edits can remain
+                    // invisible even though the new files were published.
+                    genStamp = Long.MIN_VALUE
+                    loadingStamp = Long.MIN_VALUE
+                    layerStamp = -1L
+                    backgroundStamp = -1L
+                }
                 draw()
                 android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ draw() }, 500)
             }
