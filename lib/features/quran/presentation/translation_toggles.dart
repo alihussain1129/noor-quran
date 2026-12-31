@@ -7,8 +7,8 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/translation_providers.dart';
 import '../data/translation_settings.dart';
 
-/// Arabic and Urdu always show. English is a separate switch, off by default.
-/// Hidden packs stay installed.
+/// Non-English translations can be managed individually. English has an
+/// additional master switch, off by default. Hidden packs stay installed.
 class TranslationToggles extends ConsumerWidget {
   const TranslationToggles({super.key});
 
