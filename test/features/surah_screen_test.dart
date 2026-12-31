@@ -213,7 +213,7 @@ void main() {
     expect(ur.style?.fontFamily, urduFontFamily);
     expect(ur.textDirection, TextDirection.rtl);
     final en = tester.widget<Text>(find.text('TEST-en.test-2-2'));
-    expect(en.style?.fontFamily, isNull);
+    expect(en.style?.fontFamily, 'Manrope');
     expect(en.textDirection, TextDirection.ltr);
   });
 
