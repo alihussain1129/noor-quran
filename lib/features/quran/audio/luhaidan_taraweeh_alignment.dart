@@ -73,6 +73,20 @@ class LuhaidanTaraweehAlignmentStore {
     }
   }
 
+  /// Reuses a saved calibration when the player cannot expose a decoded
+  /// duration. When a duration is available, it must still match the exact
+  /// recording before the Ayah boundaries are attached.
+  Future<AyahTimeline?> loadForPlayback(
+    LuhaidanJamaatEpisode episode, {
+    required Future<int?> Function() actualDuration,
+  }) async {
+    final saved = await load(episode);
+    if (saved == null) return null;
+    final duration = await actualDuration();
+    if (duration == null) return saved;
+    return load(episode, actualDurationMs: duration);
+  }
+
   Future<void> save(
     LuhaidanJamaatEpisode episode, {
     required List<AyahSpan> spans,
