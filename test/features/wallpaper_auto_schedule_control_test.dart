@@ -1,8 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:noor/core/storage/prefs.dart';
+import 'package:noor/features/wallpaper_studio/data/live_wallpaper_channel.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_engine.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_generation_store.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +21,86 @@ void main() {
     expect(lahore, isNot(utc));
     expect(utc, isNot(daylight));
     expect(wallpaperTimeZoneKey('PKT', 300), lahore);
+  });
+
+  test('refreshes legacy wallpaper date and prayer snapshot without changing its Ayah', () async {
+    final root = await Directory.systemTemp.createTemp('noor-date-refresh-');
+    addTearDown(() => root.delete(recursive: true));
+    final previous = {
+      'v': 1,
+      'dateKey': '1900-01-01',
+      'settings': WallpaperSettings().toJson(),
+      'ayah': {
+        'surah': 1,
+        'ayah': 1,
+        'arabic': 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+        'translation': null,
+        'translationLang': 'urdu',
+      },
+    };
+    SharedPreferences.setMockInitialValues({
+      kAutoRootKey: root.path,
+      liveWallpaperSnapshotPreferenceKey: jsonEncode(previous),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+
+    final result = await refreshWallpaperDateData(container);
+
+    expect(result.ok, isTrue);
+    final updated = jsonDecode(
+      prefs.getString(liveWallpaperSnapshotPreferenceKey)!,
+    ) as Map<String, dynamic>;
+    final now = DateTime.now();
+    final expectedDate =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    expect(updated['dateKey'], expectedDate);
+    expect((updated['ayah'] as Map)['arabic'], previous['ayah']!['arabic']);
+    expect(updated['hijri'], isA<Map>());
+  });
+
+  test('refreshes the active generation snapshot while preserving its files', () async {
+    final root = await Directory.systemTemp.createTemp('noor-generation-date-');
+    addTearDown(() => root.delete(recursive: true));
+    SharedPreferences.setMockInitialValues({
+      kAutoRootKey: root.path,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final store = WallpaperGenerationStore(root);
+    final previous = {
+      'v': 1,
+      'dateKey': '1900-01-01',
+      'settings': WallpaperSettings().toJson(),
+      'ayah': {
+        'surah': 1,
+        'ayah': 1,
+        'arabic': 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+        'translation': null,
+        'translationLang': 'urdu',
+      },
+    };
+    final originalId = await store.publish(snapshotJson: jsonEncode(previous));
+    expect(originalId, isNotNull);
+    final container = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+
+    final result = await refreshWallpaperDateData(container);
+
+    expect(result.ok, isTrue);
+    final active = await store.resolveActive();
+    expect(active, isNotNull);
+    expect(active!.id, isNot(originalId));
+    final updated = jsonDecode(
+      await active.file('snapshot.json').readAsString(),
+    ) as Map<String, dynamic>;
+    expect(updated['dateKey'], isNot('1900-01-01'));
+    expect((updated['ayah'] as Map)['arabic'], previous['ayah']!['arabic']);
   });
 
   test('clearing automatic rotation preserves the active wallpaper files', () async {
