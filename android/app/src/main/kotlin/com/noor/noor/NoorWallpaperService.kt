@@ -340,25 +340,34 @@ class NoorWallpaperService : WallpaperService() {
 
         private fun readSnapshot(): JSONObject? {
             // Flutter's persisted snapshot is also updated by the background
-            // date-refresh task. Prefer it for legacy wallpapers, then fall
-            // back to the native copy written during initial publication.
+            // date-refresh task. Prefer the newest valid copy from either store.
             val flutterRaw = getSharedPreferences(
                 "FlutterSharedPreferences",
                 Context.MODE_PRIVATE,
             ).getString("flutter.wallpaper.live.legacy.snapshot", null)
-            if (!flutterRaw.isNullOrBlank()) {
-                try {
-                    return JSONObject(flutterRaw)
-                } catch (_: Exception) {
-                    // A damaged Flutter copy must not hide a valid native one.
-                }
-            }
-            val raw = getSharedPreferences(NoorWallpaperStore.PREFS, Context.MODE_PRIVATE)
-                .getString(NoorWallpaperStore.KEY, null) ?: return null
-            return try {
-                JSONObject(raw)
-            } catch (e: Exception) {
+            val flutterSnapshot = try {
+                if (flutterRaw.isNullOrBlank()) null else JSONObject(flutterRaw)
+            } catch (_: Exception) {
                 null
+            }
+            val nativeRaw = getSharedPreferences(
+                NoorWallpaperStore.PREFS,
+                Context.MODE_PRIVATE,
+            ).getString(NoorWallpaperStore.KEY, null)
+            val nativeSnapshot = try {
+                if (nativeRaw.isNullOrBlank()) null else JSONObject(nativeRaw)
+            } catch (_: Exception) {
+                null
+            }
+            if (flutterSnapshot == null) return nativeSnapshot
+            if (nativeSnapshot == null) return flutterSnapshot
+            return if (
+                flutterSnapshot.optLong("generatedAt", 0L) >=
+                nativeSnapshot.optLong("generatedAt", 0L)
+            ) {
+                flutterSnapshot
+            } else {
+                nativeSnapshot
             }
         }
 
