@@ -8,7 +8,9 @@ String _primaryLanguage(String language) =>
 
 bool isUrduLanguage(String language) {
   final value = language.trim().toLowerCase();
-  return _primaryLanguage(value) == 'ur' || value == 'urdu';
+  return _primaryLanguage(value) == 'ur' ||
+      value == 'urdu' ||
+      value.startsWith('urdu-');
 }
 
 bool isArabicLanguage(String language) =>
@@ -18,7 +20,8 @@ bool isEnglishLanguage(String language) {
   final value = language.trim().toLowerCase();
   return _primaryLanguage(value) == 'en' ||
       _primaryLanguage(value) == 'eng' ||
-      value == 'english';
+      value == 'english' ||
+      value.startsWith('english-');
 }
 
 /// RTL direction for language-only Tafseer pack metadata.
