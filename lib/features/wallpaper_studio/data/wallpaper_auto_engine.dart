@@ -207,6 +207,258 @@ Future<AutoRunResult> refreshWallpaperDateData(
   }
 }
 
+/// Re-renders every generation already referenced by schedule.json while
+/// preserving each slot's Ayah/Hadith and background. A text-colour change must
+/// not silently replace the user's upcoming wallpaper choices.
+Future<AutoRunResult?> _refreshScheduledWallpaperText(
+  ProviderContainer container,
+  SharedPreferences prefs,
+) async {
+  final root = await resolveGenerationRoot(prefs);
+  final scheduleFile = File(p.join(root.path, 'schedule.json'));
+  if (!await scheduleFile.exists()) return null;
+
+  final lock = await _takeEngineLock(root);
+  if (lock == null) {
+    return const AutoRunResult(
+      false,
+      'Another wallpaper update is running. Please try again shortly.',
+    );
+  }
+  try {
+    final decoded = jsonDecode(await scheduleFile.readAsString());
+    if (decoded is! Map<String, dynamic> || decoded['v'] != 1) {
+      return const AutoRunResult(false, 'The wallpaper rotation schedule is invalid.');
+    }
+    final rawSlots = decoded['slots'];
+    if (rawSlots is! List || rawSlots.isEmpty) {
+      return const AutoRunResult(false, 'The wallpaper rotation schedule has no slots.');
+    }
+
+    final savedSettings = container.read(wallpaperSettingsProvider);
+    final settings = savedSettings.backgroundMode == BackgroundMode.fixed
+        ? savedSettings.copyWith(backgroundMode: BackgroundMode.sequential)
+        : savedSettings;
+    final prayer = container.read(prayerSettingsProvider);
+    final hadith = await loadHadithLibrary();
+    final hadithPool =
+        hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
+    const prayerScenes = false;
+    final width = prefs.getInt(kAutoWidthKey) ?? 1080;
+    final height = prefs.getInt(kAutoHeightKey) ?? 2340;
+    final prayerFingerprint = [
+      prayer.method.name,
+      prayer.hanafi,
+      prayer.latitude,
+      prayer.longitude,
+    ];
+    final timezoneFingerprint = wallpaperTimeZoneKey(
+      DateTime.now().timeZoneName,
+      DateTime.now().timeZoneOffset.inMinutes,
+    );
+    final hadithFingerprint = sha256
+        .convert(utf8.encode(hadithPool.map((item) => item.key).join('|')))
+        .toString();
+    final renderFingerprint = sha256
+        .convert(
+          utf8.encode(
+            jsonEncode({
+              's': settings.toJson(),
+              'p': prayerFingerprint,
+              'timezone': timezoneFingerprint,
+              'ps': prayerScenes,
+              'w': width,
+              'h': height,
+              'occasionPolicy': wallpaperOccasionPolicyVersion,
+              'hadithPool': hadithFingerprint,
+            }),
+          ),
+        )
+        .toString();
+
+    final store = WallpaperGenerationStore(root);
+    final updatedSlots = <Map<String, Object?>>[];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    var currentSlotId = '';
+    var currentSlotStart = -1;
+    var created = 0;
+
+    for (final rawSlot in rawSlots) {
+      if (rawSlot is! Map ||
+          rawSlot['id'] is! String ||
+          rawSlot['s'] is! int) {
+        return const AutoRunResult(false, 'A wallpaper rotation slot is invalid.');
+      }
+      final slot = Map<String, Object?>.from(rawSlot);
+      final oldId = slot['id'] as String;
+      final generation = await store.loadGeneration(oldId);
+      if (generation == null) {
+        return const AutoRunResult(
+          false,
+          'A scheduled wallpaper generation could not be verified. The existing schedule was kept.',
+        );
+      }
+      final rawSnapshot = jsonDecode(
+        await generation.file('snapshot.json').readAsString(),
+      );
+      if (rawSnapshot is! Map) {
+        return const AutoRunResult(false, 'A scheduled wallpaper snapshot is invalid.');
+      }
+      final snapshot = Map<String, Object?>.from(rawSnapshot);
+      final oldSettings = snapshot['settings'];
+      final backgroundId = oldSettings is Map && oldSettings['backgroundId'] is String
+          ? oldSettings['backgroundId'] as String
+          : settings.backgroundId;
+      final effective = settings.copyWith(backgroundId: backgroundId);
+      final background = generation.hasBackground
+          ? await generation.file('background.png').readAsBytes()
+          : null;
+      Uint8List? layer;
+      var removeLayer = false;
+
+      final ayah = snapshot['ayah'];
+      if (ayah is Map) {
+        final surah = ayah['surah'];
+        final number = ayah['ayah'];
+        final arabic = ayah['arabic'];
+        if (surah is! int || number is! int || arabic is! String) {
+          return const AutoRunResult(false, 'A scheduled Quran wallpaper has invalid Ayah data.');
+        }
+        if (effective.showAyah) {
+          final bundle = await loadAyahBundle(
+            container: container,
+            settings: effective,
+            surah: surah,
+            ayah: number,
+            arabic: arabic,
+          );
+          layer = await renderAyahLayer(
+            bundle: bundle,
+            settings: effective,
+            width: width,
+            height: height,
+            backgroundPng: background,
+            backgroundOverlayOpacity: effective.overlayOpacity,
+          );
+          if (layer == null && generation.hasLayer) {
+            return const AutoRunResult(
+              false,
+              'A scheduled Quran text layer could not be rebuilt. The existing schedule was kept.',
+            );
+          }
+        } else {
+          snapshot['ayah'] = null;
+          removeLayer = true;
+        }
+      } else {
+        final content = snapshot['content'];
+        if (content is Map && content['kind'] == 'hadith') {
+          final reference = content['reference'];
+          if (reference is! String || reference.trim().isEmpty) {
+            return const AutoRunResult(false, 'A scheduled Hadith reference is missing.');
+          }
+          final arabic = effective.showArabic && content['arabic'] is String
+              ? content['arabic'] as String?
+              : null;
+          final translation = effective.showTranslation &&
+                  content['translation'] is String
+              ? content['translation'] as String?
+              : null;
+          if ((arabic == null || arabic.trim().isEmpty) &&
+              (translation == null || translation.trim().isEmpty)) {
+            return const AutoRunResult(false, 'The current settings hide all scheduled Hadith text.');
+          }
+          layer = await renderHadithLayerPng(
+            width: width,
+            height: height,
+            arabic: arabic,
+            translation: translation,
+            urdu: content['translationLang'] == TranslationLang.urdu.name,
+            reference: reference,
+            referenceStyle: effective.typography.reference,
+            grade: content['grade'] is String ? content['grade'] as String : '',
+            attribution: content['attribution'] is String
+                ? content['attribution'] as String
+                : '',
+            color: Color(effective.textColor),
+            shadow: effective.shadow,
+            shadowStrength: effective.shadowStrength,
+            backgroundPng: background,
+            backgroundOverlayOpacity: effective.overlayOpacity,
+            adaptTextColor:
+                effective.textColorMode != WallpaperTextColorMode.custom,
+          );
+          if (layer == null && generation.hasLayer) {
+            return const AutoRunResult(
+              false,
+              'A scheduled Hadith text layer could not be rebuilt. The existing schedule was kept.',
+            );
+          }
+        } else if (generation.hasLayer) {
+          layer = await generation.file('layer.png').readAsBytes();
+        }
+      }
+
+      snapshot['settings'] = effective.toJson();
+      final newId = await store.publish(
+        snapshotJson: jsonEncode(snapshot),
+        layer: removeLayer
+            ? null
+            : (layer ??
+                  (generation.hasLayer
+                      ? await generation.file('layer.png').readAsBytes()
+                      : null)),
+        background: background,
+      );
+      if (newId == null) {
+        return const AutoRunResult(
+          false,
+          'A scheduled wallpaper could not be published. The existing schedule was kept.',
+        );
+      }
+      created++;
+      slot['id'] = newId;
+      updatedSlots.add(slot);
+      final start = slot['s'] as int;
+      if (start <= nowMs && start >= currentSlotStart) {
+        currentSlotStart = start;
+        currentSlotId = newId;
+      }
+    }
+
+    if (currentSlotId.isEmpty) {
+      currentSlotId = updatedSlots.first['id']! as String;
+    }
+    decoded['slots'] = updatedSlots;
+    decoded['renderFp'] = renderFingerprint;
+    decoded['createdAt'] = nowMs;
+    final temp = File('${root.path}/schedule.json.tmp');
+    await temp.writeAsString(jsonEncode(decoded), flush: true);
+    await temp.rename(scheduleFile.path);
+    if (!await store.activateExisting(currentSlotId)) {
+      return const AutoRunResult(
+        false,
+        'The updated schedule was saved, but its current wallpaper could not be activated.',
+        created: true,
+      );
+    }
+    return AutoRunResult(
+      true,
+      'Wallpaper text appearance updated across the current and upcoming rotation slots.',
+      created: created,
+      activated: true,
+    );
+  } catch (error, stack) {
+    _log('scheduled wallpaper text refresh failed: $error\\n$stack');
+    return const AutoRunResult(
+      false,
+      'Wallpaper text appearance could not be updated across the rotation schedule.',
+    );
+  } finally {
+    _releaseEngineLock(lock);
+  }
+}
+
 /// Refreshes the older direct-live-wallpaper path, which stores its
 /// snapshot in Android preferences rather than a generation directory.
 Future<AutoRunResult> _refreshLegacyLiveWallpaperText(
@@ -370,19 +622,25 @@ Future<AutoRunResult> refreshActiveWallpaperText(
     if (prefs.getBool(kAutoEnabledKey) ?? false) {
       if (current.rotation != RotationInterval.manual ||
           current.customIntervalEnabled) {
-        final rebuilt = await runAutoWallpaper(container, force: true);
-        if (!rebuilt.ok) return rebuilt;
-        if (!await refreshLiveWallpaper()) {
-          return AutoRunResult(
-            false,
-            'The wallpaper schedule was updated, but Android could not refresh it immediately.',
-            created: rebuilt.created,
-            activated: rebuilt.activated,
-          );
+        final scheduled = await _refreshScheduledWallpaperText(
+          container,
+          prefs,
+        );
+        if (scheduled != null) {
+          if (!scheduled.ok) return scheduled;
+          if (!await refreshLiveWallpaper()) {
+            return AutoRunResult(
+              false,
+              'Wallpaper text was updated for all rotation slots, but Android could not refresh immediately.',
+              created: scheduled.created,
+              activated: scheduled.activated,
+            );
+          }
+          return scheduled;
         }
-        return rebuilt;
+      } else {
+        await clearAutoWallpaperSchedule(prefs);
       }
-      await clearAutoWallpaperSchedule(prefs);
     }
 
     final root = await resolveGenerationRoot(prefs);
