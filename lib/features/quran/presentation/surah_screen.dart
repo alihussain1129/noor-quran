@@ -1595,6 +1595,8 @@ class _SettingsSheet extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const TranslationToggles(),
+            const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               isExpanded: true,
               value: selectedEdition,
@@ -1709,7 +1711,6 @@ class _SettingsSheet extends ConsumerWidget {
               value: s.wordHighlightEnabled,
               onChanged: n.setWordHighlightEnabled,
             ),
-            const TranslationToggles(),
             const TafseerToggles(),
           ],
           ),
