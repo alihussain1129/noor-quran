@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xml/xml.dart';
 
 import '../data/surah_meta_data.dart';
@@ -84,6 +86,7 @@ class LuhaidanJamaatRepository {
         final episodes = parsePodcastFeed(body);
         if (episodes.isNotEmpty) {
           _cachedEpisodes = episodes;
+          await _saveCachedEpisodes(episodes);
           return episodes;
         }
       }
@@ -91,26 +94,109 @@ class LuhaidanJamaatRepository {
       // Continue to the independent Apple directory endpoint below.
     }
 
-    final fallback = await _dio.get<Map<String, dynamic>>(
-      'https://itunes.apple.com/lookup',
-      queryParameters: {
-        'id': '1896828926',
-        'entity': 'podcastEpisode',
-        'limit': 200,
-      },
-      options: Options(
-        responseType: ResponseType.json,
-        receiveTimeout: const Duration(seconds: 30),
-      ),
-    );
-    final episodes = parseAppleLookup(fallback.data);
-    if (episodes.isEmpty) {
-      throw const FormatException(
-        'No playable Taraweeh recordings were returned by the podcast directory.',
+    try {
+      final fallback = await _dio.get<Map<String, dynamic>>(
+        'https://itunes.apple.com/lookup',
+        queryParameters: {
+          'id': '1896828926',
+          'entity': 'podcastEpisode',
+          'limit': 200,
+        },
+        options: Options(
+          responseType: ResponseType.json,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
       );
+      final episodes = parseAppleLookup(fallback.data);
+      if (episodes.isNotEmpty) {
+        _cachedEpisodes = episodes;
+        await _saveCachedEpisodes(episodes);
+        return episodes;
+      }
+    } catch (_) {
+      // The last successful public listing remains available offline.
     }
-    _cachedEpisodes = episodes;
-    return episodes;
+
+    final cached = await _readCachedEpisodes();
+    if (cached.isNotEmpty) {
+      _cachedEpisodes = cached;
+      return cached;
+    }
+    throw const SocketException(
+      'Taraweeh recordings are unavailable. Connect to the internet once to load the episode list.',
+    );
+  }
+
+  static const _episodeCacheKey = 'quran.taraweeh.luhaidan.episodes.v1';
+
+  Future<void> _saveCachedEpisodes(
+    List<LuhaidanJamaatEpisode> episodes,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _episodeCacheKey,
+        jsonEncode([
+          for (final episode in episodes)
+            {
+              'id': episode.id,
+              'title': episode.title,
+              'audioUrl': episode.audioUrl.toString(),
+              'publishedAt': episode.publishedAt?.toIso8601String(),
+              'durationMs': episode.duration?.inMilliseconds,
+              'surahNumber': episode.surahNumber,
+              'startAyah': episode.startAyah,
+              'endAyah': episode.endAyah,
+            },
+        ]),
+      );
+    } catch (_) {
+      // A cache write must never make a valid online listing unavailable.
+    }
+  }
+
+  Future<List<LuhaidanJamaatEpisode>> _readCachedEpisodes() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_episodeCacheKey);
+      if (raw == null || raw.isEmpty) return const [];
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      final episodes = <LuhaidanJamaatEpisode>[];
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        final id = item['id']?.toString() ?? '';
+        final title = item['title']?.toString().trim() ?? '';
+        final audio = item['audioUrl']?.toString() ?? '';
+        final uri = Uri.tryParse(audio);
+        if (id.isEmpty || title.isEmpty || uri == null ||
+            uri.scheme != 'https' || uri.host.isEmpty) {
+          continue;
+        }
+        final published = item['publishedAt']?.toString();
+        final duration = item['durationMs'];
+        final surah = item['surahNumber'];
+        final start = item['startAyah'];
+        final end = item['endAyah'];
+        episodes.add(LuhaidanJamaatEpisode(
+          id: id,
+          title: title,
+          audioUrl: uri,
+          publishedAt: published == null
+              ? null
+              : DateTime.tryParse(published)?.toUtc(),
+          duration: duration is num && duration > 0
+              ? Duration(milliseconds: duration.round())
+              : null,
+          surahNumber: surah is int ? surah : null,
+          startAyah: start is int ? start : null,
+          endAyah: end is int ? end : null,
+        ));
+      }
+      return List.unmodifiable(episodes);
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// Parses Apple's public podcast lookup response. The API returns the
