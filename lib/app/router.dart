@@ -31,6 +31,7 @@ import '../features/quran/presentation/tafseer_home_screen.dart';
 import '../features/hadith/presentation/hadith_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_auto_screen.dart';
 import '../features/wallpaper_studio/presentation/wallpaper_text_customization_screen.dart';
+import '../features/wallpaper_studio/presentation/wallpaper_typography_screen.dart';
 import 'shell/main_shell.dart';
 
 GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
@@ -72,6 +73,10 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'customize',
                   builder: (_, _) => const WallpaperTextCustomizationScreen(),
+                ),
+                GoRoute(
+                  path: 'text-style',
+                  builder: (_, _) => const WallpaperTypographyScreen(),
                 ),
                 GoRoute(
                   path: 'auto',
