@@ -40,6 +40,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
       ('Dates', 'Gregorian and Hijri dates', styles.dates, (all, value) => all.copyWith(dates: value)),
       ('Prayer names and times', 'Fajr, Dhuhr, Asr, Maghrib and Isha', styles.prayers, (all, value) => all.copyWith(prayers: value)),
       ('Next-prayer countdown', 'For example: Dhuhr in 50m', styles.countdown, (all, value) => all.copyWith(countdown: value)),
+      ('Ayah and Hadith reference', 'Surah reference, hadith source and citation', styles.reference, (all, value) => all.copyWith(reference: value)),
     ];
 
     return Scaffold(
