@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/surah_meta_data.dart';
 import 'ayah_timeline.dart';
 import 'luhaidan_jamaat_repository.dart';
 
