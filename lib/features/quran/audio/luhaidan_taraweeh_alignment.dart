@@ -6,6 +6,8 @@ import 'ayah_timeline.dart';
 import 'luhaidan_jamaat_repository.dart';
 
 const _alignmentPreferenceKey = 'quran_audio.luhaidan_taraweeh_alignments.v1';
+const _manualReferencePreferenceKey =
+    'quran_audio.luhaidan_taraweeh_manual_references.v1';
 
 /// Stores measured verse boundaries for the exact Taraweeh episode.
 /// Publisher titles identify the passage; timestamps are calibrated against
@@ -19,6 +21,81 @@ class LuhaidanTaraweehAlignmentStore {
   Future<SharedPreferences> get _preferences async {
     final provided = _providedPreferences;
     return provided ?? await SharedPreferences.getInstance();
+  }
+
+  /// Loads a user-confirmed passage for an episode whose publisher title
+  /// does not include a complete Surah and Ayah range.
+  Future<LuhaidanJamaatEpisode?> loadPassage(
+    LuhaidanJamaatEpisode episode,
+  ) async {
+    if (episode.hasQuranReference) return episode;
+    try {
+      final raw = (await _preferences).getString(_manualReferencePreferenceKey);
+      if (raw == null) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      final item = decoded[episode.id];
+      if (item is! Map ||
+          item['audioUrl'] != episode.audioUrl.toString() ||
+          item['surah'] is! int ||
+          item['startAyah'] is! int ||
+          item['endAyah'] is! int) {
+        return null;
+      }
+      final surah = item['surah'] as int;
+      final start = item['startAyah'] as int;
+      final end = item['endAyah'] as int;
+      if (surah < 1 || surah > surahMetaData.length) return null;
+      final maximum = surahMetaData[surah - 1].ayahs;
+      if (start < 1 || end < start || end > maximum) return null;
+      return episode.withQuranReference(
+        surahNumber: surah,
+        startAyah: start,
+        endAyah: end,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Saves a passage only after the user explicitly confirms it. Binding the
+  /// selection to the exact audio URL prevents a replacement MP3 inheriting
+  /// stale Quran references.
+  Future<void> saveManualPassage(
+    LuhaidanJamaatEpisode episode, {
+    required int surahNumber,
+    required int startAyah,
+    required int endAyah,
+  }) async {
+    if (surahNumber < 1 || surahNumber > surahMetaData.length) {
+      throw ArgumentError.value(surahNumber, 'surahNumber');
+    }
+    final maximum = surahMetaData[surahNumber - 1].ayahs;
+    if (startAyah < 1 || endAyah < startAyah || endAyah > maximum) {
+      throw ArgumentError('The selected Ayah range is outside this Surah.');
+    }
+    final prefs = await _preferences;
+    final raw = prefs.getString(_manualReferencePreferenceKey);
+    var all = <String, dynamic>{};
+    try {
+      final decoded = raw == null ? null : jsonDecode(raw);
+      all = decoded is Map
+          ? Map<String, dynamic>.from(decoded)
+          : <String, dynamic>{};
+    } catch (_) {
+      all = <String, dynamic>{};
+    }
+    all[episode.id] = {
+      'audioUrl': episode.audioUrl.toString(),
+      'surah': surahNumber,
+      'startAyah': startAyah,
+      'endAyah': endAyah,
+    };
+    final saved = await prefs.setString(
+      _manualReferencePreferenceKey,
+      jsonEncode(all),
+    );
+    if (!saved) throw StateError('Could not save the selected Quran passage.');
   }
 
   Future<AyahTimeline?> load(
