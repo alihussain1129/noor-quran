@@ -12,6 +12,8 @@ import '../../../core/database/app_database.dart';
 import '../../../core/storage/prefs.dart';
 import 'live_wallpaper_channel.dart';
 import 'wallpaper_auto_engine.dart';
+import 'wallpaper_settings.dart';
+import 'wallpaper_settings_store.dart';
 import '../../prayer/data/prayer_alarm_scheduler.dart';
 
 const kAutoTaskName = 'noor.wallpaper.auto';
