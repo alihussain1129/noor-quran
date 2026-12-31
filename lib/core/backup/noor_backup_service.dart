@@ -493,7 +493,7 @@ class NoorBackupService {
   static void validateRecoveryDatabaseNames(List<String> names) {
     final unique = <String>{};
     for (final name in names) {
-      if (!RegExp(r'^[A-Za-z0-9_.-]+\.db.hasMatch(name) ||
+      if (!RegExp(r'^[A-Za-z0-9_.-]+\.db$').hasMatch(name) ||
           isPrebuiltDbFileName(name) ||
           !unique.add(name)) {
         throw NoorBackupException('Invalid recovery database filename: $name');
