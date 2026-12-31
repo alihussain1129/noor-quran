@@ -8,6 +8,7 @@ import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_generation_store.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_engine.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_settings_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final Uint8List _png = base64Decode(
