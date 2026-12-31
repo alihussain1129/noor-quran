@@ -125,7 +125,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       min: 0.65,
                       max: 1.8,
                       divisions: 23,
-                      onChangeEnd: (_) => _save(context, ref, (all) => all.typography),
+                      onChangeEnd: (_) => _save(context, ref, (all) => all),
                     ),
                     Row(children: [
                       Expanded(child: SwitchListTile(
@@ -158,7 +158,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       min: -1.5,
                       max: 4,
                       divisions: 22,
-                      onChangeEnd: (_) => _save(context, ref, (all) => all.typography),
+                      onChangeEnd: (_) => _save(context, ref, (all) => all),
                     ),
                     Container(
                       width: double.infinity,
