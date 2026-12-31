@@ -139,14 +139,17 @@ class WallpaperTypography {
 
   factory WallpaperTypography.fromJson(Object? value) {
     if (value is! Map) return const WallpaperTypography();
+    final defaults = const WallpaperTypography();
+    WallpaperTextStyle read(String key, WallpaperTextStyle fallback) =>
+        value[key] == null ? fallback : WallpaperTextStyle.fromJson(value[key]);
     return WallpaperTypography(
-      clock: WallpaperTextStyle.fromJson(value['clock']),
-      dates: WallpaperTextStyle.fromJson(value['dates']),
-      prayers: WallpaperTextStyle.fromJson(value['prayers']),
-      countdown: WallpaperTextStyle.fromJson(value['countdown']),
-      reference: WallpaperTextStyle.fromJson(value['reference']),
-      arabic: WallpaperTextStyle.fromJson(value['arabic']),
-      translation: WallpaperTextStyle.fromJson(value['translation']),
+      clock: read('clock', defaults.clock),
+      dates: read('dates', defaults.dates),
+      prayers: read('prayers', defaults.prayers),
+      countdown: read('countdown', defaults.countdown),
+      reference: read('reference', defaults.reference),
+      arabic: read('arabic', defaults.arabic),
+      translation: read('translation', defaults.translation),
     );
   }
 }
