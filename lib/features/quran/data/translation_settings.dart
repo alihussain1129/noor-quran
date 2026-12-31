@@ -31,7 +31,7 @@ final hiddenTranslationsProvider =
       HiddenTranslationsNotifier.new,
     );
 
-/// Whether English translations are shown under the Urdu. Off by default.
+/// Whether English translations are included in the reader. Off by default.
 /// Stored in the same preferences as the other reader settings, so the
 /// existing backup and restore carry it.
 class ShowEnglishNotifier extends Notifier<bool> {
