@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../data/translation_providers.dart';
-import '../data/translation_settings.dart';\nimport '../data/reader_settings.dart';
+import '../data/translation_settings.dart';
+import '../data/reader_settings.dart';
 
 const urduFontFamily = 'NotoNastaliqUrdu';
 
@@ -33,7 +34,8 @@ class AyahTranslations extends ConsumerWidget {
     if (!ref.watch(tarjumaVisibleProvider)) return const SizedBox.shrink();
     final empty = whenEmpty ?? const SizedBox.shrink();
     final hidden = ref.watch(hiddenTranslationsProvider);
-    final showEnglish = ref.watch(showEnglishProvider);\n    final readerSettings = ref.watch(readerSettingsProvider);
+    final showEnglish = ref.watch(showEnglishProvider);
+    final readerSettings = ref.watch(readerSettingsProvider);
     return ref
         .watch(translationPacksProvider)
         .when(
@@ -59,6 +61,8 @@ class AyahTranslations extends ConsumerWidget {
                     ayah: ayah,
                     palette: palette,
                     card: card,
+                    urduFont: readerSettings.urduFont,
+                    englishFont: readerSettings.englishFont,
                   ),
               ],
             );
@@ -74,6 +78,8 @@ class _PackLine extends ConsumerWidget {
     required this.ayah,
     required this.palette,
     required this.card,
+    required this.urduFont,
+    required this.englishFont,
   });
 
   final TranslationPack pack;
@@ -81,6 +87,8 @@ class _PackLine extends ConsumerWidget {
   final int ayah;
   final NoorReaderPalette palette;
   final bool card;
+  final UrduReaderFont urduFont;
+  final EnglishReaderFont englishFont;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,7 +114,11 @@ class _PackLine extends ConsumerWidget {
 
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
-    final urdu = pack.language.toLowerCase() == 'ur' ||\n        pack.language.toLowerCase().startsWith('ur-');\n    final fontFamily = urdu\n        ? (urduFont == UrduReaderFont.nastaliq ? 'NotoNastaliqUrdu' : 'NotoNaskhArabic')\n        : (isEnglishPack(pack) && englishFont == EnglishReaderFont.manrope ? 'Manrope' : null);
+    final language = pack.language.toLowerCase();
+    final urdu = language == 'ur' || language.startsWith('ur-');
+    final fontFamily = urdu
+        ? (urduFont == UrduReaderFont.nastaliq ? 'NotoNastaliqUrdu' : 'NotoNaskhArabic')
+        : (isEnglishPack(pack) && englishFont == EnglishReaderFont.manrope ? 'Manrope' : null);
     final bodyColor = card ? p.text : p.parchmentText;
     final labelColor = card
         ? p.accentText
@@ -179,12 +191,14 @@ class _Footnotes extends StatefulWidget {
     required this.dir,
     required this.color,
     required this.urdu,
+    required this.fontFamily,
   });
 
   final String text;
   final TextDirection dir;
   final Color color;
   final bool urdu;
+  final String? fontFamily;
 
   @override
   State<_Footnotes> createState() => _FootnotesState();
