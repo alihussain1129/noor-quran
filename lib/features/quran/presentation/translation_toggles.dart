@@ -14,40 +14,61 @@ class TranslationToggles extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final packs = ref
-        .watch(translationPacksProvider)
-        .maybeWhen(data: (v) => v, orElse: () => const <TranslationPack>[]);
-    if (packs.isEmpty) return const SizedBox.shrink();
-    final hidden = ref.watch(hiddenTranslationsProvider);
-    final notifier = ref.read(hiddenTranslationsProvider.notifier);
-    final showEnglish = ref.watch(showEnglishProvider);
-    final hasEnglish = packs.any(isEnglishPack);
-    final listed = orderedTranslations(packs);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
-        if (hasEnglish)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('English translation'),
-            subtitle: const Text(
-              'Show English with your other translations. Off by default.',
-            ),
-            value: showEnglish,
-            onChanged: (v) =>
-                unawaited(ref.read(showEnglishProvider.notifier).set(v)),
+    return ref.watch(translationPacksProvider).when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
-        Text(AppLocalizations.of(context).readerTranslations),
-        for (final pack in listed)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(pack.translator),
-            subtitle: Text(pack.title),
-            value: !hidden.contains(pack.id),
-            onChanged: (v) => unawaited(notifier.setVisible(pack.id, v)),
+        ),
+      ),
+      error: (error, stackTrace) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Translations could not be loaded.'),
+          TextButton(
+            onPressed: () => ref.invalidate(translationPacksProvider),
+            child: const Text('Retry'),
           ),
-      ],
+        ],
+      ),
+      data: (packs) {
+        if (packs.isEmpty) return const SizedBox.shrink();
+        final hidden = ref.watch(hiddenTranslationsProvider);
+        final notifier = ref.read(hiddenTranslationsProvider.notifier);
+        final showEnglish = ref.watch(showEnglishProvider);
+        final hasEnglish = packs.any(isEnglishPack);
+        final listed = orderedTranslations(packs);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 8),
+            if (hasEnglish)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('English translation'),
+                subtitle: const Text(
+                  'Show English with your other translations. Off by default.',
+                ),
+                value: showEnglish,
+                onChanged: (v) =>
+                    unawaited(ref.read(showEnglishProvider.notifier).set(v)),
+              ),
+            Text(AppLocalizations.of(context).readerTranslations),
+            for (final pack in listed)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(pack.translator),
+                subtitle: Text(pack.title),
+                value: !hidden.contains(pack.id),
+                onChanged: (v) => unawaited(notifier.setVisible(pack.id, v)),
+              ),
+          ],
+        );
+      },
     );
   }
 }
