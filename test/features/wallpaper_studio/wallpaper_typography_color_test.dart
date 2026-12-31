@@ -3,7 +3,7 @@ import 'package:noor/features/wallpaper_studio/data/wallpaper_typography.dart';
 
 void main() {
   group('per-element wallpaper text colours', () {
-    test('persists independent colours for every wallpaper text group', () {
+    test('persists independent colours for all seven wallpaper text groups', () {
       const typography = WallpaperTypography(
         clock: WallpaperTextStyle(color: 0xFFFF0000),
         dates: WallpaperTextStyle(color: 0xFF00FF00),
