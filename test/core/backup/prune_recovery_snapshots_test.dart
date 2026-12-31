@@ -59,4 +59,33 @@ void main() {
     expect(left(), contains('a'));
     expect(left(), contains('c'));
   });
+  test('recovery database names require the main database and safe unique names', () {
+    expect(
+      () => NoorBackupService.validateRecoveryDatabaseNames([
+        'noor.db',
+        'bookmarks.db',
+      ]),
+      returnsNormally,
+    );
+    expect(
+      () => NoorBackupService.validateRecoveryDatabaseNames(['bookmarks.db']),
+      throwsA(isA<NoorBackupException>()),
+    );
+    expect(
+      () => NoorBackupService.validateRecoveryDatabaseNames([
+        'noor.db',
+        '../outside.db',
+      ]),
+      throwsA(isA<NoorBackupException>()),
+    );
+    expect(
+      () => NoorBackupService.validateRecoveryDatabaseNames([
+        'noor.db',
+        'bookmarks.db',
+        'bookmarks.db',
+      ]),
+      throwsA(isA<NoorBackupException>()),
+    );
+  });
+
 }
