@@ -98,9 +98,10 @@ void main() {
     expect(result.ok, isTrue);
     final active = await store.resolveActive();
     expect(active, isNotNull);
-    expect(active!.id, isNot(originalId));
+    final activeGeneration = active!;
+    expect(activeGeneration.id, isNot(originalId));
     final updated = jsonDecode(
-      await active.file('snapshot.json').readAsString(),
+      await activeGeneration.file('snapshot.json').readAsString(),
     ) as Map<String, dynamic>;
     expect(updated['dateKey'], isNot('1900-01-01'));
     expect(
