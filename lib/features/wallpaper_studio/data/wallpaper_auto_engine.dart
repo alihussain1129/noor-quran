@@ -133,7 +133,7 @@ Future<AutoRunResult> refreshWallpaperDateData(
       previous = Map<String, Object?>.from(decoded);
     }
 
-    final previousSnapshot = previous!;
+    final previousSnapshot = previous;
     final savedSettings = previousSnapshot['settings'];
     final settings = savedSettings is Map
         ? WallpaperSettings.fromJson(Map<String, Object?>.from(savedSettings))
