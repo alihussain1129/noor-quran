@@ -41,6 +41,7 @@ class WallpaperSettings {
     this.font = WallpaperFont.manrope,
     this.textColor = 0xFFF7F5EF,
     this.textColorMode = WallpaperTextColorMode.intelligent,
+    this.textColors = const {},
     this.customColorClock = true,
     this.customColorDates = true,
     this.customColorAyah = true,
@@ -99,6 +100,10 @@ class WallpaperSettings {
   /// ARGB.
   final int textColor;
   final WallpaperTextColorMode textColorMode;
+  /// Independent ARGB colours for clock, dates, prayer labels, prayer times and countdown.
+  /// Missing entries inherit the global text colour for backwards compatibility.
+  final Map<String, int> textColors;
+  int textColorFor(String element) => textColors[element] ?? textColor;
   /// Per-element opt-ins for the custom font colour. Defaults preserve the
   /// previous behaviour: custom mode colours every text group.
   final bool customColorClock;
@@ -194,6 +199,7 @@ class WallpaperSettings {
     WallpaperFont? font,
     int? textColor,
     WallpaperTextColorMode? textColorMode,
+    Map<String, int>? textColors,
     bool? customColorClock,
     bool? customColorDates,
     bool? customColorAyah,
@@ -252,6 +258,7 @@ class WallpaperSettings {
       font: font ?? this.font,
       textColor: (textColor ?? this.textColor) & 0xFFFFFFFF,
       textColorMode: textColorMode ?? this.textColorMode,
+      textColors: textColors == null ? this.textColors : Map.unmodifiable(textColors),
       // Custom colour is one wallpaper-wide choice, never a per-element mode.
       customColorClock: true,
       customColorDates: true,
@@ -348,6 +355,7 @@ class WallpaperSettings {
     'font': font.name,
     'textColor': textColor,
     'textColorMode': textColorMode.name,
+    'textColors': textColors,
     // Retain legacy keys, but normalize them to the single global colour mode.
     'customColorClock': true,
     'customColorDates': true,
@@ -430,6 +438,9 @@ class WallpaperSettings {
       font: e('font', WallpaperFont.values, d.font),
       textColor: color is int ? color & 0xFFFFFFFF : d.textColor,
       textColorMode: e('textColorMode', WallpaperTextColorMode.values, d.textColorMode),
+      textColors: j['textColors'] is Map
+          ? Map<String, int>.unmodifiable((j['textColors'] as Map).map((key, value) => MapEntry(key.toString(), value is int ? value & 0xFFFFFFFF : d.textColor)))
+          : const {},
       // Older per-element opt-outs are intentionally migrated to one global
       // custom colour so every wallpaper text element stays consistent.
       customColorClock: true,
