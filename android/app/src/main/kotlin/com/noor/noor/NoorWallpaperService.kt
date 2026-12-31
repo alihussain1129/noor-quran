@@ -785,6 +785,9 @@ class NoorWallpaperService : WallpaperService() {
                 0xFFF7F5EFL.toInt()
             }
             useCustomTextColor = st?.optString("textColorMode", "intelligent") == "custom"
+            val elementColors = st?.optJSONObject("textColors")
+            fun elementColor(key: String): Int =
+                elementColors?.optLong(key, textColor.toLong())?.toInt() ?: textColor
             val shadowOn = flag("shadow", true)
             val strength = (st?.optDouble("shadowStrength", 0.6) ?: 0.6).toFloat()
             val overlay = (st?.optDouble("overlayOpacity", 0.35) ?: 0.35).toFloat().coerceIn(0f, 0.8f)
@@ -845,7 +848,7 @@ class NoorWallpaperService : WallpaperService() {
                 (x / w).coerceIn(0f, 1f),
                 (y / h).coerceIn(0f, 1f),
                 overlay,
-                textColor,
+                elementColor("clock"),
                 custom = useCustomTextColor && flag("customColorClock", true),
             )
             val hideDup = onLock && flag("hideClockOnLock", true)
@@ -864,7 +867,7 @@ class NoorWallpaperService : WallpaperService() {
                 (x / w).coerceIn(0f, 1f),
                 (y / h).coerceIn(0f, 1f),
                 overlay,
-                textColor,
+                elementColor("dates"),
                 custom = useCustomTextColor && flag("customColorDates", true),
             )
             if (flag("showGregorian", true) && !hideDup) {
@@ -922,24 +925,38 @@ class NoorWallpaperService : WallpaperService() {
                     order.forEachIndexed { i, key ->
                         val cx = 20f * k + colW * (i + 0.5f)
                         val isNext = key == nk && !nextIsTomorrow
-                        val localColor = adaptiveTextColor(
+                        val customPrayerNames = useCustomTextColor
+                        val nameColor = adaptiveTextColor(
+                            backgroundForSampling,
+                            w.toInt(),
+                            h.toInt(),
+                            (cx / w).coerceIn(0f, 1f),
+                            ((baseline - 22f * k) / h).coerceIn(0f, 1f),
+                            overlay,
+                            elementColor("prayerNames"),
+                            halfWidthFraction = (colW / w * 0.42f).coerceIn(0.035f, 0.12f),
+                            halfHeightFraction = 0.025f,
+                            custom = customPrayerNames,
+                        )
+                        val timeColor = adaptiveTextColor(
                             backgroundForSampling,
                             w.toInt(),
                             h.toInt(),
                             (cx / w).coerceIn(0f, 1f),
                             (baseline / h).coerceIn(0f, 1f),
                             overlay,
-                            textColor,
+                            elementColor("prayerTimes"),
                             halfWidthFraction = (colW / w * 0.42f).coerceIn(0.035f, 0.12f),
                             halfHeightFraction = 0.025f,
-                            custom = useCustomTextColor && flag("customColorPrayerTimes", true),
+                            custom = useCustomTextColor,
                         )
-                        val c = if (!(useCustomTextColor && flag("customColorPrayerTimes", true)) && isNext && Color.luminance(localColor) > 0.5f) gold else localColor
+                        val labelColor = if (!customPrayerNames && isNext && Color.luminance(nameColor) > 0.5f) gold else nameColor
+                        val displayedTimeColor = if (!useCustomTextColor && isNext && Color.luminance(timeColor) > 0.5f) gold else timeColor
                         val label = primaryTextPaint
-                        configureTextPaint(label, 11f * k * styleScale("prayers"), c, Paint.Align.CENTER, false, shadowOn, strength, k)
+                        configureTextPaint(label, 11f * k * styleScale("prayers"), labelColor, Paint.Align.CENTER, false, shadowOn, strength, k)
                         label.typeface = styleTypeface("prayers", false)
                         val time = secondaryTextPaint
-                        configureTextPaint(time, 15f * k * styleScale("prayers"), c, Paint.Align.CENTER, true, shadowOn, strength, k)
+                        configureTextPaint(time, 15f * k * styleScale("prayers"), displayedTimeColor, Paint.Align.CENTER, true, shadowOn, strength, k)
                         time.typeface = styleTypeface("prayers", false)
                         drawStyledText(canvas, "prayers", names[key] ?: key, cx, baseline - 22f * k, label)
                         drawStyledText(canvas, "prayers", timeFmt.format(Date(prayers.optLong(key, 0L))), cx, baseline, time)
@@ -960,6 +977,7 @@ class NoorWallpaperService : WallpaperService() {
                         textColor,
                         halfWidthFraction = 0.28f,
                         halfHeightFraction = 0.03f,
+                        elementColor("countdown"),
                         custom = useCustomTextColor && flag("customColorCountdown", true),
                     )
                     val p = textPaint(
