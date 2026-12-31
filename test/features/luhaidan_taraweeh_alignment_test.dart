@@ -54,6 +54,24 @@ void main() {
     expect(loaded!.ayahAt(3600), 21);
   });
 
+  test('ignores a zero decoded duration and reuses the exact saved calibration', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final spans = [
+      for (var ayah = 19; ayah <= 23; ayah++)
+        AyahSpan(ayah, (ayah - 19) * 1800, (ayah - 18) * 1800),
+    ];
+    await store.save(_episode(), spans: spans, durationMs: 10000);
+
+    final loaded = await store.loadForPlayback(
+      _episode(),
+      actualDuration: () async => 0,
+    );
+
+    expect(loaded, isNotNull);
+    expect(loaded!.ayahAt(3600), 21);
+  });
+
   test('keeps a calibration with unknown duration when a later duration appears', () async {
     final prefs = await SharedPreferences.getInstance();
     final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
