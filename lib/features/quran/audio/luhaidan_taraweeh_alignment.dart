@@ -39,13 +39,10 @@ class LuhaidanTaraweehAlignmentStore {
           item['endAyah'] != episode.endAyah) {
         return null;
       }
-      final duration = item['durationMs'];
-      if (duration is! int || duration <= 0) return null;
-      if (actualDurationMs != null &&
-          (duration - actualDurationMs).abs() >
-              AyahTimeline.durationToleranceMs) {
-        return null;
-      }
+      final rawDuration = item['durationMs'];
+      final duration = rawDuration is int && rawDuration > 0
+          ? rawDuration
+          : null;
       final rawSpans = item['spans'];
       if (rawSpans is! List) return null;
       final spans = <AyahSpan>[];
@@ -62,11 +59,27 @@ class LuhaidanTaraweehAlignmentStore {
           rawSpan['endMs'] as int,
         ));
       }
+      if (spans.isEmpty) return null;
+      // New entries explicitly record whether the decoded media duration was
+      // available. Older entries without this flag used the final marked
+      // boundary as a fallback; treat that as unknown rather than rejecting
+      // a valid calibration when the full recording is longer.
+      final durationKnown = item['durationKnown'] == true ||
+          (item['durationKnown'] == null &&
+              duration != null &&
+              duration > spans.last.endMs + AyahTimeline.durationToleranceMs);
+      if (durationKnown && duration == null) return null;
+      if (actualDurationMs != null &&
+          durationKnown &&
+          (duration! - actualDurationMs).abs() >
+              AyahTimeline.durationToleranceMs) {
+        return null;
+      }
       return AyahTimeline.tryCreateRange(
         spans,
         firstAyah: episode.startAyah!,
         lastAyah: episode.endAyah!,
-        audioMs: actualDurationMs ?? duration,
+        audioMs: actualDurationMs ?? (durationKnown ? duration : null),
       );
     } catch (_) {
       return null;
@@ -90,9 +103,10 @@ class LuhaidanTaraweehAlignmentStore {
   Future<void> save(
     LuhaidanJamaatEpisode episode, {
     required List<AyahSpan> spans,
-    required int durationMs,
+    required int? durationMs,
   }) async {
-    if (!episode.hasQuranReference || durationMs <= 0) {
+    if (!episode.hasQuranReference ||
+        (durationMs != null && durationMs <= 0)) {
       throw ArgumentError('This episode has no verified Quran passage.');
     }
     final timeline = AyahTimeline.tryCreateRange(
@@ -121,6 +135,7 @@ class LuhaidanTaraweehAlignmentStore {
       'startAyah': episode.startAyah,
       'endAyah': episode.endAyah,
       'durationMs': durationMs,
+      'durationKnown': durationMs != null,
       'spans': [
         for (final span in timeline.spans)
           {
