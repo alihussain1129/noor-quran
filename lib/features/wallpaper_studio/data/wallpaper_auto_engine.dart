@@ -180,7 +180,15 @@ Future<AutoRunResult> refreshActiveWallpaperText(
     // Request an immediate draw so colour changes are visible as soon as the
     // user selects them. A missing/inactive platform service must not discard
     // the safely published settings; it will use them on its next activation.
-    await refreshLiveWallpaper();
+    final refreshed = await refreshLiveWallpaper();
+    if (!refreshed) {
+      return const AutoRunResult(
+        false,
+        'Settings were saved, but Android could not refresh the wallpaper immediately. Reopen or reapply the live wallpaper.',
+        created: true,
+        activated: true,
+      );
+    }
     return const AutoRunResult(
       true,
       'Wallpaper text colour updated.',
