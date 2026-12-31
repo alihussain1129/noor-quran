@@ -31,7 +31,7 @@ class TranslationToggles extends ConsumerWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('English translation'),
-            subtitle: const Text('Shown below the Urdu. Off by default.'),
+            subtitle: const Text('Show English with your other translations. Off by default.'),
             value: showEnglish,
             onChanged: (v) =>
                 unawaited(ref.read(showEnglishProvider.notifier).set(v)),
