@@ -1,7 +1,6 @@
 package com.noor.noor
 
 import android.app.WallpaperColors
-
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -215,7 +214,7 @@ class NoorWallpaperService : WallpaperService() {
         override fun onComputeColors(): WallpaperColors {
             val primary = Color.valueOf(Color.rgb(17, 27, 42))
             val secondary = Color.valueOf(Color.rgb(29, 40, 56))
-            return WallpaperColors(primary, secondary, null, 0)
+            return WallpaperColors(primary, secondary, null)
         }
         private val lockStateReceiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: android.content.Intent?) {
