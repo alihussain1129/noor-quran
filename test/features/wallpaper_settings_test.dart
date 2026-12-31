@@ -75,7 +75,7 @@ void main() {
       jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>,
     );
     expect(back, s);
-    expect(back.customColorClock, isFalse);
+    expect(back.customColorClock, isTrue);
     expect(back.customColorAyah, isTrue);
     expect(back.customColorTranslation, isTrue);
     expect(back.customColorReference, isTrue);
