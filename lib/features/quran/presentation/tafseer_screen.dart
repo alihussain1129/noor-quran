@@ -13,8 +13,8 @@ import '../data/surah_meta_data.dart';
 import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
+import '../data/reader_settings.dart';
 import 'ayah_source_panel.dart';
-import 'ayah_translations.dart' show urduFontFamily;
 import 'quran_text_style.dart' show uthmaniFontFamily, uthmaniQuranStyle;
 import 'tafseer_blocks_view.dart';
 
@@ -281,13 +281,16 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final urduFont = ref.watch(readerSettingsProvider).urduFont;
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
     final entry = ref.watch(
       tafseerEntryProvider((pack: pack.id, surah: surah, ayah: ayah)),
     );
     final family = switch (pack.language) {
-      'ur' => urduFontFamily,
+      'ur' => urduFont == UrduReaderFont.nastaliq
+          ? 'NotoNastaliqUrdu'
+          : 'NotoNaskhArabic',
       'ar' => uthmaniFontFamily,
       _ => null,
     };
