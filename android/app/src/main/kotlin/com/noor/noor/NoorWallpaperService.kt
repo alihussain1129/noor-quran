@@ -651,9 +651,10 @@ class NoorWallpaperService : WallpaperService() {
             val surfaceHeight = canvas.height.toFloat()
             if (surfaceWidth <= 0f || surfaceHeight <= 0f) return
 
-            // A wallpaper surface can become wider than it is tall on
-            // landscape devices or multi-page launchers. Keep the original
-            // generated layout intact and fit it inside the new surface.
+            // A wallpaper surface can have a different aspect ratio from the
+            // generated portrait design, especially on tall phones and
+            // multi-page launchers. The cover transform below fills each
+            // viewport while keeping the generated scene and text aligned.
             val g = currentGeneration()
             val snap = g?.snapshot ?: readSnapshot()
             val scene = if (g != null) g.background else loadBackground()
@@ -691,7 +692,8 @@ class NoorWallpaperService : WallpaperService() {
             val offsetX = (tileWidth - designWidth * fitScale) / 2f
             val offsetY = (surfaceHeight - designHeight * fitScale) / 2f
 
-            // Fill any remaining letterboxed areas with the Noor gradient.
+            // Draw the Noor gradient underneath the scene as a safe fallback
+            // for missing or transparent background pixels.
             backgroundPaint.shader = LinearGradient(
                 0f, 0f, 0f, surfaceHeight,
                 0xFF092D2DL.toInt(),
