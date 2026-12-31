@@ -7,7 +7,9 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_inline.dart';
 import '../data/reader_settings.dart';
-import '../data/translation_settings.dart' show isUrduLanguage;
+import '../data/translation_settings.dart'
+    show isArabicLanguage, isUrduLanguage;
+import 'quran_text_style.dart' show uthmaniFontFamily;
 
 TafseerBlocksPackInfo? selectedInlinePack(
   List<TafseerBlocksPackInfo> packs,
@@ -58,6 +60,13 @@ class AyahTafseer extends ConsumerWidget {
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
     final urdu = isUrduLanguage(pack.language);
+    final arabic = isArabicLanguage(pack.language);
+    final fontFamily = urdu
+        ? (urduFont == UrduReaderFont.nastaliq
+            ? 'NotoNastaliqUrdu'
+            : 'NotoNaskhArabic')
+        : (arabic ? uthmaniFontFamily : null);
+    final largeScript = urdu || arabic;
     final body = card ? p.text : p.parchmentText;
     final label = card ? p.accentText : p.parchmentText.withValues(alpha: 0.7);
 
@@ -94,13 +103,9 @@ class AyahTafseer extends ConsumerWidget {
             textDirection: dir,
             style: TextStyle(
               color: body,
-              fontFamily: urdu
-                  ? (urduFont == UrduReaderFont.nastaliq
-                        ? 'NotoNastaliqUrdu'
-                        : 'NotoNaskhArabic')
-                  : null,
-              fontSize: urdu ? 19 : 15,
-              height: urdu ? 2.0 : 1.55,
+              fontFamily: fontFamily,
+              fontSize: largeScript ? 19 : 15,
+              height: largeScript ? 2.0 : 1.55,
             ),
           ),
         ],
