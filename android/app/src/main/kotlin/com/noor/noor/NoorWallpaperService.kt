@@ -601,14 +601,30 @@ class NoorWallpaperService : WallpaperService() {
                 .coerceAtLeast(1)
             val designHeight = (scene?.height ?: contentLayer?.height ?: surfaceHeight.toInt())
                 .coerceAtLeast(1)
+            // WallpaperService may allocate a multi-page surface wider than
+            // the physical display. Repeat the complete design per viewport;
+            // fitting one portrait image across the virtual surface would
+            // leave most home-screen pages empty.
+            val displayWidth = resources.displayMetrics.widthPixels
+                .takeIf { it > 0 }
+                ?.toFloat()
+                ?: surfaceWidth
+            val tileWidth = if (surfaceWidth > displayWidth * 1.1f) {
+                minOf(displayWidth, surfaceWidth)
+            } else {
+                surfaceWidth
+            }
+            val tileCount = kotlin.math.ceil(surfaceWidth / tileWidth)
+                .toInt()
+                .coerceAtLeast(1)
             val fitScale = minOf(
-                surfaceWidth / designWidth.toFloat(),
+                tileWidth / designWidth.toFloat(),
                 surfaceHeight / designHeight.toFloat(),
             )
-            val offsetX = (surfaceWidth - designWidth * fitScale) / 2f
+            val offsetX = (tileWidth - designWidth * fitScale) / 2f
             val offsetY = (surfaceHeight - designHeight * fitScale) / 2f
 
-            // Fill letterboxed areas with the same Noor gradient.
+            // Fill any remaining letterboxed areas with the Noor gradient.
             backgroundPaint.shader = LinearGradient(
                 0f, 0f, 0f, surfaceHeight,
                 0xFF092D2DL.toInt(),
@@ -616,11 +632,14 @@ class NoorWallpaperService : WallpaperService() {
                 Shader.TileMode.CLAMP,
             )
             canvas.drawRect(0f, 0f, surfaceWidth, surfaceHeight, backgroundPaint)
-            val canvasSave = canvas.save()
-            canvas.translate(offsetX, offsetY)
-            canvas.scale(fitScale, fitScale)
 
-            val w = designWidth.toFloat()
+            for (tileIndex in 0 until tileCount) {
+                val tileLeft = tileIndex * tileWidth
+                val canvasSave = canvas.save()
+                canvas.translate(tileLeft + offsetX, offsetY)
+                canvas.scale(fitScale, fitScale)
+
+                val w = designWidth.toFloat()
             val h = designHeight.toFloat()
             val k = minOf(w, h) / 360f
             val now = System.currentTimeMillis()
@@ -881,7 +900,8 @@ class NoorWallpaperService : WallpaperService() {
                     drawStyledText(canvas, "countdown", text, w / 2f, rowY, p)
                 }
             }
-            canvas.restoreToCount(canvasSave)
+                canvas.restoreToCount(canvasSave)
+            }
         }
     }
 }
