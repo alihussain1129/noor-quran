@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_typography.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
