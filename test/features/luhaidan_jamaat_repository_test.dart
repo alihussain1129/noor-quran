@@ -71,6 +71,15 @@ void main() {
       expect(episodes[4].endAyah, 75);
     });
 
+    test('normalizes a publisher Ayah range written in descending order', () {
+      final reference = LuhaidanJamaatRepository.parseQuranReference(
+        'Surah Ya-Sin | سوره يس (65-59) - محمد اللحيدان',
+      );
+      expect(reference.surahNumber, 36);
+      expect(reference.startAyah, 59);
+      expect(reference.endAyah, 65);
+    });
+
     test('keeps a named Surah available when the publisher omits its Ayah range', () {
       final reference = LuhaidanJamaatRepository.parseQuranReference(
         'Surah Al-Insan (Without Effects) | سوره الإنسان (بدون مؤثرات) - محمد اللحيدان',
