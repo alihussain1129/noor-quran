@@ -88,6 +88,16 @@ void main() {
     expect(back.selectedPhotoCategories, ['Makkah', 'Ramadan']);
   });
 
+  test('all non-Quran wallpaper text starts with the airy light preset', () {
+    const typography = WallpaperTypography();
+    expect(typography.clock.preset, WallpaperFontPreset.airy);
+    expect(typography.dates.preset, WallpaperFontPreset.airy);
+    expect(typography.prayers.preset, WallpaperFontPreset.airy);
+    expect(typography.countdown.preset, WallpaperFontPreset.airy);
+    expect(typography.reference.preset, WallpaperFontPreset.airy);
+    expect(typography.clock.androidFamily, 'sans-serif-light');
+  });
+
   test('wallpaper typography presets and per-element styles persist safely', () {
     final original = const WallpaperSettings().copyWith(
       typography: const WallpaperTypography(
