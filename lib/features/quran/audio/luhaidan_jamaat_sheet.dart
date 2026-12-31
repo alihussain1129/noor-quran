@@ -532,10 +532,11 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                     itemBuilder: (context, index) {
                       final episode = episodes[index];
                       return FutureBuilder<AyahTimeline?>(
-                        future: _alignmentStore.load(
-                          episode,
-                          actualDurationMs: episode.duration?.inMilliseconds,
-                        ),
+                        // RSS episode durations are rounded publisher
+                        // metadata. They are not reliable enough to validate
+                        // calibrated Ayah timings; playback validates the
+                        // actual decoded recording when it is available.
+                        future: _alignmentStore.load(episode),
                         builder: (context, alignmentSnapshot) {
                           final isSynced = alignmentSnapshot.data != null;
                           return ListenableBuilder(
