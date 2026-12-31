@@ -1,9 +1,9 @@
-enum WallpaperFontPreset { system, iphone, samsung, pixel, serif, rounded, mono, custom }
+enum WallpaperFontPreset { airy, system, balanced, crisp, condensed, editorial, rounded, mono, iphone, samsung, pixel, serif, custom }
 
 /// Typography for one non-Quranic wallpaper text group.
 class WallpaperTextStyle {
   const WallpaperTextStyle({
-    this.preset = WallpaperFontPreset.system,
+    this.preset = WallpaperFontPreset.airy,
     this.scale = 1,
     this.bold = false,
     this.italic = false,
@@ -70,9 +70,11 @@ class WallpaperTextStyle {
   };
 
   String get androidFamily => switch (preset) {
-    WallpaperFontPreset.iphone => 'sans-serif-light',
-    WallpaperFontPreset.samsung => 'sans-serif',
-    WallpaperFontPreset.pixel => 'sans-serif-medium',
+    WallpaperFontPreset.airy || WallpaperFontPreset.iphone => 'sans-serif-light',
+    WallpaperFontPreset.system || WallpaperFontPreset.balanced || WallpaperFontPreset.samsung => 'sans-serif',
+    WallpaperFontPreset.crisp || WallpaperFontPreset.pixel => 'sans-serif-medium',
+    WallpaperFontPreset.condensed => 'sans-serif-condensed',
+    WallpaperFontPreset.editorial => 'serif',
     WallpaperFontPreset.serif => 'serif',
     WallpaperFontPreset.rounded => 'sans-serif-rounded',
     WallpaperFontPreset.mono => 'monospace',
@@ -83,11 +85,11 @@ class WallpaperTextStyle {
 
 class WallpaperTypography {
   const WallpaperTypography({
-    this.clock = const WallpaperTextStyle(preset: WallpaperFontPreset.iphone, scale: 1.0),
-    this.dates = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
-    this.prayers = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
-    this.countdown = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
-    this.reference = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 0.9, bold: true),
+    this.clock = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 1.0),
+    this.dates = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 1.0),
+    this.prayers = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 1.0),
+    this.countdown = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 1.0),
+    this.reference = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 0.9, bold: true),
   });
 
   final WallpaperTextStyle clock;
