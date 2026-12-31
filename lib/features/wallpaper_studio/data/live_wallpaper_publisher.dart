@@ -46,8 +46,11 @@ Future<bool> publishLiveContent({
     final settings = WallpaperSettings.fromJson(
       Map<String, Object?>.from(rawSettings),
     );
-    try {
-      final translation = settings.showTranslation &&
+    if (!settings.showAyah) {
+      data['ayah'] = null;
+    } else {
+      try {
+        final translation = settings.showTranslation &&
               ayah['translation'] is String
           ? ayah['translation'] as String
           : null;
@@ -84,11 +87,19 @@ Future<bool> publishLiveContent({
         adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom,
         preserveRequestedColor:
             settings.textColorMode == WallpaperTextColorMode.custom,
+        arabicScale: settings.arabicScale,
+        translationScale: settings.translationScale,
+        arabicSpacing: settings.arabicSpacing,
+        translationSpacing: settings.translationSpacing,
+        contentSpacing: settings.contentSpacing,
+        align: settings.contentAlign,
+        panel: settings.panel,
       );
-    } catch (_) {
-      layer = null;
+      } catch (_) {
+        layer = null;
+      }
+      if (layer == null) data['ayah'] = null;
     }
-    if (layer == null) data['ayah'] = null;
   }
   return _saveLegacySnapshot(data, layer, width, height);
 }
@@ -133,6 +144,16 @@ Future<bool> _publishGenericContent(
     if (reference is! String || grade is! String || attribution is! String) {
       return false;
     }
+    final arabic = settings.showArabic && content['arabic'] is String
+        ? content['arabic'] as String?
+        : null;
+    final translation = settings.showTranslation && content['translation'] is String
+        ? content['translation'] as String?
+        : null;
+    if ((arabic == null || arabic.trim().isEmpty) &&
+        (translation == null || translation.trim().isEmpty)) {
+      return false;
+    }
     final fallbackColor = settings.textColorMode == WallpaperTextColorMode.custom
         ? Color(settings.textColor)
         : backgroundPng == null
@@ -144,8 +165,8 @@ Future<bool> _publishGenericContent(
     final layer = await renderHadithLayerPng(
       width: width,
       height: height,
-      arabic: content['arabic'] as String?,
-      translation: content['translation'] as String?,
+      arabic: arabic,
+      translation: translation,
       urdu: content['translationLang'] == 'urdu',
       reference: reference,
       referenceStyle: settings.typography.reference,
