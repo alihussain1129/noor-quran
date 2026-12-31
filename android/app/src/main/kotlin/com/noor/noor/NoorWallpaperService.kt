@@ -628,6 +628,29 @@ class NoorWallpaperService : WallpaperService() {
                 return Typeface.create(family, flags)
             }
 
+            fun drawStyledText(canvas: Canvas, group: String, text: String, x: Float, y: Float, paint: Paint) {
+                val spacing = ((textStyle(group)?.optDouble("letterSpacing", 0.0) ?: 0.0).toFloat() * k)
+                if (spacing == 0f || text.length < 2) {
+                    canvas.drawText(text, x, y, paint)
+                    return
+                }
+                val oldAlign = paint.textAlign
+                val width = paint.measureText(text) + spacing * (text.length - 1)
+                val startX = when (oldAlign) {
+                    Paint.Align.CENTER -> x - width / 2f
+                    Paint.Align.RIGHT -> x - width
+                    else -> x
+                }
+                paint.textAlign = Paint.Align.LEFT
+                var cursor = startX
+                for (character in text) {
+                    val glyph = character.toString()
+                    canvas.drawText(glyph, cursor, y, paint)
+                    cursor += paint.measureText(glyph) + spacing
+                }
+                paint.textAlign = oldAlign
+            }
+
             val use24 = flag("clock24h", false)
             val textColor = if (st != null && st.has("textColor")) {
                 st.optLong("textColor", 0xFFF7F5EFL).toInt()
@@ -710,7 +733,7 @@ class NoorWallpaperService : WallpaperService() {
                 val p = textPaint(64f * k * scale * styleScale("clock"), clockColor, pAlign, true, shadowOn, strength, k)
                 p.typeface = styleTypeface("clock", true)
                 fit(p, text, w - 56f * k)
-                canvas.drawText(text, x, y, p)
+                drawStyledText(canvas, "clock", text, x, y, p)
                 y += 36f * k * scale
             }
             val dateColor = adaptiveTextColor(
@@ -728,7 +751,7 @@ class NoorWallpaperService : WallpaperService() {
                 val p = textPaint(15f * k * styleScale("dates"), dateColor, pAlign, false, shadowOn, strength, k)
                 p.typeface = styleTypeface("dates", false)
                 fit(p, text, w - 56f * k)
-                canvas.drawText(text, x, y, p)
+                drawStyledText(canvas, "dates", text, x, y, p)
                 y += 24f * k
             }
 
@@ -797,8 +820,8 @@ class NoorWallpaperService : WallpaperService() {
                         val time = secondaryTextPaint
                         configureTextPaint(time, 15f * k * styleScale("prayers"), c, Paint.Align.CENTER, true, shadowOn, strength, k)
                         time.typeface = styleTypeface("prayers", true)
-                        canvas.drawText(names[key] ?: key, cx, baseline - 22f * k, label)
-                        canvas.drawText(timeFmt.format(Date(prayers.optLong(key, 0L))), cx, baseline, time)
+                        drawStyledText(canvas, "prayers", names[key] ?: key, cx, baseline - 22f * k, label)
+                        drawStyledText(canvas, "prayers", timeFmt.format(Date(prayers.optLong(key, 0L))), cx, baseline, time)
                     }
                 }
                 if (flag("showNextPrayer", true) && nk != null) {
@@ -828,7 +851,7 @@ class NoorWallpaperService : WallpaperService() {
                         k,
                     )
                     p.typeface = styleTypeface("countdown", true)
-                    canvas.drawText(text, w / 2f, rowY, p)
+                    drawStyledText(canvas, "countdown", text, w / 2f, rowY, p)
                 }
             }
         }
