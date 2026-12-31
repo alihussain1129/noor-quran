@@ -2,8 +2,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:xml/xml.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/surah_meta_data.dart';
+
+const _cachedLuhaidanFeedKey = 'quran_audio.luhaidan_jamaat_feed.v1';
 
 const luhaidanJamaatPodcastFeed =
     'https://anchor.fm/s/110841e10/podcast/rss';
@@ -41,33 +44,85 @@ class LuhaidanJamaatRepository {
   final Dio _dio;
   List<LuhaidanJamaatEpisode>? _cachedEpisodes;
 
+  Future<String?> _readSavedFeed() async {
+    try {
+      return (await SharedPreferences.getInstance())
+          .getString(_cachedLuhaidanFeedKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveFeed(String body) async {
+    try {
+      await (await SharedPreferences.getInstance())
+          .setString(_cachedLuhaidanFeedKey, body);
+    } catch (_) {
+      // A storage failure must not prevent this successful online response
+      // from being used for the current session.
+    }
+  }
+
+  Future<List<LuhaidanJamaatEpisode>> _episodesFromSavedFeed() async {
+    final body = await _readSavedFeed();
+    if (body == null || body.trim().isEmpty) return const [];
+    try {
+      return parsePodcastFeed(body);
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<List<LuhaidanJamaatEpisode>> fetchEpisodes({
     bool refresh = false,
   }) async {
     if (!refresh && _cachedEpisodes != null) return _cachedEpisodes!;
-    final response = await _dio.get<String>(
-      luhaidanJamaatPodcastFeed,
-      options: Options(
-        responseType: ResponseType.plain,
-        followRedirects: true,
-        receiveTimeout: const Duration(seconds: 30),
-        headers: const {
-          'Accept': 'application/rss+xml, application/xml, text/xml',
-        },
-      ),
-    );
-    final body = response.data;
-    if (body == null || body.trim().isEmpty) {
-      throw const FormatException('The Taraweeh podcast feed was empty.');
+
+    // The last successfully parsed publisher feed is a local source of truth.
+    // Opening Taraweeh must not require a network request when this cache exists.
+    if (!refresh) {
+      final saved = await _episodesFromSavedFeed();
+      if (saved.isNotEmpty) {
+        _cachedEpisodes = saved;
+        return saved;
+      }
     }
-    final episodes = parsePodcastFeed(body);
-    if (episodes.isEmpty) {
-      throw const FormatException(
-        'No playable recordings were found in the Taraweeh podcast feed.',
+
+    try {
+      final response = await _dio.get<String>(
+        luhaidanJamaatPodcastFeed,
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: true,
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 12),
+          headers: const {
+            'Accept': 'application/rss+xml, application/xml, text/xml',
+          },
+        ),
       );
+      final body = response.data;
+      if (body == null || body.trim().isEmpty) {
+        throw const FormatException('The Taraweeh podcast feed was empty.');
+      }
+      final episodes = parsePodcastFeed(body);
+      if (episodes.isEmpty) {
+        throw const FormatException(
+          'No playable recordings were found in the Taraweeh podcast feed.',
+        );
+      }
+      _cachedEpisodes = episodes;
+      await _saveFeed(body);
+      return episodes;
+    } catch (_) {
+      // A failed refresh must never hide a previously available local list.
+      final saved = await _episodesFromSavedFeed();
+      if (saved.isNotEmpty) {
+        _cachedEpisodes = saved;
+        return saved;
+      }
+      rethrow;
     }
-    _cachedEpisodes = episodes;
-    return episodes;
   }
 
   /// Reads the Surah and verse range published in the episode title.
