@@ -399,11 +399,20 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
 
       if (timeline == null) {
+        // Give first-time recordings a chance to be calibrated immediately,
+        // but do not trap the user in the sheet if they cancel or defer it.
+        // The reader still opens at the confirmed passage; live tracking
+        // becomes active once this exact recording has saved timing marks.
         final synced = await _calibrate(
           passage,
           playbackAlreadyStarted: true,
         );
-        if (synced && mounted) _openReader(passage);
+        if (!synced && mounted) {
+          _message(
+            'Recording is playing. Live Ayah highlighting will activate after its one-time sync is saved.',
+          );
+        }
+        if (mounted) _openReader(passage);
         return;
       }
 
