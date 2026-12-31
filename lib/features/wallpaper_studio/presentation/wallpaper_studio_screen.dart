@@ -209,6 +209,7 @@ class _WallpaperStudioScreenState extends ConsumerState<WallpaperStudioScreen> {
             snapshot: snapshot,
             width: width,
             height: height,
+            backgroundPng: scenePng,
           ) &&
           await openLivePicker();
     } catch (_) {
