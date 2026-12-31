@@ -35,11 +35,18 @@ Future<void> main() async {
   // Paint the branded first frame before initializing the audio service or
   // opening local databases. The splash remains visible during boot work.
   runApp(const NoorSplash());
-  await JustAudioBackground.init(
-    androidNotificationChannelId: 'com.noor.noor.channel.quran_audio',
-    androidNotificationChannelName: 'Quran recitation',
-    androidNotificationOngoing: true,
-  );
+  // Audio notification setup is optional for opening the reader and other
+  // offline features. A plugin/service failure must not leave Noor stuck on
+  // the splash screen when the device has no network or audio service access.
+  try {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'com.noor.noor.channel.quran_audio',
+      androidNotificationChannelName: 'Quran recitation',
+      androidNotificationOngoing: true,
+    ).timeout(const Duration(seconds: 8));
+  } catch (e) {
+    debugPrint('Noor audio background initialization deferred: $e');
+  }
   final prefs = await SharedPreferences.getInstance();
   // Persist the background Dart entry point even when automatic wallpapers
   // are disabled; Android uses it to rebuild prayer alarms after system time
