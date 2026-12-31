@@ -35,17 +35,26 @@ bool isRightToLeftLanguage(String language) {
     'arabic',
     'arc',
     'dv',
+    'divehi',
     'fa',
+    'farsi',
     'he',
+    'hebrew',
     'khw',
     'ks',
+    'kashmiri',
     'ku',
+    'pashto',
+    'persian',
     'ps',
     'sd',
+    'sindhi',
     'ug',
+    'uyghur',
     'ur',
     'urdu',
     'yi',
-  };
+    'yiddish',
+  }
   return rtlLanguages.contains(_primaryLanguage(language));
 }
