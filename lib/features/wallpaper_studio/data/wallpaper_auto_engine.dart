@@ -28,6 +28,7 @@ import 'wallpaper_occasion.dart';
 import 'builtin_wallpaper_catalog.dart';
 import 'wallpaper_generation_store.dart';
 import 'wallpaper_library.dart';
+import 'live_wallpaper_channel.dart';
 import 'wallpaper_image_renderer.dart';
 import 'wallpaper_planner.dart';
 import 'wallpaper_settings.dart';
@@ -174,6 +175,12 @@ Future<AutoRunResult> refreshActiveWallpaperText(
     if (published == null) {
       return const AutoRunResult(false, 'The updated text colour could not be activated.');
     }
+    // Publishing the generation changes the on-disk pointer, but Android's
+    // wallpaper engine otherwise notices it only on its next minute tick.
+    // Request an immediate draw so colour changes are visible as soon as the
+    // user selects them. A missing/inactive platform service must not discard
+    // the safely published settings; it will use them on its next activation.
+    await refreshLiveWallpaper();
     return const AutoRunResult(
       true,
       'Wallpaper text colour updated.',
