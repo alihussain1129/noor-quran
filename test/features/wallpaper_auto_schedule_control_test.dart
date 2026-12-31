@@ -67,7 +67,7 @@ void main() {
       (updated['ayah'] as Map)['arabic'],
       (previous['ayah'] as Map)['arabic'],
     );
-    expect(updated['hijri'], isA<Map>());
+    expect(updated['hijri'], isA<Map<String, dynamic>>());
   });
 
   test('refreshes the active generation snapshot while preserving its files', () async {
