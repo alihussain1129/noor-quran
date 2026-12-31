@@ -9,6 +9,7 @@ class WallpaperTextStyle {
     this.italic = false,
     this.letterSpacing = 0,
     this.customFamily = 'sans-serif',
+    this.color,
   });
 
   final WallpaperFontPreset preset;
@@ -17,6 +18,8 @@ class WallpaperTextStyle {
   final bool italic;
   final double letterSpacing;
   final String customFamily;
+  /// Optional per-element ARGB colour. Null keeps intelligent wallpaper contrast.
+  final int? color;
 
   WallpaperTextStyle copyWith({
     WallpaperFontPreset? preset,
@@ -25,6 +28,8 @@ class WallpaperTextStyle {
     bool? italic,
     double? letterSpacing,
     String? customFamily,
+    int? color,
+    bool clearColor = false,
   }) => WallpaperTextStyle(
     preset: preset ?? this.preset,
     scale: _clamp(scale ?? this.scale, 0.65, 1.8),
@@ -32,6 +37,7 @@ class WallpaperTextStyle {
     italic: italic ?? this.italic,
     letterSpacing: _clamp(letterSpacing ?? this.letterSpacing, -1.5, 4),
     customFamily: _families.contains(customFamily) ? customFamily! : this.customFamily,
+    color: clearColor ? null : (color ?? this.color),
   );
 
   Map<String, Object?> toJson() => {
@@ -41,6 +47,7 @@ class WallpaperTextStyle {
     'italic': italic,
     'letterSpacing': letterSpacing,
     'customFamily': customFamily,
+    'color': color,
   };
 
   factory WallpaperTextStyle.fromJson(Object? value) {
@@ -61,6 +68,7 @@ class WallpaperTextStyle {
           ? _clamp((map['letterSpacing'] as num).toDouble(), -1.5, 4)
           : 0,
       customFamily: family is String && _families.contains(family) ? family : 'sans-serif',
+      color: map['color'] is int ? (map['color'] as int) & 0xFFFFFFFF : null,
     );
   }
 
@@ -89,6 +97,8 @@ class WallpaperTypography {
     this.prayers = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 1.0),
     this.countdown = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 1.0),
     this.reference = const WallpaperTextStyle(preset: WallpaperFontPreset.airy, scale: 0.9, bold: true),
+    this.arabic = const WallpaperTextStyle(preset: WallpaperFontPreset.airy),
+    this.translation = const WallpaperTextStyle(preset: WallpaperFontPreset.airy),
   });
 
   final WallpaperTextStyle clock;
@@ -96,6 +106,8 @@ class WallpaperTypography {
   final WallpaperTextStyle prayers;
   final WallpaperTextStyle countdown;
   final WallpaperTextStyle reference;
+  final WallpaperTextStyle arabic;
+  final WallpaperTextStyle translation;
 
   WallpaperTypography copyWith({
     WallpaperTextStyle? clock,
@@ -103,12 +115,16 @@ class WallpaperTypography {
     WallpaperTextStyle? prayers,
     WallpaperTextStyle? countdown,
     WallpaperTextStyle? reference,
+    WallpaperTextStyle? arabic,
+    WallpaperTextStyle? translation,
   }) => WallpaperTypography(
     clock: clock ?? this.clock,
     dates: dates ?? this.dates,
     prayers: prayers ?? this.prayers,
     countdown: countdown ?? this.countdown,
     reference: reference ?? this.reference,
+    arabic: arabic ?? this.arabic,
+    translation: translation ?? this.translation,
   );
 
   Map<String, Object?> toJson() => {
@@ -117,6 +133,8 @@ class WallpaperTypography {
     'prayers': prayers.toJson(),
     'countdown': countdown.toJson(),
     'reference': reference.toJson(),
+    'arabic': arabic.toJson(),
+    'translation': translation.toJson(),
   };
 
   factory WallpaperTypography.fromJson(Object? value) {
@@ -127,6 +145,8 @@ class WallpaperTypography {
       prayers: WallpaperTextStyle.fromJson(value['prayers']),
       countdown: WallpaperTextStyle.fromJson(value['countdown']),
       reference: WallpaperTextStyle.fromJson(value['reference']),
+      arabic: WallpaperTextStyle.fromJson(value['arabic']),
+      translation: WallpaperTextStyle.fromJson(value['translation']),
     );
   }
 }
