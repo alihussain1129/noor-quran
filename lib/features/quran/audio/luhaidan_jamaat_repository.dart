@@ -29,6 +29,8 @@ class LuhaidanJamaatEpisode {
   final int? startAyah;
   final int? endAyah;
 
+  bool get hasSurahReference => surahNumber != null;
+
   bool get hasQuranReference =>
       surahNumber != null && startAyah != null && endAyah != null;
 
