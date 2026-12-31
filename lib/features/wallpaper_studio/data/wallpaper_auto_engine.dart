@@ -183,6 +183,7 @@ Future<AutoRunResult> refreshActiveWallpaperText(
               : null,
           urdu: content['translationLang'] == TranslationLang.urdu.name,
           reference: reference,
+          referenceStyle: effective.typography.reference,
           grade: content['grade'] is String ? content['grade'] as String : '',
           attribution: content['attribution'] is String
               ? content['attribution'] as String
@@ -1208,6 +1209,7 @@ Future<String?> _buildGeneration({
         translation: content['translation'] as String?,
         urdu: content['translationLang'] == 'urdu',
         reference: content['reference']! as String,
+        referenceStyle: slotSettings.typography.reference,
         grade: content['grade']! as String,
         attribution: content['attribution']! as String,
         color: color,
