@@ -99,6 +99,26 @@ void main() {
     expect(pointer()['previous'], a);
   });
 
+  test('publishing a prepared generation does not change the active pointer', () async {
+    final s = store();
+    final current = await pub(s);
+    final prepared = await s.publish(
+      snapshotJson: snap,
+      layer: png,
+      background: png,
+      activate: false,
+    );
+
+    expect(prepared, isNotNull);
+    expect(prepared, isNot(current));
+    expect(pointer()['active'], current);
+    expect(await s.loadGeneration(prepared!), isNotNull);
+
+    expect(await s.activateExisting(prepared), isTrue);
+    expect(pointer()['active'], prepared);
+    expect(pointer()['previous'], current);
+  });
+
   test('a verified prepared generation can be activated without republishing', () async {
     final s = store();
     final prepared = await pub(s);
