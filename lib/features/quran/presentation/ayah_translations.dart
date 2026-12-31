@@ -116,8 +116,13 @@ class _PackLine extends ConsumerWidget {
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
     final urdu = isUrduPack(pack);
     final fontFamily = urdu
-        ? (urduFont == UrduReaderFont.nastaliq ? 'NotoNastaliqUrdu' : 'NotoNaskhArabic')
-        : (isEnglishPack(pack) && englishFont == EnglishReaderFont.manrope ? 'Manrope' : null);
+        ? (urduFont == UrduReaderFont.nastaliq
+              ? 'NotoNastaliqUrdu'
+              : 'NotoNaskhArabic')
+        : (isEnglishPack(pack) &&
+                  englishFont == EnglishReaderFont.manrope
+              ? 'Manrope'
+              : null);
     final bodyColor = card ? p.text : p.parchmentText;
     final labelColor = card
         ? p.accentText
