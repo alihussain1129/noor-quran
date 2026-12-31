@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../quran/audio/quran_audio_downloads.dart';
@@ -21,11 +22,28 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
   String? _error;
   int _generationCount = 0;
   int _generationBytes = 0;
+  int _personalWallpaperBytes = 0;
+  int _temporaryCacheBytes = 0;
 
   @override
   void initState() {
     super.initState();
     _reload();
+  }
+
+  Future<int> _directoryBytes(Directory directory) async {
+    if (!await directory.exists()) return 0;
+    var bytes = 0;
+    await for (final entity in directory.list(recursive: true, followLinks: false)) {
+      if (entity is File) {
+        try {
+          bytes += await entity.length();
+        } on FileSystemException {
+          // A file can disappear while the operating system clears its cache.
+        }
+      }
+    }
+    return bytes;
   }
 
   Future<void> _reload() async {
@@ -39,6 +57,11 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       final generationRoot = await resolveGenerationRoot(prefs);
       var generationCount = 0;
       var generationBytes = 0;
+      final support = await getApplicationSupportDirectory();
+      final personalWallpaperBytes = await _directoryBytes(
+        Directory('${support.path}/noor_wallpapers'),
+      );
+      final temporaryCacheBytes = await _directoryBytes(await getTemporaryDirectory());
       if (await generationRoot.exists()) {
         await for (final entity in generationRoot.list(recursive: true, followLinks: false)) {
           if (entity is Directory && RegExp(r'^g-[0-9a-z]+-[0-9a-f]+
@@ -176,6 +199,26 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: const Text('Personal wallpaper library'),
+                    subtitle: Text(_loading ? 'Checking saved photos…' : _formatBytes(_personalWallpaperBytes)),
+                    trailing: const Icon(Icons.lock_outline_rounded),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.cached_rounded),
+                    title: const Text('Temporary app cache'),
+                    subtitle: Text(_loading ? 'Checking temporary files…' : _formatBytes(_temporaryCacheBytes)),
+                    trailing: const Icon(Icons.info_outline_rounded),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
               'Wallpaper generations are protected and are not deleted here. Only recordings you choose below can be removed. Noor never automatically deletes completed audio downloads.',
               style: theme.textTheme.bodySmall?.copyWith(
@@ -271,6 +314,8 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
         _files = files;
         _generationCount = generationCount;
         _generationBytes = generationBytes;
+        _personalWallpaperBytes = personalWallpaperBytes;
+        _temporaryCacheBytes = temporaryCacheBytes;
         _loading = false;
       });
     } catch (_) {
