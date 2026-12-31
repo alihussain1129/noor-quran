@@ -110,6 +110,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                     ]),
                     Slider(
                       value: section.$3.scale,
+                      onChanged: (_) {},
                       min: 0.65,
                       max: 1.8,
                       divisions: 23,
@@ -135,6 +136,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                     ]),
                     Slider(
                       value: section.$3.letterSpacing,
+                      onChanged: (_) {},
                       min: -1.5,
                       max: 4,
                       divisions: 22,
