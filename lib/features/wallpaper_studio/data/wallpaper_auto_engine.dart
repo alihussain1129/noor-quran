@@ -234,7 +234,16 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
     final prayer = container.read(prayerSettingsProvider);
     final store = WallpaperGenerationStore(root);
     final updatedSlots = <Map<String, Object?>>[];
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final now = DateTime.now();
+    final nowMs = now.millisecondsSinceEpoch;
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final activeScheduleStart = rawSlots
+        .whereType<Map>()
+        .map((slot) => slot['s'])
+        .whereType<int>()
+        .where((start) => start <= nowMs)
+        .fold<int?>(null, (latest, start) =>
+            latest == null || start > latest ? start : latest);
     var currentSlotId = '';
     var currentSlotStart = -1;
     var created = 0;
@@ -276,6 +285,13 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
         Map<String, Object?>.from(rawSettings),
       );
       final slotStart = DateTime.fromMillisecondsSinceEpoch(slot['s'] as int);
+      // A slot that began yesterday can remain active after midnight until
+      // the first slot of today starts. Its live date/prayer data must still
+      // roll forward to today, without changing the wallpaper content.
+      final dataDate = slot['s'] == activeScheduleStart &&
+              slotStart.isBefore(todayStart)
+          ? todayStart
+          : slotStart;
       AyahContent? ayah;
       final ayahRaw = previous['ayah'];
       if (ayahRaw is Map) {
@@ -297,7 +313,7 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
       final base = buildWallpaperSnapshot(
         settings: settings,
         prayer: prayer,
-        now: slotStart,
+        now: dataDate,
         ayah: ayah,
       );
       final oldContent = previous['content'];
