@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../data/translation_providers.dart';
-import '../data/translation_settings.dart';
+import '../data/translation_settings.dart';\nimport '../data/reader_settings.dart';
 
 const urduFontFamily = 'NotoNastaliqUrdu';
 
@@ -33,7 +33,7 @@ class AyahTranslations extends ConsumerWidget {
     if (!ref.watch(tarjumaVisibleProvider)) return const SizedBox.shrink();
     final empty = whenEmpty ?? const SizedBox.shrink();
     final hidden = ref.watch(hiddenTranslationsProvider);
-    final showEnglish = ref.watch(showEnglishProvider);
+    final showEnglish = ref.watch(showEnglishProvider);\n    final readerSettings = ref.watch(readerSettingsProvider);
     return ref
         .watch(translationPacksProvider)
         .when(
@@ -106,7 +106,7 @@ class _PackLine extends ConsumerWidget {
 
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
-    final urdu = pack.language == 'ur';
+    final urdu = pack.language.toLowerCase() == 'ur' ||\n        pack.language.toLowerCase().startsWith('ur-');\n    final fontFamily = urdu\n        ? (urduFont == UrduReaderFont.nastaliq ? 'NotoNastaliqUrdu' : 'NotoNaskhArabic')\n        : (isEnglishPack(pack) && englishFont == EnglishReaderFont.manrope ? 'Manrope' : null);
     final bodyColor = card ? p.text : p.parchmentText;
     final labelColor = card
         ? p.accentText
@@ -130,13 +130,13 @@ class _PackLine extends ConsumerWidget {
           textDirection: dir,
           style: TextStyle(
             color: bodyColor,
-            fontFamily: urdu ? urduFontFamily : null,
+            fontFamily: fontFamily,
             fontSize: urdu ? 20 : 15,
             height: urdu ? 2.1 : 1.55,
           ),
         ),
         if (notes != null)
-          _Footnotes(text: notes, dir: dir, color: labelColor, urdu: urdu),
+          _Footnotes(text: notes, dir: dir, color: labelColor, urdu: urdu, fontFamily: fontFamily),
         if (credit != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -233,7 +233,7 @@ class _FootnotesState extends State<_Footnotes> {
             textDirection: widget.dir,
             style: TextStyle(
               color: widget.color,
-              fontFamily: widget.urdu ? urduFontFamily : null,
+              fontFamily: widget.fontFamily,
               fontSize: widget.urdu ? 17 : 13,
               height: widget.urdu ? 2.0 : 1.5,
             ),
