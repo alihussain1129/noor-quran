@@ -190,9 +190,16 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           textColor: colour,
         ),
       );
-      await refreshActiveWallpaperText(
+      final result = await refreshActiveWallpaperText(
         ProviderScope.containerOf(context),
       );
+      if (!result.ok &&
+          result.message != 'No active wallpaper generation was found.' &&
+          context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.message)),
+        );
+      }
     }
 
     return Scaffold(
