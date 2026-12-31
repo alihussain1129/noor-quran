@@ -138,6 +138,8 @@ Future<AutoRunResult> refreshActiveWallpaperText(
       background = await active.file('background.png').readAsBytes();
     }
     Uint8List? layer;
+    final width = prefs.getInt(kAutoWidthKey) ?? 1080;
+    final height = prefs.getInt(kAutoHeightKey) ?? 1920;
     final ayah = snapshot['ayah'];
     if (ayah is Map) {
       final surah = ayah['surah'];
@@ -151,8 +153,6 @@ Future<AutoRunResult> refreshActiveWallpaperText(
           ayah: number,
           arabic: arabic,
         );
-        final width = prefs.getInt(kAutoWidthKey) ?? 1080;
-        final height = prefs.getInt(kAutoHeightKey) ?? 1920;
         if (effective.showAyah) {
           layer = await renderAyahLayer(
             bundle: bundle,
@@ -163,6 +163,37 @@ Future<AutoRunResult> refreshActiveWallpaperText(
             backgroundOverlayOpacity: effective.overlayOpacity,
           );
         }
+      }
+    } else {
+      // Hadith generations store their complete display text in the snapshot.
+      // Rebuild the transparent layer as well; otherwise a colour change would
+      // update the clock/prayer rows but leave the old hadith pixels untouched.
+      final content = snapshot['content'];
+      if (content is Map && content['kind'] == 'hadith') {
+        final reference = content['reference'];
+        if (reference is! String || reference.trim().isEmpty) {
+          return const AutoRunResult(false, 'The active hadith reference is missing.');
+        }
+        layer = await renderHadithLayerPng(
+          width: width,
+          height: height,
+          arabic: content['arabic'] is String ? content['arabic'] as String : null,
+          translation: content['translation'] is String
+              ? content['translation'] as String
+              : null,
+          urdu: content['translationLang'] == TranslationLang.urdu.name,
+          reference: reference,
+          grade: content['grade'] is String ? content['grade'] as String : '',
+          attribution: content['attribution'] is String
+              ? content['attribution'] as String
+              : '',
+          color: Color(effective.textColor),
+          shadow: effective.shadow,
+          shadowStrength: effective.shadowStrength,
+          backgroundPng: background,
+          backgroundOverlayOpacity: effective.overlayOpacity,
+          adaptTextColor: effective.textColorMode != WallpaperTextColorMode.custom,
+        );
       }
     }
 
