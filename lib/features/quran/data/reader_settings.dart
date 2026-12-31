@@ -4,9 +4,7 @@ import '../../../core/storage/prefs.dart';
 import '../../../core/content/script_editions.dart';
 
 enum ReadingMode { continuous, ayahByAyah }
-
 enum UrduReaderFont { nastaliq, naskh }
-
 enum EnglishReaderFont { manrope, system }
 
 class ReaderSettings {
@@ -16,8 +14,9 @@ class ReaderSettings {
     this.mode = ReadingMode.continuous,
     this.wordHighlightEnabled = true,
     this.scriptEditionId = tanzilEditionId,
+    this.urduFont = UrduReaderFont.nastaliq,
+    this.englishFont = EnglishReaderFont.manrope,
   });
-
   static const double minArabicSize = 20;
   static const double maxArabicSize = 44;
   static const double defaultArabicSize = 26;
@@ -29,7 +28,9 @@ class ReaderSettings {
   final double lineHeight;
   final ReadingMode mode;
   final bool wordHighlightEnabled;
-  final String scriptEditionId;\n  final UrduReaderFont urduFont;\n  final EnglishReaderFont englishFont;
+  final String scriptEditionId;
+  final UrduReaderFont urduFont;
+  final EnglishReaderFont englishFont;
 
   ReaderSettings copyWith({
     double? arabicSize,
@@ -37,12 +38,16 @@ class ReaderSettings {
     ReadingMode? mode,
     bool? wordHighlightEnabled,
     String? scriptEditionId,
+    UrduReaderFont? urduFont,
+    EnglishReaderFont? englishFont,
   }) => ReaderSettings(
     arabicSize: arabicSize ?? this.arabicSize,
     lineHeight: lineHeight ?? this.lineHeight,
     mode: mode ?? this.mode,
     wordHighlightEnabled: wordHighlightEnabled ?? this.wordHighlightEnabled,
     scriptEditionId: scriptEditionId ?? this.scriptEditionId,
+    urduFont: urduFont ?? this.urduFont,
+    englishFont: englishFont ?? this.englishFont,
   );
 }
 
@@ -51,7 +56,12 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
   static const _kHeight = 'reader.line_height';
   static const _kMode = 'reader.mode';
   static const _kWordHighlight = 'reader.word_highlight_enabled';
-  static const _kScriptEdition = 'reader.script_edition_id';\n  static const _kUrduFont = 'reader.urdu_font';\n  static const _kEnglishFont = 'reader.english_font';
+  static const _kScriptEdition = 'reader.script_edition_id';
+  static const _kUrduFont = 'reader.urdu_font';
+  static const _kEnglishFont = 'reader.english_font';
+
+  static T _enumValue<T>(List<T> values, int? index, T fallback) =>
+      index != null && index >= 0 && index < values.length ? values[index] : fallback;
 
   @override
   ReaderSettings build() {
@@ -59,35 +69,36 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
     final size = p.getDouble(_kSize) ?? ReaderSettings.defaultArabicSize;
     final height = p.getDouble(_kHeight) ?? ReaderSettings.defaultLineHeight;
     final modeIndex = p.getInt(_kMode);
-    final validMode =
-        modeIndex != null &&
-        modeIndex >= 0 &&
-        modeIndex < ReadingMode.values.length;
+    final validMode = modeIndex != null && modeIndex >= 0 && modeIndex < ReadingMode.values.length;
     return ReaderSettings(
-      arabicSize: size
-          .clamp(ReaderSettings.minArabicSize, ReaderSettings.maxArabicSize)
-          .toDouble(),
-      lineHeight: height
-          .clamp(ReaderSettings.minLineHeight, ReaderSettings.maxLineHeight)
-          .toDouble(),
+      arabicSize: size.clamp(ReaderSettings.minArabicSize, ReaderSettings.maxArabicSize).toDouble(),
+      lineHeight: height.clamp(ReaderSettings.minLineHeight, ReaderSettings.maxLineHeight).toDouble(),
       mode: validMode ? ReadingMode.values[modeIndex] : ReadingMode.continuous,
       wordHighlightEnabled: p.getBool(_kWordHighlight) ?? true,
-      scriptEditionId: p.getString(_kScriptEdition) ?? tanzilEditionId,\n      urduFont: _enumValue(UrduReaderFont.values, p.getInt(_kUrduFont), UrduReaderFont.nastaliq),\n      englishFont: _enumValue(EnglishReaderFont.values, p.getInt(_kEnglishFont), EnglishReaderFont.manrope),
+      scriptEditionId: p.getString(_kScriptEdition) ?? tanzilEditionId,
+      urduFont: _enumValue(UrduReaderFont.values, p.getInt(_kUrduFont), UrduReaderFont.nastaliq),
+      englishFont: _enumValue(EnglishReaderFont.values, p.getInt(_kEnglishFont), EnglishReaderFont.manrope),
     );
   }
 
-  static T _enumValue<T>(List<T> values, int? index, T fallback) =>\n      index != null && index >= 0 && index < values.length ? values[index] : fallback;\n\n  Future<void> setUrduFont(UrduReaderFont font) async {\n    state = state.copyWith(urduFont: font);\n    await ref.read(sharedPrefsProvider).setInt(_kUrduFont, font.index);\n  }\n\n  Future<void> setEnglishFont(EnglishReaderFont font) async {\n    state = state.copyWith(englishFont: font);\n    await ref.read(sharedPrefsProvider).setInt(_kEnglishFont, font.index);\n  }\n\n  Future<void> setArabicSize(double v) async {
-    final c = v
-        .clamp(ReaderSettings.minArabicSize, ReaderSettings.maxArabicSize)
-        .toDouble();
+  Future<void> setUrduFont(UrduReaderFont font) async {
+    state = state.copyWith(urduFont: font);
+    await ref.read(sharedPrefsProvider).setInt(_kUrduFont, font.index);
+  }
+
+  Future<void> setEnglishFont(EnglishReaderFont font) async {
+    state = state.copyWith(englishFont: font);
+    await ref.read(sharedPrefsProvider).setInt(_kEnglishFont, font.index);
+  }
+
+  Future<void> setArabicSize(double v) async {
+    final c = v.clamp(ReaderSettings.minArabicSize, ReaderSettings.maxArabicSize).toDouble();
     state = state.copyWith(arabicSize: c);
     await ref.read(sharedPrefsProvider).setDouble(_kSize, c);
   }
 
   Future<void> setLineHeight(double v) async {
-    final c = v
-        .clamp(ReaderSettings.minLineHeight, ReaderSettings.maxLineHeight)
-        .toDouble();
+    final c = v.clamp(ReaderSettings.minLineHeight, ReaderSettings.maxLineHeight).toDouble();
     state = state.copyWith(lineHeight: c);
     await ref.read(sharedPrefsProvider).setDouble(_kHeight, c);
   }
