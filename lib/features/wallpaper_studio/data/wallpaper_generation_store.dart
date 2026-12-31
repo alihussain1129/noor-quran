@@ -588,64 +588,7 @@ class WallpaperGenerationStore {
       // A crashed publish can leave a .tmp-g-* directory. It is safe to
       // remove only after the same grace period and while holding the store
       // lock; recent/in-progress work is never touched.
-      final tempPattern = RegExp(r'^\.tmp-g-[0-9a-z]+-[0-9a-f]+
-  /// Only valid generations created by this store are ever removed, and only
-  /// when older than [pruneGrace]. Never runs unless [pruneEnabled].
-  Future<int> prune() async {
-    if (!pruneEnabled) {
-      return 0;
-    }
-    final ptr = await readPointer();
-    final active = ptr?['active'];
-    final previous = ptr?['previous'];
-    if (active is! String ||
-        await _loadDir(
-              Directory('${root.path}/$active'),
-              active,
-              verify: false,
-            ) ==
-            null) {
-      return 0;
-    }
-    final keep = <String>{active, if (previous is String) previous};
-    final all = <GenerationRef>[];
-    for (final id in _generationIds()) {
-      final g = await _loadDir(
-        Directory('${root.path}/$id'),
-        id,
-        verify: false,
-      );
-      if (g != null) {
-        all.add(g);
-      }
-    }
-    all.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    for (final g in all) {
-      if (keep.length >= keepCount) {
-        break;
-      }
-      keep.add(g.id);
-    }
-    var removed = 0;
-    for (final g in all) {
-      if (keep.contains(g.id)) {
-        continue;
-      }
-      final age = DateTime.now().difference(g.dir.statSync().modified);
-      if (age < pruneGrace) {
-        continue;
-      }
-      try {
-        await g.dir.delete(recursive: true);
-        removed++;
-      } catch (_) {
-        // Skip anything that cannot be removed.
-      }
-    }
-    return removed;
-  }
-}
-);
+      final tempPattern = RegExp(r'^\\.tmp-g-[0-9a-z]+-[0-9a-f]+$');
       if (root.existsSync()) {
         for (final entity in root.listSync()) {
           if (entity is! Directory) continue;
