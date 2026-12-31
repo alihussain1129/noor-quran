@@ -14,7 +14,8 @@ import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
 import '../data/reader_settings.dart';
-import '../data/translation_settings.dart' show isUrduLanguage;
+import '../data/translation_settings.dart'
+    show isArabicLanguage, isUrduLanguage;
 import 'ayah_source_panel.dart';
 import 'quran_text_style.dart' show uthmaniFontFamily, uthmaniQuranStyle;
 import 'tafseer_blocks_view.dart';
@@ -289,7 +290,7 @@ class _Body extends ConsumerWidget {
       tafseerEntryProvider((pack: pack.id, surah: surah, ayah: ayah)),
     );
     final urdu = isUrduLanguage(pack.language);
-    final arabic = pack.language.trim().toLowerCase() == 'ar';
+    final arabic = isArabicLanguage(pack.language);
     final family = urdu
         ? (urduFont == UrduReaderFont.nastaliq
             ? 'NotoNastaliqUrdu'
