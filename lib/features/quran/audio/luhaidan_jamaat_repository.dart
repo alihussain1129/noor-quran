@@ -65,6 +65,17 @@ class LuhaidanJamaatRepository {
   }) async {
     if (!refresh && _cachedEpisodes != null) return _cachedEpisodes!;
 
+    // Reopen the last successful episode catalogue immediately. This is
+    // especially important offline: do not wait through two network timeouts
+    // before showing recordings that are already cached on this device.
+    if (!refresh) {
+      final cached = await _readCachedEpisodes();
+      if (cached.isNotEmpty) {
+        _cachedEpisodes = cached;
+        return cached;
+      }
+    }
+
     // Spotify for Creators' legacy Anchor hostname can fail DNS resolution on
     // some mobile networks. Prefer the publisher RSS feed, but do not make it
     // a single point of failure: Apple exposes the same public episodes and
