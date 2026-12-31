@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/content/tafseer_blocks_pack_file.dart';
 import '../../../core/content/tafseer_blocks_writer.dart';
+import 'quran_language.dart' show isRightToLeftLanguage;
 
 export '../../../core/content/tafseer_blocks_pack_file.dart'
     show TafseerBlock, TafseerBlocksPack;
@@ -35,7 +36,7 @@ class TafseerBlocksPackInfo {
   final String? licenceNote;
   final int blockCount;
 
-  bool get isRtl => language == 'ur' || language == 'ar';
+  bool get isRtl => isRightToLeftLanguage(language);
 }
 
 class TafseerBlocksRepository {
