@@ -110,6 +110,65 @@ void main() {
     );
   });
 
+  test('refreshes scheduled date and prayer data without changing its Ayah', () async {
+    final root = await Directory.systemTemp.createTemp('noor-scheduled-date-');
+    addTearDown(() => root.delete(recursive: true));
+    SharedPreferences.setMockInitialValues({
+      kAutoRootKey: root.path,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final store = WallpaperGenerationStore(root);
+    final now = DateTime.now();
+    final slotStart = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    final previous = {
+      'v': 1,
+      'dateKey': '1900-01-01',
+      'settings': WallpaperSettings().toJson(),
+      'ayah': {
+        'surah': 1,
+        'ayah': 1,
+        'arabic': 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+        'translation': null,
+        'translationLang': 'urdu',
+      },
+    };
+    final originalId = await store.publish(snapshotJson: jsonEncode(previous));
+    expect(originalId, isNotNull);
+    final schedule = File('${root.path}/schedule.json');
+    await schedule.writeAsString(jsonEncode({
+      'v': 1,
+      'slots': [
+        {'s': slotStart, 'id': originalId, 'c': 'ayah:1:1', 'b': 'builtin:test'},
+      ],
+    }));
+    final container = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+
+    final result = await refreshScheduledWallpaperDateData(container, prefs);
+
+    expect(result.ok, isTrue);
+    final updatedSchedule = jsonDecode(await schedule.readAsString()) as Map;
+    final slots = updatedSchedule['slots'] as List;
+    final updatedId = (slots.single as Map)['id'] as String;
+    expect(updatedId, isNot(originalId));
+    final updatedGeneration = await store.loadGeneration(updatedId);
+    expect(updatedGeneration, isNotNull);
+    final updated = jsonDecode(
+      await updatedGeneration!.file('snapshot.json').readAsString(),
+    ) as Map<String, dynamic>;
+    final expectedDate =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    expect(updated['dateKey'], expectedDate);
+    expect(
+      (updated['ayah'] as Map)['arabic'],
+      (previous['ayah'] as Map)['arabic'],
+    );
+    expect((await store.resolveActive())!.id, updatedId);
+  });
+
   test('clearing automatic rotation preserves the active wallpaper files', () async {
     final root = await Directory.systemTemp.createTemp('noor-auto-schedule-');
     addTearDown(() => root.delete(recursive: true));
