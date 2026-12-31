@@ -616,9 +616,9 @@ class NoorWallpaperService : WallpaperService() {
                     "serif" -> "serif"
                     "rounded" -> "sans-serif-rounded"
                     "mono" -> "monospace"
-                    "custom" -> when (style?.optString("customFamily", "sans-serif")) {
+                    "custom" -> when (style?.optString("customFamily", "sans-serif") ?: "sans-serif") {
                         "sans-serif-light", "sans-serif-medium", "sans-serif-condensed",
-                        "sans-serif-rounded", "serif", "monospace" -> style.optString("customFamily")
+                        "sans-serif-rounded", "serif", "monospace" -> style?.optString("customFamily", "sans-serif") ?: "sans-serif"
                         else -> "sans-serif"
                     }
                     else -> "sans-serif"
