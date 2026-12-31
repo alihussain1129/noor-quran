@@ -588,7 +588,8 @@ class QuranAudioController extends ChangeNotifier {
         url,
         options: Options(
           responseType: ResponseType.json,
-          receiveTimeout: const Duration(seconds: 30),
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 15),
         ),
       );
       final timeline = await validate(response.data);
@@ -644,7 +645,10 @@ class QuranAudioController extends ChangeNotifier {
       final response = await _dio.get<dynamic>(
         _timingEndpoint,
         queryParameters: {'surah': surah, 'read': _timingReadId},
-        options: Options(receiveTimeout: const Duration(seconds: 30)),
+        options: Options(
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 20),
+        ),
       );
       final data = response.data;
       final raw = data is Map ? data['ayat_timing'] : data;
