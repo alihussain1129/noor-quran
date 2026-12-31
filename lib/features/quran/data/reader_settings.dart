@@ -5,6 +5,10 @@ import '../../../core/content/script_editions.dart';
 
 enum ReadingMode { continuous, ayahByAyah }
 
+enum UrduReaderFont { nastaliq, naskh }
+
+enum EnglishReaderFont { manrope, system }
+
 class ReaderSettings {
   const ReaderSettings({
     this.arabicSize = defaultArabicSize,
@@ -25,7 +29,7 @@ class ReaderSettings {
   final double lineHeight;
   final ReadingMode mode;
   final bool wordHighlightEnabled;
-  final String scriptEditionId;
+  final String scriptEditionId;\n  final UrduReaderFont urduFont;\n  final EnglishReaderFont englishFont;
 
   ReaderSettings copyWith({
     double? arabicSize,
@@ -47,7 +51,7 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
   static const _kHeight = 'reader.line_height';
   static const _kMode = 'reader.mode';
   static const _kWordHighlight = 'reader.word_highlight_enabled';
-  static const _kScriptEdition = 'reader.script_edition_id';
+  static const _kScriptEdition = 'reader.script_edition_id';\n  static const _kUrduFont = 'reader.urdu_font';\n  static const _kEnglishFont = 'reader.english_font';
 
   @override
   ReaderSettings build() {
@@ -68,11 +72,11 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
           .toDouble(),
       mode: validMode ? ReadingMode.values[modeIndex] : ReadingMode.continuous,
       wordHighlightEnabled: p.getBool(_kWordHighlight) ?? true,
-      scriptEditionId: p.getString(_kScriptEdition) ?? tanzilEditionId,
+      scriptEditionId: p.getString(_kScriptEdition) ?? tanzilEditionId,\n      urduFont: _enumValue(UrduReaderFont.values, p.getInt(_kUrduFont), UrduReaderFont.nastaliq),\n      englishFont: _enumValue(EnglishReaderFont.values, p.getInt(_kEnglishFont), EnglishReaderFont.manrope),
     );
   }
 
-  Future<void> setArabicSize(double v) async {
+  static T _enumValue<T>(List<T> values, int? index, T fallback) =>\n      index != null && index >= 0 && index < values.length ? values[index] : fallback;\n\n  Future<void> setUrduFont(UrduReaderFont font) async {\n    state = state.copyWith(urduFont: font);\n    await ref.read(sharedPrefsProvider).setInt(_kUrduFont, font.index);\n  }\n\n  Future<void> setEnglishFont(EnglishReaderFont font) async {\n    state = state.copyWith(englishFont: font);\n    await ref.read(sharedPrefsProvider).setInt(_kEnglishFont, font.index);\n  }\n\n  Future<void> setArabicSize(double v) async {
     final c = v
         .clamp(ReaderSettings.minArabicSize, ReaderSettings.maxArabicSize)
         .toDouble();
