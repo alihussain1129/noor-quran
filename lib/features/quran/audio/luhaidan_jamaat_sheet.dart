@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +14,7 @@ import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
 import 'luhaidan_jamaat_repository.dart';
 import 'luhaidan_taraweeh_alignment.dart';
+import 'quran_audio_downloads.dart';
 
 Future<void> showLuhaidanJamaatSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -33,6 +38,8 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   final LuhaidanTaraweehAlignmentStore _alignmentStore =
       LuhaidanTaraweehAlignmentStore();
   final QuranAudioController _audio = QuranAudioController.instance;
+  final QuranAudioDownloads _downloads = QuranAudioDownloads();
+  final Set<String> _downloadingIds = <String>{};
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
 
@@ -213,11 +220,45 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     }
   }
 
+  String _downloadFileName(LuhaidanJamaatEpisode episode) {
+    final digest = sha256.convert(utf8.encode(episode.id)).toString();
+    return 'taraweeh_$digest.mp3';
+  }
+
+  Future<File?> _localFileFor(LuhaidanJamaatEpisode episode) async {
+    final directory = await _downloads.audioDirectory();
+    final file = File('${directory.path}/${_downloadFileName(episode)}');
+    return await file.exists() ? file : null;
+  }
+
+  Future<void> _download(LuhaidanJamaatEpisode episode) async {
+    if (_downloadingIds.contains(episode.id)) return;
+    setState(() => _downloadingIds.add(episode.id));
+    try {
+      final existing = await _localFileFor(episode);
+      if (existing != null) {
+        _message('This recording is already available offline.');
+        return;
+      }
+      await _downloads.download(
+        source: episode.audioUrl,
+        fileName: _downloadFileName(episode),
+        onProgress: (received, total) {},
+      );
+      _message('Recording downloaded. It is ready for offline playback.');
+    } catch (error) {
+      _message('Could not download this recording: $error');
+    } finally {
+      if (mounted) setState(() => _downloadingIds.remove(episode.id));
+    }
+  }
+
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
       final passage = await _resolvePassage(episode);
       if (passage == null || !mounted) return;
       final timeline = await _alignmentStore.load(passage);
+      final localFile = await _localFileFor(passage);
       if (timeline == null) {
         await _audio.playExternal(
           id: passage.id,
@@ -227,6 +268,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           reciterId: 'mp3quran:luhaidan',
           surah: passage.surahNumber,
           startAyah: passage.startAyah,
+          localFilePath: localFile?.path,
         );
         if (!mounted) return;
         unawaited(context.push(
@@ -244,6 +286,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         surah: passage.surahNumber,
         startAyah: passage.startAyah,
         ayahTimeline: timeline,
+        localFilePath: localFile?.path,
       );
       if (!mounted) return;
       await context.push(
@@ -264,6 +307,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       final passage = await _resolvePassage(episode);
       if (passage == null || !mounted) return;
       if (!playbackAlreadyStarted) {
+        final localFile = await _localFileFor(passage);
         await _audio.playExternal(
           id: passage.id,
           title: passage.title,
@@ -272,6 +316,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           reciterId: 'mp3quran:luhaidan',
           surah: passage.surahNumber,
           startAyah: passage.startAyah,
+          localFilePath: localFile?.path,
         );
         if (mounted) {
           unawaited(context.push(
@@ -454,7 +499,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Streaming from the public podcast feed. Offline downloads are not enabled because separate storage permission has not been confirmed.',
+                  'Download recordings for offline playback. Noor saves them in its private app storage; no shared-storage permission is needed.',
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -528,6 +573,23 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                   spacing: 2,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
+                                    if (_downloadingIds.contains(episode.id))
+                                      const Padding(
+                                        padding: EdgeInsets.all(12),
+                                        child: SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        ),
+                                      )
+                                    else
+                                      IconButton(
+                                        tooltip: 'Download for offline playback',
+                                        onPressed: _calibratingId != null
+                                            ? null
+                                            : () => _download(episode),
+                                        icon: const Icon(Icons.download_for_offline_outlined),
+                                      ),
                                     if (passage != null && !episode.hasQuranReference)
                                       IconButton(
                                         tooltip: 'Change selected passage',
