@@ -198,7 +198,14 @@ internal object NoorGenerations {
  * Redraws once a minute and only while the wallpaper is visible.
  */
 class NoorWallpaperService : WallpaperService() {
-    override fun onCreateEngine(): Engine = NoorEngine()
+    private val engines = LinkedHashSet<NoorEngine>()
+
+    override fun onCreateEngine(): Engine = NoorEngine().also(engines::add)
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        engines.toList().forEach { it.onHostConfigurationChanged() }
+    }
 
     private inner class NoorEngine : Engine() {
         private val lockStateReceiver = object : android.content.BroadcastReceiver() {
@@ -294,8 +301,7 @@ class NoorWallpaperService : WallpaperService() {
             draw()
         }
 
-        override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
-            super.onConfigurationChanged(newConfig)
+        fun onHostConfigurationChanged() {
             backgroundShader = null
             backgroundShaderHeight = 0
             if (visible) draw()
@@ -308,6 +314,7 @@ class NoorWallpaperService : WallpaperService() {
         }
 
         override fun onDestroy() {
+            engines.remove(this)
             try {
                 this@NoorWallpaperService.unregisterReceiver(lockStateReceiver)
             } catch (e: Exception) {
