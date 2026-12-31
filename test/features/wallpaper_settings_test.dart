@@ -76,10 +76,10 @@ void main() {
     );
     expect(back, s);
     expect(back.customColorClock, isFalse);
-    expect(back.customColorAyah, isFalse);
+    expect(back.customColorAyah, isTrue);
     expect(back.customColorTranslation, isTrue);
-    expect(back.customColorReference, isFalse);
-    expect(back.customColorCountdown, isFalse);
+    expect(back.customColorReference, isTrue);
+    expect(back.customColorCountdown, isTrue);
     expect(back.selectedBackgroundIds, ['gradient:3', 'gradient:12']);
     expect(back.selectedBuiltinWallpaperIds, [
       'builtin:mosques:001',
