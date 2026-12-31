@@ -50,14 +50,16 @@ final showEnglishProvider = NotifierProvider<ShowEnglishNotifier, bool>(
   ShowEnglishNotifier.new,
 );
 
-bool isUrduPack(TranslationPack p) {
-  final lang = p.language.toLowerCase();
-  return lang == 'ur' || lang.startsWith('ur-') || lang == 'urdu';
+bool isUrduLanguage(String language) {
+  final lang = language.trim().toLowerCase().replaceAll('_', '-');
+  return lang == 'ur' || lang == 'urdu' || lang.startsWith('ur-');
 }
 
+bool isUrduPack(TranslationPack p) => isUrduLanguage(p.language);
+
 bool isEnglishPack(TranslationPack p) {
-  final lang = p.language.toLowerCase();
-  final id = p.id.toLowerCase();
+  final lang = p.language.trim().toLowerCase();
+  final id = p.id.trim().toLowerCase();
   return lang == 'en' ||
       lang.startsWith('en-') ||
       lang == 'english' ||
