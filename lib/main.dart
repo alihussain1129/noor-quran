@@ -46,6 +46,7 @@ Future<void> main() async {
   // and timezone broadcasts without opening the UI.
   try {
     await Workmanager().initialize(noorBackgroundDispatcher);
+    await registerWallpaperDateRefreshJob();
   } catch (e) {
     debugPrint('Noor background dispatcher initialization skipped: $e');
   }
