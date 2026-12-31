@@ -258,8 +258,16 @@ void main() {
 
     // The pointer protects fourth (active) and third (previous). The
     // schedule protects first even though it is older than both.
+    File('${root.path}/schedule.json').writeAsStringSync(
+      jsonEncode({
+        'v': 1,
+        'slots': [
+          {'id': first},
+        ],
+      }),
+    );
     final firstPass = await s.pruneUnreferenced(
-      keepIds: {first!},
+      keepIds: const {},
       grace: Duration.zero,
     );
 
