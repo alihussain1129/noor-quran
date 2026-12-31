@@ -316,10 +316,12 @@ void main() {
     final recent = Directory(
       '${root.path}/.tmp-g-def456-fedcba9876543210',
     )..createSync();
-    stale.setLastModifiedSync(
+    FileSystemEntity.setLastModifiedSync(
+      stale.path,
       DateTime.now().subtract(const Duration(hours: 2)),
     );
-    recent.setLastModifiedSync(
+    FileSystemEntity.setLastModifiedSync(
+      recent.path,
       DateTime.now().add(const Duration(minutes: 5)),
     );
 
