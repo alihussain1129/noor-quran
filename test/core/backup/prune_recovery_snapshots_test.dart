@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/core/backup/backup_archive.dart' show NoorBackupException;
 import 'package:noor/core/backup/noor_backup_service.dart';
 import 'package:path/path.dart' as p;
 
