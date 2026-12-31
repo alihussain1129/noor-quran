@@ -10,7 +10,11 @@ class WallpaperTypographyScreen extends ConsumerWidget {
   const WallpaperTypographyScreen({super.key});
 
   static const _presets = <(WallpaperFontPreset, String, String)>[
-    (WallpaperFontPreset.airy, 'Airy Light', 'Thin, spacious lock-screen lettering'),
+    (WallpaperFontPreset.airy, 'Airy Light · Default', 'Thin, spacious lock-screen lettering'),
+    (WallpaperFontPreset.system, 'System Neutral', 'Familiar, balanced system lettering'),
+    (WallpaperFontPreset.iphone, 'Light Display', 'Very light, spacious display lettering'),
+    (WallpaperFontPreset.samsung, 'Clean Everyday', 'Open, neutral everyday lettering'),
+    (WallpaperFontPreset.pixel, 'Precise Medium', 'Crisp geometric-looking lettering'),
     (WallpaperFontPreset.balanced, 'Balanced', 'Neutral everyday sans-serif'),
     (WallpaperFontPreset.crisp, 'Crisp Medium', 'Clear lettering with a little more weight'),
     (WallpaperFontPreset.condensed, 'Narrow', 'Compact lettering for tighter layouts'),
@@ -110,11 +114,18 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                     ]),
                     Slider(
                       value: section.$3.scale,
-                      onChanged: (_) {},
+                      onChanged: (value) => ref.read(wallpaperSettingsProvider.notifier).preview(
+                        (settings) => settings.copyWith(
+                          typography: section.$4(
+                            settings.typography,
+                            section.$3.copyWith(scale: value),
+                          ),
+                        ),
+                      ),
                       min: 0.65,
                       max: 1.8,
                       divisions: 23,
-                      onChangeEnd: (value) => _save(context, ref, (all) => section.$4(all, section.$3.copyWith(scale: value))),
+                      onChangeEnd: (_) => _save(context, ref, (all) => all.typography),
                     ),
                     Row(children: [
                       Expanded(child: SwitchListTile(
@@ -136,11 +147,18 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                     ]),
                     Slider(
                       value: section.$3.letterSpacing,
-                      onChanged: (_) {},
+                      onChanged: (value) => ref.read(wallpaperSettingsProvider.notifier).preview(
+                        (settings) => settings.copyWith(
+                          typography: section.$4(
+                            settings.typography,
+                            section.$3.copyWith(letterSpacing: value),
+                          ),
+                        ),
+                      ),
                       min: -1.5,
                       max: 4,
                       divisions: 22,
-                      onChangeEnd: (value) => _save(context, ref, (all) => section.$4(all, section.$3.copyWith(letterSpacing: value))),
+                      onChangeEnd: (_) => _save(context, ref, (all) => all.typography),
                     ),
                     Container(
                       width: double.infinity,

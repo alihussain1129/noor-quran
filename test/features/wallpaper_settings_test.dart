@@ -196,6 +196,55 @@ void main() {
     expect(s.hijriOffset, 1);
   });
 
+  test('continuous typography previews update immediately and persist on release', () async {
+    final c = await _container();
+    final notifier = c.read(wallpaperSettingsProvider.notifier);
+
+    notifier.preview((settings) => settings.copyWith(
+      typography: settings.typography.copyWith(
+        clock: settings.typography.clock.copyWith(scale: 1.35),
+      ),
+    ));
+
+    expect(c.read(wallpaperSettingsProvider).typography.clock.scale, 1.35);
+    expect(
+      c.read(wallpaperSettingsStoreProvider).load().typography.clock.scale,
+      1.0,
+      reason: 'A drag preview must not persist each intermediate pointer event.',
+    );
+
+    await notifier.persist();
+    expect(
+      c.read(wallpaperSettingsStoreProvider).load().typography.clock.scale,
+      1.35,
+    );
+  });
+
+  test('every typography preset maps to a supported Android family', () {
+    const styles = {
+      WallpaperFontPreset.airy: 'sans-serif-light',
+      WallpaperFontPreset.system: 'sans-serif',
+      WallpaperFontPreset.balanced: 'sans-serif',
+      WallpaperFontPreset.crisp: 'sans-serif-medium',
+      WallpaperFontPreset.condensed: 'sans-serif-condensed',
+      WallpaperFontPreset.editorial: 'serif',
+      WallpaperFontPreset.rounded: 'sans-serif-rounded',
+      WallpaperFontPreset.mono: 'monospace',
+      WallpaperFontPreset.iphone: 'sans-serif-light',
+      WallpaperFontPreset.samsung: 'sans-serif',
+      WallpaperFontPreset.pixel: 'sans-serif-medium',
+      WallpaperFontPreset.serif: 'serif',
+      WallpaperFontPreset.custom: 'monospace',
+    };
+    for (final entry in styles.entries) {
+      final style = WallpaperTextStyle(
+        preset: entry.key,
+        customFamily: entry.key == WallpaperFontPreset.custom ? 'monospace' : 'sans-serif',
+      );
+      expect(style.androidFamily, entry.value, reason: entry.key.name);
+    }
+  });
+
   test('reset restores the defaults and saves them', () async {
     final c = await _container();
     final n = c.read(wallpaperSettingsProvider.notifier);

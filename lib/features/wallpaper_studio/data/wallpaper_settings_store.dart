@@ -38,11 +38,21 @@ class WallpaperSettingsNotifier extends Notifier<WallpaperSettings> {
   @override
   WallpaperSettings build() => ref.read(wallpaperSettingsStoreProvider).load();
 
+  /// Applies an in-memory edit while a continuous control is being dragged.
+  /// The UI rebuilds immediately, without writing preferences or refreshing
+  /// the Android wallpaper for every pointer event.
+  void preview(WallpaperSettings Function(WallpaperSettings current) change) {
+    state = change(state);
+  }
+
+  /// Persists the latest preview after the user finishes the interaction.
+  Future<void> persist() => ref.read(wallpaperSettingsStoreProvider).save(state);
+
   Future<void> update(
     WallpaperSettings Function(WallpaperSettings current) change,
   ) async {
     state = change(state);
-    await ref.read(wallpaperSettingsStoreProvider).save(state);
+    await persist();
   }
 
   Future<void> reset() => update((_) => const WallpaperSettings());
