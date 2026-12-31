@@ -32,6 +32,8 @@ Future<Uint8List> renderHadithLayerPng({
   bool urdu = false,
   required String reference,
   WallpaperTextStyle referenceStyle = const WallpaperTextStyle(),
+  Color? arabicColor,
+  Color? translationColor,
   String grade = '',
   String attribution = '',
   required Color color,
@@ -98,7 +100,7 @@ Future<Uint8List> renderHadithLayerPng({
         fontStyle: referenceStyle.italic ? FontStyle.italic : FontStyle.normal,
         letterSpacing: referenceStyle.letterSpacing * k,
         height: 1.5,
-        color: color.withValues(alpha: alpha),
+        color: (referenceStyle.color == null ? color : Color(referenceStyle.color!)).withValues(alpha: alpha),
         shadows: shadows,
       );
 
@@ -113,7 +115,7 @@ Future<Uint8List> renderHadithLayerPng({
             fontFamilyFallback: const <String>[],
             fontSize: 20 * k * scale,
             height: 1.9,
-            color: color,
+            color: arabicColor ?? color,
             shadows: shadows,
           ),
           TextDirection.rtl,
@@ -128,7 +130,7 @@ Future<Uint8List> renderHadithLayerPng({
             fontFamily: urdu ? hadithUrduFont : hadithEnglishFont,
             fontSize: (urdu ? 15 : 13) * k * scale,
             height: urdu ? 2.0 : 1.5,
-            color: color.withValues(alpha: 0.92),
+            color: (translationColor ?? color).withValues(alpha: 0.92),
             shadows: shadows,
           ),
           urdu ? TextDirection.rtl : TextDirection.ltr,
@@ -183,9 +185,14 @@ Future<Uint8List> renderHadithLayerPng({
   try {
     var sampleY = band.top + (band.height - totalOf(chosen)) / 2;
     if (adaptTextColor && backgroundPng != null) {
+      var painterIndex = 0;
       for (final painter in chosen) {
+        final hasExplicitColor = (ar != null && painterIndex == 0 && arabicColor != null) ||
+            (tr != null && painterIndex == (ar == null ? 0 : 1) && translationColor != null) ||
+            (painterIndex >= (ar == null ? 0 : 1) + (tr == null ? 0 : 1) && referenceStyle.color != null);
+        painterIndex++;
         final span = painter.text;
-        if (span is TextSpan && span.text != null && span.style != null) {
+        if (!hasExplicitColor && span is TextSpan && span.text != null && span.style != null) {
           final localColor = await adaptiveWallpaperTextColor(
             backgroundPng,
             width: width,
