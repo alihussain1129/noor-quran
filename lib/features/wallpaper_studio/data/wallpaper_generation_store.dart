@@ -530,6 +530,143 @@ class WallpaperGenerationStore {
 
   // ---- pruning ----------------------------------------------------------
 
+  /// Removes only valid generations that are no longer referenced by the
+  /// current auto-rotation schedule. The active and previous generations are
+  /// always retained, and a grace period protects readers that already opened
+  /// a generation immediately before the schedule changed.
+  ///
+  /// The store lock serializes cleanup with publish/activation. Unknown or
+  /// malformed directories are deliberately left untouched.
+  Future<int> pruneUnreferenced({
+    required Set<String> keepIds,
+    Duration grace = const Duration(minutes: 30),
+  }) async {
+    _Lock? lock;
+    try {
+      lock = await _acquire();
+    } catch (_) {
+      return 0;
+    }
+    if (lock == null) return 0;
+    final held = lock;
+    try {
+      final ptr = await readPointer();
+      final keep = <String>{
+        for (final id in keepIds)
+          if (_idPattern.hasMatch(id)) id,
+      };
+      for (final key in const ['active', 'previous']) {
+        final value = ptr?[key];
+        if (value is String && _idPattern.hasMatch(value)) {
+          keep.add(value);
+        }
+      }
+
+      final cutoff = DateTime.now().subtract(grace);
+      var removed = 0;
+      for (final id in _generationIds()) {
+        if (keep.contains(id) || !held.stillOwner()) continue;
+        final dir = Directory('${root.path}/$id');
+        final generation = await _loadDir(dir, id, verify: false);
+        // Never delete an unknown, incomplete, or malformed directory.
+        if (generation == null) continue;
+        DateTime modified;
+        try {
+          modified = dir.statSync().modified;
+        } catch (_) {
+          continue;
+        }
+        if (modified.isAfter(cutoff)) continue;
+        try {
+          await dir.delete(recursive: true);
+          removed++;
+        } catch (_) {
+          // A later cleanup can retry.
+        }
+      }
+
+      // A crashed publish can leave a .tmp-g-* directory. It is safe to
+      // remove only after the same grace period and while holding the store
+      // lock; recent/in-progress work is never touched.
+      final tempPattern = RegExp(r'^\.tmp-g-[0-9a-z]+-[0-9a-f]+
+  /// Only valid generations created by this store are ever removed, and only
+  /// when older than [pruneGrace]. Never runs unless [pruneEnabled].
+  Future<int> prune() async {
+    if (!pruneEnabled) {
+      return 0;
+    }
+    final ptr = await readPointer();
+    final active = ptr?['active'];
+    final previous = ptr?['previous'];
+    if (active is! String ||
+        await _loadDir(
+              Directory('${root.path}/$active'),
+              active,
+              verify: false,
+            ) ==
+            null) {
+      return 0;
+    }
+    final keep = <String>{active, if (previous is String) previous};
+    final all = <GenerationRef>[];
+    for (final id in _generationIds()) {
+      final g = await _loadDir(
+        Directory('${root.path}/$id'),
+        id,
+        verify: false,
+      );
+      if (g != null) {
+        all.add(g);
+      }
+    }
+    all.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    for (final g in all) {
+      if (keep.length >= keepCount) {
+        break;
+      }
+      keep.add(g.id);
+    }
+    var removed = 0;
+    for (final g in all) {
+      if (keep.contains(g.id)) {
+        continue;
+      }
+      final age = DateTime.now().difference(g.dir.statSync().modified);
+      if (age < pruneGrace) {
+        continue;
+      }
+      try {
+        await g.dir.delete(recursive: true);
+        removed++;
+      } catch (_) {
+        // Skip anything that cannot be removed.
+      }
+    }
+    return removed;
+  }
+}
+);
+      if (root.existsSync()) {
+        for (final entity in root.listSync()) {
+          if (entity is! Directory) continue;
+          final name = p.basename(entity.path);
+          if (!tempPattern.hasMatch(name) || !held.stillOwner()) continue;
+          try {
+            if (entity.statSync().modified.isBefore(cutoff)) {
+              await entity.delete(recursive: true);
+              removed++;
+            }
+          } catch (_) {
+            // Leave anything that cannot be safely inspected or removed.
+          }
+        }
+      }
+      return removed;
+    } finally {
+      held.release();
+    }
+  }
+
   /// Keeps the active, the previous and the newest others up to [keepCount].
   /// Only valid generations created by this store are ever removed, and only
   /// when older than [pruneGrace]. Never runs unless [pruneEnabled].
