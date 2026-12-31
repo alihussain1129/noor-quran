@@ -766,7 +766,7 @@ class NoorWallpaperService : WallpaperService() {
                 val p = textPaint(15f * k * styleScale("dates"), dateColor, pAlign, false, shadowOn, strength, k)
                 p.typeface = styleTypeface("dates", false)
                 fit(p, text, w - 56f * k)
-                canvas.drawText(text, x, y, p)
+                drawStyledText(canvas, "dates", text, x, y, p)
             }
 
             val prayers = if (fresh) snap?.optJSONObject("prayers") else null
