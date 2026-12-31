@@ -13,8 +13,12 @@ bool isUrduLanguage(String language) {
       value.startsWith('urdu-');
 }
 
-bool isArabicLanguage(String language) =>
-    _primaryLanguage(language) == 'ar';
+bool isArabicLanguage(String language) {
+  final value = language.trim().toLowerCase();
+  return _primaryLanguage(value) == 'ar' ||
+      value == 'arabic' ||
+      value.startsWith('arabic-');
+}
 
 bool isEnglishLanguage(String language) {
   final value = language.trim().toLowerCase();
@@ -28,6 +32,7 @@ bool isEnglishLanguage(String language) {
 bool isRightToLeftLanguage(String language) {
   const rtlLanguages = {
     'ar',
+    'arabic',
     'arc',
     'dv',
     'fa',
@@ -39,6 +44,7 @@ bool isRightToLeftLanguage(String language) {
     'sd',
     'ug',
     'ur',
+    'urdu',
     'yi',
   };
   return rtlLanguages.contains(_primaryLanguage(language));
