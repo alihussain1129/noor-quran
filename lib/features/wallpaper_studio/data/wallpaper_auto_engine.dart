@@ -133,10 +133,7 @@ Future<AutoRunResult> refreshWallpaperDateData(
       previous = Map<String, Object?>.from(decoded);
     }
 
-    final previousSnapshot = previous;
-    if (previousSnapshot == null) {
-      return const AutoRunResult(false, 'No wallpaper snapshot is available to refresh.');
-    }
+    final previousSnapshot = previous!;
     final savedSettings = previousSnapshot['settings'];
     final settings = savedSettings is Map
         ? WallpaperSettings.fromJson(Map<String, Object?>.from(savedSettings))
@@ -242,7 +239,7 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
     final nowMs = now.millisecondsSinceEpoch;
     final todayStart = DateTime(now.year, now.month, now.day);
     final activeScheduleStart = rawSlots
-        .whereType<Map>()
+        .whereType<Map<String, dynamic>>()
         .map((slot) => slot['s'])
         .whereType<int>()
         .where((start) => start <= nowMs)
@@ -393,7 +390,7 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
       created == 0
           ? 'Scheduled wallpaper dates and prayer times are current.'
           : 'Scheduled wallpaper dates, Hijri dates and prayer countdowns were refreshed.',
-      created: created,
+      created: created > 0,
       activated: true,
     );
   } catch (error, stack) {
@@ -540,12 +537,6 @@ Future<AutoRunResult?> _refreshScheduledWallpaperText(
             backgroundPng: background,
             backgroundOverlayOpacity: effective.overlayOpacity,
           );
-          if (layer == null && generation.hasLayer) {
-            return const AutoRunResult(
-              false,
-              'A scheduled Quran text layer could not be rebuilt. The existing schedule was kept.',
-            );
-          }
         } else {
           snapshot['ayah'] = null;
           removeLayer = true;
@@ -588,12 +579,6 @@ Future<AutoRunResult?> _refreshScheduledWallpaperText(
             adaptTextColor:
                 effective.textColorMode != WallpaperTextColorMode.custom,
           );
-          if (layer == null && generation.hasLayer) {
-            return const AutoRunResult(
-              false,
-              'A scheduled Hadith text layer could not be rebuilt. The existing schedule was kept.',
-            );
-          }
         } else if (generation.hasLayer) {
           layer = await generation.file('layer.png').readAsBytes();
         }
@@ -656,7 +641,7 @@ Future<AutoRunResult?> _refreshScheduledWallpaperText(
     return AutoRunResult(
       true,
       'Wallpaper text appearance updated across the current and upcoming rotation slots.',
-      created: created,
+      created: created > 0,
       activated: true,
     );
   } catch (error, stack) {
@@ -858,7 +843,7 @@ Future<AutoRunResult> refreshActiveWallpaperText(
     final store = WallpaperGenerationStore(root);
     final active = await store.resolveActive();
     if (active == null) {
-      return _refreshLegacyLiveWallpaperText(container, prefs, current);
+      return await _refreshLegacyLiveWallpaperText(container, prefs, current);
     }
 
     final snapshotFile = active.file('snapshot.json');
