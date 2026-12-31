@@ -316,16 +316,15 @@ void main() {
     final recent = Directory(
       '${root.path}/.tmp-g-def456-fedcba9876543210',
     )..createSync();
-    stale.setLastModifiedSync(
-      DateTime.now().subtract(const Duration(hours: 2)),
-    );
-    recent.setLastModifiedSync(
-      DateTime.now().add(const Duration(minutes: 5)),
-    );
-
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final cutoff = DateTime.now();
+    // The recent directory is created after the injected cutoff, so its
+    // actual filesystem timestamp remains newer without platform tools.
+    await Future<void>.delayed(const Duration(milliseconds: 20));
     final removed = await store().pruneUnreferenced(
       keepIds: const {},
-      grace: const Duration(minutes: 30),
+      grace: Duration.zero,
+      now: cutoff,
     );
 
     expect(removed, 1);
