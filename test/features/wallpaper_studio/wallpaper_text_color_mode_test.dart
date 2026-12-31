@@ -24,6 +24,36 @@ void main() {
       expect(restored.textColor, 0xFF55D6C2);
     });
 
+    test('legacy per-element opt-outs migrate to one consistent custom colour', () {
+      final settings = WallpaperSettings.fromJson({
+        'textColorMode': 'custom',
+        'textColor': 0xFFFFA6B8,
+        'customColorClock': false,
+        'customColorDates': false,
+        'customColorAyah': false,
+        'customColorTranslation': false,
+        'customColorReference': false,
+        'customColorPrayerTimes': false,
+        'customColorCountdown': false,
+      });
+
+      expect(settings.customColorClock, isTrue);
+      expect(settings.customColorDates, isTrue);
+      expect(settings.customColorAyah, isTrue);
+      expect(settings.customColorTranslation, isTrue);
+      expect(settings.customColorReference, isTrue);
+      expect(settings.customColorPrayerTimes, isTrue);
+      expect(settings.customColorCountdown, isTrue);
+      final saved = settings.toJson();
+      expect(saved['customColorClock'], isTrue);
+      expect(saved['customColorDates'], isTrue);
+      expect(saved['customColorAyah'], isTrue);
+      expect(saved['customColorTranslation'], isTrue);
+      expect(saved['customColorReference'], isTrue);
+      expect(saved['customColorPrayerTimes'], isTrue);
+      expect(saved['customColorCountdown'], isTrue);
+    });
+
     test('switching back to intelligent preserves the chosen custom colour', () {
       final custom = const WallpaperSettings().copyWith(
         textColorMode: WallpaperTextColorMode.custom,
