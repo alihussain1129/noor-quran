@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'content_layer.dart';
 import 'hadith_layer.dart';
 import 'live_wallpaper_channel.dart';
+import 'wallpaper_image_renderer.dart';
 import 'wallpaper_layer.dart';
 import 'wallpaper_settings.dart';
 
@@ -20,46 +23,103 @@ Future<bool> publishLiveContent({
   required Map<String, Object?> snapshot,
   required int width,
   required int height,
+  Uint8List? backgroundPng,
 }) async {
   final data = {...snapshot};
 
   final content = data['content'];
   if (content is Map) {
-    return _publishGenericContent(data, content, width, height);
+    return _publishGenericContent(
+      data,
+      content,
+      width,
+      height,
+      backgroundPng: backgroundPng,
+    );
   }
 
   final ayah = data['ayah'];
   Uint8List? layer;
   if (ayah is Map) {
+    final rawSettings = data['settings'];
+    if (rawSettings is! Map) return false;
     final settings = WallpaperSettings.fromJson(
-      Map<String, Object?>.from(data['settings']! as Map),
+      Map<String, Object?>.from(rawSettings),
     );
     try {
-      layer = await renderAyahLayerPng(
+      final translation = settings.showTranslation &&
+              ayah['translation'] is String
+          ? ayah['translation'] as String
+          : null;
+      final hasTranslation = translation?.trim().isNotEmpty == true;
+      final arabic = ayah['arabic'] is String
+          ? ayah['arabic'] as String
+          : '';
+      // Never publish an empty Quran layer. If translation is unavailable or
+      // hidden, retain the verified Arabic rather than showing only a citation.
+      final showArabic = settings.showArabic || !hasTranslation;
+      final fallbackColor = settings.textColorMode == WallpaperTextColorMode.custom
+          ? Color(settings.textColor)
+          : backgroundPng == null
+              ? adaptiveWallpaperTextColorForColor(
+                  const Color(0xFF0E4040),
+                  blackOverlayOpacity: settings.overlayOpacity,
+                )
+              : Color(settings.textColor);
+      layer = await renderContentLayerPng(
         width: width,
         height: height,
-        arabic: ayah['arabic']! as String,
-        reference: ayah['reference']! as String,
-        translation: ayah['translation'] as String?,
+        arabic: showArabic ? arabic : null,
+        translation: translation,
         urdu: ayah['translationLang'] == 'urdu',
-        color: Color(settings.textColor),
+        reference: ayah['reference'] is String
+            ? ayah['reference'] as String
+            : '${ayah['surah']}:${ayah['ayah']}',
+        referenceStyle: settings.typography.reference,
+        color: fallbackColor,
         shadow: settings.shadow,
         shadowStrength: settings.shadowStrength,
+        backgroundPng: backgroundPng,
+        backgroundOverlayOpacity: settings.overlayOpacity,
+        adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom,
+        preserveRequestedColor:
+            settings.textColorMode == WallpaperTextColorMode.custom,
       );
     } catch (_) {
       layer = null;
     }
     if (layer == null) data['ayah'] = null;
   }
-  return saveLiveContent(jsonEncode(data), layer);
+  return _saveLegacySnapshot(data, layer, width, height);
+}
+
+Future<bool> _saveLegacySnapshot(
+  Map<String, Object?> snapshot,
+  Uint8List? layer,
+  int width,
+  int height,
+) async {
+  final saved = await saveLiveContent(jsonEncode(snapshot), layer);
+  if (!saved) return false;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(liveWallpaperSnapshotPreferenceKey, jsonEncode(snapshot));
+    await prefs.setInt(liveWallpaperWidthPreferenceKey, width);
+    await prefs.setInt(liveWallpaperHeightPreferenceKey, height);
+  } catch (_) {
+    // Native publication is already complete; persistence only enables later
+    // appearance edits to rebuild the legacy wallpaper without losing content.
+  }
+  return true;
 }
 
 Future<bool> _publishGenericContent(
   Map<String, Object?> data,
   Map<Object?, Object?> content,
   int width,
-  int height,
-) async {
+  int height, {
+  Uint8List? backgroundPng,
+}) async {
   try {
     if (content['kind'] != 'hadith') return false;
     final rawSettings = data['settings'];
@@ -73,6 +133,14 @@ Future<bool> _publishGenericContent(
     if (reference is! String || grade is! String || attribution is! String) {
       return false;
     }
+    final fallbackColor = settings.textColorMode == WallpaperTextColorMode.custom
+        ? Color(settings.textColor)
+        : backgroundPng == null
+            ? adaptiveWallpaperTextColorForColor(
+                const Color(0xFF0E4040),
+                blackOverlayOpacity: settings.overlayOpacity,
+              )
+            : Color(settings.textColor);
     final layer = await renderHadithLayerPng(
       width: width,
       height: height,
@@ -80,15 +148,19 @@ Future<bool> _publishGenericContent(
       translation: content['translation'] as String?,
       urdu: content['translationLang'] == 'urdu',
       reference: reference,
+      referenceStyle: settings.typography.reference,
       grade: grade,
       attribution: attribution,
-      color: Color(settings.textColor),
+      color: fallbackColor,
       shadow: settings.shadow,
       shadowStrength: settings.shadowStrength,
+      backgroundPng: backgroundPng,
+      backgroundOverlayOpacity: settings.overlayOpacity,
+      adaptTextColor: settings.textColorMode != WallpaperTextColorMode.custom,
     );
     data['ayah'] = null;
     data['content'] = Map<String, Object?>.from(content);
-    return await saveLiveContent(jsonEncode(data), layer);
+    return await _saveLegacySnapshot(data, layer, width, height);
   } catch (_) {
     return false;
   }
