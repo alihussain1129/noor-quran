@@ -1,0 +1,8 @@
+FROM node:22-alpine
+WORKDIR /app
+RUN mkdir -p /data && chown node:node /data
+COPY server.mjs ./server.mjs
+ENV NODE_ENV=production
+EXPOSE 8787
+USER node
+CMD ["node", "server.mjs"]

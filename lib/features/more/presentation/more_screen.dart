@@ -28,6 +28,7 @@ class MoreScreen extends ConsumerWidget {
       (Icons.nightlight_round, l.itemRamadan, 'M11'),
       (Icons.headphones_rounded, l.itemAudio, 'M3'),
       (Icons.bookmark_border_rounded, l.itemBookmarks, null),
+      (Icons.track_changes_rounded, 'Quran reading plan', null),
       (Icons.menu_book_rounded, 'Tafseer', null),
       (Icons.menu_book_outlined, 'Tafseer packs', 'M6'),
       (Icons.family_restroom_rounded, l.itemFamily, 'M12'),
@@ -37,6 +38,9 @@ class MoreScreen extends ConsumerWidget {
       if (title == l.itemHadith) return () => context.push('/more/hadith');
       if (title == l.itemCalendar) return () => context.push('/more/calendar');
       if (title == l.itemRamadan) return () => context.push('/more/ramadan');
+      if (title == 'Quran reading plan') {
+        return () => context.push('/more/quran-plan');
+      }
       if (title == l.itemBookmarks) {
         return () => context.push('/more/bookmarks');
       }

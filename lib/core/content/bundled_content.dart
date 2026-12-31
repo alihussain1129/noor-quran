@@ -14,13 +14,13 @@ import 'tafseer_pack_installer.dart'
 const bundledTafseerDir = 'assets/content/tafseer/';
 const bundledReviewsDir = 'assets/content/reviews/';
 
-/// Records the project owner's licence review for a tafseer source.
+/// Records the project owner's licence review for a content source.
 ///
 /// A review is a separate file written by the owner with
 /// `tools/record_owner_review.py`, never part of a pack, so a pack cannot
-/// clear itself. It only clears a source that is still pending, only for the
-/// `tafseer` category, and only when both redistribution and offline storage
-/// are marked allowed. Anything else is ignored.
+/// clear itself. It only clears a source that is still pending, only for
+/// explicitly supported content categories, and only when both redistribution
+/// and offline storage are marked allowed. Anything else is ignored.
 Future<bool> applyOwnerReviewJson(Database db, String raw) async {
   final Object? decoded;
   try {
@@ -61,7 +61,13 @@ Future<bool> applyOwnerReviewJson(Database db, String raw) async {
     return false;
   }
   final category = text('category');
-  if (category != 'tafseer' && category != 'translation') return false;
+  const reviewableCategories = {
+    'tafseer',
+    'translation',
+    'quran_audio',
+    'quran_audio_timing',
+  };
+  if (!reviewableCategories.contains(category)) return false;
 
   // Placeholders such as "..." must never count as an attestation.
   bool hasWords(String v) => RegExp(r'[A-Za-z\u0600-\u06FF]{3,}').hasMatch(v);

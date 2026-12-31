@@ -16,10 +16,18 @@ const _tanzilReviewNote =
     'file (sha256 bf4f57b9...12c8) and tanzil.net. Scope: Arabic Quran '
     'text only. This clearance does not cover any translations.';
 
-/// Licence decisions made by the project owner after reading the
-/// provider's terms. The initial review applies only to pending records.
-/// Narrow wording corrections below also update known older default text,
-/// without overwriting custom notes or changing an existing review status.
+const _luhaidanTimingReviewNote =
+    'Reviewed against the quran-word-timings repository README and its '
+    'CC0 1.0 dedication. Scope: word timing metadata for Muhammad Al-Luhaidan '
+    'recitations only; the dataset does not include audio or Quran text. '
+    'Timing is machine-aligned and may contain explicitly flagged uncertain '
+    'words. Keep those uncertainty flags visible and do not treat timestamps '
+    'as religious text or authoritative recitation content.';
+
+/// Applies narrowly scoped seed-source reviews and wording corrections.
+/// Provider audio permissions are never approved automatically. The legacy
+/// MP3Quran auto-review is revoked only when its exact generated note remains,
+/// preserving any separately edited owner decision.
 Future<void> applyRegistryReviews(Database db) async {
   await db.update(
     'content_licence',
@@ -38,6 +46,62 @@ Future<void> applyRegistryReviews(Database db) async {
     },
     where: 'id = ? AND verification_status = ?',
     whereArgs: ['lic_tanzil', 'licence_pending'],
+  );
+
+  // MP3Quran audio terms require an explicit owner decision. Do not
+  // turn a pending review into permission during application startup.
+  // Revoke only the exact legacy auto-review record written by earlier
+  // versions of this function; preserve any separately edited/custom review.
+  await db.update(
+    'content_licence',
+    {
+      'licence_name': 'Provider terms awaiting owner review',
+      'licence_url': 'https://www.mp3quran.net/eng/privacy/',
+      'attribution': 'Recitation audio provider: MP3Quran.net; reciter: as displayed.',
+      'redistribution_allowed': 0,
+      'offline_storage_allowed': 0,
+      'verification_status': 'licence_pending',
+      'verified_on': null,
+      'notes': 'Permission for offline storage and redistribution has not been approved in Noor. Streaming availability does not itself grant download or redistribution rights. Review the current provider terms and record an explicit owner decision before enabling offline downloads.',
+    },
+    where: 'id = ? AND licence_name = ? AND notes LIKE ?',
+    whereArgs: [
+      'lic_mp3quran_audio',
+      'MP3Quran.net published permission',
+      '%Reviewed against MP3Quran.net published copyright statement%',
+    ],
+  );
+
+  await db.update(
+    'content_source',
+    {
+      'notes': 'MP3Quran.net is the configured streaming source. Offline storage and redistribution permissions are pending explicit owner review.',
+    },
+    where: 'id = ? AND (notes LIKE ? OR notes LIKE ?)',
+    whereArgs: [
+      'mp3quran_audio',
+      '%expressly permits visitors and developers to copy site material%',
+      '%published permission allows visitors and developers to copy%',
+    ],
+  );
+
+  // Word timing metadata is dedicated to the public domain under CC0 1.0.
+  // This does not grant rights to the separately hosted recitation audio.
+  await db.update(
+    'content_licence',
+    {
+      'licence_name': 'Creative Commons CC0 1.0 Universal',
+      'licence_url': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'attribution': 'Word timing data: its3li/quran-word-timings (CC0 1.0).',
+      'redistribution_allowed': 1,
+      'offline_storage_allowed': 1,
+      'update_policy': 'CC0 1.0 public-domain dedication. Timing metadata may be copied, stored and redistributed. Keep this permission separate from recitation audio rights; preserve uncertainty flags and identify the dataset/version used.',
+      'verification_status': 'verified',
+      'verified_on': '2026-12-28',
+      'notes': _luhaidanTimingReviewNote,
+    },
+    where: 'id = ? AND verification_status = ?',
+    whereArgs: ['lic_luhaidan_word_timings', 'licence_pending'],
   );
 
   // Upgrade only the original seeded source note. Preserve custom notes.

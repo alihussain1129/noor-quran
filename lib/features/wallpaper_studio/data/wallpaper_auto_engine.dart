@@ -22,8 +22,11 @@ import 'hadith_library.dart';
 import 'hadith_source.dart';
 import 'hadith_wallpaper_snapshot.dart';
 import 'wallpaper_auto_plan.dart';
+import 'wallpaper_occasion.dart';
 import 'wallpaper_backgrounds.dart';
 import 'wallpaper_generation_store.dart';
+import 'wallpaper_library.dart';
+import 'wallpaper_image_renderer.dart';
 import 'wallpaper_planner.dart';
 import 'wallpaper_settings.dart';
 import 'wallpaper_settings_store.dart';
@@ -43,6 +46,11 @@ const autoHorizonDays = 3;
 void _log(String m) => debugPrint('NoorAuto: $m');
 const _refreshWhenBelow = Duration(hours: 36);
 
+/// Changes to the device timezone must invalidate precomputed prayer-time
+/// wallpaper slots so the next offline refresh replans them in local time.
+String wallpaperTimeZoneKey(String name, int offsetMinutes) =>
+    '${name.trim()}:$offsetMinutes';
+
 class AutoRunResult {
   const AutoRunResult(
     this.ok,
@@ -61,26 +69,11 @@ class AutoRunResult {
   final bool activated;
 }
 
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final hi = la > lb ? la : lb;
-  final lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-/// Built-in backgrounds on which the chosen text colour stays readable.
-List<String> autoBackgroundCandidates(int textColor) {
-  final text = Color(textColor);
-  final out = <String>[];
-  for (var i = 0; i < wallpaperBackgrounds.length; i++) {
-    final b = wallpaperBackgrounds[i];
-    if (_contrast(text, b.top) >= 3.0 && _contrast(text, b.bottom) >= 3.0) {
-      out.add(backgroundIdFor(i));
-    }
-  }
-  return out;
-}
+/// All built-in scenes are eligible because each generated wallpaper now
+/// chooses its own foreground colour from the actual background pixels.
+List<String> autoBackgroundCandidates(int textColor) => [
+  for (var i = 0; i < wallpaperBackgrounds.length; i++) backgroundIdFor(i),
+];
 
 /// The folder the Android wallpaper reads. The app asks Android once and
 /// remembers it; the background job then uses the saved path.
@@ -91,6 +84,20 @@ Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
   }
   final dbDir = await getDatabasesPath();
   return Directory(p.join(p.dirname(dbDir), 'files', 'noor_wallpaper'));
+}
+
+/// Removes future rotation slots while preserving the currently active
+/// generation and all wallpaper files. Android then keeps showing that image.
+Future<void> clearAutoWallpaperSchedule(SharedPreferences prefs) async {
+  final root = await resolveGenerationRoot(prefs);
+  final schedule = File(p.join(root.path, 'schedule.json'));
+  if (await schedule.exists()) {
+    await schedule.delete();
+  }
+  final pending = File(p.join(root.path, 'schedule.json.tmp'));
+  if (await pending.exists()) {
+    await pending.delete();
+  }
 }
 
 List<ContentRef> _ayahPool() => [
@@ -149,24 +156,50 @@ Future<AutoRunResult> _run(
   if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
     return const AutoRunResult(true, 'Auto change is off.');
   }
-  final settings = container.read(wallpaperSettingsProvider);
+  final savedSettings = container.read(wallpaperSettingsProvider);
+  final settings = savedSettings.backgroundMode == BackgroundMode.fixed
+      ? savedSettings.copyWith(backgroundMode: BackgroundMode.sequential)
+      : savedSettings;
   final prayer = container.read(prayerSettingsProvider);
   if (settings.rotation == RotationInterval.manual) {
+    await clearAutoWallpaperSchedule(prefs);
     return const AutoRunResult(
       true,
-      'Rotation is set to manual, so nothing is scheduled.',
+      'Rotation is set to manual. The current wallpaper will stay in place.',
     );
   }
   final prayerScenes = prefs.getBool(kAutoPrayerScenesKey) ?? true;
   final width = prefs.getInt(kAutoWidthKey) ?? 1080;
   final height = prefs.getInt(kAutoHeightKey) ?? 2340;
 
-  final HadithLibrary? hadith = settings.contentMode == ContentMode.quran
-      ? null
-      : await loadHadithLibrary();
+  // A special Hijri occasion may temporarily override a Quran-only
+  // preference with mixed content. Load the eligible library so the planner
+  // can make that decision without changing the saved preference.
+  final HadithLibrary? hadith = await loadHadithLibrary();
   final hadithPool =
       hadith?.poolFor(settings.translationLang) ?? <ContentRef>[];
-  final candidates = autoBackgroundCandidates(settings.textColor);
+  final wallpaperEntries = await WallpaperLibraryStore(prefs).load();
+  final selectedPhotoCategories = settings.selectedPhotoCategories.toSet();
+  final allPhotoCategories = selectedPhotoCategories.isEmpty;
+  final noPhotoCategories = selectedPhotoCategories.contains('__none__');
+  final photoEntries = {
+    for (final entry in wallpaperEntries.where((e) =>
+        e.enabled &&
+        !noPhotoCategories &&
+        (allPhotoCategories || selectedPhotoCategories.contains(e.collection))))
+      entry.id: entry,
+  };
+  final allBuiltInCandidates = autoBackgroundCandidates(settings.textColor);
+  final selectedBuiltIns = settings.selectedBackgroundIds.toSet();
+  final eligibleBuiltIns = selectedBuiltIns.isEmpty
+      ? allBuiltInCandidates
+      : allBuiltInCandidates
+          .where(selectedBuiltIns.contains)
+          .toList(growable: false);
+  final candidates = [
+    for (final entry in photoEntries.values) 'photo:${entry.id}',
+    ...eligibleBuiltIns,
+  ];
 
   final plan = planAutoGenerations(
     now: now,
@@ -196,10 +229,22 @@ Future<AutoRunResult> _run(
               prayer.latitude,
               prayer.longitude,
             ],
+            'timezone': wallpaperTimeZoneKey(
+              now.timeZoneName,
+              now.timeZoneOffset.inMinutes,
+            ),
             'ps': prayerScenes,
             'w': width,
             'h': height,
-            'hp': hadithPool.length,
+            'occasionPolicy': wallpaperOccasionPolicyVersion,
+            'personalWallpapers': photoEntries.values
+                .map((e) => [e.id, e.size, e.createdAt])
+                .toList(),
+            'hadithPool': sha256
+                .convert(
+                  utf8.encode(hadithPool.map((item) => item.key).join('|')),
+                )
+                .toString(),
             'bc': candidates.length,
           }),
         ),
@@ -221,6 +266,7 @@ Future<AutoRunResult> _run(
       settings: settings,
       prayer: prayer,
       hadith: hadith,
+      photoEntries: photoEntries,
       width: width,
       height: height,
       fingerprint: fingerprint,
@@ -228,6 +274,7 @@ Future<AutoRunResult> _run(
       force: force,
       advance: advance,
       hadithPool: hadithPool,
+      ayahPool: _ayahPool(),
       candidates: candidates,
       prayerScenes: prayerScenes,
     );
@@ -270,6 +317,7 @@ Future<AutoRunResult> _publishPlan({
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
+  required Map<String, WallpaperImageEntry> photoEntries,
   required int width,
   required int height,
   required String fingerprint,
@@ -277,6 +325,7 @@ Future<AutoRunResult> _publishPlan({
   required bool force,
   required bool advance,
   required List<ContentRef> hadithPool,
+  required List<ContentRef> ayahPool,
   required List<String> candidates,
   required bool prayerScenes,
 }) async {
@@ -355,6 +404,7 @@ Future<AutoRunResult> _publishPlan({
           settings: settings,
           prayer: prayer,
           hadith: hadith,
+          photoEntries: photoEntries,
           g: g,
           width: width,
           height: height,
@@ -406,7 +456,9 @@ Future<AutoRunResult> _publishPlan({
       settings: settings,
       prayer: prayer,
       hadith: hadith,
+      photoEntries: photoEntries,
       hadithPool: hadithPool,
+      ayahPool: ayahPool,
       candidates: candidates,
       prayerScenes: prayerScenes,
       width: width,
@@ -522,7 +574,9 @@ Future<_Advance> _advanceNow({
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
+  required Map<String, WallpaperImageEntry> photoEntries,
   required List<ContentRef> hadithPool,
+  required List<ContentRef> ayahPool,
   required List<String> candidates,
   required bool prayerScenes,
   required int width,
@@ -554,35 +608,58 @@ Future<_Advance> _advanceNow({
   }
   _log('advance: current=$curKey bg=$curBg');
 
-  final picked = buildPlan(
-    from: now,
-    slots: 1,
-    rotation: plan.rotation,
-    mode: settings.contentMode,
-    ayahPool: _ayahPool(),
-    hadithPool: hadithPool,
-    recentContent: [curKey],
-    backgrounds: const [],
-    backgroundMode: BackgroundMode.fixed,
-    seed: (nowMs ~/ 1000) & 0x7fffffff,
-    recentWindow: 1,
-    startsOverride: [now],
-  );
-  if (picked.isEmpty) {
-    return _Advance(
-      failure: plan.note ?? 'No other content is available for these settings.',
-    );
+  // Reuse the next already-planned slot for a manual "Update now".
+  // The planner has already applied the Hijri occasion override, the
+  // Quran/Hadith one-source rule, prayer-time date boundary, and stable slot
+  // counter. Rebuilding from settings.contentMode here would silently bypass
+  // those rules during Ramadan and other occasions.
+  AutoGeneration? nextPlanned;
+  for (final generation in plan.generations) {
+    if (generation.start.isAfter(now) &&
+        (generation.content.key != curKey || generation.background != curBg)) {
+      nextPlanned = generation;
+      break;
+    }
   }
-  final chosen = picked.first.content;
+  nextPlanned ??= fallback;
+  // Manual "Update now" must create a genuinely fresh item, not repeatedly
+  // jump between the same two or three precomputed schedule entries. Keep the
+  // Quran/Hadith kind selected by the next occasion-aware slot, but choose a
+  // new item from that complete eligible pool and avoid recent schedule items.
+  final pool = contentPoolForWallpaperSlot(
+    slot: nextPlanned.start,
+    prayer: prayer,
+    hijriOffset: settings.hijriOffset,
+    kind: nextPlanned.content.kind,
+    ayahPool: ayahPool,
+    hadithPool: hadithPool,
+  );
+  final recentKeys = <String>{curKey};
+  if (raw is List) {
+    final recentSlots = raw
+        .whereType<Map<String, dynamic>>()
+        .toList()
+      ..sort((a, b) => ((b['s'] as int?) ?? 0).compareTo((a['s'] as int?) ?? 0));
+    for (final slot in recentSlots.take(200)) {
+      final key = slot['c'];
+      if (key is String) recentKeys.add(key);
+    }
+  }
+  final freshPool = pool.where((item) => !recentKeys.contains(item.key)).toList();
+  final usablePool = freshPool.isEmpty ? pool : freshPool;
+  if (usablePool.isEmpty) {
+    return const _Advance(failure: 'No eligible Quran or Hadith content is available.');
+  }
+  final chosen = usablePool[Random(now.microsecondsSinceEpoch).nextInt(usablePool.length)];
 
   final fixedId = backgroundIndexFor(settings.backgroundId) != null
       ? settings.backgroundId
       : 'gradient:0';
   final String bg;
-  if (settings.backgroundMode == BackgroundMode.fixed) {
+  if (nextPlanned.background != curBg) {
+    bg = nextPlanned.background;
+  } else if (settings.backgroundMode == BackgroundMode.fixed) {
     bg = fixedId;
-  } else if (plan.rotation == RotationInterval.byPrayer && prayerScenes) {
-    bg = curBg;
   } else {
     final others = candidates.where((b) => b != curBg).toList();
     bg = others.isEmpty ? curBg : others[Random(nowMs).nextInt(others.length)];
@@ -603,6 +680,7 @@ Future<_Advance> _advanceNow({
     settings: settings,
     prayer: prayer,
     hadith: hadith,
+    photoEntries: photoEntries,
     g: AutoGeneration(start: now, content: chosen, background: bg),
     width: width,
     height: height,
@@ -628,14 +706,70 @@ Future<String?> _buildGeneration({
   required WallpaperSettings settings,
   required PrayerSettings prayer,
   required HadithLibrary? hadith,
+  required Map<String, WallpaperImageEntry> photoEntries,
   required AutoGeneration g,
   required int width,
   required int height,
 }) async {
   try {
+    // Render the selected background first so the text colour is chosen from
+    // the actual pixels behind the ayah, rather than a fixed user preference.
+    Uint8List? background;
+    Color adaptiveColor;
+    if (g.background.startsWith('photo:')) {
+      final id = g.background.substring('photo:'.length);
+      final entry = photoEntries[id];
+      if (entry == null) return null;
+      final imageFile = File(entry.path);
+      if (!await imageFile.exists()) return null;
+      background = await renderWallpaperImagePng(
+        await imageFile.readAsBytes(),
+        width: width,
+        height: height,
+      );
+      adaptiveColor = await adaptiveWallpaperTextColor(
+        background,
+        width: width,
+        height: height,
+        blackOverlayOpacity: settings.overlayOpacity,
+      );
+    } else {
+      final index = backgroundIndexFor(g.background);
+      if (index == null) {
+        adaptiveColor = Color(settings.textColor);
+      } else {
+        final selected = wallpaperBackgrounds[index];
+        final scene = selected.scenery;
+        if (scene != null) {
+          background = scenes[g.background] ??= await renderSceneryPng(
+            scene,
+            width: width,
+            height: height,
+          );
+          adaptiveColor = await adaptiveWallpaperTextColor(
+            background,
+            width: width,
+            height: height,
+            blackOverlayOpacity: settings.overlayOpacity,
+          );
+        } else {
+          // Text sits around the middle of the screen, so sample the
+          // corresponding point of a simple top-to-bottom gradient.
+          final bandColor = Color.lerp(selected.top, selected.bottom, 0.54)!;
+          adaptiveColor = adaptiveWallpaperTextColorForColor(
+            bandColor,
+            blackOverlayOpacity: settings.overlayOpacity,
+          );
+        }
+      }
+    }
+
+    final slotSettings = settings.copyWith(
+      backgroundId: g.background,
+      textColor: adaptiveColor.toARGB32(),
+    );
+    final color = adaptiveColor;
     final slotDay = DateTime(g.start.year, g.start.month, g.start.day);
-    final slotSettings = settings.copyWith(backgroundId: g.background);
-    final color = Color(settings.textColor);
     final Map<String, Object?> snapshot;
     Uint8List? layer;
 
@@ -643,9 +777,8 @@ Future<String?> _buildGeneration({
       final parts = g.content.id.split(':');
       final surah = parts.length == 2 ? int.tryParse(parts[0]) : null;
       final number = parts.length == 2 ? int.tryParse(parts[1]) : null;
-      if (surah == null || number == null) {
-        return null;
-      }
+      if (surah == null || number == null) return null;
+
       final ayahs = await container.read(surahAyahsProvider(surah).future);
       final bismillah = await container.read(bismillahProvider.future);
       Ayah? found;
@@ -655,12 +788,11 @@ Future<String?> _buildGeneration({
           break;
         }
       }
-      if (found == null) {
-        return null;
-      }
+      if (found == null) return null;
+
       final bundle = await loadAyahBundle(
         container: container,
-        settings: settings,
+        settings: slotSettings,
         surah: found.surah,
         ayah: found.number,
         arabic: wallpaperAyahText(
@@ -671,41 +803,37 @@ Future<String?> _buildGeneration({
         ),
       );
       final content = bundle.content;
-      if (!content.isValid) {
-        return null;
-      }
+      if (!content.isValid) return null;
+
       snapshot = buildWallpaperSnapshot(
         settings: slotSettings,
         prayer: prayer,
         now: slotDay,
         ayah: content,
       );
-      if (settings.showAyah) {
-        // Arabic, Tarjuma and Tafseer all belong to this same ayah. If
-        // nothing asked for is available, the Arabic is drawn instead.
+      if (slotSettings.showAyah) {
         layer = await renderAyahLayer(
           bundle: bundle,
-          settings: settings,
+          settings: slotSettings,
           width: width,
           height: height,
+          backgroundPng: background,
+          backgroundOverlayOpacity: settings.overlayOpacity,
         );
       }
     } else {
       final lib = hadith;
-      if (lib == null) {
-        return null;
-      }
+      if (lib == null) return null;
       final content = hadithContentFromLibrary(
         library: lib,
         id: g.content.id,
-        lang: settings.translationLang,
-        showArabic: settings.showArabic,
-        showTranslation: settings.showTranslation,
-        arabicFallback: lib.arabicOnlyFor(settings.translationLang),
+        lang: slotSettings.translationLang,
+        showArabic: slotSettings.showArabic,
+        showTranslation: slotSettings.showTranslation,
+        arabicFallback: lib.arabicOnlyFor(slotSettings.translationLang),
       );
-      if (content == null) {
-        return null;
-      }
+      if (content == null) return null;
+
       final base = buildWallpaperSnapshot(
         settings: slotSettings,
         prayer: prayer,
@@ -722,28 +850,20 @@ Future<String?> _buildGeneration({
         grade: content['grade']! as String,
         attribution: content['attribution']! as String,
         color: color,
-        shadow: settings.shadow,
-        shadowStrength: settings.shadowStrength,
+        shadow: slotSettings.shadow,
+        shadowStrength: slotSettings.shadowStrength,
+        backgroundPng: background,
+        backgroundOverlayOpacity: settings.overlayOpacity,
       );
     }
 
-    Uint8List? background;
-    final index = backgroundIndexFor(g.background);
-    final scene = index == null ? null : wallpaperBackgrounds[index].scenery;
-    if (scene != null) {
-      background = scenes[g.background] ??= await renderSceneryPng(
-        scene,
-        width: width,
-        height: height,
-      );
-    }
     return await store.publish(
       snapshotJson: jsonEncode(snapshot),
       layer: layer,
       background: background,
     );
   } catch (e, st) {
-    _log('generation failed: $e\n$st');
+    _log('generation failed: $e\\n$st');
     return null;
   }
 }

@@ -7,7 +7,7 @@
 .atom/
 .build/
 .buildlog/
-.history
+.history/
 .svn/
 .swiftpm/
 migrate_working_dir/
@@ -17,11 +17,6 @@ migrate_working_dir/
 *.ipr
 *.iws
 .idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -39,25 +34,48 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android Studio build artifacts
 /android/app/debug
 /android/app/profile
 /android/app/release
 
 # Widget Preview related
 .widget_preview/
+
+# Local backups and generated working files
 backups/
-tool/data/candidates/
-assets/content/translations/*.txt
 *.bak
 *.bak.*
+*.bak-*
+*.bak[0-9]*
+*.bak_*
+*.backup
+*.backup-*
+*.backup_*
+*.orig
+*.rej
+*~
+*.noorbackup
+tool/data/candidates/
+assets/content/translations/*.txt
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 android/key.properties
 *.jks
 *.keystore
-*.bak-*
 
 # Downloaded third-party source staging; never auto-bundled
 /content-staging/
+
+# Large generated Quran comparison/audit dumps are reproducible working outputs.
+# Keep concise audit reports in docs/ instead.
+audit/king-fahd/*.txt
 
 # Prebuilt tafseer DB is staged by tools/stage_prebuilt_asset.py only
 assets/prebuilt_tafseer/*

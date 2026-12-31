@@ -1,8 +1,7 @@
-import 'reader_content_switches.dart';
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,8 +9,17 @@ import 'package:go_router/go_router.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../audio/quran_audio_controller.dart';
+import '../audio/quran_audio_sheet.dart';
+import '../audio/quran_mini_player.dart';
+import '../audio/word_timeline.dart';
 import '../data/bookmark_providers.dart';
 import '../data/quran_models.dart';
+import '../../../core/content/script_editions.dart';
+import '../../../core/content/font_registry.dart';
+import '../../../core/content/content_providers.dart';
+import '../../../core/fonts/indopak_font_download_service.dart';
+import '../../../core/content/indopak_gateway_sync_service.dart';
 import '../data/quran_providers.dart';
 import '../data/quran_structure.dart';
 import '../data/reader_settings.dart';
@@ -25,10 +33,8 @@ import 'ayah_tafseer.dart';
 import 'ayah_translations.dart';
 import 'quran_ayah_presentation.dart';
 import 'quran_text_style.dart';
+import 'reader_content_switches.dart';
 import 'translation_toggles.dart';
-import '../audio/quran_audio_sheet.dart';
-import '../audio/quran_audio_controller.dart';
-import '../audio/quran_mini_player.dart';
 
 /// Used to open the previous surah at its last ayah (clamped on arrival).
 const _lastAyahSentinel = 9999;
@@ -101,12 +107,16 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     Ayah ayah,
     SurahMeta meta, {
     String? openingBismillah,
+    String editionId = tanzilEditionId,
   }) async {
     final ayahText = tanzilAyahBodyForDisplay(ayah.text, openingBismillah);
+    final sourceCredit = editionId == qfIndopakEditionId
+        ? 'Quran text: Quran Foundation (Content Sync)\n$qfFontCredit'
+        : 'Quran text: Tanzil Project (tanzil.net)';
     final text =
         '$ayahText\n\n'
         '${meta.transliteration} ${ayah.surah}:${ayah.number}\n'
-        'Quran text: Tanzil Project (tanzil.net)';
+        '$sourceCredit';
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
       _note(
@@ -167,12 +177,27 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     final l = AppLocalizations.of(context);
     final meta = surahMetaData[n - 1];
     final settings = ref.watch(readerSettingsProvider);
-    final ayahs = ref.watch(surahAyahsProvider(n));
+    final indopakReady = ref
+        .watch(indopakEditionInstalledProvider)
+        .maybeWhen(data: (v) => v, orElse: () => false);
+    final activeEditionId =
+        settings.scriptEditionId == qfIndopakEditionId && indopakReady
+        ? qfIndopakEditionId
+        : tanzilEditionId;
+    final ayahs = ref.watch(
+      surahAyahsForEditionProvider((surah: n, editionId: activeEditionId)),
+    );
     // The canonical Bismillah is used to identify the exact prefix in each
     // surah's own first ayah; surahs 95 and 97 have a distinct idgham form.
-    final bismillah = ref
-        .watch(bismillahProvider)
-        .maybeWhen(data: (v) => v, orElse: () => null);
+    // The split Bismillah behavior is specific to the bundled Tanzil
+    // edition. IndoPak text is rendered as supplied, without duplicating its
+    // first verse as a separate opening line.
+    final bismillah = activeEditionId == tanzilEditionId
+        ? ref.watch(bismillahProvider).maybeWhen(
+            data: (v) => v,
+            orElse: () => null,
+          )
+        : null;
     final continuous = settings.mode == ReadingMode.continuous;
     final bookmarks = ref
         .watch(bookmarksProvider)
@@ -280,7 +305,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 ),
               );
             }
-            final openingBismillah = bismillah == null
+            final openingBismillah =
+                bismillah == null || settings.scriptEditionId != tanzilEditionId
                 ? null
                 : tanzilOpeningBismillah(
                     surah: n,
@@ -300,8 +326,12 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 current: _ayah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
+                scriptEditionId: activeEditionId,
+                wordHighlightEnabled: settings.wordHighlightEnabled,
                 bismillah: openingBismillah,
-                credit: l.quranCredit,
+                credit: activeEditionId == qfIndopakEditionId
+                    ? 'Quran text: Quran Foundation (Content Sync)'
+                    : l.quranCredit,
                 header: header,
                 onVisibleAyah: _setAyah,
               );
@@ -313,9 +343,11 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               current: _ayah,
               size: settings.arabicSize,
               height: settings.lineHeight,
+              scriptEditionId: activeEditionId,
               bismillah: openingBismillah,
               header: header,
               marked: marked,
+              wordHighlightEnabled: settings.wordHighlightEnabled,
               onSelect: _setAyah,
               onBookmark: () => unawaited(_toggleBookmark(marked)),
               onCopy: () => unawaited(
@@ -323,6 +355,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   list[index - 1],
                   meta,
                   openingBismillah: index == 1 ? openingBismillah : null,
+                  editionId: activeEditionId,
                 ),
               ),
               onPlay: () => showQuranAudioSheet(
@@ -506,6 +539,8 @@ class _ContinuousView extends StatefulWidget {
     required this.current,
     required this.size,
     required this.height,
+    required this.scriptEditionId,
+    required this.wordHighlightEnabled,
     required this.bismillah,
     required this.credit,
     required this.header,
@@ -515,6 +550,8 @@ class _ContinuousView extends StatefulWidget {
   final int current;
   final double size;
   final double height;
+  final String scriptEditionId;
+  final bool wordHighlightEnabled;
   final String? bismillah;
   final String credit;
   final Widget header;
@@ -534,19 +571,36 @@ class _ContinuousViewState extends State<_ContinuousView> {
   /// True while the saved ayah is being scrolled into view, so the scroll
   /// notifications of that jump never overwrite the saved position.
   bool _revealing = false;
+  bool _userHasScrolled = false;
+  int _lastPlaybackSession = 0;
 
   GlobalKey _keyFor(int i) => _keys.putIfAbsent(i, () => GlobalKey());
 
   @override
   void initState() {
     super.initState();
-    _scheduleReveal();
+    _lastPlaybackSession = QuranAudioController.instance.playbackSession;
+    QuranAudioController.instance.addListener(_onAudioChanged);
+    _scheduleReveal(force: true);
+  }
+
+  void _onAudioChanged() {
+    final audio = QuranAudioController.instance;
+    if (audio.playingSurah == widget.ayahs.first.surah &&
+        audio.playbackSession != _lastPlaybackSession) {
+      _userHasScrolled = false;
+      _scheduleReveal(force: true);
+    }
+    _lastPlaybackSession = audio.playbackSession;
   }
 
   @override
   void didUpdateWidget(_ContinuousView old) {
     super.didUpdateWidget(old);
-    if (old.current != widget.current ||
+    if (old.ayahs.first.surah != widget.ayahs.first.surah) {
+      _userHasScrolled = false;
+      _scheduleReveal(force: true);
+    } else if (old.current != widget.current ||
         old.size != widget.size ||
         old.height != widget.height) {
       _scheduleReveal();
@@ -555,6 +609,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
 
   @override
   void dispose() {
+    QuranAudioController.instance.removeListener(_onAudioChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -562,7 +617,8 @@ class _ContinuousViewState extends State<_ContinuousView> {
   /// Re-anchors the scroll position to the current ayah after a layout change.
   /// A tile that is not built yet has no context, so the list first jumps to
   /// an estimated offset and retries until the tile exists.
-  void _scheduleReveal() {
+  void _scheduleReveal({bool force = false}) {
+    if (_userHasScrolled && !force) return;
     _revealing = true;
     _reveal(0);
   }
@@ -570,6 +626,10 @@ class _ContinuousViewState extends State<_ContinuousView> {
   void _reveal(int attempt) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (_userHasScrolled) {
+        _revealing = false;
+        return;
+      }
       final target = widget.current - 1;
       final ctx = _keys[target]?.currentContext;
       if (ctx != null) {
@@ -637,14 +697,22 @@ class _ContinuousViewState extends State<_ContinuousView> {
   @override
   Widget build(BuildContext context) {
     final p = NoorReaderPalette.of(context);
-    final style = uthmaniQuranStyle(
+    final style = quranTextStyle(
+      editionId: widget.scriptEditionId,
       size: widget.size,
       height: widget.height,
     ).copyWith(color: p.parchmentText);
     const h = EdgeInsets.symmetric(horizontal: NoorSpacing.md);
-    return NotificationListener<ScrollEndNotification>(
+    return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (_revealing || n.depth != 0) return false;
+        if (n is UserScrollNotification &&
+            n.direction != ScrollDirection.idle) {
+          _userHasScrolled = true;
+          _revealing = false;
+        }
+        if (n is! ScrollEndNotification || _revealing || n.depth != 0) {
+          return false;
+        }
         // The notification fires before the new position is laid out, so
         // measure after the next frame.
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -678,11 +746,23 @@ class _ContinuousViewState extends State<_ContinuousView> {
                     ? const SizedBox.shrink()
                     : Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          widget.bismillah!,
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: style,
+                        child: ListenableBuilder(
+                          listenable: QuranAudioController.instance,
+                          builder: (context, _) {
+                            final audio = QuranAudioController.instance;
+                            return _timedArabicText(
+                              text: widget.bismillah!,
+                              style: style,
+                              activeWord: audio.playingSurah ==
+                                      widget.ayahs.first.surah
+                                  ? audio.currentWord
+                                  : null,
+                              ayah: 0,
+                              expectedWordCount: audio.wordTimeline?.wordCountForAyah(0),
+                              enabled: widget.wordHighlightEnabled,
+                              textAlign: TextAlign.center,
+                            );
+                          },
                         ),
                       ),
               ),
@@ -702,6 +782,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
                   style: style,
                   palette: p,
                   selected: widget.current == i + 1,
+                  wordHighlightEnabled: widget.wordHighlightEnabled,
                 ),
               ),
             ),
@@ -803,6 +884,54 @@ class _SeamClipper extends CustomClipper<Rect> {
 
 const _recitedGreen = Color(0xFF1E8E4E);
 
+Widget _timedArabicText({
+  required String text,
+  required TextStyle style,
+  required WordSpan? activeWord,
+  required int ayah,
+  required int? expectedWordCount,
+  required bool enabled,
+  TextAlign? textAlign,
+}) {
+  final tokens = text.trim().split(RegExp(r'\s+'));
+  final positionsMatch = expectedWordCount != null &&
+      expectedWordCount == tokens.length;
+  final activeIndex = enabled &&
+          positionsMatch &&
+          activeWord != null &&
+          activeWord.ayah == ayah
+      ? activeWord.position - 1
+      : -1;
+  final isTimingUncertain = activeWord?.isTimingUncertain ?? false;
+  return Text.rich(
+    TextSpan(
+      children: [
+        for (var i = 0; i < tokens.length; i++)
+          TextSpan(
+            text: i == tokens.length - 1 ? tokens[i] : '${tokens[i]} ',
+            style: i == activeIndex
+                ? style.copyWith(
+                    backgroundColor: isTimingUncertain
+                        ? const Color(0xFFFFD98A).withValues(alpha: 0.55)
+                        : _recitedGreen.withValues(alpha: 0.28),
+                    color: isTimingUncertain
+                        ? const Color(0xFF8A5200)
+                        : _recitedGreen,
+                    decoration: isTimingUncertain
+                        ? TextDecoration.underline
+                        : TextDecoration.none,
+                    decorationColor: const Color(0xFFB87912),
+                  )
+                : style,
+          ),
+      ],
+    ),
+    textAlign: textAlign,
+    textDirection: TextDirection.rtl,
+  );
+}
+
+
 class _AyahTile extends StatelessWidget {
   const _AyahTile({
     super.key,
@@ -811,12 +940,14 @@ class _AyahTile extends StatelessWidget {
     required this.style,
     required this.palette,
     required this.selected,
+    required this.wordHighlightEnabled,
   });
   final Ayah ayah;
   final String? openingBismillah;
   final TextStyle style;
   final NoorReaderPalette palette;
   final bool selected;
+  final bool wordHighlightEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -828,9 +959,6 @@ class _AyahTile extends StatelessWidget {
         final recited =
             audio.playingSurah == ayah.surah &&
             audio.currentAyah == ayah.number;
-        final bodyStyle = recited
-            ? style.copyWith(color: _recitedGreen)
-            : style;
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -856,12 +984,18 @@ class _AyahTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(
-                                tanzilAyahBodyForDisplay(
+                              child: _timedArabicText(
+                                text: tanzilAyahBodyForDisplay(
                                   ayah.text,
                                   openingBismillah,
                                 ),
-                                style: bodyStyle,
+                                style: style,
+                                activeWord: audio.playingSurah == ayah.surah
+                                    ? audio.currentWord
+                                    : null,
+                                ayah: ayah.number,
+                                expectedWordCount: audio.wordTimeline?.wordCountForAyah(ayah.number),
+                                enabled: wordHighlightEnabled,
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -907,9 +1041,11 @@ class _AyahView extends StatelessWidget {
     required this.current,
     required this.size,
     required this.height,
+    required this.scriptEditionId,
     required this.bismillah,
     required this.header,
     required this.marked,
+    required this.wordHighlightEnabled,
     required this.onSelect,
     required this.onBookmark,
     required this.onCopy,
@@ -923,9 +1059,11 @@ class _AyahView extends StatelessWidget {
   final int current;
   final double size;
   final double height;
+  final String scriptEditionId;
   final String? bismillah;
   final Widget header;
   final bool marked;
+  final bool wordHighlightEnabled;
   final ValueChanged<int> onSelect;
   final VoidCallback onBookmark;
   final VoidCallback onCopy;
@@ -945,9 +1083,11 @@ class _AyahView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NoorReaderPalette.of(context);
+    final audio = QuranAudioController.instance;
     final count = ayahs.length;
     final ayah = ayahs[(current.clamp(1, count)) - 1];
-    final style = uthmaniQuranStyle(
+    final style = quranTextStyle(
+      editionId: scriptEditionId,
       size: size,
       height: height,
     ).copyWith(color: p.parchmentText);
@@ -974,18 +1114,34 @@ class _AyahView extends StatelessWidget {
                       if (current == 1 && bismillah != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
-                          child: Text(
-                            bismillah!,
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: style,
+                          child: ListenableBuilder(
+                            listenable: audio,
+                            builder: (context, _) => _timedArabicText(
+                              text: bismillah!,
+                              style: style,
+                              activeWord: audio.playingSurah == surah
+                                  ? audio.currentWord
+                                  : null,
+                              ayah: 0,
+                              expectedWordCount: audio.wordTimeline?.wordCountForAyah(0),
+                              enabled: wordHighlightEnabled,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
-                      Text(
-                        tanzilAyahBodyForDisplay(ayah.text, bismillah),
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: style,
+                      ListenableBuilder(
+                        listenable: audio,
+                        builder: (context, _) => _timedArabicText(
+                          text: tanzilAyahBodyForDisplay(ayah.text, bismillah),
+                          style: style,
+                          activeWord: audio.playingSurah == surah
+                              ? audio.currentWord
+                              : null,
+                          ayah: ayah.number,
+                          expectedWordCount: audio.wordTimeline?.wordCountForAyah(ayah.number),
+                          enabled: wordHighlightEnabled,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       AyahBadge(number: ayah.number, palette: p, size: 48),
@@ -1237,13 +1393,140 @@ class _SettingsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(readerSettingsProvider);
     final n = ref.read(readerSettingsProvider.notifier);
+    final indopakInstalled = ref
+        .watch(indopakEditionInstalledProvider)
+        .maybeWhen(data: (v) => v, orElse: () => false);
+    final indopakFontInstalled = ref
+        .watch(indopakFontInstalledProvider)
+        .maybeWhen(data: (v) => v, orElse: () => false);
+    final indopakTextSyncedAt = ref
+        .watch(indopakTextSyncedAtProvider)
+        .maybeWhen(data: (v) => v, orElse: () => null);
+    final selectedEdition = indopakInstalled
+        ? s.scriptEditionId
+        : tanzilEditionId;
+
+    Future<void> downloadIndopakFont() async {
+      try {
+        await IndopakFontDownloadService(
+          database: ref.read(databaseProvider),
+        ).downloadAndLoad();
+        ref.invalidate(indopakFontInstalledProvider);
+        ref.invalidate(indopakEditionInstalledProvider);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('IndoPak font downloaded and verified.')),
+          );
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Font download failed: $error')),
+          );
+        }
+      }
+    }
+
+    Future<void> syncIndopakText() async {
+      final config = await showDialog<({String url, String key})>(
+        context: context,
+        builder: (_) => const _IndopakGatewayDialog(),
+      );
+      if (config == null || !context.mounted) return;
+      try {
+        final count = await IndopakGatewaySyncService(
+          database: ref.read(databaseProvider),
+        ).syncAndInstall(
+          gatewayUrl: config.url,
+          gatewayKey: config.key,
+        );
+        ref.invalidate(indopakEditionInstalledProvider);
+        ref.invalidate(indopakTextSyncedAtProvider);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Installed $count IndoPak Quran verses.')),
+          );
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('IndoPak sync failed: $error')),
+          );
+        }
+      }
+    }
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(NoorSpacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              value: selectedEdition,
+              decoration: const InputDecoration(labelText: 'Quran script'),
+              items: [
+                const DropdownMenuItem(
+                  value: tanzilEditionId,
+                  child: Text('Uthmani'),
+                ),
+                DropdownMenuItem(
+                  value: qfIndopakEditionId,
+                  enabled: indopakInstalled,
+                  child: Text(
+                    indopakInstalled
+                        ? 'IndoPak Nastaleeq'
+                        : 'IndoPak Nastaleeq · download required',
+                  ),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) n.setScriptEdition(value);
+              },
+            ),
+            if (!indopakFontInstalled)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: downloadIndopakFont,
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text('Download IndoPak font for offline use'),
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text(qfFontCredit),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: syncIndopakText,
+                icon: const Icon(Icons.sync_rounded),
+                label: Text(
+                  indopakInstalled
+                      ? 'Refresh IndoPak Quran text'
+                      : 'Download IndoPak Quran text',
+                ),
+              ),
+            ),
+            if (indopakTextSyncedAt != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Last Content Sync: ${indopakTextSyncedAt.toLocal()}',
+                ),
+              ),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: Text(
+                'Refresh at least every 7 days when internet is available. Installed Quran text remains readable offline.',
+              ),
+            ),
+            const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)
                   .readerArabicSize(s.arabicSize.round()),
@@ -1264,11 +1547,108 @@ class _SettingsSheet extends ConsumerWidget {
               max: ReaderSettings.maxLineHeight,
               onChanged: n.setLineHeight,
             ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Word-by-word audio highlighting'),
+              value: s.wordHighlightEnabled,
+              onChanged: n.setWordHighlightEnabled,
+            ),
             const TranslationToggles(),
             const TafseerToggles(),
           ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _IndopakGatewayDialog extends StatefulWidget {
+  const _IndopakGatewayDialog();
+
+  @override
+  State<_IndopakGatewayDialog> createState() => _IndopakGatewayDialogState();
+}
+
+class _IndopakGatewayDialogState extends State<_IndopakGatewayDialog> {
+  final _url = TextEditingController();
+  final _key = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _key.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final url = _url.text.trim();
+    final key = _key.text.trim();
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      setState(() => _error = 'Enter a valid HTTPS gateway address.');
+      return;
+    }
+    if (key.length < 32) {
+      setState(() => _error = 'Enter the gateway key from your private server configuration.');
+      return;
+    }
+    Navigator.pop(context, (url: url, key: key));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Connect Quran Sync Gateway'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _url,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Gateway HTTPS address',
+                hintText: 'https://quran-sync.example.com',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _key,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(
+                labelText: 'Gateway access key',
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 8),
+            const Text(
+              'This is your self-hosted gateway key, not your Quran Foundation Client Secret. Never enter the Client Secret here.',
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Connect and download'),
+        ),
+      ],
     );
   }
 }

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' show Database;
+import 'package:workmanager/workmanager.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import 'app/app.dart';
 import 'app/noor_splash.dart';
@@ -14,7 +16,9 @@ import 'core/content/registry_reviews.dart';
 import 'core/content/registry_seed.dart';
 import 'core/content/script_editions.dart';
 import 'core/content/bundled_content.dart';
+import 'core/content/bundled_duas.dart';
 import 'core/content/font_registry.dart';
+import 'core/fonts/indopak_font_download_service.dart';
 import 'core/content/tanzil_constants.dart';
 import 'core/database/app_database.dart';
 import 'core/backup/noor_backup_service.dart';
@@ -28,9 +32,23 @@ import 'features/quran/data/search_repository.dart';
 Future<void> main() async {
   final sw = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
-  // Branded first frame while the databases open; replaced by runApp below.
+  // Paint the branded first frame before initializing the audio service or
+  // opening local databases. The splash remains visible during boot work.
   runApp(const NoorSplash());
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.noor.noor.channel.quran_audio',
+    androidNotificationChannelName: 'Quran recitation',
+    androidNotificationOngoing: true,
+  );
   final prefs = await SharedPreferences.getInstance();
+  // Persist the background Dart entry point even when automatic wallpapers
+  // are disabled; Android uses it to rebuild prayer alarms after system time
+  // and timezone broadcasts without opening the UI.
+  try {
+    await Workmanager().initialize(noorBackgroundDispatcher);
+  } catch (e) {
+    debugPrint('Noor background dispatcher initialization skipped: $e');
+  }
   try {
     await NoorBackupService.cleanupStaleTemporaryFiles();
   } catch (e) {
@@ -51,8 +69,42 @@ Future<void> main() async {
   await seedContentRegistry(db);
   await seedFontRegistry(db);
   await seedScriptEditions(db);
+  // Register a previously downloaded, checksum-verified IndoPak font before
+  // the reader can render the selected edition. No network request at startup.
+  try {
+    final indopakFont = IndopakFontDownloadService(database: db);
+    if (await indopakFont.isInstalled()) {
+      await indopakFont.loadCached();
+    }
+  } catch (e) {
+    // Do not leave a stale "installed" flag that could enable a script whose
+    // runtime font registration failed.
+    await db.update(
+      'content_version',
+      {'installed': 0},
+      where: 'id = ?',
+      whereArgs: [qfIndopakFontVersionId],
+    );
+    await db.update(
+      'script_edition',
+      {'installed': 0},
+      where: 'id = ?',
+      whereArgs: [qfIndopakEditionId],
+    );
+    debugPrint('Cached IndoPak font could not be loaded: $e');
+  }
   await applyRegistryReviews(db);
   debugPrint('NOORPERF seeds done ${sw.elapsedMilliseconds}ms');
+
+  // Install the built-in dua libraries before providers read the database.
+  // Pending source status is preserved; installation is not licence clearance.
+  final duaResults = await installBundledDuas(
+    db,
+    loadAsset: rootBundle.loadString,
+  );
+  for (final result in duaResults) {
+    if (!result.ok) debugPrint('Bundled dua install: ${result.message}');
+  }
 
   // Apply the small bundled licence-review records before the first screen
   // can request Tafseer. The larger content installation remains deferred.

@@ -13,6 +13,10 @@ import '../data/ramadan.dart';
 import '../data/ramadan_times.dart';
 import 'hijri_widgets.dart';
 import 'ramadan_alarm_card.dart';
+import 'ramadan_daily_goals_card.dart';
+import 'ramadan_fasting_log_card.dart';
+import 'ramadan_quran_plan_card.dart';
+import 'ramadan_last_ten_nights_card.dart';
 
 class RamadanScreen extends ConsumerWidget {
   const RamadanScreen({super.key, this.now});
@@ -319,6 +323,23 @@ class RamadanScreen extends ConsumerWidget {
                   Reveal(child: _locationCard(context)),
                 ],
                 if (info.isRamadan) ...[
+                  const HijriSection('Quran reading plan'),
+                  RamadanQuranPlanCard(
+                    dayNumber: info.dayNumber!,
+                    ramadanLength: info.length,
+                  ),
+                  const SizedBox(height: NoorSpacing.md),
+                  if (info.dayNumber! >= 21) ...[
+                    const HijriSection('Special guidance'),
+                    const RamadanLastTenNightsCard(),
+                    const SizedBox(height: NoorSpacing.md),
+                  ],
+                  const HijriSection('Fasting journal'),
+                  RamadanFastingLogCard(day: clock),
+                  const SizedBox(height: NoorSpacing.md),
+                  const HijriSection('Your daily goals'),
+                  RamadanDailyGoalsCard(day: clock),
+                  const SizedBox(height: NoorSpacing.md),
                   const HijriSection('Progress'),
                   Reveal(index: 1, child: _progressCard(info, cs)),
                 ],

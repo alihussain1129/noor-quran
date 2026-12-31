@@ -45,7 +45,9 @@ class WallpaperSettings {
     this.contentMode = ContentMode.quran,
     this.showArabic = true,
     this.rotation = RotationInterval.daily,
-    this.backgroundMode = BackgroundMode.fixed,
+    this.backgroundMode = BackgroundMode.sequential,
+    this.selectedBackgroundIds = const [],
+    this.selectedPhotoCategories = const [],
     this.showTafseer = false,
     this.translationPackId = '',
     this.tafseerPackId = '',
@@ -95,6 +97,14 @@ class WallpaperSettings {
   final bool showArabic;
   final RotationInterval rotation;
   final BackgroundMode backgroundMode;
+
+  /// Empty means every available built-in scene is eligible for auto rotation.
+  /// Otherwise only these built-in wallpaper IDs are used.
+  final List<String> selectedBackgroundIds;
+
+  /// Empty means all personal-photo categories are eligible. The sentinel
+  /// '__none__' means the user explicitly excluded every photo category.
+  final List<String> selectedPhotoCategories;
 
   /// Tafseer under the ayah. Off unless the user turns it on.
   final bool showTafseer;
@@ -154,6 +164,8 @@ class WallpaperSettings {
     bool? showArabic,
     RotationInterval? rotation,
     BackgroundMode? backgroundMode,
+    List<String>? selectedBackgroundIds,
+    List<String>? selectedPhotoCategories,
     bool? showTafseer,
     String? translationPackId,
     String? tafseerPackId,
@@ -201,6 +213,12 @@ class WallpaperSettings {
       showArabic: showArabic ?? this.showArabic,
       rotation: rotation ?? this.rotation,
       backgroundMode: backgroundMode ?? this.backgroundMode,
+      selectedBackgroundIds: selectedBackgroundIds == null
+          ? this.selectedBackgroundIds
+          : List<String>.unmodifiable(selectedBackgroundIds.toSet()),
+      selectedPhotoCategories: selectedPhotoCategories == null
+          ? this.selectedPhotoCategories
+          : List<String>.unmodifiable(selectedPhotoCategories.toSet()),
       showTafseer: showTafseer ?? this.showTafseer,
       translationPackId: translationPackId ?? this.translationPackId,
       tafseerPackId: tafseerPackId ?? this.tafseerPackId,
@@ -271,6 +289,8 @@ class WallpaperSettings {
     'showArabic': showArabic,
     'rotation': rotation.name,
     'backgroundMode': backgroundMode.name,
+    'selectedBackgroundIds': selectedBackgroundIds,
+    'selectedPhotoCategories': selectedPhotoCategories,
     'showTafseer': showTafseer,
     'translationPackId': translationPackId,
     'tafseerPackId': tafseerPackId,
@@ -341,6 +361,20 @@ class WallpaperSettings {
         BackgroundMode.values,
         d.backgroundMode,
       ),
+      selectedBackgroundIds: j['selectedBackgroundIds'] is List
+          ? (j['selectedBackgroundIds'] as List)
+              .whereType<String>()
+              .where((id) => id.startsWith('gradient:'))
+              .toSet()
+              .toList(growable: false)
+          : d.selectedBackgroundIds,
+      selectedPhotoCategories: j['selectedPhotoCategories'] is List
+          ? (j['selectedPhotoCategories'] as List)
+              .whereType<String>()
+              .where((value) => value.isNotEmpty)
+              .toSet()
+              .toList(growable: false)
+          : d.selectedPhotoCategories,
       showTafseer: b('showTafseer', d.showTafseer),
       translationPackId: j['translationPackId'] is String
           ? j['translationPackId']! as String

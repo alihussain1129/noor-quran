@@ -282,6 +282,69 @@ class NoorWallpaperService : WallpaperService() {
             return Typeface.create(base, if (bold) Typeface.BOLD else Typeface.NORMAL)
         }
 
+        /// Samples the wallpaper behind one lock-screen text region after
+        /// the same darkness overlay used by onDraw. Each region chooses its
+        /// own foreground so a bright centre cannot force dark text over a
+        /// dark clock area (or vice versa).
+        private fun adaptiveTextColor(
+            bitmap: Bitmap?,
+            screenWidth: Int,
+            screenHeight: Int,
+            centerX: Float,
+            centerY: Float,
+            overlay: Float,
+            fallback: Int,
+            halfWidthFraction: Float = 0.32f,
+            halfHeightFraction: Float = 0.045f,
+        ): Int {
+            if (screenWidth <= 0 || screenHeight <= 0) return fallback
+            val samples = ArrayList<Double>(99)
+            val left = (centerX - halfWidthFraction).coerceIn(0f, 1f)
+            val right = (centerX + halfWidthFraction).coerceIn(0f, 1f)
+            val top = (centerY - halfHeightFraction).coerceIn(0f, 1f)
+            val bottom = (centerY + halfHeightFraction).coerceIn(0f, 1f)
+            val topColor = 0xFF092D2D.toInt()
+            val bottomColor = 0xFF125352.toInt()
+            val darkness = overlay.coerceIn(0f, 0.8f)
+
+            for (row in 0..8) {
+                val fy = top + (bottom - top) * row / 8f
+                for (column in 0..10) {
+                    val fx = left + (right - left) * column / 10f
+                    val source = if (bitmap != null && !bitmap.isRecycled) {
+                        val px = (fx * (bitmap.width - 1)).toInt().coerceIn(0, bitmap.width - 1)
+                        val py = (fy * (bitmap.height - 1)).toInt().coerceIn(0, bitmap.height - 1)
+                        bitmap.getPixel(px, py)
+                    } else {
+                        val red = (Color.red(topColor) * (1f - fy) + Color.red(bottomColor) * fy).toInt()
+                        val green = (Color.green(topColor) * (1f - fy) + Color.green(bottomColor) * fy).toInt()
+                        val blue = (Color.blue(topColor) * (1f - fy) + Color.blue(bottomColor) * fy).toInt()
+                        Color.rgb(red, green, blue)
+                    }
+                    val visible = Color.rgb(
+                        (Color.red(source) * (1f - darkness)).toInt().coerceIn(0, 255),
+                        (Color.green(source) * (1f - darkness)).toInt().coerceIn(0, 255),
+                        (Color.blue(source) * (1f - darkness)).toInt().coerceIn(0, 255),
+                    )
+                    samples.add(Color.luminance(visible).toDouble())
+                }
+            }
+            if (samples.isEmpty()) return fallback
+            samples.sort()
+            val low = samples[((samples.size - 1) * 0.25).toInt()]
+            val high = samples[((samples.size - 1) * 0.75).toInt()]
+            val dark = 0xFF171A18.toInt()
+            val light = 0xFFFDFCF7.toInt()
+            fun contrast(foreground: Double, background: Double): Double {
+                val brighter = maxOf(foreground, background)
+                val darker = minOf(foreground, background)
+                return (brighter + 0.05) / (darker + 0.05)
+            }
+            val darkWorst = contrast(Color.luminance(dark).toDouble(), low)
+            val lightWorst = contrast(Color.luminance(light).toDouble(), high)
+            return if (darkWorst >= lightWorst) dark else light
+        }
+
         private fun textPaint(
             size: Float, color: Int, align: Paint.Align, bold: Boolean,
             shadowOn: Boolean, strength: Float, k: Float,
@@ -293,7 +356,8 @@ class NoorWallpaperService : WallpaperService() {
             p.typeface = typeface(bold)
             if (shadowOn) {
                 val a = (strength.coerceIn(0f, 1f) * 255).toInt()
-                p.setShadowLayer(6f * k, 0f, 2f * k, Color.argb(a, 0, 0, 0))
+                val halo = if (Color.luminance(color) < 0.5f) Color.WHITE else Color.BLACK
+                p.setShadowLayer(6f * k, 0f, 2f * k, Color.argb(a, Color.red(halo), Color.green(halo), Color.blue(halo)))
             }
             return p
         }
@@ -421,9 +485,11 @@ class NoorWallpaperService : WallpaperService() {
                 0f, 0f, 0f, h, 0xFF092D2DL.toInt(), 0xFF125352L.toInt(), Shader.TileMode.CLAMP,
             )
             canvas.drawRect(0f, 0f, w, h, bg)
+            var backgroundForSampling: Bitmap? = null
             if (h >= w) {
                 val scene = if (g != null) g.background else loadBackground()
                 if (scene != null) {
+                    backgroundForSampling = scene
                     canvas.drawBitmap(scene, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
                 }
             }
@@ -449,17 +515,26 @@ class NoorWallpaperService : WallpaperService() {
                 "bottom" -> h * 0.76f
                 else -> 120f * k
             }
+            val clockColor = adaptiveTextColor(
+                backgroundForSampling,
+                w.toInt(),
+                h.toInt(),
+                (x / w).coerceIn(0f, 1f),
+                (y / h).coerceIn(0f, 1f),
+                overlay,
+                textColor,
+            )
             val hideDup = onLock && flag("hideClockOnLock", true)
             if (flag("showClock", true) && !hideDup) {
                 val text = SimpleDateFormat(if (use24) "HH:mm" else "h:mm a", Locale.ENGLISH).format(date)
-                val p = textPaint(64f * k * scale, textColor, pAlign, true, shadowOn, strength, k)
+                val p = textPaint(64f * k * scale, clockColor, pAlign, true, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
                 y += 36f * k * scale
             }
             if (flag("showGregorian", true) && !hideDup) {
                 val text = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH).format(date)
-                val p = textPaint(15f * k, textColor, pAlign, false, shadowOn, strength, k)
+                val p = textPaint(15f * k, clockColor, pAlign, false, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
                 y += 24f * k
@@ -473,7 +548,7 @@ class NoorWallpaperService : WallpaperService() {
             val hijri = if (fresh && !hideDup && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
             if (hijri != null) {
                 val text = "${hijri.optInt("day")} ${hijri.optString("monthName")} ${hijri.optInt("year")} AH"
-                val p = textPaint(15f * k, textColor, pAlign, false, shadowOn, strength, k)
+                val p = textPaint(15f * k, clockColor, pAlign, false, shadowOn, strength, k)
                 fit(p, text, w - 56f * k)
                 canvas.drawText(text, x, y, p)
             }
@@ -513,7 +588,18 @@ class NoorWallpaperService : WallpaperService() {
                     order.forEachIndexed { i, key ->
                         val cx = 20f * k + colW * (i + 0.5f)
                         val isNext = key == nk && !nextIsTomorrow
-                        val c = if (isNext) gold else textColor
+                        val localColor = adaptiveTextColor(
+                            backgroundForSampling,
+                            w.toInt(),
+                            h.toInt(),
+                            (cx / w).coerceIn(0f, 1f),
+                            (baseline / h).coerceIn(0f, 1f),
+                            overlay,
+                            textColor,
+                            halfWidthFraction = (colW / w * 0.42f).coerceIn(0.035f, 0.12f),
+                            halfHeightFraction = 0.025f,
+                        )
+                        val c = if (isNext && Color.luminance(localColor) > 0.5f) gold else localColor
                         val label = textPaint(11f * k, c, Paint.Align.CENTER, false, shadowOn, strength, k)
                         val time = textPaint(15f * k, c, Paint.Align.CENTER, true, shadowOn, strength, k)
                         canvas.drawText(names[key] ?: key, cx, baseline - 22f * k, label)
@@ -525,7 +611,26 @@ class NoorWallpaperService : WallpaperService() {
                     val left = if (mins >= 60L) "${mins / 60L}h ${mins % 60L}m" else "${mins}m"
                     val text = "${names[nk] ?: nk} in $left"
                     val rowY = if (showTable) baseline - 62f * k else baseline
-                    val p = textPaint(16f * k, gold, Paint.Align.CENTER, true, shadowOn, strength, k)
+                    val nextColor = adaptiveTextColor(
+                        backgroundForSampling,
+                        w.toInt(),
+                        h.toInt(),
+                        0.5f,
+                        (rowY / h).coerceIn(0f, 1f),
+                        overlay,
+                        textColor,
+                        halfWidthFraction = 0.28f,
+                        halfHeightFraction = 0.03f,
+                    )
+                    val p = textPaint(
+                        16f * k,
+                        if (Color.luminance(nextColor) > 0.5f) gold else nextColor,
+                        Paint.Align.CENTER,
+                        true,
+                        shadowOn,
+                        strength,
+                        k,
+                    )
                     canvas.drawText(text, w / 2f, rowY, p)
                 }
             }

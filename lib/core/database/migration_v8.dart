@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 /// Typed, overlap-allowed tafseer blocks (pack format
 /// "noor-tafseer-blocks-pack"). Additive: the v1 tafseer tables are untouched.

@@ -59,15 +59,15 @@ Future<Widget> _host(
   return ProviderScope(
     overrides: [
       sharedPrefsProvider.overrideWithValue(p),
-      surahAyahsProvider.overrideWith(
-        (ref, s) async => [
+      surahAyahsForEditionProvider.overrideWith(
+        (ref, key) async => [
           for (var i = 1; i <= count; i++)
             Ayah(
-              surah: s,
+              surah: key.surah,
               number: i,
-              text: i == 1 && s != 1 && s != 9
-                  ? '$_bismillah TEST-AYAH-$s-$i'
-                  : 'TEST-AYAH-$s-$i',
+              text: i == 1 && surah != 1 && surah != 9
+                  ? '$_bismillah TEST-AYAH-$surah-$i'
+                  : 'TEST-AYAH-$surah-$i',
             ),
         ],
       ),
@@ -301,7 +301,10 @@ void main() {
     );
     expect(find.text('Al-Faatiha'), findsOneWidget);
     expect(find.text('The Opening · 7 Ayahs'), findsOneWidget);
-    expect(find.byTooltip('Download Surah'), findsWidgets);
+    expect(find.byTooltip('Download for offline playback'), findsWidgets);
+    await tester.tap(find.byType(DropdownButtonFormField<bool>));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheikh Muhammad Al-Luhaidan'), findsOneWidget);
   });
 
   testWidgets('the strip shows the juz, page and ayah of the current ayah', (

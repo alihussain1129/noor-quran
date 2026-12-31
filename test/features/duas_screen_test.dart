@@ -71,6 +71,15 @@ Future<void> _host(
           (ref, category) async =>
               entries.where((e) => e.category == category).toList(),
         ),
+        duaSearchProvider.overrideWith(
+          (ref, query) async => entries.where((e) =>
+              e.title?.toLowerCase().contains(query.toLowerCase()) == true ||
+              e.arabic.contains(query) ||
+              e.translations.values.any((value) =>
+                  value.toLowerCase().contains(query.toLowerCase())) ||
+              e.reference?.toLowerCase().contains(query.toLowerCase()) == true
+          ).toList(),
+        ),
       ],
       child: MaterialApp(home: DuasScreen(importDir: dir)),
     ),
@@ -85,13 +94,25 @@ void main() {
     await _host(t);
     expect(find.text('No duas are installed.'), findsOneWidget);
     expect(find.textContaining('SYNTHETIC'), findsNothing);
-    expect(find.text('Install from import folder'), findsOneWidget);
+    expect(find.text('Import additional pack'), findsOneWidget);
   });
 
-  testWidgets('it says Noor includes no duas and the release rule', (t) async {
+  testWidgets('it explains the bundled dua library and licence rule', (t) async {
     await _host(t);
-    expect(find.textContaining('does not include any duas'), findsOneWidget);
-    expect(find.textContaining('In release builds'), findsOneWidget);
+    expect(find.textContaining('Noor includes Quranic supplications'), findsOneWidget);
+    expect(find.textContaining('licence status'), findsOneWidget);
+  });
+
+  testWidgets('search finds a dua by its translation and opens its details', (t) async {
+    await _host(t, entries: const [_e1, _e2]);
+    await t.enterText(find.byType(TextField).first, 'synthetic english');
+    await t.pumpAndSettle();
+    expect(find.text('SYN CAT A'), findsNothing);
+    expect(find.text('SYNTHETIC ARABIC ONE'), findsOneWidget);
+    await t.tap(find.text('SYNTHETIC ARABIC ONE'));
+    await t.pumpAndSettle();
+    expect(find.text('SYNTHETIC URDU'), findsOneWidget);
+    expect(find.text('SYNTHETIC ENGLISH'), findsOneWidget);
   });
 
   testWidgets('categories are listed with their counts', (t) async {
@@ -130,7 +151,7 @@ void main() {
 
   testWidgets('a missing import folder gives an honest note', (t) async {
     await _host(t, dir: Directory('/definitely/not/here'));
-    await t.tap(find.text('Install from import folder'));
+    await t.tap(find.text('Import additional pack'));
     await t.pumpAndSettle();
     expect(find.textContaining('Import folder not found'), findsOneWidget);
   });

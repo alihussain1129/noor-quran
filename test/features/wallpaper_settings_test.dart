@@ -53,11 +53,15 @@ void main() {
       backgroundId: 'file:/data/x.jpg',
       animations: true,
       dailyRotation: true,
+      selectedBackgroundIds: const ['gradient:3', 'gradient:12'],
+      selectedPhotoCategories: const ['Makkah', 'Ramadan'],
     );
     final back = WallpaperSettings.fromJson(
       jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>,
     );
     expect(back, s);
+    expect(back.selectedBackgroundIds, ['gradient:3', 'gradient:12']);
+    expect(back.selectedPhotoCategories, ['Makkah', 'Ramadan']);
   });
 
   test('out-of-range and wrong-typed values are repaired', () {
@@ -77,6 +81,14 @@ void main() {
     expect(s.align, WallpaperAlign.center);
     expect(s.showClock, isTrue);
     expect(s.backgroundId, 'gradient:0');
+    final selected = WallpaperSettings.fromJson({
+      'selectedBackgroundIds': ['gradient:4', 'file:/private/photo.jpg', 3],
+    });
+    expect(selected.selectedBackgroundIds, ['gradient:4']);
+    final photoCategories = WallpaperSettings.fromJson({
+      'selectedPhotoCategories': ['Makkah', 'Ramadan', 4, ''],
+    });
+    expect(photoCategories.selectedPhotoCategories, ['Makkah', 'Ramadan']);
   });
 
   test('corrupt stored data falls back to defaults', () async {

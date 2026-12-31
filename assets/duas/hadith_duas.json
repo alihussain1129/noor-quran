@@ -1,0 +1,261 @@
+{
+  "format": "noor-duas-pack",
+  "v": 1,
+  "id": "noor_prophetic_duas",
+  "title": "Prophetic Supplications — Verified Hadith",
+  "sourceId": "noor_hadith_dua_sources",
+  "sourceName": "Hadith collections (references recorded per narration)",
+  "sourceUrl": "https://sunnah.com/riyadussalihin/16",
+  "publisher": "Noor Quran",
+  "edition": "Arabic matn transcribed with collection references; English and Urdu meanings are original Noor translations. Grades are recorded only where the cited source states them.",
+  "attribution": "Hadith wording and references are attributed individually. Do not infer a grade from a website category; preserve the named collection and grading authority.",
+  "entries": [
+    {
+      "id": "hadith_good_both_lives",
+      "category": "General · Dunya & Akhirah",
+      "title": "A comprehensive dua frequently made by the Prophet ﷺ",
+      "arabic": "اللَّهُمَّ آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+      "transliteration": "Allahumma atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar.",
+      "translations": {
+        "en": "O Allah, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
+        "ur": "اے اللہ! ہمیں دنیا میں بھلائی عطا فرما اور آخرت میں بھی بھلائی عطا فرما، اور ہمیں آگ کے عذاب سے بچا۔"
+      },
+      "reference": "Riyad as-Salihin 1467; reported in Sahih al-Bukhari and Sahih Muslim · https://sunnah.com/riyadussalihin:1467 · Grade: Agreed upon (reported by al-Bukhari and Muslim)",
+      "grade": "Agreed upon (reported by al-Bukhari and Muslim)"
+    },
+    {
+      "id": "hadith_guidance_taqwa",
+      "category": "Guidance & Faith",
+      "title": "Ask for guidance, piety and contentment",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+      "transliteration": "Allahumma inni as'alukal-huda wat-tuqa wal-'afafa wal-ghina.",
+      "translations": {
+        "en": "O Allah, I ask You for guidance, mindfulness of You, chastity and sufficiency.",
+        "ur": "اے اللہ! میں تجھ سے ہدایت، تقویٰ، پاک دامنی اور بے نیازی مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1468; Sahih Muslim · https://sunnah.com/riyadussalihin:1468 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_forgive_guide_provide",
+      "category": "Forgiveness · Health · Rizq",
+      "title": "A concise dua for this life and the next",
+      "arabic": "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي",
+      "transliteration": "Allahummaghfir li, warhamni, wahdini, wa 'afini, warzuqni.",
+      "translations": {
+        "en": "O Allah, forgive me, have mercy on me, guide me, grant me well-being and provide for me.",
+        "ur": "اے اللہ! مجھے بخش دے، مجھ پر رحم فرما، مجھے ہدایت دے، مجھے عافیت عطا فرما اور مجھے رزق دے۔"
+      },
+      "reference": "Riyad as-Salihin 1469; Sahih Muslim · https://sunnah.com/riyadussalihin:1469 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_turn_hearts",
+      "category": "Guidance & Faith",
+      "title": "Turn our hearts towards obedience",
+      "arabic": "اللَّهُمَّ مُصَرِّفَ الْقُلُوبِ صَرِّفْ قُلُوبَنَا عَلَى طَاعَتِكَ",
+      "transliteration": "Allahumma musarrifal-qulubi, sarrif qulubana 'ala ta'atik.",
+      "translations": {
+        "en": "O Allah, Controller of the hearts, direct our hearts towards obedience to You.",
+        "ur": "اے دلوں کو پھیرنے والے اللہ! ہمارے دلوں کو اپنی اطاعت کی طرف پھیر دے۔"
+      },
+      "reference": "Riyad as-Salihin 1470; Sahih Muslim · https://sunnah.com/riyadussalihin:1470 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_affairs_reformed",
+      "category": "Guidance & Well-being",
+      "title": "Ask Allah to set right all your affairs",
+      "arabic": "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِيَ الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+      "transliteration": "Allahumma aslih li diniyalladhi huwa 'ismatu amri, wa aslih li dunyaya allati fiha ma'ashi, wa aslih li akhirati allati fiha ma'adi, waj'alil-hayata ziyadatan li fi kulli khayr, waj'alil-mawta rahatan li min kulli sharr.",
+      "translations": {
+        "en": "O Allah, set right my religion, which safeguards my affairs; set right my worldly life in which I live; set right my Hereafter to which I return. Make life an increase for me in every good, and make death a relief for me from every evil.",
+        "ur": "اے اللہ! میرے دین کو درست فرما جو میرے معاملات کی حفاظت ہے، میری دنیا کو درست فرما جس میں میری زندگی ہے، اور میری آخرت کو درست فرما جہاں مجھے لوٹ کر جانا ہے۔ میری زندگی کو ہر بھلائی میں اضافے کا ذریعہ بنا اور موت کو ہر برائی سے راحت بنا۔"
+      },
+      "reference": "Riyad as-Salihin 1472; Sahih Muslim · https://sunnah.com/riyadussalihin:1472 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_afiyah_morning_evening",
+      "category": "Protection & Well-being",
+      "title": "Ask for pardon and well-being morning and evening",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي",
+      "transliteration": "Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah. Allahumma inni as'alukal-'afwa wal-'afiyata fi dini wa dunyaya wa ahli wa mali.",
+      "translations": {
+        "en": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, worldly life, family and wealth.",
+        "ur": "اے اللہ! میں تجھ سے دنیا اور آخرت میں معافی اور عافیت مانگتا ہوں۔ اے اللہ! میں اپنے دین، دنیا، اہل و عیال اور مال میں معافی اور عافیت مانگتا ہوں۔"
+      },
+      "reference": "Sunan Ibn Majah 3871 · https://sunnah.com/ibnmajah:3871 · Grade: Sahih (Darussalam grading shown on the cited page)",
+      "grade": "Sahih (Darussalam grading shown on the cited page)"
+    },
+    {
+      "id": "hadith_seek_refuge_distress",
+      "category": "Protection & Hardship",
+      "title": "Seek refuge from severe hardship and harmful decree",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ جَهْدِ الْبَلَاءِ، وَدَرَكِ الشَّقَاءِ، وَسُوءِ الْقَضَاءِ، وَشَمَاتَةِ الْأَعْدَاءِ",
+      "transliteration": "Allahumma inni a'udhu bika min jahdil-bala', wa darakish-shaqa', wa su'il-qada', wa shamatatil-a'da'.",
+      "translations": {
+        "en": "O Allah, I seek refuge in You from severe trials, reaching misery, an evil decree, and the gloating of enemies.",
+        "ur": "اے اللہ! میں سخت آزمائش، بدبختی کے آ پہنچنے، برے فیصلے اور دشمنوں کے خوش ہونے سے تیری پناہ مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1471 · Sahih al-Bukhari and Sahih Muslim · https://sunnah.com/riyadussalihin:1471 · Grade: Agreed upon; al-Bukhari and Muslim",
+      "grade": "Agreed upon; al-Bukhari and Muslim"
+    },
+    {
+      "id": "hadith_guidance_uprightness",
+      "category": "Guidance & Faith",
+      "title": "Ask for guidance and right direction",
+      "arabic": "اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي",
+      "transliteration": "Allahumma ihdini wa saddidni.",
+      "translations": {
+        "en": "O Allah, guide me and make me steadfast and correct.",
+        "ur": "اے اللہ! مجھے ہدایت دے اور مجھے درست راستے پر ثابت قدم رکھ۔"
+      },
+      "reference": "Riyad as-Salihin 1473 · Sahih Muslim · https://sunnah.com/riyadussalihin:1473 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_refuge_weakness_debt",
+      "category": "Protection & Well-being",
+      "title": "Seek refuge from weakness, laziness and debt",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْهَرَمِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ",
+      "transliteration": "Allahumma inni a'udhu bika minal-'ajzi wal-kasali wal-jubni wal-harami wal-bukhli, wa a'udhu bika min 'adhabil-qabri, wa a'udhu bika min fitnatil-mahya wal-mamat.",
+      "translations": {
+        "en": "O Allah, I seek refuge in You from helplessness, laziness, cowardice, old age and miserliness; from the punishment of the grave; and from the trials of life and death.",
+        "ur": "اے اللہ! میں بے بسی، سستی، بزدلی، بڑھاپے اور بخل سے تیری پناہ مانگتا ہوں، قبر کے عذاب اور زندگی و موت کے فتنوں سے بھی تیری پناہ چاہتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1474 · Sahih Muslim · https://sunnah.com/riyadussalihin:1474 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_salat_forgiveness",
+      "category": "Forgiveness & Mercy",
+      "title": "Ask forgiveness for your many shortcomings",
+      "arabic": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+      "transliteration": "Allahumma inni zalamtu nafsi zulman kathiran, wa la yaghfirudh-dhunuba illa Anta, faghfir li maghfiratan min 'indika, warhamni, innaka Antal-Ghafurur-Rahim.",
+      "translations": {
+        "en": "O Allah, I have greatly wronged myself, and none forgives sins except You. Grant me forgiveness from Yourself and have mercy on me. You are the Most Forgiving, the Most Merciful.",
+        "ur": "اے اللہ! میں نے اپنی جان پر بہت ظلم کیا، اور تیرے سوا کوئی گناہوں کو نہیں بخشتا۔ پس اپنے پاس سے مجھے بخش دے اور مجھ پر رحم فرما۔ بے شک تو بہت بخشنے والا، نہایت رحم کرنے والا ہے۔"
+      },
+      "reference": "Riyad as-Salihin 1475 · Sahih al-Bukhari and Sahih Muslim · https://sunnah.com/riyadussalihin:1475 · Grade: Agreed upon; al-Bukhari and Muslim",
+      "grade": "Agreed upon; al-Bukhari and Muslim"
+    },
+    {
+      "id": "hadith_comprehensive_forgiveness",
+      "category": "Forgiveness & Mercy",
+      "title": "Ask forgiveness for every kind of mistake",
+      "arabic": "اللَّهُمَّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي، وَإِسْرَافِي فِي أَمْرِي، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي جِدِّي وَهَزْلِي، وَخَطَئِي وَعَمْدِي، وَكُلُّ ذَلِكَ عِنْدِي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ وَأَنْتَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "transliteration": "Allahummaghfir li khati'ati wa jahli, wa israfi fi amri, wa ma Anta a'lamu bihi minni. Allahummaghfir li jiddi wa hazli, wa khata'i wa 'amdi, wa kullu dhalika 'indi. Allahummaghfir li ma qaddamtu wa ma akhkhartu, wa ma asrartu wa ma a'lantu, wa ma Anta a'lamu bihi minni.",
+      "translations": {
+        "en": "O Allah, forgive my errors, ignorance and excesses, and what You know better than I do. Forgive what I did seriously or in jest, by mistake or deliberately, and all that is within me. Forgive what I did before and after, secretly and openly, and what You know better than I do. You are the One who brings forward and puts back, and You have power over all things.",
+        "ur": "اے اللہ! میری خطائیں، نادانی، معاملات میں زیادتی اور وہ سب کچھ بخش دے جسے تو مجھ سے زیادہ جانتا ہے۔ میری سنجیدگی اور مذاق، بھول اور جان بوجھ کر کیے گئے اعمال کو بخش دے، اور میرے اگلے پچھلے، پوشیدہ اور ظاہر تمام گناہ معاف فرما۔ تو ہی آگے کرنے والا اور پیچھے کرنے والا ہے، اور تو ہر چیز پر قادر ہے۔"
+      },
+      "reference": "Riyad as-Salihin 1476 · Sahih al-Bukhari and Sahih Muslim · https://sunnah.com/riyadussalihin:1476 · Grade: Agreed upon; al-Bukhari and Muslim",
+      "grade": "Agreed upon; al-Bukhari and Muslim"
+    },
+    {
+      "id": "hadith_refuge_from_own_deeds",
+      "category": "Protection & Well-being",
+      "title": "Seek refuge from the evil of your deeds",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ مَا عَمِلْتُ، وَمِنْ شَرِّ مَا لَمْ أَعْمَلْ",
+      "transliteration": "Allahumma inni a'udhu bika min sharri ma 'amiltu, wa min sharri ma lam a'mal.",
+      "translations": {
+        "en": "O Allah, I seek refuge in You from the evil of what I have done and the evil of what I have not done.",
+        "ur": "اے اللہ! میں اپنے کیے ہوئے اعمال کے شر سے اور ان اعمال کے شر سے جو میں نے نہیں کیے، تیری پناہ مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1477 · Sahih Muslim · https://sunnah.com/riyadussalihin:1477 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_preservation_blessings",
+      "category": "Gratitude & Protection",
+      "title": "Seek protection from the loss of blessings",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ",
+      "transliteration": "Allahumma inni a'udhu bika min zawali ni'matika, wa tahawwuli 'afiyatika, wa fuja'ati niqmatika, wa jami'i sakhatika.",
+      "translations": {
+        "en": "O Allah, I seek refuge in You from the loss of Your blessings, the change of the well-being You grant, Your sudden punishment, and all that incurs Your displeasure.",
+        "ur": "اے اللہ! میں تیری نعمت کے زائل ہونے، عافیت کے بدل جانے، اچانک عذاب اور تیری ہر ناراضی سے تیری پناہ مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1478 · Sahih Muslim · https://sunnah.com/riyadussalihin:1478 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_purify_soul",
+      "category": "Guidance & Protection",
+      "title": "Ask Allah to purify the soul and grant beneficial knowledge",
+      "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْبُخْلِ وَالْهَرَمِ وَعَذَابِ الْقَبْرِ، اللَّهُمَّ آتِ نَفْسِي تَقْوَاهَا وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا أَنْتَ وَلِيُّهَا وَمَوْلَاهَا، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ وَمِنْ قَلْبٍ لَا يَخْشَعُ وَمِنْ نَفْسٍ لَا تَشْبَعُ وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+      "transliteration": "Allahumma inni a'udhu bika minal-'ajzi wal-kasali wal-bukhli wal-harami wa 'adhabil-qabr. Allahumma ati nafsi taqwaha wa zakkiha Anta khayru man zakkaha, Anta waliyyuha wa mawlaha. Allahumma inni a'udhu bika min 'ilmin la yanfa', wa min qalbin la yakhsha', wa min nafsin la tashba', wa min da'watin la yustajabu laha.",
+      "translations": {
+        "en": "O Allah, I seek refuge in You from incapacity, laziness, miserliness, old age and the punishment of the grave. Grant my soul its mindfulness and purify it; You are the best to purify it, its Guardian and Master. I seek refuge in You from knowledge that does not benefit, a heart that is not humble, a soul that is never satisfied, and a supplication that is not answered.",
+        "ur": "اے اللہ! میں بے بسی، سستی، بخل، بڑھاپے اور قبر کے عذاب سے تیری پناہ مانگتا ہوں۔ میرے نفس کو تقویٰ عطا فرما اور اسے پاک کر، تو ہی اسے سب سے بہتر پاک کرنے والا ہے، تو ہی اس کا کارساز اور مالک ہے۔ میں ایسے علم سے جو نفع نہ دے، ایسے دل سے جو عاجزی نہ کرے، ایسے نفس سے جو سیر نہ ہو اور ایسی دعا سے جو قبول نہ ہو، تیری پناہ مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1479 · Sahih Muslim · https://sunnah.com/riyadussalihin:1479 · Grade: Sahih Muslim",
+      "grade": "Sahih Muslim"
+    },
+    {
+      "id": "hadith_love_allah",
+      "category": "Love & Worship",
+      "title": "Ask for Allah's love and deeds that lead to it",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ وَالْعَمَلَ الَّذِي يُبَلِّغُنِي حُبَّكَ، اللَّهُمَّ اجْعَلْ حُبَّكَ أَحَبَّ إِلَيَّ مِنْ نَفْسِي وَأَهْلِي وَمِنَ الْمَاءِ الْبَارِدِ",
+      "transliteration": "Allahumma inni as'aluka hubbaka wa hubba man yuhibbuka wal-'amalalladhi yuballighuni hubbaka. Allahumma aj'al hubbaka ahabba ilayya min nafsi wa ahli wa minal-ma'il-barid.",
+      "translations": {
+        "en": "O Allah, I ask You for Your love, the love of those who love You, and deeds that bring me closer to Your love. Make Your love dearer to me than myself, my family and cool water.",
+        "ur": "اے اللہ! میں تجھ سے تیری محبت، تجھ سے محبت کرنے والوں کی محبت اور ایسے اعمال مانگتا ہوں جو مجھے تیری محبت تک پہنچا دیں۔ اپنی محبت کو میرے نزدیک میری جان، میرے اہل و عیال اور ٹھنڈے پانی سے بھی زیادہ محبوب بنا دے۔"
+      },
+      "reference": "Riyad as-Salihin 1490 · Jami' at-Tirmidhi · https://sunnah.com/riyadussalihin:1490 · Grade: Hasan (as stated by at-Tirmidhi)",
+      "grade": "Hasan (as stated by at-Tirmidhi)"
+    },
+    {
+      "id": "hadith_ask_for_mercy_jannah",
+      "category": "Hereafter & Protection",
+      "title": "Ask for Allah's mercy, forgiveness and Paradise",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ وَعَزَائِمَ مَغْفِرَتِكَ وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ وَالْفَوْزَ بِالْجَنَّةِ وَالنَّجَاةَ مِنَ النَّارِ",
+      "transliteration": "Allahumma inni as'aluka mujibati rahmatika wa 'aza'ima maghfiratika was-salamata min kulli ithmin wal-ghanimata min kulli birrin wal-fawza bil-jannati wan-najata minan-nar.",
+      "translations": {
+        "en": "O Allah, I ask You for the means that bring Your mercy, the resolve of Your forgiveness, safety from every sin, a share in every good deed, success in attaining Paradise and deliverance from the Fire.",
+        "ur": "اے اللہ! میں تجھ سے تیری رحمت کے اسباب، تیری مغفرت کے پختہ فیصلے، ہر گناہ سے سلامتی، ہر نیکی میں حصہ، جنت کی کامیابی اور جہنم سے نجات مانگتا ہوں۔"
+      },
+      "reference": "Riyad as-Salihin 1493 · Al-Hakim · https://sunnah.com/riyadussalihin:1493 · Grade: Al-Hakim stated it is Sahih according to the conditions of Muslim",
+      "grade": "Al-Hakim stated it is Sahih according to the conditions of Muslim"
+    },
+    {
+      "id": "hadith_help_remembrance",
+      "category": "Prayer · Gratitude & Worship",
+      "title": "Ask for help remembering and worshipping Allah",
+      "arabic": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+      "transliteration": "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik.",
+      "translations": {
+        "en": "O Allah, help me to remember You, thank You and worship You in the best manner.",
+        "ur": "اے اللہ! اپنے ذکر، اپنے شکر اور بہترین طریقے سے اپنی عبادت کرنے میں میری مدد فرما۔"
+      },
+      "reference": "Sunan Abi Dawud 1522 · https://sunnah.com/abudawud:1522 · Grade: Sahih (Al-Albani)",
+      "grade": "Sahih (Al-Albani)"
+    },
+    {
+      "id": "hadith_beneficial_knowledge_provision",
+      "category": "Knowledge · Rizq · Morning",
+      "title": "Ask for beneficial knowledge and good provision",
+      "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+      "transliteration": "Allahumma inni as'aluka 'ilman nafi'an wa rizqan tayyiban wa 'amalan mutaqabbalan.",
+      "translations": {
+        "en": "O Allah, I ask You for beneficial knowledge, good provision and deeds that are accepted.",
+        "ur": "اے اللہ! میں تجھ سے نفع دینے والا علم، پاکیزہ رزق اور قبول ہونے والے اعمال مانگتا ہوں۔"
+      },
+      "reference": "Sunan Ibn Majah 925 · https://sunnah.com/ibnmajah:925 · Grade: Sahih (Darussalam)",
+      "grade": "Sahih (Darussalam)"
+    },
+    {
+      "id": "hadith_firm_heart",
+      "category": "Faith · Steadfastness",
+      "title": "Ask Allah to keep your heart firm upon faith",
+      "arabic": "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+      "transliteration": "Ya Muqallibal-qulubi, thabbit qalbi 'ala dinik.",
+      "translations": {
+        "en": "O Turner of the hearts, keep my heart firm upon Your religion.",
+        "ur": "اے دلوں کو پھیرنے والے! میرے دل کو اپنے دین پر ثابت قدم رکھ۔"
+      },
+      "reference": "Jami at-Tirmidhi 2140 · https://sunnah.com/tirmidhi:2140 · Grade: Hasan (at-Tirmidhi)",
+      "grade": "Hasan (at-Tirmidhi)"
+    }
+  ]
+}

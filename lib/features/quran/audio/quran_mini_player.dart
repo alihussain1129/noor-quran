@@ -55,6 +55,11 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
     final color = theme.colorScheme.primary;
     final surah = audio.playingSurah!;
     final ayah = audio.currentAyah;
+    final title = audio.isExternalPlayback
+        ? '${audio.playingTitle ?? 'Jamaat recitation'}'
+            '${ayah == null ? '' : ' · Ayah $ayah'}'
+        : '${surahMetaData[surah - 1].english}'
+            '${ayah == null ? '' : ' · Ayah $ayah'}';
 
     return Material(
       color: theme.colorScheme.surface,
@@ -67,10 +72,17 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${surahMetaData[surah - 1].english}'
-                '${ayah == null ? '' : ' · Ayah $ayah'}',
+                title,
                 style: theme.textTheme.labelLarge,
               ),
+              if (audio.currentWord?.isTimingUncertain == true)
+                Text(
+                  'This word timing needs review',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: const Color(0xFF9A6500),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               StreamBuilder<Duration?>(
                 stream: _player.durationStream,
                 builder: (context, durationSnap) {

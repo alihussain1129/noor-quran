@@ -10,13 +10,14 @@ import '../../../core/content/content_providers.dart';
 import '../../../core/content/duas_pack_installer.dart';
 import '../data/duas_providers.dart';
 import 'dua_list_screen.dart';
+import 'dua_detail_screen.dart';
 
 const _adbHelp =
     'adb shell mkdir -p /sdcard/Android/data/com.noor.noor/files/duas_import\n'
     'adb push pack.json /sdcard/Android/data/com.noor.noor/files/duas_import/';
 
-/// Duas categories, installed packs and their licence status. Noor bundles no
-/// duas. A pack is installed only from a file you obtained legally.
+/// Offline Quranic and Prophetic supplications, installed packs and their
+/// licence status. Additional packs can be imported from files obtained legally.
 class DuasScreen extends ConsumerStatefulWidget {
   const DuasScreen({super.key, this.importDir});
 
@@ -29,6 +30,7 @@ class DuasScreen extends ConsumerStatefulWidget {
 
 class _DuasScreenState extends ConsumerState<DuasScreen> {
   bool _busy = false;
+  String _searchQuery = '';
   String? _note;
   List<DuasInstallResult> _results = const [];
 
@@ -37,6 +39,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
     ref.invalidate(duaCategoriesProvider);
     ref.invalidate(duaEntriesProvider);
     ref.invalidate(duaEntryProvider);
+    ref.invalidate(duaSearchProvider);
     ref.invalidate(contentRegistryProvider);
   }
 
@@ -122,6 +125,9 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
     final packs = ref
         .watch(duaPacksProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <DuaPack>[]);
+    final searchResults = _searchQuery.trim().isEmpty
+        ? null
+        : ref.watch(duaSearchProvider(_searchQuery));
     final registry = ref
         .watch(contentRegistryProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <RegistryEntry>[]);
@@ -137,14 +143,56 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
           Text(
-            'Noor does not include any duas. A pack is installed only from a '
-            'file you obtained legally, and only counts as cleared once its '
-            'licence is verified in the registry. In release builds a pack '
-            'installs only when its licence is verified.',
+            'Noor includes Quranic supplications and Prophetic duas for offline '
+            'reading. Each pack shows its source and licence status; pending '
+            'means available in this personal library but not cleared for '
+            'public redistribution.',
             style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
           ),
           const SizedBox(height: NoorSpacing.md),
-          if (categories.isEmpty)
+          TextField(
+            onChanged: (value) => setState(() => _searchQuery = value),
+            decoration: const InputDecoration(
+              labelText: 'Search duas',
+              hintText: 'Arabic, Urdu, English or source reference',
+              prefixIcon: Icon(Icons.search_rounded),
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.md),
+          if (_searchQuery.trim().isNotEmpty)
+            searchResults!.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => const Text('Could not search the offline dua library.'),
+              data: (matches) => matches.isEmpty
+                  ? const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(NoorSpacing.md),
+                        child: Text('No matching duas found.'),
+                      ),
+                    )
+                  : Card(
+                      child: Column(
+                        children: [
+                          for (final entry in matches)
+                            ListTile(
+                              title: Text(
+                                entry.title ?? entry.arabic,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text('${entry.category} · ${entry.reference ?? ''}'),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => DuaDetailScreen(entry: entry),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+            )
+          else if (categories.isEmpty)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(NoorSpacing.md),
@@ -202,7 +250,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
           ],
           const SizedBox(height: NoorSpacing.lg),
           Text(
-            'Install from the import folder',
+            'Import an additional dua pack',
             style: TextStyle(
               color: cs.onSurfaceVariant,
               fontWeight: FontWeight.w700,
@@ -225,7 +273,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.download_rounded),
-              label: const Text('Install from import folder'),
+              label: const Text('Import additional pack'),
             ),
           ),
           if (_note != null)

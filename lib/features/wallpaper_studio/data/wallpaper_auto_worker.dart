@@ -12,6 +12,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/storage/prefs.dart';
 import 'live_wallpaper_channel.dart';
 import 'wallpaper_auto_engine.dart';
+import '../../prayer/data/prayer_alarm_scheduler.dart';
 
 const kAutoTaskName = 'noor.wallpaper.auto';
 
@@ -26,6 +27,13 @@ void noorBackgroundDispatcher() {
       ui.DartPluginRegistrant.ensureInitialized();
       final prefs = await SharedPreferences.getInstance();
       await prefs.reload();
+      if (task == kPrayerAlarmRefreshTaskName) {
+        return await rebuildPrayerAlarmsInBackground(
+          preferences: prefs,
+          requestId: inputData?['request_id'] as String?,
+        );
+      }
+      if (task != kAutoTaskName) return false;
       if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
         return true;
       }
@@ -95,8 +103,9 @@ Future<void> disableAutoWallpaper(SharedPreferences prefs) async {
   } catch (_) {
     // It was not registered.
   }
-  // Preserve generated wallpapers and schedule files. Disabling Auto only
-  // stops future background work; it must never recursively delete app data.
+  // Freeze the currently active generation instead of leaving old future
+  // prayer-time slots in schedule.json.
+  await clearAutoWallpaperSchedule(prefs);
 }
 
 /// Called once when the app opens: keeps the schedule topped up.

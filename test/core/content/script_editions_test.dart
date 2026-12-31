@@ -64,6 +64,13 @@ void main() {
     );
     await seedScriptEditions(db);
     expect((await edition(db))['verification_status'], 'verified');
-    expect(await db.query('script_edition'), hasLength(1));
+    expect(await db.query('script_edition'), hasLength(2));
+    final indopak = await db.query(
+      'script_edition',
+      where: 'id = ?',
+      whereArgs: [qfIndopakEditionId],
+    );
+    expect(indopak.single['script'], 'indopak_nastaleeq');
+    expect(indopak.single['installed'], 0);
   });
 }

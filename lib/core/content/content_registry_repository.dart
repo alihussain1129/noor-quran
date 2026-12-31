@@ -1,12 +1,64 @@
+import 'dart:io';
+
 import 'package:sqflite/sqflite.dart';
 
 import 'content_models.dart';
+
+class OfflineContentSummary {
+  const OfflineContentSummary({
+    required this.quranAyahCount,
+    required this.downloadedAudioCount,
+    required this.installedPackCount,
+  });
+
+  final int quranAyahCount;
+  final int downloadedAudioCount;
+  final int installedPackCount;
+}
 
 class ContentRegistryRepository {
   ContentRegistryRepository(this._db);
   final Database _db;
 
   static bool? _bool(Object? v) => v == null ? null : (v as int) != 0;
+
+  Future<OfflineContentSummary> offlineSummary() async {
+    Future<int> count(String sql) async {
+      final rows = await _db.rawQuery(sql);
+      return (rows.first['total'] as int?) ?? 0;
+    }
+
+    final quranAyahCount = await count(
+      'SELECT COUNT(*) AS total FROM quran_ayah',
+    );
+    final audioRows = await _db.rawQuery("""
+      SELECT local_path
+      FROM quran_audio_download
+      WHERE status = 'downloaded' AND local_path IS NOT NULL
+    """);
+    var downloadedAudioCount = 0;
+    for (final row in audioRows) {
+      final path = row['local_path'] as String?;
+      if (path == null || path.trim().isEmpty) continue;
+      try {
+        final file = File(path);
+        if (await file.exists() && await file.length() > 0) {
+          downloadedAudioCount++;
+        }
+      } on FileSystemException {
+        // A stale or inaccessible path is not an offline-ready download.
+      }
+    }
+    final installedPackCount = await count(
+      'SELECT COUNT(*) AS total FROM content_version WHERE installed = 1',
+    );
+
+    return OfflineContentSummary(
+      quranAyahCount: quranAyahCount,
+      downloadedAudioCount: downloadedAudioCount,
+      installedPackCount: installedPackCount,
+    );
+  }
 
   Future<List<RegistryEntry>> entries() async {
     final rows = await _db.rawQuery('''

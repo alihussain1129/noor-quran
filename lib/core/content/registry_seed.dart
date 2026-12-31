@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-/// Candidate sources named in the Noor spec. Nothing here claims a licence
+/// Candidate content sources used by Noor. Nothing here claims a licence
 /// is permitted: every licence starts as "licence_pending" with unknown
 /// permissions. Rows use INSERT OR IGNORE, so re-running never overwrites a
 /// status that was reviewed later.
@@ -24,6 +24,26 @@ Future<void> seedContentRegistry(Database db) async {
       'notes':
           'Spec: use Content Sync for offline resources, including its '
           '7-day update requirement. No API secrets in the APK.',
+    },
+    {
+      'id': 'mp3quran_audio',
+      'name': 'MP3Quran.net',
+      'url': 'https://www.mp3quran.net/eng/privacy/',
+      'category': 'quran_audio',
+      'notes':
+          'Configured recitation streaming source. Offline storage and '
+          'redistribution permissions are pending explicit owner review. '
+          'Word timing metadata is reviewed separately.',
+    },
+    {
+      'id': 'luhaidan_word_timings',
+      'name': 'Quran Word Timings — Muhammad Al-Luhaidan',
+      'url': 'https://github.com/its3li/quran-word-timings',
+      'category': 'quran_audio_timing',
+      'notes':
+          'Remote word-timestamp data is published under CC0 1.0. The '
+          'dataset does not include the recitation audio; audio permissions '
+          'must be reviewed separately with MP3Quran.net.',
     },
     {
       'id': 'sunnah_com',

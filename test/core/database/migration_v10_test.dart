@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/database/app_database.dart';
 import 'package:noor/core/database/app_migrations.dart';
+import 'package:noor/core/database/migration.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -80,7 +81,7 @@ void main() {
 
     final sentinel = await db.query('user_sentinel');
     expect(sentinel.single['value'], 'preserve-me');
-    expect(await db.getVersion(), 11);
+    expect(await db.getVersion(), latestVersion(appMigrations));
     await db.close();
   });
 }

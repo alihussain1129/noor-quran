@@ -4,7 +4,7 @@ import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.graphics.BitmapFactory
@@ -31,7 +31,7 @@ import java.security.SecureRandom
 import android.provider.DocumentsContract
 import android.content.pm.PackageManager
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private var backupResult: MethodChannel.Result? = null
     private var backupMode: String? = null
     private var backupSourcePath: String? = null
@@ -87,6 +87,26 @@ class MainActivity : FlutterActivity() {
     }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.noor.noor/wallpaper_browser")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "openUrl" -> {
+                        val rawUrl = call.argument<String>("url")
+                        val uri = rawUrl?.let { android.net.Uri.parse(it) }
+                        if (uri == null || uri.scheme != "https" || uri.host.isNullOrBlank()) {
+                            result.error("invalid_url", "Only secure HTTPS source pages can be opened.", null)
+                        } else {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                result.success(true)
+                            } catch (error: Exception) {
+                                result.error("browser_unavailable", error.message ?: "No browser can open this page.", null)
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.noor.noor/backup")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

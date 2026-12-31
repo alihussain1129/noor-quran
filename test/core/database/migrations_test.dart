@@ -27,6 +27,7 @@ void main() {
         'content_licence',
         'content_version',
         'quran_ayah',
+        'quran_ayah_edition',
       ]),
     );
     expect(await db.getVersion(), latestVersion(appMigrations));
@@ -59,7 +60,7 @@ void main() {
     final cols = await db.rawQuery('PRAGMA table_info(content_source)');
     expect(cols.map((c) => c['name']), contains('extra'));
     final count = await db.rawQuery('SELECT COUNT(*) AS c FROM content_source');
-    expect(count.first['c'], 3);
+    expect(count.first['c'], 5);
     await db.close();
   });
 

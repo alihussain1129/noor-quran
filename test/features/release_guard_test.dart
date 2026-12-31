@@ -92,9 +92,10 @@ void main() {
     },
   );
 
-  test('a debug-signed release build is marked NOT FOR DISTRIBUTION', () {
+  test('launcher label stays Noor and debug-signed builds are marked', () {
     expect(gradle.contains('-NOT-FOR-DISTRIBUTION'), isTrue);
-    expect(gradle.contains('Noor (NOT FOR DISTRIBUTION)'), isTrue);
+    expect(gradle.contains('manifestPlaceholders["appLabel"] = "Noor"'), isTrue);
+    expect(gradle.contains('Noor (NOT FOR DISTRIBUTION)'), isFalse);
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     expect(manifest.contains(r'android:label="${appLabel}"'), isTrue);

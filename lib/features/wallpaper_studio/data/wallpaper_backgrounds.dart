@@ -314,4 +314,38 @@ const wallpaperBackgrounds = <WallpaperBackground>[
     Color(0xFFFFD98A),
     SceneryKind.royalWaves,
   ), // royal blue
+
+  WallpaperBackground(Color(0xFF5C3B36), Color(0xFFA85B2B), Color(0xFFFFF2DE), Color(0xFFFFD58A), SceneryKind.nabawiCanopies),
+  WallpaperBackground(Color(0xFF151B35), Color(0xFF4C2D3D), Color(0xFFFFF0D8), Color(0xFFFFC66E), SceneryKind.ramadanLantern),
+  WallpaperBackground(Color(0xFF081D2B), Color(0xFF1C5260), Color(0xFFFFF1D8), Color(0xFFE8BD72), SceneryKind.mosqueArchInterior),
+  WallpaperBackground(Color(0xFF31294A), Color(0xFFB96D57), Color(0xFFFFF0DD), Color(0xFFFFD58A), SceneryKind.camelCrescent),
+  WallpaperBackground(Color(0xFF252B54), Color(0xFFB65F45), Color(0xFFFFF0DD), Color(0xFFFFD08A), SceneryKind.windowAtSunset),
+  WallpaperBackground(Color(0xFF17253B), Color(0xFF94613E), Color(0xFFFFF0D8), Color(0xFFECCB87), SceneryKind.goldenCourtyard),
+  // 46-51: additional automatic scenes; keep all saved gradient ids stable.
+  WallpaperBackground(Color(0xFF151B32), Color(0xFF6C493D), Color(0xFFFFF4E6), Color(0xFFFFD58A), SceneryKind.starryDesert),
+  WallpaperBackground(Color(0xFF063B4A), Color(0xFF1B9A9A), Color(0xFFFFF4E6), Color(0xFFFFE2A3), SceneryKind.turquoiseCoast),
+  WallpaperBackground(Color(0xFF4B536B), Color(0xFF8C5B54), Color(0xFFFFF4E6), Color(0xFFFFE6B5), SceneryKind.dawnValley),
+  WallpaperBackground(Color(0xFF26351D), Color(0xFF71804A), Color(0xFFFFF4E6), Color(0xFFE8D49A), SceneryKind.oliveGrove),
+  WallpaperBackground(Color(0xFF101C36), Color(0xFF3E526D), Color(0xFFFFF4E6), Color(0xFFE6C98A), SceneryKind.moonlitDunes),
+  WallpaperBackground(Color(0xFFE8E9E3), Color(0xFFB8C9C1), Color(0xFF24332D), Color(0xFF92713A), SceneryKind.pearlMosque),
+
+
+  // 52-57: cinematic Islamic scenes inspired by the user's visual references.
+  WallpaperBackground(Color(0xFF35244D), Color(0xFFB54D3C), Color(0xFFFFF0DD), Color(0xFFFFD08A), SceneryKind.sunsetMosque),
+  WallpaperBackground(Color(0xFF101827), Color(0xFF53331F), Color(0xFFFFF0D8), Color(0xFFFFC96D), SceneryKind.quranLantern),
+  WallpaperBackground(Color(0xFF27334A), Color(0xFFB76C70), Color(0xFFFFF0E8), Color(0xFFFFD9A0), SceneryKind.floralMosque),
+  WallpaperBackground(Color(0xFF07172D), Color(0xFF174D66), Color(0xFFFFF1D8), Color(0xFFEBD49B), SceneryKind.moonlitWaterfront),
+  WallpaperBackground(Color(0xFF23423A), Color(0xFF806044), Color(0xFFFFF2DE), Color(0xFFE9D19A), SceneryKind.minaretGarden),
+  WallpaperBackground(Color(0xFF102B3A), Color(0xFF276B68), Color(0xFFFFF1D8), Color(0xFFE5C27A), SceneryKind.geometricSanctuary),
+  // 58-61: additional sacred-architecture and Ramadan designs.
+  WallpaperBackground(Color(0xFF08162C), Color(0xFF1B3551), Color(0xFFFFF2D9), Color(0xFFD9B65B), SceneryKind.kaabaNight),
+  WallpaperBackground(Color(0xFF263B55), Color(0xFFB77D65), Color(0xFFFFF2E4), Color(0xFF4D9A70), SceneryKind.nabawiGreenDome),
+  WallpaperBackground(Color(0xFF102A48), Color(0xFF246A83), Color(0xFFFFF3DC), Color(0xFFE2C47A), SceneryKind.geometricTileArch),
+  WallpaperBackground(Color(0xFF111B36), Color(0xFF3D3154), Color(0xFFFFF1D9), Color(0xFFFFCB70), SceneryKind.ramadanCourtyard),
+
+  // New scenes are appended so saved gradient:N wallpaper IDs never change.
+  WallpaperBackground(Color(0xFF101A35), Color(0xFF51405B), Color(0xFFFFF2DE), Color(0xFFFFD58A), SceneryKind.ramadanSkyline),
+  WallpaperBackground(Color(0xFF34465C), Color(0xFFB77B60), Color(0xFFFFF2E4), Color(0xFFE8C98A), SceneryKind.quranAtDawn),
+  WallpaperBackground(Color(0xFF233C4A), Color(0xFF9A8066), Color(0xFFFFF2DE), Color(0xFFE8D3A4), SceneryKind.grandCourtyard),
+  WallpaperBackground(Color(0xFF0D263B), Color(0xFF276A70), Color(0xFFFFF3DC), Color(0xFFE7C77F), SceneryKind.sacredArchway),
 ];

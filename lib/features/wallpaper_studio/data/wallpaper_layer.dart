@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'wallpaper_renderer.dart';
+import 'wallpaper_image_renderer.dart';
 
 /// A transparent screen-sized image holding only the ayah, its translation
 /// and its reference, for the live wallpaper to draw over its background.
@@ -27,10 +28,11 @@ Future<Uint8List> renderAyahLayerPng({
   final k = w / 360;
   final band = Rect.fromLTRB(28 * k, h * 0.40, w - 28 * k, h * 0.68);
   final textWidth = band.width;
+  final halo = adaptiveWallpaperShadowColor(color);
   final shadows = shadow
       ? <Shadow>[
           Shadow(
-            color: Colors.black.withValues(alpha: shadowStrength.clamp(0, 1)),
+            color: halo.withValues(alpha: shadowStrength.clamp(0, 1)),
             blurRadius: 6 * k,
             offset: Offset(0, 2 * k),
           ),

@@ -26,6 +26,7 @@ void main() {
       expect(s.arabicSize, ReaderSettings.defaultArabicSize);
       expect(s.lineHeight, ReaderSettings.defaultLineHeight);
       expect(s.mode, ReadingMode.continuous);
+      expect(s.wordHighlightEnabled, isTrue);
     });
 
     test(
@@ -53,10 +54,14 @@ void main() {
       await c1
           .read(readerSettingsProvider.notifier)
           .setMode(ReadingMode.ayahByAyah);
+      await c1
+          .read(readerSettingsProvider.notifier)
+          .setWordHighlightEnabled(false);
       final s = _container(prefs).read(readerSettingsProvider);
       expect(s.arabicSize, 32);
       expect(s.lineHeight, 2.4);
       expect(s.mode, ReadingMode.ayahByAyah);
+      expect(s.wordHighlightEnabled, isFalse);
     });
   });
 

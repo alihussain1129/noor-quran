@@ -76,6 +76,33 @@ class AyahTimeline {
     return AyahTimeline._(List.unmodifiable(spans));
   }
 
+  /// Validates an exact partial-Surah range for a single Taraweeh episode.
+  static AyahTimeline? tryCreateRange(
+    List<AyahSpan> spans, {
+    required int firstAyah,
+    required int lastAyah,
+    int? audioMs,
+  }) {
+    if (firstAyah < 1 || lastAyah < firstAyah || spans.isEmpty) return null;
+    if (spans.length != lastAyah - firstAyah + 1) return null;
+    var previousEnd = -1;
+    for (var i = 0; i < spans.length; i++) {
+      final span = spans[i];
+      if (span.ayah != firstAyah + i ||
+          span.startMs < 0 ||
+          span.endMs <= span.startMs ||
+          (i > 0 && span.startMs < previousEnd)) {
+        return null;
+      }
+      previousEnd = span.endMs;
+    }
+    if (audioMs != null &&
+        previousEnd > audioMs + durationToleranceMs) {
+      return null;
+    }
+    return AyahTimeline._(List.unmodifiable(spans));
+  }
+
   /// Ayah being recited at [positionMs]. Start is inclusive, end is
   /// exclusive. Returns null before the first ayah (isti'adha/basmala intro),
   /// in any gap, and after the last ayah, so no false highlight is shown.

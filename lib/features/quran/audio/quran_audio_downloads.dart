@@ -1,18 +1,24 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// App-private storage downloader. Source URLs must come from a verified catalog,
-/// not be guessed or embedded as unverified constants.
+/// App-private storage downloader. Callers resolve an HTTPS URL from the
+/// selected source and verify offline-storage permission in the content
+/// registry before invoking this class.
 class QuranAudioDownloads {
-  QuranAudioDownloads({Dio? dio}) : _dio = dio ?? Dio();
+  QuranAudioDownloads({Dio? dio, Directory? storageDirectory})
+      : _dio = dio ?? Dio(),
+        _storageDirectory = storageDirectory;
 
   final Dio _dio;
+  final Directory? _storageDirectory;
 
   Future<Directory> audioDirectory() async {
-    final support = await getApplicationSupportDirectory();
-    final dir = Directory('${support.path}/quran_audio');
+    final configured = _storageDirectory;
+    final dir = configured ??
+        Directory('${(await getApplicationSupportDirectory()).path}/quran_audio');
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
   }
@@ -26,7 +32,12 @@ class QuranAudioDownloads {
     if (source.scheme != 'https') {
       throw ArgumentError('Audio download source must use HTTPS.');
     }
-    if (fileName.contains('/') ||
+    if (fileName.trim().isEmpty ||
+        fileName != fileName.trim() ||
+        fileName == '.' ||
+        fileName == '..' ||
+        fileName.startsWith('.') ||
+        fileName.contains('/') ||
         fileName.contains('\\') ||
         fileName.contains('..')) {
       throw ArgumentError('Invalid audio file name.');
@@ -35,6 +46,17 @@ class QuranAudioDownloads {
     final dir = await audioDirectory();
     final destination = File('${dir.path}/$fileName');
     final partial = File('${destination.path}.part');
+    final backup = File('${destination.path}.backup');
+
+    // Recover a previous file if the app was interrupted between the two
+    // same-directory renames used for replacement.
+    if (await backup.exists()) {
+      if (await destination.exists()) {
+        await backup.delete();
+      } else {
+        await backup.rename(destination.path);
+      }
+    }
 
     try {
       await _dio.download(
@@ -50,20 +72,61 @@ class QuranAudioDownloads {
       if (!await partial.exists() || await partial.length() == 0) {
         throw StateError('Downloaded audio file is empty.');
       }
-      if (await destination.exists()) await destination.delete();
-      await partial.rename(destination.path);
+      if (!hasMpegAudioHeader(await partial.openRead(0, 3).fold<List<int>>(
+        <int>[],
+        (bytes, chunk) => bytes..addAll(chunk),
+      ))) {
+        throw StateError(
+          'The download is not a valid MP3 stream. The previous audio file was kept.',
+        );
+      }
+
+      var preservedExistingFile = false;
+      if (await destination.exists()) {
+        await destination.rename(backup.path);
+        preservedExistingFile = true;
+      }
+      try {
+        await partial.rename(destination.path);
+      } catch (_) {
+        if (preservedExistingFile && await backup.exists()) {
+          await backup.rename(destination.path);
+        }
+        rethrow;
+      }
+      if (await backup.exists()) await backup.delete();
       return destination;
     } catch (_) {
       if (await partial.exists()) await partial.delete();
+      if (await backup.exists() && !await destination.exists()) {
+        await backup.rename(destination.path);
+      }
       rethrow;
     }
+  }
+
+  /// Rejects HTML error pages and other non-audio responses saved with an
+  /// .mp3 extension. MP3 streams normally begin with an ID3 tag or an MPEG
+  /// audio frame sync word.
+  @visibleForTesting
+  static bool hasMpegAudioHeader(List<int> bytes) {
+    if (bytes.length < 3) return false;
+    final hasId3 = bytes[0] == 0x49 &&
+        bytes[1] == 0x44 &&
+        bytes[2] == 0x33;
+    final hasMpegFrame = bytes[0] == 0xFF && (bytes[1] & 0xE0) == 0xE0;
+    return hasId3 || hasMpegFrame;
   }
 
   Future<List<File>> listDownloaded() async {
     final dir = await audioDirectory();
     final files = <File>[];
     await for (final entity in dir.list()) {
-      if (entity is File && !entity.path.endsWith('.part')) files.add(entity);
+      if (entity is File &&
+          !entity.path.endsWith('.part') &&
+          !entity.path.endsWith('.backup')) {
+        files.add(entity);
+      }
     }
     files.sort((a, b) => a.path.compareTo(b.path));
     return files;

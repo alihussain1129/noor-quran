@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 import '../database/migration_v8.dart';
 import 'tafseer_blocks_pack_file.dart';
@@ -191,23 +191,23 @@ Future<PrebuiltBuildReport> buildPrebuiltTafseerDb({
     }
     final fk = await db.rawQuery('PRAGMA foreign_key_check');
     if (fk.isNotEmpty) bad.add('foreign_key_check found ${fk.length} problems');
-    final version = Sqflite.firstIntValue(
+    final version = _firstIntValue(
       await db.rawQuery('PRAGMA user_version'),
     );
     if (version != prebuiltTafseerSchemaVersion) {
       bad.add('user_version is $version');
     }
-    final packs = Sqflite.firstIntValue(
+    final packs = _firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM tafseer_block_pack'),
     );
-    final rows = Sqflite.firstIntValue(
+    final rows = _firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM tafseer_block'),
     );
     if (packs != 1) bad.add('expected 1 pack row, found $packs');
     if (rows != pack.blocks.length) {
       bad.add('expected ${pack.blocks.length} block rows, found $rows');
     }
-    final declared = Sqflite.firstIntValue(
+    final declared = _firstIntValue(
       await db.rawQuery('SELECT block_count FROM tafseer_block_pack'),
     );
     if (declared != pack.blocks.length) {
@@ -259,4 +259,12 @@ Future<PrebuiltBuildReport> buildPrebuiltTafseerDb({
     '${const JsonEncoder.withIndent('  ').convert(report.toJson())}\n',
   );
   return report;
+}
+
+int? _firstIntValue(List<Map<String, Object?>> rows) {
+  if (rows.isEmpty || rows.first.isEmpty) return null;
+  final value = rows.first.values.first;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse('$value');
 }

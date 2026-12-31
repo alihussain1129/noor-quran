@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
+import '../../../core/content/script_editions.dart';
 
 enum ReadingMode { continuous, ayahByAyah }
 
@@ -9,6 +10,8 @@ class ReaderSettings {
     this.arabicSize = defaultArabicSize,
     this.lineHeight = defaultLineHeight,
     this.mode = ReadingMode.continuous,
+    this.wordHighlightEnabled = true,
+    this.scriptEditionId = tanzilEditionId,
   });
 
   static const double minArabicSize = 20;
@@ -21,15 +24,21 @@ class ReaderSettings {
   final double arabicSize;
   final double lineHeight;
   final ReadingMode mode;
+  final bool wordHighlightEnabled;
+  final String scriptEditionId;
 
   ReaderSettings copyWith({
     double? arabicSize,
     double? lineHeight,
     ReadingMode? mode,
+    bool? wordHighlightEnabled,
+    String? scriptEditionId,
   }) => ReaderSettings(
     arabicSize: arabicSize ?? this.arabicSize,
     lineHeight: lineHeight ?? this.lineHeight,
     mode: mode ?? this.mode,
+    wordHighlightEnabled: wordHighlightEnabled ?? this.wordHighlightEnabled,
+    scriptEditionId: scriptEditionId ?? this.scriptEditionId,
   );
 }
 
@@ -37,6 +46,8 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
   static const _kSize = 'reader.arabic_size';
   static const _kHeight = 'reader.line_height';
   static const _kMode = 'reader.mode';
+  static const _kWordHighlight = 'reader.word_highlight_enabled';
+  static const _kScriptEdition = 'reader.script_edition_id';
 
   @override
   ReaderSettings build() {
@@ -56,6 +67,8 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
           .clamp(ReaderSettings.minLineHeight, ReaderSettings.maxLineHeight)
           .toDouble(),
       mode: validMode ? ReadingMode.values[modeIndex] : ReadingMode.continuous,
+      wordHighlightEnabled: p.getBool(_kWordHighlight) ?? true,
+      scriptEditionId: p.getString(_kScriptEdition) ?? tanzilEditionId,
     );
   }
 
@@ -73,6 +86,16 @@ class ReaderSettingsNotifier extends Notifier<ReaderSettings> {
         .toDouble();
     state = state.copyWith(lineHeight: c);
     await ref.read(sharedPrefsProvider).setDouble(_kHeight, c);
+  }
+
+  Future<void> setWordHighlightEnabled(bool enabled) async {
+    state = state.copyWith(wordHighlightEnabled: enabled);
+    await ref.read(sharedPrefsProvider).setBool(_kWordHighlight, enabled);
+  }
+
+  Future<void> setScriptEdition(String editionId) async {
+    state = state.copyWith(scriptEditionId: editionId);
+    await ref.read(sharedPrefsProvider).setString(_kScriptEdition, editionId);
   }
 
   Future<void> setMode(ReadingMode m) async {

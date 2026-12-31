@@ -3,6 +3,8 @@ import 'dart:math';
 import '../../prayer/data/prayer_calc.dart';
 import '../../prayer/data/prayer_settings.dart';
 import 'wallpaper_backgrounds.dart';
+import 'hijri.dart';
+import 'wallpaper_occasion.dart';
 import 'wallpaper_planner.dart';
 import 'wallpaper_settings.dart';
 
@@ -23,6 +25,36 @@ const prayerSceneIds = <PrayerKind, String>{
   PrayerKind.asr: 'gradient:21',
   PrayerKind.maghrib: 'gradient:29',
   PrayerKind.isha: 'gradient:19',
+};
+
+/// Occasion-specific visual collections. These are selected ahead of ordinary
+/// prayer scenes while the Hijri occasion is active; each slot remains stable
+/// when the three-day schedule is rebuilt.
+const occasionBackgroundIds = <WallpaperOccasionKind, List<String>>{
+  WallpaperOccasionKind.islamicNewYear: [
+    'gradient:63', 'gradient:49', 'gradient:56',
+  ],
+  WallpaperOccasionKind.ashura: [
+    'gradient:11', 'gradient:58', 'gradient:59',
+  ],
+  WallpaperOccasionKind.shabEBarat: [
+    'gradient:52', 'gradient:58', 'gradient:53',
+  ],
+  WallpaperOccasionKind.ramadan: [
+    'gradient:41', 'gradient:61', 'gradient:62', 'gradient:53',
+  ],
+  WallpaperOccasionKind.lastTenNights: [
+    'gradient:61', 'gradient:62', 'gradient:41', 'gradient:58',
+  ],
+  WallpaperOccasionKind.eidAlFitr: [
+    'gradient:40', 'gradient:45', 'gradient:51', 'gradient:63',
+  ],
+  WallpaperOccasionKind.dayOfArafah: [
+    'gradient:58', 'gradient:59', 'gradient:45',
+  ],
+  WallpaperOccasionKind.eidAlAdha: [
+    'gradient:58', 'gradient:59', 'gradient:45', 'gradient:40',
+  ],
 };
 
 /// One wallpaper to show. It starts at [start] and lasts until the next one.
@@ -64,6 +96,48 @@ class _Slot {
 
 int _dayNumber(DateTime d) =>
     DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(2000)).inDays;
+
+/// Islamic dates begin at sunset. When a location is available, a scheduled
+/// wallpaper at or after Maghrib belongs to the following Hijri date. Without
+/// a location, fall back to the same civil-midnight date used by the calendar.
+HijriDate hijriDateAtWallpaperSlot(
+  DateTime instant,
+  PrayerSettings prayer, {
+  required int offsetDays,
+}) {
+  var date = DateTime(instant.year, instant.month, instant.day);
+  if (prayer.hasLocation) {
+    for (final time in prayerTimesFor(prayer, date)) {
+      if (time.kind == PrayerKind.maghrib && !instant.isBefore(time.time)) {
+        date = DateTime(date.year, date.month, date.day + 1);
+        break;
+      }
+    }
+  }
+  return hijriFromGregorian(date, offsetDays: offsetDays);
+}
+
+/// Returns the content pool appropriate for a scheduled wallpaper slot.
+/// Manual updates use this too, so an occasion can never accidentally fall
+/// back to the entire Quran/Hadith library.
+List<ContentRef> contentPoolForWallpaperSlot({
+  required DateTime slot,
+  required PrayerSettings prayer,
+  required int hijriOffset,
+  required ContentKind kind,
+  required List<ContentRef> ayahPool,
+  required List<ContentRef> hadithPool,
+}) {
+  final occasion = wallpaperOccasionFor(
+    hijriDateAtWallpaperSlot(slot, prayer, offsetDays: hijriOffset),
+  );
+  if (occasion == null) {
+    return kind == ContentKind.ayah ? ayahPool : hadithPool;
+  }
+  return kind == ContentKind.ayah
+      ? occasionAwareAyahPool(occasion, ayahPool)
+      : occasionAwareHadithPool(occasion, hadithPool);
+}
 
 /// Builds the wallpapers for the next [days] days. Pure: no files, no clock.
 /// The same slot always gets the same content and scene, so planning again
@@ -113,7 +187,13 @@ AutoPlan planAutoGenerations({
         }
       }
     case RotationInterval.every12h:
-      for (final s in slotStarts(now, days * 2 + 1, rotation)) {
+      // Anchor to local midnight, not the time this plan was requested. This
+      // preserves the slot sequence when the engine refreshes after noon.
+      for (final s in slotStarts(
+        DateTime(now.year, now.month, now.day),
+        days * 2 + 1,
+        rotation,
+      )) {
         slots.add(_Slot(s, _dayNumber(s) * 2 + (s.hour >= 12 ? 1 : 0), null));
       }
     case RotationInterval.daily:
@@ -135,9 +215,10 @@ AutoPlan planAutoGenerations({
       first = i;
     }
   }
-  final content = slots
-      .sublist(first)
-      .where((s) => s.start.isBefore(end))
+  final scheduledSlots = slots.where((s) => s.start.isBefore(end)).toList();
+  final activeStart = slots[first].start;
+  final content = scheduledSlots
+      .where((s) => !s.start.isBefore(activeStart))
       .toList();
   if (content.isEmpty) {
     return AutoPlan(
@@ -148,21 +229,65 @@ AutoPlan planAutoGenerations({
     );
   }
 
-  final plan = buildPlan(
-    from: now,
-    slots: content.length,
-    rotation: rotation,
-    mode: settings.contentMode,
-    ayahPool: ayahPool,
-    hadithPool: hadithPool,
-    recentContent: const [],
-    backgrounds: const [],
-    backgroundMode: BackgroundMode.fixed,
-    seed: 0,
-    recentWindow: 0,
-    startsOverride: [for (final s in content) s.start],
-  );
-  if (plan.length != content.length) {
+  // Choose exactly one source for every slot. On an occasion, alternate
+  // Quran and Hadith using the slot's stable calendar counter. This keeps a
+  // slot's choice identical when the planner is rerun later in the day.
+  // Ordinary dates always retain the saved content preference. The Hijri
+  // offset matches the wallpaper calendar's moon-sighting adjustment.
+  final planByStart = <DateTime, PlanSlot>{};
+  final recentContent = <String>[];
+  // Plan earlier slots too, even though they are not returned. They seed the
+  // same recent-content history when this schedule is rebuilt later.
+  for (final slot in scheduledSlots) {
+    final hijri = hijriDateAtWallpaperSlot(
+      slot.start,
+      prayer,
+      offsetDays: settings.hijriOffset,
+    );
+    final occasion = wallpaperOccasionFor(hijri);
+    final occasionAyahs = occasion == null
+        ? ayahPool
+        : occasionAwareAyahPool(occasion, ayahPool);
+    final occasionHadiths = occasion == null
+        ? hadithPool
+        : occasionAwareHadithPool(occasion, hadithPool);
+    final ContentMode mode;
+    if (occasion == null) {
+      mode = settings.contentMode;
+    } else if (occasionAyahs.isNotEmpty && occasionHadiths.isNotEmpty) {
+      // Stable parity means a Fajr slot keeps the same item if the schedule is
+      // rebuilt after Dhuhr. One slot contains one source, never both.
+      mode = slot.counter.isEven ? ContentMode.quran : ContentMode.hadith;
+    } else if (occasionAyahs.isNotEmpty) {
+      mode = ContentMode.quran;
+    } else if (occasionHadiths.isNotEmpty) {
+      mode = ContentMode.hadith;
+    } else {
+      mode = ContentMode.mixed;
+    }
+    final selected = buildPlan(
+      from: slot.start,
+      slots: 1,
+      rotation: rotation,
+      mode: mode,
+      ayahPool: occasion == null ? ayahPool : occasionAyahs,
+      hadithPool: occasion == null ? hadithPool : occasionHadiths,
+      recentContent: recentContent,
+      backgrounds: const [],
+      backgroundMode: BackgroundMode.fixed,
+      seed: 0,
+      recentWindow: 200,
+      startsOverride: [slot.start],
+    );
+    if (selected.isNotEmpty) {
+      planByStart[slot.start] = selected.first;
+      recentContent.insert(0, selected.first.content.key);
+    }
+  }
+  // Earlier history slots may have had no eligible content (for example,
+  // Hadith-only on the ordinary day before Ramadan when no Hadith library is
+  // installed). Only the slots that are active now or still ahead must exist.
+  if (content.any((slot) => !planByStart.containsKey(slot.start))) {
     return AutoPlan(
       generations: const [],
       coversUntil: end,
@@ -181,15 +306,31 @@ AutoPlan planAutoGenerations({
       : 'gradient:0';
   final n = backgroundCandidates.length;
 
+  final firstBackgroundCounter = content.isEmpty ? 0 : content.first.counter;
   String bgFor(_Slot s) {
+    final hijri = hijriDateAtWallpaperSlot(
+      s.start,
+      prayer,
+      offsetDays: settings.hijriOffset,
+    );
+    final occasion = wallpaperOccasionFor(hijri);
+    if (occasion != null) {
+      final themed = (occasionBackgroundIds[occasion.kind] ?? const <String>[])
+          .where(backgroundCandidates.contains)
+          .toList();
+      if (themed.isNotEmpty) {
+        return themed[s.counter.abs() % themed.length];
+      }
+    }
     if (rotation == RotationInterval.byPrayer &&
         prayerScenes &&
-        s.prayer != null) {
+        s.prayer != null &&
+        !backgroundCandidates.any((id) => id.startsWith('photo:'))) {
       final preferred = prayerSceneIds[s.prayer];
       if (preferred != null && backgroundCandidates.contains(preferred)) {
         return preferred;
       }
-      return n == 0 ? fixedId : backgroundCandidates[s.counter % n];
+      return n == 0 ? fixedId : backgroundCandidates[(s.counter - firstBackgroundCounter) % n];
     }
     switch (settings.backgroundMode) {
       case BackgroundMode.fixed:
@@ -204,11 +345,11 @@ AutoPlan planAutoGenerations({
   }
 
   final gens = <AutoGeneration>[
-    for (var i = 0; i < content.length; i++)
+    for (final slot in content)
       AutoGeneration(
-        start: content[i].start,
-        content: plan[i].content,
-        background: bgFor(content[i]),
+        start: slot.start,
+        content: planByStart[slot.start]!.content,
+        background: bgFor(slot),
       ),
   ];
 

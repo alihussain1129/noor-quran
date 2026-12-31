@@ -1,0 +1,225 @@
+name: Flutter CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "**"
+  workflow_dispatch:
+    inputs:
+      build_distributable:
+        description: "Build and publish a signed ARM64 APK (only for an explicitly approved release)"
+        required: false
+        default: false
+        type: boolean
+      source_branch:
+        description: "Source branch to build for this distributable"
+        required: true
+        default: feature/al-luhaidan-word-sync
+        type: choice
+        options:
+          - feature/al-luhaidan-word-sync
+          - feature/live-wallpaper-studio-optimization
+
+permissions:
+  contents: read
+
+# Keep only the newest CI run for a branch/PR. Rapid feature commits should not
+# leave obsolete builds queued ahead of the current verification run.
+concurrency:
+  # Manual dispatches get a unique group so a second click cannot cancel an
+  # already-running signed build. Push/PR runs still supersede stale CI runs.
+  group: noor-quran-ci-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch || github.ref }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show toolchain versions
+        run: |
+          flutter --version
+          dart --version
+          node --version
+
+      - name: Validate self-hosted Quran sync gateway
+        run: node --check backend/quran-foundation-sync-gateway/server.mjs
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build and stage the verified offline Urdu Tafseer database
+        run: |
+          dart run tools/build_prebuilt_tafseer.dart
+          python3 tools/stage_prebuilt_asset.py
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Compile Android Kotlin sources without packaging an APK
+        working-directory: android
+        run: gradle :app:compileDebugKotlin
+
+      - name: Analyze Dart and Flutter source
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      # Wallpaper photos are intentionally not downloaded in ordinary CI.
+      # Supply an empty, temporary manifest so Flutter's asset bundler can run
+      # tests without fetching or packaging the excluded photo collection.
+      - name: Prepare temporary wallpaper asset placeholders for tests
+        run: |
+          mkdir -p assets/wallpapers/photos
+          if [ ! -f assets/wallpapers/manifest.json ]; then
+            printf '%s\n' '{"version":4,"source":"CI placeholder","count":0,"photos":[]}' > assets/wallpapers/manifest.json
+          fi
+
+      # Run the Taraweeh/Quran synchronization tests explicitly so their
+      # results are visible and cannot be hidden by broad test discovery.
+      - name: Verify Taraweeh passage selection and Ayah synchronization
+        run: |
+          flutter test --reporter expanded \
+            test/features/luhaidan_jamaat_repository_test.dart \
+            test/features/luhaidan_taraweeh_alignment_test.dart \
+            test/features/quran/ayah_timeline_test.dart
+
+      # The 100-photo bundle is intentionally absent from ordinary CI.
+      # Keep its dedicated asset-verification test for the distributable
+      # workflow, where the licensed offline photo bundle is restored.
+      - name: Run remaining Flutter tests
+        shell: bash
+        run: |
+          mapfile -d '' test_files < <(
+            find test -type f -name '*_test.dart' \
+              ! -path 'test/features/wallpaper_bundled_assets_test.dart' \
+              -print0 | sort -z
+          )
+          flutter test --reporter expanded "${test_files[@]}"
+
+  distributable-release:
+    permissions:
+      contents: write
+    # Release signing and publication require an explicit manual opt-in.
+    if: github.event_name == 'workflow_dispatch' && inputs.build_distributable == true
+    needs: analyze-test-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out trusted feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch || github.ref }}
+
+      - name: Validate signing secrets are configured
+        env:
+          NOOR_RELEASE_KEYSTORE_BASE64: ${{ secrets.NOOR_RELEASE_KEYSTORE_BASE64 }}
+          NOOR_STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          NOOR_KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+          NOOR_KEY_ALIAS: ${{ secrets.NOOR_KEY_ALIAS }}
+        run: |
+          test -n "$NOOR_RELEASE_KEYSTORE_BASE64"
+          test -n "$NOOR_STORE_PASSWORD"
+          test -n "$NOOR_KEY_PASSWORD"
+          test -n "$NOOR_KEY_ALIAS"
+          echo "All required signing secrets are present."
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore verified offline wallpaper photo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/wallpapers
+          key: noor-offline-wallpapers-${{ github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
+          restore-keys: |
+            noor-offline-wallpapers-${{ github.ref_name }}-
+
+      - name: Prepare and optimize offline wallpaper backgrounds
+        run: |
+          python3 -m venv /tmp/noor-image-tools
+          /tmp/noor-image-tools/bin/pip install --disable-pip-version-check Pillow
+          /tmp/noor-image-tools/bin/python tools/build_bundled_wallpapers.py --verify-only
+          /tmp/noor-image-tools/bin/python tools/optimize_bundled_wallpapers.py
+
+      - name: Resolve Flutter dependencies and stage offline Tafseer database
+        run: |
+          flutter pub get
+          dart run tools/build_prebuilt_tafseer.dart
+          python3 tools/stage_prebuilt_asset.py
+
+      - name: Restore release signing key outside the repository
+        env:
+          NOOR_RELEASE_KEYSTORE_BASE64: ${{ secrets.NOOR_RELEASE_KEYSTORE_BASE64 }}
+          NOOR_STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          NOOR_KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+          NOOR_KEY_ALIAS: ${{ secrets.NOOR_KEY_ALIAS }}
+        run: |
+          set +x
+          install -d -m 700 "$HOME/Android/NoorSigning"
+          printf '%s' "$NOOR_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$HOME/Android/NoorSigning/noor-release.jks"
+          chmod 600 "$HOME/Android/NoorSigning/noor-release.jks"
+          {
+            printf 'storeFile=%s\n' "$HOME/Android/NoorSigning/noor-release.jks"
+            printf 'storePassword=%s\n' "$NOOR_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$NOOR_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$NOOR_KEY_PASSWORD"
+          } > "$HOME/Android/NoorSigning/key.properties"
+          chmod 600 "$HOME/Android/NoorSigning/key.properties"
+
+      - name: Build obfuscated distributable ARM64 APK
+        env:
+          ALLOW_DEBUG_SIGNING: ""
+        run: |
+          flutter build apk --release \
+            --target-platform android-arm64 \
+            --obfuscate \
+            --split-debug-info=build/symbols/noor
+
+      - name: Verify APK signature
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Upload verified distributable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-quran-distributable-arm64-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30

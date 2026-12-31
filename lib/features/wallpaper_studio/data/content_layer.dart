@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'wallpaper_renderer.dart';
+import 'wallpaper_image_renderer.dart';
 import 'wallpaper_settings.dart' show TextPanel, WallpaperAlign;
 
 /// Candidate Tafseer texts, longest first. Each shorter one keeps whole
@@ -22,6 +23,16 @@ List<String> tafseerFitCandidates(String text) {
   }
   return out;
 }
+
+/// Keeps text readable on the panel that is actually drawn behind it.
+/// A dark translucent panel always needs light text; a cream panel uses the
+/// matching dark green. Other panels retain the wallpaper-adaptive colour.
+Color wallpaperContentForegroundColor(Color adaptiveColor, TextPanel panel) =>
+    switch (panel) {
+      TextPanel.dark => Colors.white,
+      TextPanel.cream => const Color(0xFF123D2F),
+      TextPanel.none || TextPanel.subtle => adaptiveColor,
+    };
 
 class _Item {
   const _Item(this.p, this.gap, {this.rule = false});
@@ -68,6 +79,8 @@ Future<Uint8List> renderContentLayerPng({
   double contentSpacing = 1.0,
   WallpaperAlign align = WallpaperAlign.center,
   TextPanel panel = TextPanel.none,
+  Uint8List? backgroundPng,
+  double backgroundOverlayOpacity = 0,
   void Function(String code)? onNotice,
 }) async {
   final ar = arabic;
@@ -99,12 +112,13 @@ Future<Uint8List> renderContentLayerPng({
   final pad = panel == TextPanel.none ? 0.0 : 16 * k;
   final textWidth = band.width - 2 * pad;
   final avail = band.height - 2 * pad;
-  final c = panel == TextPanel.cream ? const Color(0xFF123D2F) : color;
+  final c = wallpaperContentForegroundColor(color, panel);
   final useShadow = shadow && panel != TextPanel.cream;
+  final halo = adaptiveWallpaperShadowColor(c);
   final shadows = useShadow
       ? <Shadow>[
           Shadow(
-            color: Colors.black.withValues(alpha: shadowStrength.clamp(0, 1)),
+            color: halo.withValues(alpha: shadowStrength.clamp(0, 1)),
             blurRadius: 6 * k,
             offset: Offset(0, 2 * k),
           ),
@@ -310,6 +324,52 @@ Future<Uint8List> renderContentLayerPng({
 
   final total = _itemsHeight(items);
   final top = band.top + (band.height - total) / 2;
+
+  // Choose the foreground independently for each actual text block. A
+  // bright translation must not inherit white from a dark Arabic region,
+  // and a dark reference must not inherit black from a bright upper region.
+  if (backgroundPng != null && panel == TextPanel.none) {
+    var sampleY = top;
+    for (final item in items) {
+      sampleY += item.gap;
+      final span = item.p.text;
+      if (span is TextSpan && span.text != null && span.style != null) {
+        final sampleRegion = Rect.fromLTRB(
+          (band.left + pad) / w,
+          sampleY / h,
+          (band.right - pad) / w,
+          (sampleY + item.p.height) / h,
+        );
+        final localColor = await adaptiveWallpaperTextColor(
+          backgroundPng,
+          width: width,
+          height: height,
+          blackOverlayOpacity: backgroundOverlayOpacity,
+          sampleRegion: sampleRegion,
+        );
+        final originalStyle = span.style!;
+        final alpha = originalStyle.color?.a ?? 1.0;
+        final localShadows = originalStyle.shadows
+            ?.map((shadow) => Shadow(
+                  color: adaptiveWallpaperShadowColor(localColor)
+                      .withValues(alpha: shadow.color.a),
+                  blurRadius: shadow.blurRadius,
+                  offset: shadow.offset,
+                ))
+            .toList(growable: false);
+        item.p.text = TextSpan(
+          text: span.text,
+          style: originalStyle.copyWith(
+            color: localColor.withValues(alpha: alpha),
+            shadows: localShadows,
+          ),
+        );
+        item.p.layout(minWidth: textWidth, maxWidth: textWidth);
+      }
+      sampleY += item.p.height;
+    }
+  }
+
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
 

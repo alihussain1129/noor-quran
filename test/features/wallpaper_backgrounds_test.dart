@@ -10,8 +10,8 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('there are 40 backgrounds', () {
-    expect(wallpaperBackgrounds, hasLength(40));
+  test('there are 66 backgrounds', () {
+    expect(wallpaperBackgrounds, hasLength(66));
   });
 
   test('the original 9 keep their exact order and values', () {
@@ -47,6 +47,22 @@ void main() {
     }
   });
 
+  test('the new cinematic Islamic scenes are part of the built-in rotation', () {
+    expect(wallpaperBackgrounds.skip(40).map((b) => b.scenery), containsAll([
+      SceneryKind.nabawiCanopies, SceneryKind.ramadanLantern,
+      SceneryKind.mosqueArchInterior, SceneryKind.camelCrescent,
+      SceneryKind.windowAtSunset, SceneryKind.goldenCourtyard,
+      SceneryKind.starryDesert, SceneryKind.turquoiseCoast,
+      SceneryKind.dawnValley, SceneryKind.oliveGrove,
+      SceneryKind.moonlitDunes, SceneryKind.pearlMosque,
+      SceneryKind.sunsetMosque, SceneryKind.quranLantern,
+      SceneryKind.floralMosque, SceneryKind.moonlitWaterfront,
+      SceneryKind.minaretGarden, SceneryKind.geometricSanctuary,
+      SceneryKind.kaabaNight, SceneryKind.nabawiGreenDome,
+      SceneryKind.geometricTileArch, SceneryKind.ramadanCourtyard,
+    ]));
+  });
+
   test('every background has a scene', () {
     for (var i = 0; i < wallpaperBackgrounds.length; i++) {
       expect(wallpaperBackgrounds[i].scenery, isNotNull, reason: 'scene $i');
@@ -55,8 +71,8 @@ void main() {
 
   test('ids map to positions and unknown ids are rejected', () {
     expect(backgroundIdFor(0), 'gradient:0');
-    expect(backgroundIndexFor('gradient:39'), 39);
-    expect(backgroundIndexFor('gradient:40'), isNull);
+    expect(backgroundIndexFor('gradient:65'), 65);
+    expect(backgroundIndexFor('gradient:66'), isNull);
     expect(backgroundIndexFor('gradient:-1'), isNull);
     expect(backgroundIndexFor('file:/x.png'), isNull);
     expect(backgroundIndexFor('gradient:abc'), isNull);

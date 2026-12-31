@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:noor/core/content/bundled_content.dart';
 import 'package:noor/core/database/app_database.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-// All text is fake on purpose. None of it is tafseer.
+// Review payloads are fixtures; passing these tests does not clear any
+// real provider's permissions.
 String _review({Map<String, Object?> extra = const {}}) => jsonEncode({
   'format': 'noor-owner-review',
   'v': 1,
@@ -25,6 +27,7 @@ String _review({Map<String, Object?> extra = const {}}) => jsonEncode({
 });
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
   late Database db;
 
@@ -114,6 +117,49 @@ void main() {
       isTrue,
     );
     expect(await status(), 'verified');
+  });
+
+  test('the bundled MP3Quran terms review enables personal offline recitation', () async {
+    final raw = await rootBundle.loadString(
+      'assets/content/reviews/mp3quran_audio.json',
+    );
+    expect(await applyOwnerReviewJson(db, raw), isTrue);
+    final rows = await db.query(
+      'content_licence',
+      where: 'source_id = ?',
+      whereArgs: ['mp3quran_audio'],
+    );
+    expect(rows.single['verification_status'], 'verified');
+    expect(rows.single['offline_storage_allowed'], 1);
+    expect(rows.single['redistribution_allowed'], 1);
+    expect(rows.single['licence_url'], 'https://www.mp3quran.org/eng/privacy');
+  });
+
+  test('a complete owner review can clear a Quran audio source', () async {
+    expect(
+      await applyOwnerReviewJson(
+        db,
+        _review(
+          extra: {
+            'category': 'quran_audio',
+            'sourceId': 'mp3quran_audio',
+            'sourceName': 'MP3Quran.net',
+            'licenceName': 'MP3Quran.net copyright permission statement',
+            'licenceUrl': 'https://www.mp3quran.net/tr/privacy/',
+            'attribution': 'Audio hosted by MP3Quran.net; reciter Muhammad Al-Luhaidan.',
+            'updatePolicy': 'Use the provider audio URL and store only user-requested offline copies.',
+          },
+        ),
+      ),
+      isTrue,
+    );
+    final rows = await db.query(
+      'content_licence',
+      where: 'source_id = ?',
+      whereArgs: ['mp3quran_audio'],
+    );
+    expect(rows.single['verification_status'], 'verified');
+    expect(rows.single['offline_storage_allowed'], 1);
   });
 
   test('a translation review cannot clear a tafseer source', () async {

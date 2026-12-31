@@ -26,3 +26,7 @@ final duaEntryProvider =
       (ref, key) =>
           ref.watch(duasRepositoryProvider).entry(key.pack, key.entry),
     );
+
+final duaSearchProvider = FutureProvider.family<List<DuaEntry>, String>(
+  (ref, query) => ref.watch(duasRepositoryProvider).search(query),
+);
