@@ -15,6 +15,7 @@ import 'wallpaper_auto_engine.dart';
 import '../../prayer/data/prayer_alarm_scheduler.dart';
 
 const kAutoTaskName = 'noor.wallpaper.auto';
+const kWallpaperDateRefreshTaskName = 'noor.wallpaper.date-refresh';
 
 /// Runs in the background (also with the app closed and after a restart).
 /// Android decides the exact time; the wallpaper itself switches on schedule.json
@@ -32,6 +33,19 @@ void noorBackgroundDispatcher() {
           preferences: prefs,
           requestId: inputData?['request_id'] as String?,
         );
+      }
+      if (task == kWallpaperDateRefreshTaskName) {
+        // Automatic rotation already rebuilds dates in its rolling schedule.
+        if (prefs.getBool(kAutoEnabledKey) ?? false) return true;
+        final container = ProviderContainer(
+          overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+        );
+        try {
+          final result = await refreshWallpaperDateData(container);
+          return result.ok;
+        } finally {
+          container.dispose();
+        }
       }
       if (task != kAutoTaskName) return false;
       if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
@@ -59,6 +73,17 @@ void noorBackgroundDispatcher() {
       return false;
     }
   });
+}
+
+/// Keeps manual live wallpapers' Hijri and prayer data current after
+/// midnight, even when automatic wallpaper rotation is disabled.
+Future<void> registerWallpaperDateRefreshJob() async {
+  await Workmanager().registerPeriodicTask(
+    kWallpaperDateRefreshTaskName,
+    kWallpaperDateRefreshTaskName,
+    frequency: const Duration(minutes: 15),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+  );
 }
 
 Future<String?> _registerBackgroundJob() async {
