@@ -212,6 +212,7 @@ Future<Uint8List> renderAyahLayer({
         (settings.translationLang == TranslationLang.urdu),
     reference:
         '${surahNames[bundle.content.surah - 1]} ${bundle.content.surah}:${bundle.content.ayah}',
+    referenceStyle: settings.typography.reference,
     color: Color(settings.textColor),
     shadow: settings.shadow,
     shadowStrength: settings.shadowStrength,
