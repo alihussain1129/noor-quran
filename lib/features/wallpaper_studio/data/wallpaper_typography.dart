@@ -49,8 +49,10 @@ class WallpaperTextStyle {
     if (value is! Map) return const WallpaperTextStyle();
     final map = value;
     final presetName = map['preset'];
-    final preset = WallpaperFontPreset.values.where((e) => e.name == presetName).firstOrNull
-        ?? WallpaperFontPreset.system;
+    final preset = WallpaperFontPreset.values.firstWhere(
+      (e) => e.name == presetName,
+      orElse: () => WallpaperFontPreset.system,
+    );
     final family = map['customFamily'];
     return WallpaperTextStyle(
       preset: preset,
