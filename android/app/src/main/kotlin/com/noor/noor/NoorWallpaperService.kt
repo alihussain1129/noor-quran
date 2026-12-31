@@ -620,10 +620,6 @@ class NoorWallpaperService : WallpaperService() {
             val snap = g?.snapshot ?: readSnapshot()
             val scene = if (g != null) g.background else loadBackground()
             val contentLayer = if (g != null) g.layer else loadLayer()
-            val designWidth = (scene?.width ?: contentLayer?.width ?: surfaceWidth.toInt())
-                .coerceAtLeast(1)
-            val designHeight = (scene?.height ?: contentLayer?.height ?: surfaceHeight.toInt())
-                .coerceAtLeast(1)
             // WallpaperService may allocate a multi-page surface wider than
             // the physical display. Repeat the complete design per viewport;
             // fitting one portrait image across the virtual surface would
@@ -637,6 +633,10 @@ class NoorWallpaperService : WallpaperService() {
             } else {
                 surfaceWidth
             }
+            val designWidth = (scene?.width ?: contentLayer?.width ?: tileWidth.toInt())
+                .coerceAtLeast(1)
+            val designHeight = (scene?.height ?: contentLayer?.height ?: surfaceHeight.toInt())
+                .coerceAtLeast(1)
             val tileCount = kotlin.math.ceil(surfaceWidth / tileWidth)
                 .toInt()
                 .coerceAtLeast(1)
