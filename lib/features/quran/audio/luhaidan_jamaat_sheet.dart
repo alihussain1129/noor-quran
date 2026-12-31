@@ -229,8 +229,11 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       );
 
       if (episode.hasQuranReference && timeline == null) {
-        await _calibrate(episode, playbackAlreadyStarted: true);
-        if (mounted) _openReader(episode);
+        final synced = await _calibrate(
+          episode,
+          playbackAlreadyStarted: true,
+        );
+        if (synced && mounted) _openReader(episode);
         return;
       }
 
@@ -271,15 +274,15 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     widget.onPlaybackStarted(surah, episode.startAyah ?? 1);
   }
 
-  Future<void> _calibrate(
+  Future<bool> _calibrate(
     LuhaidanJamaatEpisode episode, {
     bool playbackAlreadyStarted = false,
   }) async {
     if (!episode.hasQuranReference) {
       _message('This episode has no unambiguous publisher-supplied Ayah range.');
-      return;
+      return false;
     }
-    if (_calibratingId != null) return;
+    if (_calibratingId != null) return false;
     setState(() => _calibratingId = episode.id);
     try {
       if (!playbackAlreadyStarted) {
@@ -305,7 +308,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         }
       }
 
-      if (!mounted) return;
+      if (!mounted) return false;
       final marks = <int>[];
       var nextAyah = episode.startAyah!;
       String? calibrationError;
@@ -422,26 +425,27 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         ),
       );
 
-      if (saved == true && mounted) {
-        final timeline = await _alignmentStore.load(episode);
-        if (timeline == null) {
-          throw StateError('Saved Ayah timing could not be reloaded.');
-        }
-        final attached = await _audio.setExternalAyahTimeline(
-          id: episode.id,
-          timeline: timeline,
-        );
-        if (!attached) {
-          throw StateError('The calibrated Taraweeh recording is no longer playing.');
-        }
-        _message('Ayah sync saved. Playback has moved to the first marked Ayah and live Quran tracking is active.');
+      if (saved != true || !mounted) return false;
+      final timeline = await _alignmentStore.load(episode);
+      if (timeline == null) {
+        throw StateError('Saved Ayah timing could not be reloaded.');
       }
+      final attached = await _audio.setExternalAyahTimeline(
+        id: episode.id,
+        timeline: timeline,
+      );
+      if (!attached) {
+        throw StateError('The calibrated Taraweeh recording is no longer playing.');
+      }
+      _message('Ayah sync saved. Playback has moved to the first marked Ayah and live Quran tracking is active.');
+      return true;
     } catch (_) {
       if (mounted) {
         _message(
           'Ayah sync could not be saved. Please check the recording and try again.',
         );
       }
+      return false;
     } finally {
       if (mounted) setState(() => _calibratingId = null);
     }
@@ -627,8 +631,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                         onPressed: _calibratingId != null
                                             ? null
                                             : () async {
-                                                await _calibrate(episode);
-                                                if (mounted) _openReader(episode);
+                                                final synced = await _calibrate(episode);
+                                                if (mounted && synced) {
+                                                  _openReader(episode);
+                                                }
                                               },
                                         icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
                                       ),
