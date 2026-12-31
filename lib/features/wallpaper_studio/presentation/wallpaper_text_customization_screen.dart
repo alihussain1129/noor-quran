@@ -357,7 +357,14 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                     'Wednesday, 30 December 2026  •  20 Rajab 1448 AH',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(settings.textColor),
+                      color: Color(settings.textColorFor('gregorianDate')),
+                    ),
+                  ),
+                  Text(
+                    '20 Rajab 1448 AH',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(settings.textColorFor('hijriDate')),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -386,13 +393,6 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   ),
                   Text(
                     'Fajr in 10h 23m',
-                    style: TextStyle(
-                      color: Color(settings.textColor),
-                    ),
-                  ),
-                  Text(
-                    'Fajr     Dhuhr     Asr     Maghrib     Isha',
-                    textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Color(settings.textColor),
                     ),
