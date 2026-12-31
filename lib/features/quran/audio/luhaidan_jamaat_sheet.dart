@@ -82,7 +82,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<int>(
-                      value: selectedSurah,
+                      initialValue: selectedSurah,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Surah',
@@ -287,6 +287,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
               .timeout(const Duration(seconds: 15));
         } catch (_) {}
       }
+      if (!mounted) return;
       final marks = <int>[];
       var nextAyah = passage.startAyah!;
       String? calibrationError;
