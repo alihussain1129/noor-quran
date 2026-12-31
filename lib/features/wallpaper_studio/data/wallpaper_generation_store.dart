@@ -588,7 +588,7 @@ class WallpaperGenerationStore {
       // A crashed publish can leave a .tmp-g-* directory. It is safe to
       // remove only after the same grace period and while holding the store
       // lock; recent/in-progress work is never touched.
-      final tempPattern = RegExp(r'^\\.tmp-g-[0-9a-z]+-[0-9a-f]+$');
+      final tempPattern = RegExp(r'^\.tmp-g-[0-9a-z]+-[0-9a-f]+$');
       if (root.existsSync()) {
         for (final entity in root.listSync()) {
           if (entity is! Directory) continue;
