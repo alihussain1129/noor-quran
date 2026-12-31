@@ -52,4 +52,14 @@ void main() {
     );
     expect(formatCountdown(const Duration(seconds: -4)), '00:00:00');
   });
+  test('prayer location validation rejects non-finite and out-of-range values', () {
+    expect(areValidPrayerCoordinates(31.5204, 74.3587), isTrue);
+    expect(areValidPrayerCoordinates(-90, -180), isTrue);
+    expect(areValidPrayerCoordinates(90, 180), isTrue);
+    expect(areValidPrayerCoordinates(double.nan, 74.0), isFalse);
+    expect(areValidPrayerCoordinates(31.0, double.infinity), isFalse);
+    expect(areValidPrayerCoordinates(90.1, 74.0), isFalse);
+    expect(areValidPrayerCoordinates(31.0, -180.1), isFalse);
+  });
+
 }
