@@ -41,6 +41,11 @@ Future<bool> publishLiveContent({
   final ayah = data['ayah'];
   Uint8List? layer;
   if (ayah is Map) {
+    // Keep the persisted snapshot reference consistent with the rendered layer.
+    // Older snapshots may contain only the numeric "1:1" reference.
+    final normalizedAyah = Map<Object?, Object?>.from(ayah);
+    normalizedAyah['reference'] = _ayahReference(ayah);
+    data['ayah'] = normalizedAyah;
     final rawSettings = data['settings'];
     if (rawSettings is! Map) return false;
     final settings = WallpaperSettings.fromJson(
