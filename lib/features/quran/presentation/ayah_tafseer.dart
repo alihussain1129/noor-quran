@@ -7,6 +7,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_inline.dart';
 import '../data/reader_settings.dart';
+import '../data/translation_settings.dart' show isUrduLanguage;
 
 TafseerBlocksPackInfo? selectedInlinePack(
   List<TafseerBlocksPackInfo> packs,
@@ -56,7 +57,7 @@ class AyahTafseer extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
-    final urdu = pack.language == 'ur';
+    final urdu = isUrduLanguage(pack.language);
     final body = card ? p.text : p.parchmentText;
     final label = card ? p.accentText : p.parchmentText.withValues(alpha: 0.7);
 
