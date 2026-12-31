@@ -87,23 +87,27 @@ class WallpaperTypography {
     this.dates = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
     this.prayers = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
     this.countdown = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
+    this.reference = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 0.9, bold: true),
   });
 
   final WallpaperTextStyle clock;
   final WallpaperTextStyle dates;
   final WallpaperTextStyle prayers;
   final WallpaperTextStyle countdown;
+  final WallpaperTextStyle reference;
 
   WallpaperTypography copyWith({
     WallpaperTextStyle? clock,
     WallpaperTextStyle? dates,
     WallpaperTextStyle? prayers,
     WallpaperTextStyle? countdown,
+    WallpaperTextStyle? reference,
   }) => WallpaperTypography(
     clock: clock ?? this.clock,
     dates: dates ?? this.dates,
     prayers: prayers ?? this.prayers,
     countdown: countdown ?? this.countdown,
+    reference: reference ?? this.reference,
   );
 
   Map<String, Object?> toJson() => {
@@ -111,6 +115,7 @@ class WallpaperTypography {
     'dates': dates.toJson(),
     'prayers': prayers.toJson(),
     'countdown': countdown.toJson(),
+    'reference': reference.toJson(),
   };
 
   factory WallpaperTypography.fromJson(Object? value) {
@@ -120,6 +125,7 @@ class WallpaperTypography {
       dates: WallpaperTextStyle.fromJson(value['dates']),
       prayers: WallpaperTextStyle.fromJson(value['prayers']),
       countdown: WallpaperTextStyle.fromJson(value['countdown']),
+      reference: WallpaperTextStyle.fromJson(value['reference']),
     );
   }
 }
