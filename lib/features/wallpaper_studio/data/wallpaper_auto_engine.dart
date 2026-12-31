@@ -102,7 +102,7 @@ Future<AutoRunResult> refreshWallpaperDateData(
 ) async {
   try {
     final prefs = container.read(sharedPrefsProvider);
-    final settings = container.read(wallpaperSettingsProvider);
+    final currentSettings = container.read(wallpaperSettingsProvider);
     final prayer = container.read(prayerSettingsProvider);
     final root = await resolveGenerationRoot(prefs);
     final store = WallpaperGenerationStore(root);
@@ -137,6 +137,10 @@ Future<AutoRunResult> refreshWallpaperDateData(
     if (previousSnapshot == null) {
       return const AutoRunResult(false, 'No wallpaper snapshot is available to refresh.');
     }
+    final savedSettings = previousSnapshot['settings'];
+    final settings = savedSettings is Map
+        ? WallpaperSettings.fromJson(Map<String, Object?>.from(savedSettings))
+        : currentSettings;
     final ayahRaw = previousSnapshot['ayah'];
     AyahContent? ayah;
     if (ayahRaw is Map) {
