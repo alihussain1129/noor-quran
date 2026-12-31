@@ -22,9 +22,7 @@ class TranslationToggles extends ConsumerWidget {
     final notifier = ref.read(hiddenTranslationsProvider.notifier);
     final showEnglish = ref.watch(showEnglishProvider);
     final hasEnglish = packs.any(isEnglishPack);
-    final listed = orderedTranslations(
-      packs.where((p) => !isEnglishPack(p) || showEnglish),
-    );
+    final listed = orderedTranslations(packs);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
