@@ -20,7 +20,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
     (WallpaperFontPreset.custom, 'My own style', 'Choose a font family and tune it'),
   ];
 
-  Future<void> _save(BuildContext context, WidgetRef ref, WallpaperTextStyle Function(WallpaperTypography) change) async {
+  Future<void> _save(BuildContext context, WidgetRef ref, WallpaperTypography Function(WallpaperTypography) change) async {
     await ref.read(wallpaperSettingsProvider.notifier).update(
       (s) => s.copyWith(typography: change(s.typography)),
     );
@@ -35,7 +35,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final styles = ref.watch(wallpaperSettingsProvider).typography;
     final scheme = Theme.of(context).colorScheme;
-    final sections = <(String, String, WallpaperTextStyle, WallpaperTextStyle Function(WallpaperTypography, WallpaperTextStyle))>[
+    final sections = <(String, String, WallpaperTextStyle, WallpaperTypography Function(WallpaperTypography, WallpaperTextStyle))>[
       ('Clock', 'Time and AM/PM', styles.clock, (all, value) => all.copyWith(clock: value)),
       ('Dates', 'Gregorian and Hijri dates', styles.dates, (all, value) => all.copyWith(dates: value)),
       ('Prayer names and times', 'Fajr, Dhuhr, Asr, Maghrib and Isha', styles.prayers, (all, value) => all.copyWith(prayers: value)),
@@ -111,7 +111,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       min: 0.65,
                       max: 1.8,
                       divisions: 23,
-                      onChanged: (value) => _save(context, ref, (all) => section.$4(all, section.$3.copyWith(scale: value))),
+                      onChangeEnd: (value) => _save(context, ref, (all) => section.$4(all, section.$3.copyWith(scale: value))),
                     ),
                     Row(children: [
                       Expanded(child: SwitchListTile(
@@ -136,7 +136,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       min: -1.5,
                       max: 4,
                       divisions: 22,
-                      onChanged: (value) => _save(context, ref, (all) => section.$4(all, section.$3.copyWith(letterSpacing: value))),
+                      onChangeEnd: (value) => _save(context, ref, (all) => section.$4(all, section.$3.copyWith(letterSpacing: value))),
                     ),
                     Container(
                       width: double.infinity,
@@ -158,7 +158,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
               ),
             ),
           OutlinedButton.icon(
-            onPressed: () => ref.read(wallpaperSettingsProvider.notifier).update((s) => s.copyWith(typography: const WallpaperTypography())),
+            onPressed: () => _save(context, ref, (_) => const WallpaperTypography()),
             icon: const Icon(Icons.restart_alt_rounded),
             label: const Text('Reset text styles'),
           ),
