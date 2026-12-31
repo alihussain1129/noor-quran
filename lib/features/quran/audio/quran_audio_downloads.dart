@@ -85,6 +85,7 @@ class QuranAudioDownloads {
     }
 
     final dir = await audioDirectory();
+    await cleanupStaleTemporaryFiles();
     final destination = File('${dir.path}/$fileName');
     final partial = File('${destination.path}.part');
     final backup = File('${destination.path}.backup');
@@ -185,6 +186,7 @@ class QuranAudioDownloads {
   }
 
   Future<List<File>> listDownloaded() async {
+    await cleanupStaleTemporaryFiles();
     final dir = await audioDirectory();
     final files = <File>[];
     await for (final entity in dir.list()) {
