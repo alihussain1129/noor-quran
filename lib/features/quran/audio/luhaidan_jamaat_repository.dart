@@ -62,29 +62,99 @@ class LuhaidanJamaatRepository {
     bool refresh = false,
   }) async {
     if (!refresh && _cachedEpisodes != null) return _cachedEpisodes!;
-    final response = await _dio.get<String>(
-      luhaidanJamaatPodcastFeed,
+
+    // Spotify for Creators' legacy Anchor hostname can fail DNS resolution on
+    // some mobile networks. Prefer the publisher RSS feed, but do not make it
+    // a single point of failure: Apple exposes the same public episodes and
+    // their original HTTPS audio enclosures through its public lookup API.
+    try {
+      final response = await _dio.get<String>(
+        luhaidanJamaatPodcastFeed,
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: true,
+          receiveTimeout: const Duration(seconds: 30),
+          headers: const {
+            'Accept': 'application/rss+xml, application/xml, text/xml',
+          },
+        ),
+      );
+      final body = response.data;
+      if (body != null && body.trim().isNotEmpty) {
+        final episodes = parsePodcastFeed(body);
+        if (episodes.isNotEmpty) {
+          _cachedEpisodes = episodes;
+          return episodes;
+        }
+      }
+    } catch (_) {
+      // Continue to the independent Apple directory endpoint below.
+    }
+
+    final fallback = await _dio.get<Map<String, dynamic>>(
+      'https://itunes.apple.com/lookup',
+      queryParameters: {
+        'id': '1896828926',
+        'entity': 'podcastEpisode',
+        'limit': 200,
+      },
       options: Options(
-        responseType: ResponseType.plain,
-        followRedirects: true,
+        responseType: ResponseType.json,
         receiveTimeout: const Duration(seconds: 30),
-        headers: const {
-          'Accept': 'application/rss+xml, application/xml, text/xml',
-        },
       ),
     );
-    final body = response.data;
-    if (body == null || body.trim().isEmpty) {
-      throw const FormatException('The Taraweeh podcast feed was empty.');
-    }
-    final episodes = parsePodcastFeed(body);
+    final episodes = parseAppleLookup(fallback.data);
     if (episodes.isEmpty) {
       throw const FormatException(
-        'No playable recordings were found in the Taraweeh podcast feed.',
+        'No playable Taraweeh recordings were returned by the podcast directory.',
       );
     }
     _cachedEpisodes = episodes;
     return episodes;
+  }
+
+  /// Parses Apple's public podcast lookup response. The API returns the
+  /// show plus episode records; only records with a secure playable enclosure
+  /// are accepted. No Quran passage is inferred beyond the published title.
+  static List<LuhaidanJamaatEpisode> parseAppleLookup(Object? payload) {
+    if (payload is! Map) return const [];
+    final rawResults = payload['results'];
+    if (rawResults is! List) return const [];
+    final episodes = <LuhaidanJamaatEpisode>[];
+    for (final raw in rawResults) {
+      if (raw is! Map) continue;
+      final title = raw['trackName']?.toString().trim() ?? '';
+      final audio = raw['episodeUrl']?.toString().trim() ?? '';
+      final uri = Uri.tryParse(audio);
+      if (title.isEmpty || uri == null ||
+          uri.scheme != 'https' || uri.host.isEmpty) {
+        continue;
+      }
+      final trackId = raw['trackId']?.toString();
+      if (trackId == null || trackId.isEmpty) continue;
+      final publishedText = raw['releaseDate']?.toString();
+      final publishedAt = publishedText == null
+          ? null
+          : DateTime.tryParse(publishedText)?.toUtc();
+      final durationValue = raw['trackTimeMillis'];
+      final duration = durationValue is num && durationValue > 0
+          ? Duration(milliseconds: durationValue.round())
+          : null;
+      final reference = parseQuranReference(title);
+      episodes.add(
+        LuhaidanJamaatEpisode(
+          id: trackId,
+          title: title,
+          audioUrl: uri,
+          publishedAt: publishedAt,
+          duration: duration,
+          surahNumber: reference.surahNumber,
+          startAyah: reference.startAyah,
+          endAyah: reference.endAyah,
+        ),
+      );
+    }
+    return List.unmodifiable(episodes);
   }
 
   /// Reads the Surah and verse range published in the episode title.
