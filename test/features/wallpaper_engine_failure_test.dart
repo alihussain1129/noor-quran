@@ -138,4 +138,75 @@ void main() {
     expect(settings['textColor'], 0xFFFFA6B8);
   });
 
+  test('hadith wallpaper text is regenerated when custom colour changes', () async {
+    const channel = MethodChannel('com.noor.noor/live_wallpaper');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'refresh') return true;
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+    SharedPreferences.setMockInitialValues({
+      'wallpaper.auto.root': root.path,
+      'wallpaper.auto.width': 540,
+      'wallpaper.auto.height': 1170,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final store = WallpaperGenerationStore(root);
+    final initial = const WallpaperSettings();
+    final id = await store.publish(
+      snapshotJson: jsonEncode({
+        'v': 1,
+        'dateKey': '2026-12-31',
+        'settings': initial.toJson(),
+        'ayah': null,
+        'content': {
+          'v': 1,
+          'kind': 'hadith',
+          'id': 'test-hadith',
+          'arabic': 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
+          'translation': 'Actions are judged by intentions.',
+          'translationLang': 'english',
+          'reference': 'Sahih al-Bukhari 1',
+          'grade': 'Sahih',
+          'attribution': 'Narrated Umar ibn al-Khattab',
+        },
+      }),
+      layer: _png,
+      background: _png,
+    );
+    expect(id, isNotNull);
+    final activeBefore = await store.resolveActive();
+    final layerBefore = await activeBefore!.file('layer.png').readAsBytes();
+
+    final container = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+    await container.read(wallpaperSettingsProvider.notifier).update(
+      (current) => current.copyWith(
+        textColorMode: WallpaperTextColorMode.custom,
+        textColor: 0xFFFFA6B8,
+      ),
+    );
+
+    final result = await refreshActiveWallpaperText(container);
+    expect(result.ok, isTrue);
+    final activeAfter = await store.resolveActive();
+    expect(activeAfter, isNotNull);
+    final snapshot = jsonDecode(
+      await activeAfter!.file('snapshot.json').readAsString(),
+    ) as Map<String, dynamic>;
+    expect(
+      (snapshot['settings'] as Map<String, dynamic>)['textColor'],
+      0xFFFFA6B8,
+    );
+    final layerAfter = await activeAfter.file('layer.png').readAsBytes();
+    expect(layerAfter, isNot(equals(layerBefore)),
+        reason: 'The hadith image must be re-rendered, not retain stale text pixels.');
+  });
+
 }
