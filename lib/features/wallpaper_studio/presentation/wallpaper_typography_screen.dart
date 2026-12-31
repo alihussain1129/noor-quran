@@ -144,7 +144,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        section.$1 == 'Clock' ? '11:15 AM' : section.$1 == 'Dates' ? 'Thursday, 31 December 2026  •  21 Rajab 1448 AH' : section.$1 == 'Prayer names and times' ? 'Fajr     Dhuhr     Asr     Maghrib     Isha\n5:35      12:06      3:32      5:09      6:36' : 'Dhuhr in 50m',
+                        section.$1 == 'Clock' ? '11:15 AM' : section.$1 == 'Dates' ? 'Thursday, 31 December 2026  •  21 Rajab 1448 AH' : section.$1 == 'Prayer names and times' ? 'Fajr     Dhuhr     Asr     Maghrib     Isha\n5:35      12:06      3:32      5:09      6:36' : section.$1 == 'Ayah and Hadith reference' ? 'Al-Furqan 25:4  •  Sahih' : 'Dhuhr in 50m',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: section.$3.androidFamily,
