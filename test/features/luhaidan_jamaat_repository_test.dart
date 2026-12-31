@@ -39,6 +39,38 @@ void main() {
       expect(episodes.single.publishedAt, DateTime.utc(2026, 12, 28, 10));
     });
 
+    test('parses Apple podcast lookup episodes when the publisher RSS host is unavailable', () {
+      final episodes = LuhaidanJamaatRepository.parseAppleLookup({
+        'resultCount': 3,
+        'results': [
+          {'wrapperType': 'track', 'trackName': 'Muhammad Al-Luhaidan'},
+          {
+            'wrapperType': 'podcastEpisode',
+            'trackId': 1000776926522,
+            'trackName': 'Surah Ya-Sin | سوره يس (59-65) - محمد اللحيدان',
+            'episodeUrl': 'https://audio.example.org/yasin.m4a',
+            'releaseDate': '2026-12-29T18:00:00Z',
+            'trackTimeMillis': 83000,
+          },
+          {
+            'wrapperType': 'podcastEpisode',
+            'trackId': 1000776926523,
+            'trackName': 'Unsafe episode',
+            'episodeUrl': 'http://audio.example.org/unsafe.mp3',
+          },
+        ],
+      });
+
+      expect(episodes, hasLength(1));
+      expect(episodes.single.id, '1000776926522');
+      expect(episodes.single.audioUrl,
+          Uri.parse('https://audio.example.org/yasin.m4a'));
+      expect(episodes.single.duration, const Duration(seconds: 83));
+      expect(episodes.single.surahNumber, 36);
+      expect(episodes.single.startAyah, 59);
+      expect(episodes.single.endAyah, 65);
+    });
+
     test('extracts the publisher Surah and Ayah range', () {
       final episodes = LuhaidanJamaatRepository.parsePodcastFeed('''
         <rss version="2.0"><channel>
