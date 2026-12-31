@@ -1658,6 +1658,31 @@ class _SettingsSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
+            DropdownButtonFormField<UrduReaderFont>(
+              value: s.urduFont,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Urdu translation font'),
+              items: const [
+                DropdownMenuItem(value: UrduReaderFont.nastaliq, child: Text('Nastaliq')),
+                DropdownMenuItem(value: UrduReaderFont.naskh, child: Text('Naskh')),
+              ],
+              onChanged: (value) {
+                if (value != null) n.setUrduFont(value);
+              },
+            ),
+            DropdownButtonFormField<EnglishReaderFont>(
+              value: s.englishFont,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'English translation font'),
+              items: const [
+                DropdownMenuItem(value: EnglishReaderFont.manrope, child: Text('Manrope')),
+                DropdownMenuItem(value: EnglishReaderFont.system, child: Text('System default')),
+              ],
+              onChanged: (value) {
+                if (value != null) n.setEnglishFont(value);
+              },
+            ),
+            const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)
                   .readerArabicSize(s.arabicSize.round()),
