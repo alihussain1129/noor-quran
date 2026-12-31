@@ -52,7 +52,10 @@ class PrayerSettings {
   /// When true the five prayers ring like an alarm clock.
   final bool ringPrayers;
 
-  bool get hasLocation => latitude != null && longitude != null;
+  bool get hasLocation =>
+      latitude != null &&
+      longitude != null &&
+      areValidPrayerCoordinates(latitude!, longitude!);
 
   PrayerSettings copyWith({
     PrayerMethod? method,
