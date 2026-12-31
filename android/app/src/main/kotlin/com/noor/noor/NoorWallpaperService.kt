@@ -339,6 +339,20 @@ class NoorWallpaperService : WallpaperService() {
         }
 
         private fun readSnapshot(): JSONObject? {
+            // Flutter's persisted snapshot is also updated by the background
+            // date-refresh task. Prefer it for legacy wallpapers, then fall
+            // back to the native copy written during initial publication.
+            val flutterRaw = getSharedPreferences(
+                "FlutterSharedPreferences",
+                Context.MODE_PRIVATE,
+            ).getString("flutter.wallpaper.live.legacy.snapshot", null)
+            if (!flutterRaw.isNullOrBlank()) {
+                try {
+                    return JSONObject(flutterRaw)
+                } catch (_: Exception) {
+                    // A damaged Flutter copy must not hide a valid native one.
+                }
+            }
             val raw = getSharedPreferences(NoorWallpaperStore.PREFS, Context.MODE_PRIVATE)
                 .getString(NoorWallpaperStore.KEY, null) ?: return null
             return try {
