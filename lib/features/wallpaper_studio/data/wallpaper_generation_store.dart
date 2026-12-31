@@ -243,6 +243,20 @@ class WallpaperGenerationStore {
 
   // ---- reading ----------------------------------------------------------
 
+  /// Loads a known generation by id, validating its manifest and files.
+  /// Used when refreshing scheduled slots without changing their content.
+  Future<GenerationRef?> loadGeneration(
+    String id, {
+    bool verifyHashes = true,
+  }) async {
+    if (!_idPattern.hasMatch(id)) return null;
+    return _loadDir(
+      Directory('${root.path}/$id'),
+      id,
+      verify: verifyHashes,
+    );
+  }
+
   Future<GenerationRef?> _loadDir(
     Directory dir,
     String id, {
