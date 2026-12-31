@@ -516,7 +516,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                 ),
                                 title: Text(episode.title),
                                 subtitle: Text(
-                                  '${_passageLabel(passage ?? episode)}\\n'
+                                  '${_passageLabel(passage ?? episode)}\n'
                                   '${_formatDate(episode.publishedAt)} · '
                                   '${_formatDuration(episode.duration)} · '
                                   '${isSynced ? 'Ayah sync ready' : passage != null ? 'Ayah sync needs setup' : 'Passage selection needed'}',
