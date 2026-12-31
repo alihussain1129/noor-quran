@@ -141,7 +141,9 @@ void _deferredStartup(SharedPreferences prefs, Database db) {
     // Background scheduling and stale-temp cleanup are not prerequisites for
     // opening Noor. Defer them until the real app is already visible so a
     // slow Android background service cannot hold the user on the splash.
-    unawaited(_initializeBackgroundJobs());
+    unawaited(
+      _initializeBackgroundJobs().then((_) => autoWallpaperOnAppStart(prefs, db)),
+    );
     // Full integrity check of the stored Quran text, now that the first
     // screen is already showing. A failure reinstalls from the bundled file.
     unawaited(
@@ -154,8 +156,6 @@ void _deferredStartup(SharedPreferences prefs, Database db) {
     );
     // Tafseer packs bundled in the APK install here, once, after first paint.
     unawaited(installBundledContent(db));
-    unawaited(autoWallpaperOnAppStart(prefs, db));
-
     // Android's boot receiver restores the last saved alarm schedule. Refresh
     // the rolling schedule at every app start so prayer settings/time changes
     // are reflected without toggling alarms off and on.
