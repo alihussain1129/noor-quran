@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'wallpaper_image_renderer.dart';
+import 'wallpaper_typography.dart';
 
 const hadithArabicFont = 'NotoNaskhArabic';
 const hadithUrduFont = 'NotoNastaliqUrdu';
@@ -30,6 +31,7 @@ Future<Uint8List> renderHadithLayerPng({
   String? translation,
   bool urdu = false,
   required String reference,
+  WallpaperTextStyle referenceStyle = const WallpaperTextStyle(),
   String grade = '',
   String attribution = '',
   required Color color,
@@ -89,10 +91,12 @@ Future<Uint8List> renderHadithLayerPng({
 
   TextStyle meta(double size, double scale, FontWeight weight, double alpha) =>
       TextStyle(
-        fontFamily: hadithEnglishFont,
+        fontFamily: referenceStyle.androidFamily,
         fontFamilyFallback: _metaFallback,
-        fontSize: size * k * math.max(scale, 0.85),
-        fontWeight: weight,
+        fontSize: size * k * math.max(scale, 0.85) * referenceStyle.scale,
+        fontWeight: referenceStyle.bold ? FontWeight.bold : weight,
+        fontStyle: referenceStyle.italic ? FontStyle.italic : FontStyle.normal,
+        letterSpacing: referenceStyle.letterSpacing * k,
         height: 1.5,
         color: color.withValues(alpha: alpha),
         shadows: shadows,
