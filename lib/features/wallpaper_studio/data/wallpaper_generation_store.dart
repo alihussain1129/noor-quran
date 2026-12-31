@@ -562,6 +562,28 @@ class WallpaperGenerationStore {
         }
       }
 
+      // Read the persisted schedule while holding the store lock as well.
+      // This protects slots written by another auto-engine run after the
+      // caller computed [keepIds], including a concurrent schedule refresh.
+      try {
+        final schedule = _decodeMap(
+          await File('${root.path}/schedule.json').readAsString(),
+        );
+        final slots = schedule?['slots'];
+        if (slots is List) {
+          for (final slot in slots) {
+            if (slot is! Map) continue;
+            final id = slot['id'];
+            if (id is String && _idPattern.hasMatch(id)) {
+              keep.add(id);
+            }
+          }
+        }
+      } catch (_) {
+        // A missing or malformed schedule adds no IDs; explicit keepIds and
+        // the active/previous pointer remain protected.
+      }
+
       final cutoff = DateTime.now().subtract(grace);
       var removed = 0;
 
