@@ -564,24 +564,46 @@ class WallpaperGenerationStore {
 
       final cutoff = DateTime.now().subtract(grace);
       var removed = 0;
+
+      // A generation can be several days old while still referenced by the
+      // current schedule. Its directory timestamp therefore cannot provide a
+      // reader grace period when the schedule is replaced. Record the first
+      // time it is observed as unreferenced and only delete it after grace.
+      for (final id in keep) {
+        final retired = File('${root.path}/.retired-$id');
+        if (await retired.exists()) {
+          try {
+            await retired.delete();
+          } catch (_) {
+            // A stale marker cannot make a referenced generation removable.
+          }
+        }
+      }
       for (final id in _generationIds()) {
         if (keep.contains(id) || !held.stillOwner()) continue;
         final dir = Directory('${root.path}/$id');
         final generation = await _loadDir(dir, id, verify: false);
         // Never delete an unknown, incomplete, or malformed directory.
         if (generation == null) continue;
-        DateTime modified;
+        final retired = File('${root.path}/.retired-$id');
         try {
-          modified = dir.statSync().modified;
-        } catch (_) {
-          continue;
-        }
-        if (modified.isAfter(cutoff)) continue;
-        try {
+          if (!await retired.exists()) {
+            await retired.writeAsString(
+              DateTime.now().toUtc().toIso8601String(),
+              flush: true,
+            );
+            continue;
+          }
+          if ((await retired.lastModified()).isAfter(cutoff)) continue;
           await dir.delete(recursive: true);
+          try {
+            await retired.delete();
+          } catch (_) {
+            // A leftover marker is harmless and can be removed next time.
+          }
           removed++;
         } catch (_) {
-          // A later cleanup can retry.
+          // A later cleanup can retry without risking a referenced generation.
         }
       }
 
