@@ -7,8 +7,6 @@ import '../data/translation_providers.dart';
 import '../data/translation_settings.dart';
 import '../data/reader_settings.dart';
 
-const urduFontFamily = 'NotoNastaliqUrdu';
-
 /// Every installed translation of one ayah, each labelled with its translator.
 /// [card] true: separate cards (ayah mode). False: plain lines that sit inside
 /// the parchment (continuous mode). [whenEmpty] is shown when no pack is
