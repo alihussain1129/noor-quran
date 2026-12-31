@@ -7,7 +7,8 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_panel.dart';
 import '../data/tafseer_blocks_providers.dart';
 import '../data/reader_settings.dart';
-import '../data/translation_settings.dart' show isUrduLanguage;
+import '../data/translation_settings.dart'
+    show isArabicLanguage, isUrduLanguage;
 import 'quran_text_style.dart' show uthmaniFontFamily;
 
 /// Typed tafseer for one ayah: every block whose range contains the ayah, in
@@ -35,7 +36,7 @@ class TafseerBlocksBody extends ConsumerWidget {
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
     final urdu = isUrduLanguage(pack.language);
-    final arabic = pack.language.trim().toLowerCase() == 'ar';
+    final arabic = isArabicLanguage(pack.language);
     final family = urdu
         ? (urduFont == UrduReaderFont.nastaliq
             ? 'NotoNastaliqUrdu'
