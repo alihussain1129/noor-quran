@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'wallpaper_renderer.dart';
 import 'wallpaper_image_renderer.dart';
 import 'wallpaper_settings.dart' show TextPanel, WallpaperAlign;
+import 'wallpaper_typography.dart';
 
 /// Candidate Tafseer texts, longest first. Each shorter one keeps whole
 /// sentences only and ends with an ellipsis. The text is never cut inside a
@@ -66,6 +67,7 @@ Future<Uint8List> renderContentLayerPng({
   String? translation,
   bool urdu = false,
   required String reference,
+  WallpaperTextStyle referenceStyle = const WallpaperTextStyle(),
   bool referenceIsArabic = false,
   String? note,
   String? credit,
@@ -266,9 +268,11 @@ Future<Uint8List> renderContentLayerPng({
       layout(
         reference,
         TextStyle(
-          fontFamily: referenceIsArabic ? 'NotoNaskhArabic' : 'Manrope',
-          fontSize: 13 * k * scale,
-          fontWeight: FontWeight.w700,
+          fontFamily: referenceIsArabic ? 'NotoNaskhArabic' : referenceStyle.androidFamily,
+          fontSize: 13 * k * scale * referenceStyle.scale,
+          fontWeight: referenceStyle.bold ? FontWeight.bold : FontWeight.normal,
+          fontStyle: referenceStyle.italic ? FontStyle.italic : FontStyle.normal,
+          letterSpacing: referenceStyle.letterSpacing * k,
           height: referenceIsArabic ? 1.8 : null,
           color: c.withValues(alpha: 0.85),
           shadows: shadows,
