@@ -133,7 +133,11 @@ Future<AutoRunResult> refreshWallpaperDateData(
       previous = Map<String, Object?>.from(decoded);
     }
 
-    final ayahRaw = previous['ayah'];
+    final previousSnapshot = previous;
+    if (previousSnapshot == null) {
+      return const AutoRunResult(false, 'No wallpaper snapshot is available to refresh.');
+    }
+    final ayahRaw = previousSnapshot['ayah'];
     AyahContent? ayah;
     if (ayahRaw is Map) {
       final surah = ayahRaw['surah'];
@@ -157,11 +161,11 @@ Future<AutoRunResult> refreshWallpaperDateData(
       now: DateTime.now(),
       ayah: ayah,
     );
-    if (previous['dateKey'] == base['dateKey']) {
+    if (previousSnapshot['dateKey'] == base['dateKey']) {
       return const AutoRunResult(true, 'Wallpaper date and prayer data are current.');
     }
 
-    final oldContent = previous['content'];
+    final oldContent = previousSnapshot['content'];
     final updated = oldContent is Map && oldContent['kind'] == 'hadith'
         ? withHadithContent(base, Map<String, Object?>.from(oldContent))
         : base;
