@@ -4,6 +4,7 @@ import 'package:noor/features/quran/audio/quran_audio_controller.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();
 
   test('copies legacy Ayah timings into the offline cache for offline playback',
