@@ -35,12 +35,19 @@ void noorBackgroundDispatcher() {
         );
       }
       if (task == kWallpaperDateRefreshTaskName) {
-        // Automatic rotation already rebuilds dates in its rolling schedule.
-        if (prefs.getBool(kAutoEnabledKey) ?? false) return true;
         final container = ProviderContainer(
           overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
         );
         try {
+          final settings = container.read(wallpaperSettingsProvider);
+          final automaticScheduleIsActive =
+              (prefs.getBool(kAutoEnabledKey) ?? false) &&
+              (settings.rotation != RotationInterval.manual ||
+                  settings.customIntervalEnabled);
+          if (automaticScheduleIsActive) return true;
+          if (prefs.getBool(kAutoEnabledKey) ?? false) {
+            await clearAutoWallpaperSchedule(prefs);
+          }
           final result = await refreshWallpaperDateData(container);
           return result.ok;
         } finally {
