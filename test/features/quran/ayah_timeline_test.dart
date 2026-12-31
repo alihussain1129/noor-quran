@@ -20,7 +20,7 @@ void main() {
       expect(spans.single.endMs, 10000);
     });
 
-    test('ignores basmala and istiadhah rows before Surah Ayahs', () {
+    test('ignores basmala and istiadhah rows so cached offline Surah timings stay valid', () {
       final spans = AyahTimeline.parseSpans([
         {'ayah': -1, 'start_time': 0, 'end_time': 1800},
         {'ayah': 0, 'start_time': 1800, 'end_time': 5000},
