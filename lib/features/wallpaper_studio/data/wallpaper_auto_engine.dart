@@ -339,17 +339,18 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
       }
     }
 
-    if (created == 0) {
-      return const AutoRunResult(true, 'All scheduled wallpaper dates and prayer times are current.');
-    }
     if (currentSlotId.isEmpty) {
       currentSlotId = updatedSlots.first['id']! as String;
     }
-    decoded['slots'] = updatedSlots;
-    decoded['createdAt'] = nowMs;
-    final temp = File('${root.path}/schedule.json.tmp');
-    await temp.writeAsString(jsonEncode(decoded), flush: true);
-    await temp.rename(scheduleFile.path);
+    if (created > 0) {
+      decoded['slots'] = updatedSlots;
+      decoded['createdAt'] = nowMs;
+      final temp = File('${root.path}/schedule.json.tmp');
+      await temp.writeAsString(jsonEncode(decoded), flush: true);
+      await temp.rename(scheduleFile.path);
+    }
+    // Repair the active fallback pointer even when the snapshots were already
+    // current; a previous interrupted pointer switch must not remain stale.
     if (!await store.activateExisting(currentSlotId)) {
       return const AutoRunResult(
         false,
@@ -369,7 +370,9 @@ Future<AutoRunResult> refreshScheduledWallpaperDateData(
     }
     return AutoRunResult(
       true,
-      'Scheduled wallpaper dates, Hijri dates and prayer countdowns were refreshed.',
+      created == 0
+          ? 'Scheduled wallpaper dates and prayer times are current.'
+          : 'Scheduled wallpaper dates, Hijri dates and prayer countdowns were refreshed.',
       created: created,
       activated: true,
     );
