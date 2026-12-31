@@ -26,7 +26,7 @@ void main() {
       expect(s.arabicSize, ReaderSettings.defaultArabicSize);
       expect(s.lineHeight, ReaderSettings.defaultLineHeight);
       expect(s.mode, ReadingMode.continuous);
-      expect(s.wordHighlightEnabled, isTrue);
+      expect(s.wordHighlightEnabled, isTrue);\n      expect(s.urduFont, UrduReaderFont.nastaliq);\n      expect(s.englishFont, EnglishReaderFont.manrope);
     });
 
     test(
@@ -46,7 +46,7 @@ void main() {
       },
     );
 
-    test('changes persist across a new container', () async {
+    test('invalid stored font selections fall back safely', () async {\n      final c = _container(await _prefs({'reader.urdu_font': 99, 'reader.english_font': -1}));\n      final s = c.read(readerSettingsProvider);\n      expect(s.urduFont, UrduReaderFont.nastaliq);\n      expect(s.englishFont, EnglishReaderFont.manrope);\n    });\n\n    test('changes persist across a new container', () async {
       final prefs = await _prefs({});
       final c1 = _container(prefs);
       await c1.read(readerSettingsProvider.notifier).setArabicSize(32);
@@ -61,7 +61,7 @@ void main() {
       expect(s.arabicSize, 32);
       expect(s.lineHeight, 2.4);
       expect(s.mode, ReadingMode.ayahByAyah);
-      expect(s.wordHighlightEnabled, isFalse);
+      expect(s.wordHighlightEnabled, isFalse);\n      expect(s.urduFont, UrduReaderFont.naskh);\n      expect(s.englishFont, EnglishReaderFont.system);
     });
   });
 
