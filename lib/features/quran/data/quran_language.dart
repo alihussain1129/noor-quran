@@ -55,6 +55,6 @@ bool isRightToLeftLanguage(String language) {
     'urdu',
     'yi',
     'yiddish',
-  }
+  };
   return rtlLanguages.contains(_primaryLanguage(language));
 }
