@@ -442,12 +442,28 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         whereArgs: [_reciterId, surah],
       );
 
+      // Fetch and persist matching timing data while connectivity is available.
+      // Audio remains a successful download if the timing provider is offline.
+      final timingReady = await _audio.prepareOfflineTiming(
+        surah: surah,
+        localPath: file.path,
+        db: _db,
+        wordTimingUrl: _wordTimingUrl(surah),
+      ).timeout(
+        const Duration(seconds: 12),
+        onTimeout: () => false,
+      );
+
       if (!mounted) return;
       setState(() {
         _files[surah] = file;
         _progress.remove(surah);
       });
-      _message('Surah downloaded for offline playback.');
+      _message(
+        timingReady
+            ? 'Surah downloaded. Offline Ayah highlighting is ready.'
+            : 'Surah downloaded. Connect once to prepare its offline Ayah highlighting.',
+      );
     } on DioException catch (error) {
       final cancelled = CancelToken.isCancel(error);
       await _markFailed(surah, cancelled ? 'queued' : 'failed');
