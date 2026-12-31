@@ -55,7 +55,7 @@ void main() {
     expect(calls.single.method, 'saveContent');
     final ayah = _sentJson(calls.single)['ayah']! as Map;
     expect(ayah['arabic'], _arabic);
-    expect(ayah['reference'], '1:1');
+    expect(ayah['reference'], 'Al-Fatihah 1:1');
     final layer = (calls.single.arguments as Map)['layer'] as Uint8List;
     expect(layer.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
   });
