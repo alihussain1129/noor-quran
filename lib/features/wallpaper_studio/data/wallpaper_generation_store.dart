@@ -540,6 +540,7 @@ class WallpaperGenerationStore {
   Future<int> pruneUnreferenced({
     required Set<String> keepIds,
     Duration grace = const Duration(minutes: 30),
+    DateTime? now,
   }) async {
     _Lock? lock;
     try {
@@ -584,7 +585,7 @@ class WallpaperGenerationStore {
         // the active/previous pointer remain protected.
       }
 
-      final cutoff = DateTime.now().subtract(grace);
+      final cutoff = (now ?? DateTime.now()).subtract(grace);
       var removed = 0;
 
       // A generation can be several days old while still referenced by the
