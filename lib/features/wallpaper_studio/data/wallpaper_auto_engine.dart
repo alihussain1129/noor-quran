@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show Random;
+import 'dart:typed_data';
 import 'dart:ui' show Color;
 
 import 'package:crypto/crypto.dart';
@@ -94,22 +95,189 @@ Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
   return Directory(p.join(p.dirname(dbDir), 'files', 'noor_wallpaper'));
 }
 
-/// Re-renders only the currently displayed Quran wallpaper after a text
-/// presentation change. It deliberately leaves schedule.json and all prepared
-/// future generations untouched, avoiding a full rotation-plan rebuild.
+/// Refreshes the older direct-live-wallpaper path, which stores its
+/// snapshot in Android preferences rather than a generation directory.
+Future<AutoRunResult> _refreshLegacyLiveWallpaperText(
+  ProviderContainer container,
+  SharedPreferences prefs,
+  WallpaperSettings current,
+) async {
+  try {
+    final raw = prefs.getString(liveWallpaperSnapshotPreferenceKey);
+    if (raw == null) {
+      return const AutoRunResult(
+        false,
+        'No active wallpaper generation was found.',
+      );
+    }
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      return const AutoRunResult(false, 'The saved live wallpaper data is invalid.');
+    }
+    final snapshot = Map<String, Object?>.from(decoded);
+    final oldSettings = snapshot['settings'];
+    if (oldSettings is! Map) {
+      return const AutoRunResult(false, 'The saved live wallpaper settings are missing.');
+    }
+
+    final rootPath = await liveWallpaperGenerationRoot();
+    if (rootPath == null || rootPath.isEmpty) {
+      return const AutoRunResult(false, 'Android wallpaper storage is unavailable.');
+    }
+    final backgroundFile = File(p.join(p.dirname(rootPath), 'noor_background.png'));
+    final background = await backgroundFile.exists()
+        ? await backgroundFile.readAsBytes()
+        : null;
+    final savedColor = oldSettings['textColor'];
+    final fallbackColor = current.textColorMode == WallpaperTextColorMode.custom
+        ? current.textColor
+        : background == null
+            ? adaptiveWallpaperTextColorForColor(
+                const Color(0xFF0E4040),
+                blackOverlayOpacity: current.overlayOpacity,
+              ).toARGB32()
+            : (savedColor is int ? savedColor : current.textColor);
+    final effective = current.copyWith(
+      backgroundId: oldSettings['backgroundId'] is String
+          ? oldSettings['backgroundId'] as String
+          : current.backgroundId,
+      textColor: fallbackColor,
+    );
+    final width = prefs.getInt(liveWallpaperWidthPreferenceKey) ??
+        prefs.getInt(kAutoWidthKey) ??
+        1080;
+    final height = prefs.getInt(liveWallpaperHeightPreferenceKey) ??
+        prefs.getInt(kAutoHeightKey) ??
+        1920;
+
+    Uint8List? layer;
+    final ayah = snapshot['ayah'];
+    if (ayah is Map) {
+      final surah = ayah['surah'];
+      final number = ayah['ayah'];
+      final arabic = ayah['arabic'];
+      if (surah is! int || number is! int || arabic is! String) {
+        return const AutoRunResult(false, 'The saved Quran wallpaper content is invalid.');
+      }
+      if (effective.showAyah) {
+        final bundle = await loadAyahBundle(
+          container: container,
+          settings: effective,
+          surah: surah,
+          ayah: number,
+          arabic: arabic,
+        );
+        layer = await renderAyahLayer(
+          bundle: bundle,
+          settings: effective,
+          width: width,
+          height: height,
+          backgroundPng: background,
+          backgroundOverlayOpacity: effective.overlayOpacity,
+        );
+      } else {
+        snapshot['ayah'] = null;
+      }
+    } else {
+      final content = snapshot['content'];
+      if (content is Map && content['kind'] == 'hadith') {
+        final reference = content['reference'];
+        if (reference is! String || reference.trim().isEmpty) {
+          return const AutoRunResult(false, 'The saved Hadith reference is missing.');
+        }
+        final arabic = effective.showArabic && content['arabic'] is String
+            ? content['arabic'] as String
+            : null;
+        final translation = effective.showTranslation &&
+                content['translation'] is String
+            ? content['translation'] as String
+            : null;
+        if ((arabic == null || arabic.trim().isEmpty) &&
+            (translation == null || translation.trim().isEmpty)) {
+          return const AutoRunResult(false, 'The current settings hide all Hadith text.');
+        }
+        layer = await renderHadithLayerPng(
+          width: width,
+          height: height,
+          arabic: arabic,
+          translation: translation,
+          urdu: content['translationLang'] == TranslationLang.urdu.name,
+          reference: reference,
+          referenceStyle: effective.typography.reference,
+          grade: content['grade'] is String ? content['grade'] as String : '',
+          attribution: content['attribution'] is String
+              ? content['attribution'] as String
+              : '',
+          color: Color(effective.textColor),
+          shadow: effective.shadow,
+          shadowStrength: effective.shadowStrength,
+          backgroundPng: background,
+          backgroundOverlayOpacity: effective.overlayOpacity,
+          adaptTextColor: effective.textColorMode != WallpaperTextColorMode.custom,
+        );
+      }
+    }
+
+    snapshot['settings'] = effective.toJson();
+    final saved = await saveLiveContent(jsonEncode(snapshot), layer);
+    if (!saved) {
+      return const AutoRunResult(false, 'The updated wallpaper text could not be saved.');
+    }
+    await prefs.setString(liveWallpaperSnapshotPreferenceKey, jsonEncode(snapshot));
+    if (!await refreshLiveWallpaper()) {
+      return const AutoRunResult(
+        false,
+        'Wallpaper settings were saved, but Android could not refresh the live wallpaper immediately.',
+        created: true,
+        activated: true,
+      );
+    }
+    return const AutoRunResult(
+      true,
+      'Wallpaper text appearance updated.',
+      created: true,
+      activated: true,
+    );
+  } catch (error, stack) {
+    _log('legacy wallpaper text refresh failed: $error\\n$stack');
+    return const AutoRunResult(false, 'The wallpaper text appearance could not be updated.');
+  }
+}
+
+/// Rebuilds the visible wallpaper after a text presentation change. When
+/// rotation is active, the complete deterministic schedule is regenerated so
+/// future slots cannot restore stale colours or typography. Manual live
+/// wallpapers use their persisted legacy snapshot as a fallback.
 Future<AutoRunResult> refreshActiveWallpaperText(
   ProviderContainer container,
 ) async {
   final prefs = container.read(sharedPrefsProvider);
+  final current = container.read(wallpaperSettingsProvider);
 
-  // Text presentation is independent of rotation. A manually scheduled or
-  // paused live wallpaper must still receive immediate colour changes.
   try {
+    if (prefs.getBool(kAutoEnabledKey) ?? false) {
+      if (current.rotation != RotationInterval.manual ||
+          current.customIntervalEnabled) {
+        final rebuilt = await runAutoWallpaper(container, force: true);
+        if (!rebuilt.ok) return rebuilt;
+        if (!await refreshLiveWallpaper()) {
+          return AutoRunResult(
+            false,
+            'The wallpaper schedule was updated, but Android could not refresh it immediately.',
+            created: rebuilt.created,
+            activated: rebuilt.activated,
+          );
+        }
+        return rebuilt;
+      }
+      await clearAutoWallpaperSchedule(prefs);
+    }
+
     final root = await resolveGenerationRoot(prefs);
     final store = WallpaperGenerationStore(root);
     final active = await store.resolveActive();
     if (active == null) {
-      return const AutoRunResult(false, 'No active wallpaper generation was found.');
+      return _refreshLegacyLiveWallpaperText(container, prefs, current);
     }
 
     final snapshotFile = active.file('snapshot.json');
@@ -122,7 +290,6 @@ Future<AutoRunResult> refreshActiveWallpaperText(
       return const AutoRunResult(false, 'The active wallpaper settings are missing.');
     }
 
-    final current = container.read(wallpaperSettingsProvider);
     final savedColor = oldSettings['textColor'];
     final effective = current.copyWith(
       backgroundId: oldSettings['backgroundId'] is String

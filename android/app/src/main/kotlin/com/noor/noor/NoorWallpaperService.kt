@@ -586,8 +586,42 @@ class NoorWallpaperService : WallpaperService() {
         }
 
         private fun render(canvas: Canvas) {
-            val w = canvas.width.toFloat()
-            val h = canvas.height.toFloat()
+            val surfaceWidth = canvas.width.toFloat()
+            val surfaceHeight = canvas.height.toFloat()
+            if (surfaceWidth <= 0f || surfaceHeight <= 0f) return
+
+            // A wallpaper surface can become wider than it is tall on
+            // landscape devices or multi-page launchers. Keep the original
+            // generated layout intact and fit it inside the new surface.
+            val g = currentGeneration()
+            val snap = g?.snapshot ?: readSnapshot()
+            val scene = if (g != null) g.background else loadBackground()
+            val contentLayer = if (g != null) g.layer else loadLayer()
+            val designWidth = (scene?.width ?: contentLayer?.width ?: surfaceWidth.toInt())
+                .coerceAtLeast(1)
+            val designHeight = (scene?.height ?: contentLayer?.height ?: surfaceHeight.toInt())
+                .coerceAtLeast(1)
+            val fitScale = minOf(
+                surfaceWidth / designWidth.toFloat(),
+                surfaceHeight / designHeight.toFloat(),
+            )
+            val offsetX = (surfaceWidth - designWidth * fitScale) / 2f
+            val offsetY = (surfaceHeight - designHeight * fitScale) / 2f
+
+            // Fill letterboxed areas with the same Noor gradient.
+            backgroundPaint.shader = LinearGradient(
+                0f, 0f, 0f, surfaceHeight,
+                0xFF092D2DL.toInt(),
+                0xFF125352L.toInt(),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(0f, 0f, surfaceWidth, surfaceHeight, backgroundPaint)
+            val canvasSave = canvas.save()
+            canvas.translate(offsetX, offsetY)
+            canvas.scale(fitScale, fitScale)
+
+            val w = designWidth.toFloat()
+            val h = designHeight.toFloat()
             val k = minOf(w, h) / 360f
             val now = System.currentTimeMillis()
             val date = Date(now)
@@ -597,8 +631,6 @@ class NoorWallpaperService : WallpaperService() {
             } catch (e: Exception) {
                 false
             }
-            val g = currentGeneration()
-            val snap = g?.snapshot ?: readSnapshot()
             val st = snap?.optJSONObject("settings")
 
             fun flag(key: String, def: Boolean): Boolean = st?.optBoolean(key, def) ?: def
@@ -690,12 +722,9 @@ class NoorWallpaperService : WallpaperService() {
             canvas.drawRect(0f, 0f, w, h, backgroundPaint)
             bitmapDestination.set(0f, 0f, w, h)
             var backgroundForSampling: Bitmap? = null
-            if (h >= w) {
-                val scene = if (g != null) g.background else loadBackground()
-                if (scene != null) {
-                    backgroundForSampling = scene
-                    canvas.drawBitmap(scene, null, bitmapDestination, bitmapPaint)
-                }
+            if (scene != null) {
+                backgroundForSampling = scene
+                canvas.drawBitmap(scene, null, bitmapDestination, bitmapPaint)
             }
             if (overlay > 0f) {
                 overlayPaint.color = Color.argb((overlay * 255).toInt(), 0, 0, 0)
@@ -705,11 +734,8 @@ class NoorWallpaperService : WallpaperService() {
             // The ayah layer made by Flutter (only when the snapshot carries one).
             val hasContent = snap != null &&
                 (!snap.isNull("ayah") || snap.optJSONObject("content") != null)
-            if (h >= w && hasContent) {
-                val bmp = if (g != null) g.layer else loadLayer()
-                if (bmp != null) {
-                    canvas.drawBitmap(bmp, null, bitmapDestination, bitmapPaint)
-                }
+            if (hasContent && contentLayer != null) {
+                canvas.drawBitmap(contentLayer, null, bitmapDestination, bitmapPaint)
             }
 
             // Clock and dates.
@@ -855,6 +881,7 @@ class NoorWallpaperService : WallpaperService() {
                     drawStyledText(canvas, "countdown", text, w / 2f, rowY, p)
                 }
             }
+            canvas.restoreToCount(canvasSave)
         }
     }
 }
