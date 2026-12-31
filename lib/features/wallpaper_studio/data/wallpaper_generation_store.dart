@@ -348,6 +348,7 @@ class WallpaperGenerationStore {
     required String snapshotJson,
     Uint8List? layer,
     Uint8List? background,
+    bool activate = true,
   }) async {
     if (_decodeMap(snapshotJson) == null) {
       return null;
@@ -416,6 +417,13 @@ class WallpaperGenerationStore {
       }
       if (!held.stillOwner()) {
         return null; // Lost the lock: discard, keep the active wallpaper.
+      }
+      if (!activate) {
+        // Keep this validated generation available for a later atomic
+        // schedule/pointer switch without disturbing the currently active
+        // wallpaper while a multi-slot schedule is being rebuilt.
+        switched = true;
+        return id;
       }
 
       final old = await readPointer();
