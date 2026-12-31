@@ -123,7 +123,8 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final store = WallpaperGenerationStore(root);
     final now = DateTime.now();
-    final slotStart = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    // The previous day's final slot may remain active after midnight.
+    final slotStart = DateTime(now.year, now.month, now.day - 1).millisecondsSinceEpoch;
     final previous = {
       'v': 1,
       'dateKey': '1900-01-01',
