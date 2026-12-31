@@ -489,32 +489,60 @@ class NoorBackupService {
     }
   }
 
-  static Future<void> _rollbackFromSafety({
+  /// Reject malformed or unsafe database names before rollback touches live data.
+  static void validateRecoveryDatabaseNames(List<String> names) {
+    final unique = <String>{};
+    for (final name in names) {
+      if (!RegExp(r'^[A-Za-z0-9_.-]+\\.db
     required String safetyPath,
     required String databaseDirectory,
     required String filesDirectory,
     required SharedPreferences preferences,
     required String markerPath,
   }) async {
-    final safety = Directory(safetyPath);
-    final manifestFile = File(p.join(safetyPath, 'manifest.json'));
-    final prefsFile = File(p.join(safetyPath, 'preferences.json'));
-    final nativePrefsFile = File(p.join(safetyPath, 'native_preferences.json'));
+    final normalizedSafetyPath = p.normalize(safetyPath);
+    final safetyRoot = p.normalize(p.join(filesDirectory, _safetyFolderName));
+    if (!p.isWithin(safetyRoot, normalizedSafetyPath)) {
+      throw const NoorBackupException('The recovery snapshot path is unsafe.');
+    }
+    final safety = Directory(normalizedSafetyPath);
+    final manifestFile = File(p.join(normalizedSafetyPath, 'manifest.json'));
+    final prefsFile = File(p.join(normalizedSafetyPath, 'preferences.json'));
+    final nativePrefsFile = File(p.join(normalizedSafetyPath, 'native_preferences.json'));
     if (!await safety.exists() ||
         !await manifestFile.exists() ||
         !await prefsFile.exists() ||
         !await nativePrefsFile.exists()) {
       throw const NoorBackupException('The recovery snapshot is incomplete.');
     }
-    final manifest = jsonDecode(await manifestFile.readAsString()) as Map;
-    final oldNames = (manifest['databaseNames'] as List).cast<String>();
+    final manifestValue = jsonDecode(await manifestFile.readAsString());
+    if (manifestValue is! Map || manifestValue['databaseNames'] is! List) {
+      throw const NoorBackupException('Recovery manifest is invalid.');
+    }
+    final rawNames = manifestValue['databaseNames'] as List;
+    if (rawNames.any((name) => name is! String)) {
+      throw const NoorBackupException('Recovery database list is invalid.');
+    }
+    final oldNames = rawNames.cast<String>();
+    validateRecoveryDatabaseNames(oldNames);
     final dbDir = Directory(databaseDirectory);
     await dbDir.create(recursive: true);
+
+    final safetyDb = Directory(p.join(normalizedSafetyPath, 'databases'));
+    // Validate every recovery database before deleting anything from the live
+    // database directory. A damaged snapshot must never destroy the only copy.
+    final recoveryDatabases = <String, File>{};
+    for (final name in oldNames) {
+      final source = File(p.join(safetyDb.path, name));
+      if (!await source.exists()) {
+        throw NoorBackupException('Recovery database is missing: $name');
+      }
+      recoveryDatabases[name] = source;
+    }
 
     await for (final entity in dbDir.list(followLinks: false)) {
       if (entity is! File) continue;
       final name = p.basename(entity.path);
-      // Prebuilt packs are managed by the loader, not by backup or restore.
       if (isPrebuiltDbFileName(name)) continue;
       if (name.endsWith('.db') ||
           name.endsWith('.db-wal') ||
@@ -523,13 +551,116 @@ class NoorBackupService {
         await entity.delete();
       }
     }
-    final safetyDb = Directory(p.join(safetyPath, 'databases'));
+    for (final entry in recoveryDatabases.entries) {
+      await entry.value.copy(p.join(dbDir.path, entry.key));
+    }
+
+    final filesRoot = Directory(filesDirectory);
+    final safetyFiles = Directory(p.join(safetyPath, 'app_files'));
+    await _clearAppFiles(
+      filesRoot,
+      preserve: {p.join(filesDirectory, _safetyFolderName), markerPath},
+    );
+    if (await safetyFiles.exists()) {
+      await for (final entity in safetyFiles.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is! File) continue;
+        final relative = p.relative(entity.path, from: safetyFiles.path);
+        final target = File(p.join(filesRoot.path, relative));
+        await target.parent.create(recursive: true);
+        await entity.copy(target.path);
+      }
+    }
+
+    final rawPrefs = jsonDecode(await prefsFile.readAsString());
+    if (rawPrefs is! Map<String, dynamic>) {
+      throw const NoorBackupException('Recovery settings are invalid.');
+    }
+    await _writePreferences(preferences, rawPrefs.cast<String, Object?>());
+    final rawNativePrefs = jsonDecode(await nativePrefsFile.readAsString());
+    if (rawNativePrefs is! Map<String, dynamic>) {
+      throw const NoorBackupException('Recovery native settings are invalid.');
+    }
+    await _backupChannel.invokeMethod<void>('setNativePreferences', {
+      'preferences': rawNativePrefs,
+    });
+    final marker = File(markerPath);
+    if (await marker.exists()) await marker.delete();
+  }
+}
+).hasMatch(name) ||
+          isPrebuiltDbFileName(name) ||
+          !unique.add(name)) {
+        throw NoorBackupException('Invalid recovery database filename: $name');
+      }
+    }
+    if (!unique.contains('noor.db')) {
+      throw const NoorBackupException('Recovery snapshot is missing the main database.');
+    }
+  }
+
+  static Future<void> _rollbackFromSafety({
+    required String safetyPath,
+    required String databaseDirectory,
+    required String filesDirectory,
+    required SharedPreferences preferences,
+    required String markerPath,
+  }) async {
+    final normalizedSafetyPath = p.normalize(safetyPath);
+    final safetyRoot = p.normalize(p.join(filesDirectory, _safetyFolderName));
+    if (!p.isWithin(safetyRoot, normalizedSafetyPath)) {
+      throw const NoorBackupException('The recovery snapshot path is unsafe.');
+    }
+    final safety = Directory(normalizedSafetyPath);
+    final manifestFile = File(p.join(normalizedSafetyPath, 'manifest.json'));
+    final prefsFile = File(p.join(normalizedSafetyPath, 'preferences.json'));
+    final nativePrefsFile = File(p.join(normalizedSafetyPath, 'native_preferences.json'));
+    if (!await safety.exists() ||
+        !await manifestFile.exists() ||
+        !await prefsFile.exists() ||
+        !await nativePrefsFile.exists()) {
+      throw const NoorBackupException('The recovery snapshot is incomplete.');
+    }
+    final manifestValue = jsonDecode(await manifestFile.readAsString());
+    if (manifestValue is! Map || manifestValue['databaseNames'] is! List) {
+      throw const NoorBackupException('Recovery manifest is invalid.');
+    }
+    final rawNames = manifestValue['databaseNames'] as List;
+    if (rawNames.any((name) => name is! String)) {
+      throw const NoorBackupException('Recovery database list is invalid.');
+    }
+    final oldNames = rawNames.cast<String>();
+    validateRecoveryDatabaseNames(oldNames);
+    final dbDir = Directory(databaseDirectory);
+    await dbDir.create(recursive: true);
+
+    final safetyDb = Directory(p.join(normalizedSafetyPath, 'databases'));
+    // Validate every recovery database before deleting anything from the live
+    // database directory. A damaged snapshot must never destroy the only copy.
+    final recoveryDatabases = <String, File>{};
     for (final name in oldNames) {
       final source = File(p.join(safetyDb.path, name));
       if (!await source.exists()) {
         throw NoorBackupException('Recovery database is missing: $name');
       }
-      await source.copy(p.join(dbDir.path, name));
+      recoveryDatabases[name] = source;
+    }
+
+    await for (final entity in dbDir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      final name = p.basename(entity.path);
+      if (isPrebuiltDbFileName(name)) continue;
+      if (name.endsWith('.db') ||
+          name.endsWith('.db-wal') ||
+          name.endsWith('.db-shm') ||
+          name.endsWith('.restore.tmp')) {
+        await entity.delete();
+      }
+    }
+    for (final entry in recoveryDatabases.entries) {
+      await entry.value.copy(p.join(dbDir.path, entry.key));
     }
 
     final filesRoot = Directory(filesDirectory);
