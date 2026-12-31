@@ -214,6 +214,9 @@ class NoorWallpaperService : WallpaperService() {
                 f.addAction(android.content.Intent.ACTION_USER_PRESENT)
                 f.addAction(android.content.Intent.ACTION_SCREEN_ON)
                 f.addAction(android.content.Intent.ACTION_SCREEN_OFF)
+                f.addAction(android.content.Intent.ACTION_DATE_CHANGED)
+                f.addAction(android.content.Intent.ACTION_TIME_CHANGED)
+                f.addAction(android.content.Intent.ACTION_TIMEZONE_CHANGED)
                 f.addAction(NoorWallpaperStore.ACTION_REFRESH)
                 if (Build.VERSION.SDK_INT >= 33) {
                     this@NoorWallpaperService.registerReceiver(
@@ -289,6 +292,13 @@ class NoorWallpaperService : WallpaperService() {
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
             draw()
+        }
+
+        override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+            super.onConfigurationChanged(newConfig)
+            backgroundShader = null
+            backgroundShaderHeight = 0
+            if (visible) draw()
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
