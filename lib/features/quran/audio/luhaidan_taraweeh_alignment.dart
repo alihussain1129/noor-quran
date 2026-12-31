@@ -10,9 +10,9 @@ const _alignmentPreferenceKey = 'quran_audio.luhaidan_taraweeh_alignments.v1';
 const _manualReferencePreferenceKey =
     'quran_audio.luhaidan_taraweeh_manual_references.v1';
 
-/// Stores measured verse boundaries for the exact Taraweeh episode.
-/// Publisher titles identify the passage; timestamps are calibrated against
-/// that exact recording and never borrowed from studio audio.
+/// Stores manually or publisher-identified passages and measured verse
+/// boundaries for each exact Taraweeh episode. Timings are calibrated against
+/// that recording and are never borrowed from studio audio.
 class LuhaidanTaraweehAlignmentStore {
   LuhaidanTaraweehAlignmentStore({SharedPreferences? preferences})
       : _providedPreferences = preferences;
