@@ -54,7 +54,7 @@ class WallpaperSettings {
     this.shadow = true,
     this.shadowStrength = 0.6,
     this.overlayOpacity = 0.35,
-    this.backgroundId = 'gradient:0',
+    this.backgroundId = 'gradient:1',
     this.animations = false,
     this.dailyRotation = false,
     this.contentMode = ContentMode.quran,
@@ -331,7 +331,7 @@ class WallpaperSettings {
   }
 
   Map<String, Object?> toJson() => {
-    'v': 1,
+    'v': 2,
     'showClock': showClock,
     'clock24h': clock24h,
     'clockScale': clockScale,
@@ -405,6 +405,13 @@ class WallpaperSettings {
     final hijri = j['hijriOffset'];
     final color = j['textColor'];
     final bg = j['backgroundId'];
+    // Version 1 used the emerald gradient as the implicit default. Move that
+    // legacy default to the neutral navy background, while preserving an
+    // explicitly selected gradient:0 in version 2 and later settings.
+    final settingsVersion = j['v'] is int ? j['v'] as int : 1;
+    final backgroundId = bg is String && bg.isNotEmpty
+        ? (settingsVersion < 2 && bg == 'gradient:0' ? 'gradient:1' : bg)
+        : d.backgroundId;
     return WallpaperSettings(
       showClock: b('showClock', d.showClock),
       clock24h: b('clock24h', d.clock24h),
@@ -449,7 +456,7 @@ class WallpaperSettings {
       shadow: b('shadow', d.shadow),
       shadowStrength: n('shadowStrength', d.shadowStrength, 0, 1),
       overlayOpacity: n('overlayOpacity', d.overlayOpacity, 0, maxOverlay),
-      backgroundId: bg is String && bg.isNotEmpty ? bg : d.backgroundId,
+      backgroundId: backgroundId,
       animations: b('animations', d.animations),
       dailyRotation: b('dailyRotation', d.dailyRotation),
       contentMode: e('contentMode', ContentMode.values, d.contentMode),
