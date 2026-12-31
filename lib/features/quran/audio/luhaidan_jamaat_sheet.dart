@@ -391,12 +391,15 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                           i + 1 < marks.length ? marks[i + 1] : positionMs,
                         ),
                     ];
-                    // Prefer the decoded media duration. RSS durations are
-                    // often rounded and can be shorter than the final marked
-                    // Ayah; when decoding has no duration, the final measured
-                    // boundary is the only trustworthy minimum.
-                    final durationMs =
-                        player.duration?.inMilliseconds ?? positionMs;
+                    // Only a decoded media duration can validate that the
+                    // publisher has not replaced the recording. When it is
+                    // unavailable, keep the measured Ayah boundaries without
+                    // pretending the final mark is the complete file length.
+                    final decodedDurationMs = player.duration?.inMilliseconds;
+                    final durationMs = decodedDurationMs != null &&
+                            decodedDurationMs > 0
+                        ? decodedDurationMs
+                        : null;
                     try {
                       await _alignmentStore.save(
                         episode,
