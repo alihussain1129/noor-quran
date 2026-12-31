@@ -609,7 +609,27 @@ class QuranAudioController extends ChangeNotifier {
     int? audioMs,
   ) async {
     final legacy = await _readCache(db, surah, audioMs);
-    if (legacy != null) return legacy;
+    if (legacy != null) {
+      // Older releases could load timings from the legacy table for online
+      // playback without copying them into the new download-independent cache.
+      // Persist that already-validated timeline now so the same Surah can
+      // continue highlighting when its audio is later played offline.
+      await _writeTimingCache(
+        db: db,
+        surah: surah,
+        kind: 'ayah',
+        sourceKey: '',
+        payload: [
+          for (final span in legacy.spans)
+            {
+              'ayah': span.ayah,
+              'start_time': span.startMs,
+              'end_time': span.endMs,
+            },
+        ],
+      );
+      return legacy;
+    }
 
     final cached = await _readTimingCache(
       db: db, surah: surah, kind: 'ayah', sourceKey: '',
