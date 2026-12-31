@@ -218,6 +218,12 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
             'Choose the colour for every text element on your live wallpaper.',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/wallpaper/text-style'),
+            icon: const Icon(Icons.text_fields_rounded),
+            label: const Text('Customize font style and size'),
+          ),
           const SizedBox(height: 20),
           SegmentedButton<WallpaperTextColorMode>(
             segments: const [
