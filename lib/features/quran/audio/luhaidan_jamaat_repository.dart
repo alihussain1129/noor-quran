@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/surah_meta_data.dart';
 
 const _cachedLuhaidanFeedKey = 'quran_audio.luhaidan_jamaat_feed.v1';
+const _cachedLuhaidanAppleFeedKey = 'quran_audio.luhaidan_apple_feed.v1';
 
 const luhaidanJamaatPodcastFeed =
     'https://anchor.fm/s/110841e10/podcast/rss';
@@ -82,11 +84,30 @@ class LuhaidanJamaatRepository {
 
   Future<List<LuhaidanJamaatEpisode>> _episodesFromSavedFeed() async {
     final body = await _readSavedFeed();
-    if (body == null || body.trim().isEmpty) return const [];
+    if (body != null && body.trim().isNotEmpty) {
+      try {
+        final episodes = parsePodcastFeed(body);
+        if (episodes.isNotEmpty) return episodes;
+      } catch (_) {
+        // Try the independently cached Apple directory response below.
+      }
+    }
     try {
-      return parsePodcastFeed(body);
+      final appleBody = (await SharedPreferences.getInstance())
+          .getString(_cachedLuhaidanAppleFeedKey);
+      if (appleBody == null || appleBody.trim().isEmpty) return const [];
+      return parseAppleLookup(jsonDecode(appleBody));
     } catch (_) {
       return const [];
+    }
+  }
+
+  Future<void> _saveAppleFeed(String body) async {
+    try {
+      await (await SharedPreferences.getInstance())
+          .setString(_cachedLuhaidanAppleFeedKey, body);
+    } catch (_) {
+      // Keep a valid online result usable even if its cache write fails.
     }
   }
 
@@ -111,35 +132,109 @@ class LuhaidanJamaatRepository {
         options: Options(
           responseType: ResponseType.plain,
           followRedirects: true,
-          connectTimeout: const Duration(seconds: 8),
-          receiveTimeout: const Duration(seconds: 12),
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 6),
           headers: const {
             'Accept': 'application/rss+xml, application/xml, text/xml',
           },
         ),
       );
       final body = response.data;
-      if (body == null || body.trim().isEmpty) {
-        throw const FormatException('The Taraweeh podcast feed was empty.');
+      if (body != null && body.trim().isNotEmpty) {
+        final episodes = parsePodcastFeed(body);
+        if (episodes.isNotEmpty) {
+          _cachedEpisodes = episodes;
+          await _saveFeed(body);
+          return episodes;
+        }
       }
-      final episodes = parsePodcastFeed(body);
-      if (episodes.isEmpty) {
-        throw const FormatException(
-          'No playable recordings were found in the Taraweeh podcast feed.',
-        );
-      }
-      _cachedEpisodes = episodes;
-      await _saveFeed(body);
-      return episodes;
     } catch (_) {
-      // A failed refresh must never hide a previously available local list.
-      final saved = await _episodesFromSavedFeed();
-      if (saved.isNotEmpty) {
-        _cachedEpisodes = saved;
-        return saved;
-      }
-      rethrow;
+      // The legacy Anchor hostname can fail on some mobile networks. Try
+      // Apple's public podcast directory before falling back to local cache.
     }
+
+    try {
+      final response = await _dio.get<String>(
+        'https://itunes.apple.com/lookup',
+        queryParameters: {
+          'id': '1896828926',
+          'entity': 'podcastEpisode',
+          'limit': 200,
+        },
+        options: Options(
+          responseType: ResponseType.plain,
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 6),
+        ),
+      );
+      final body = response.data;
+      if (body != null && body.trim().isNotEmpty) {
+        final episodes = parseAppleLookup(jsonDecode(body));
+        if (episodes.isNotEmpty) {
+          _cachedEpisodes = episodes;
+          await _saveAppleFeed(body);
+          return episodes;
+        }
+      }
+    } catch (_) {
+      // Both network sources can be unavailable. Keep the last local catalogue.
+    }
+
+    final saved = await _episodesFromSavedFeed();
+    if (saved.isNotEmpty) {
+      _cachedEpisodes = saved;
+      return saved;
+    }
+    throw const SocketException(
+      'Taraweeh recordings are not available offline yet. Open this section '
+      'while connected once to save the episode catalogue.',
+    );
+  }
+
+  /// Parses Apple's public podcast directory response. Only secure audio
+  /// enclosures are accepted; Quran references are derived from the title
+  /// using the same strict parser as the publisher RSS feed.
+  static List<LuhaidanJamaatEpisode> parseAppleLookup(Object? payload) {
+    if (payload is! Map) return const [];
+    final rawResults = payload['results'];
+    if (rawResults is! List) return const [];
+    final episodes = <LuhaidanJamaatEpisode>[];
+    for (final raw in rawResults) {
+      if (raw is! Map) continue;
+      final title = raw['trackName']?.toString().trim() ?? '';
+      final audio = raw['episodeUrl']?.toString().trim() ?? '';
+      final uri = Uri.tryParse(audio);
+      if (title.isEmpty ||
+          uri == null ||
+          uri.scheme != 'https' ||
+          uri.host.isEmpty) {
+        continue;
+      }
+      final trackId = raw['trackId']?.toString();
+      if (trackId == null || trackId.isEmpty) continue;
+      final publishedText = raw['releaseDate']?.toString();
+      final publishedAt = publishedText == null
+          ? null
+          : DateTime.tryParse(publishedText)?.toUtc();
+      final durationValue = raw['trackTimeMillis'];
+      final duration = durationValue is num && durationValue > 0
+          ? Duration(milliseconds: durationValue.round())
+          : null;
+      final reference = parseQuranReference(title);
+      episodes.add(
+        LuhaidanJamaatEpisode(
+          id: trackId,
+          title: title,
+          audioUrl: uri,
+          publishedAt: publishedAt,
+          duration: duration,
+          surahNumber: reference.surahNumber,
+          startAyah: reference.startAyah,
+          endAyah: reference.endAyah,
+        ),
+      );
+    }
+    return List.unmodifiable(episodes);
   }
 
   /// Reads the Surah and verse range published in the episode title.
