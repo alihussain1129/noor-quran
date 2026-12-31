@@ -192,6 +192,173 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<({int surahNumber, int startAyah, int endAyah})?> _selectPassage(
+    LuhaidanJamaatEpisode episode,
+  ) async {
+    var selectedSurah = episode.surahNumber ?? 1;
+    final startController = TextEditingController(
+      text: episode.startAyah?.toString() ?? '1',
+    );
+    final endController = TextEditingController(
+      text: episode.endAyah?.toString() ?? '1',
+    );
+    String? validationMessage;
+    try {
+      return await showDialog<
+        ({int surahNumber, int startAyah, int endAyah})
+      >(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, update) {
+            final meta = surahMetaData[selectedSurah - 1];
+            return AlertDialog(
+              title: const Text('Choose the Quran passage'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'This recording does not publish a complete Ayah range. '
+                      'Choose the exact passage so Noor opens and synchronizes '
+                      'the correct Quran text.',
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      initialValue: selectedSurah,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Surah',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        for (final item in surahMetaData)
+                          DropdownMenuItem(
+                            value: item.number,
+                            child: Text(
+                              '${item.number}. ${item.transliteration} · ${item.arabic}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        update(() {
+                          selectedSurah = value;
+                          final maximum = surahMetaData[value - 1].ayahs;
+                          final start = (int.tryParse(startController.text) ?? 1)
+                              .clamp(1, maximum);
+                          startController.text = start.toString();
+                          final end = (int.tryParse(endController.text) ?? start)
+                              .clamp(start, maximum);
+                          endController.text = end.toString();
+                          validationMessage = null;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: startController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'First Ayah',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: endController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Last Ayah',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'This Surah contains ${meta.ayahs} Ayahs.',
+                      style: Theme.of(dialogContext).textTheme.bodySmall,
+                    ),
+                    if (validationMessage != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        validationMessage!,
+                        style: TextStyle(
+                          color: Theme.of(dialogContext).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final start = int.tryParse(startController.text.trim());
+                    final end = int.tryParse(endController.text.trim());
+                    final maximum = surahMetaData[selectedSurah - 1].ayahs;
+                    if (start == null ||
+                        end == null ||
+                        start < 1 ||
+                        end < start ||
+                        end > maximum) {
+                      update(() => validationMessage =
+                          'Enter a valid range from 1 to $maximum.');
+                      return;
+                    }
+                    Navigator.pop(dialogContext, (
+                      surahNumber: selectedSurah,
+                      startAyah: start,
+                      endAyah: end,
+                    ));
+                  },
+                  child: const Text('Save passage'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    } finally {
+      startController.dispose();
+      endController.dispose();
+    }
+  }
+
+  Future<LuhaidanJamaatEpisode?> _resolvePassage(
+    LuhaidanJamaatEpisode episode, {
+    bool chooseAgain = false,
+  }) async {
+    if (episode.hasQuranReference && !chooseAgain) return episode;
+    final saved = await _alignmentStore.loadPassage(episode);
+    if (saved != null && !chooseAgain) return saved;
+    final selection = await _selectPassage(saved ?? episode);
+    if (selection == null) return null;
+    await _alignmentStore.saveManualPassage(
+      episode,
+      surahNumber: selection.surahNumber,
+      startAyah: selection.startAyah,
+      endAyah: selection.endAyah,
+    );
+    return episode.withQuranReference(
+      surahNumber: selection.surahNumber,
+      startAyah: selection.startAyah,
+      endAyah: selection.endAyah,
+    );
+  }
+
   Future<int?> _decodedDurationMs() async {
     final player = QuranAudioPlayer.instance.player;
     if (player.duration != null) return player.duration!.inMilliseconds;
@@ -208,55 +375,47 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
+      // Some publisher titles omit a complete Surah/Ayah range. Ask once,
+      // save the user's confirmed passage, and reuse it for later playback.
+      final passage = await _resolvePassage(episode);
+      if (passage == null || !mounted) return;
       await _audio.playExternal(
-        id: episode.id,
-        title: episode.title,
-        audioUrl: episode.audioUrl.toString(),
-        localFilePath: (await _localFile(episode))?.path,
+        id: passage.id,
+        title: passage.title,
+        audioUrl: passage.audioUrl.toString(),
+        localFilePath: (await _localFile(passage))?.path,
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
-        surah: episode.surahNumber,
-        startAyah: episode.startAyah,
+        surah: passage.surahNumber,
+        startAyah: passage.startAyah,
       );
       if (!mounted) return;
 
-      // A publisher can replace an MP3 at the same URL. Validate saved Ayah
-      // boundaries against the duration decoded from the actual recording
-      // before allowing live Quran highlighting to use them.
+      // Validate saved timing against the decoded recording before applying
+      // it. The same episode must never inherit timings from another MP3.
       final timeline = await _alignmentStore.loadForPlayback(
-        episode,
+        passage,
         actualDuration: _decodedDurationMs,
       );
 
-      if (episode.hasQuranReference && timeline == null) {
+      if (timeline == null) {
         final synced = await _calibrate(
-          episode,
+          passage,
           playbackAlreadyStarted: true,
         );
-        if (synced && mounted) _openReader(episode);
+        if (synced && mounted) _openReader(passage);
         return;
       }
 
-      if (timeline != null) {
-        final attached = await _audio.setExternalAyahTimeline(
-          id: episode.id,
-          timeline: timeline,
-        );
-        if (!attached) {
-          throw StateError('The calibrated Taraweeh recording is no longer playing.');
-        }
+      final attached = await _audio.setExternalAyahTimeline(
+        id: passage.id,
+        timeline: timeline,
+      );
+      if (!attached) {
+        throw StateError('The calibrated Taraweeh recording is no longer playing.');
       }
-
-      if (episode.hasSurahReference) {
-        // Dismiss both audio sheets before navigating, otherwise the reader
-        // is pushed underneath the modal and appears not to open.
-        _openReader(episode);
-      } else {
-        _message(
-          'This recording is playing, but the publisher did not identify a Surah. Quran text and live Ayah highlighting cannot be matched safely.',
-        );
-      }
-    } catch (_) {
+      _openReader(passage);
+    } catch (error) {
       if (mounted) {
         _message(
           'This recording could not start. If it is saved offline, try downloading it again.',
@@ -625,19 +784,26 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                         );
                                       },
                                     ),
-                                    if (episode.hasQuranReference)
-                                      IconButton(
-                                        tooltip: isSynced ? 'Recalibrate Ayah sync' : 'Calibrate Ayah sync',
-                                        onPressed: _calibratingId != null
-                                            ? null
-                                            : () async {
-                                                final synced = await _calibrate(episode);
-                                                if (mounted && synced) {
-                                                  _openReader(episode);
-                                                }
-                                              },
-                                        icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
+                                    IconButton(
+                                      tooltip: isSynced
+                                          ? 'Recalibrate Ayah sync'
+                                          : 'Set passage and calibrate Ayah sync',
+                                      onPressed: _calibratingId != null
+                                          ? null
+                                          : () async {
+                                              final passage = await _resolvePassage(episode);
+                                              if (passage == null || !mounted) return;
+                                              final synced = await _calibrate(passage);
+                                              if (mounted && synced) {
+                                                _openReader(passage);
+                                              }
+                                            },
+                                      icon: Icon(
+                                        isSynced
+                                            ? Icons.sync_rounded
+                                            : Icons.timer_outlined,
                                       ),
+                                    ),
                                     StreamBuilder<PlayerState>(
                                       stream: QuranAudioPlayer.instance.player.playerStateStream,
                                       builder: (context, playerSnapshot) {
