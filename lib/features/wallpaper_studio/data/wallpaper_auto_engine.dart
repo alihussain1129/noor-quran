@@ -100,10 +100,9 @@ Future<AutoRunResult> refreshActiveWallpaperText(
   ProviderContainer container,
 ) async {
   final prefs = container.read(sharedPrefsProvider);
-  if (!(prefs.getBool(kAutoEnabledKey) ?? false)) {
-    return const AutoRunResult(true, 'Automatic wallpaper is off.');
-  }
 
+  // Text presentation is independent of rotation. A manually scheduled or
+  // paused live wallpaper must still receive immediate colour changes.
   try {
     final root = await resolveGenerationRoot(prefs);
     final store = WallpaperGenerationStore(root);
