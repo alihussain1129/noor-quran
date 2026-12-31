@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'wallpaper_typography.dart';
+
 enum WallpaperAlign { start, center, end }
 
 enum ClockPlacement { top, center, bottom }
@@ -74,6 +76,7 @@ class WallpaperSettings {
     this.contentAlign = WallpaperAlign.center,
     this.contentSpacing = 1.0,
     this.panel = TextPanel.none,
+    this.typography = const WallpaperTypography(),
   });
 
   final bool showClock;
@@ -160,6 +163,9 @@ class WallpaperSettings {
   /// Multiplier on the gaps between Arabic, Tarjuma and Tafseer.
   final double contentSpacing;
   final TextPanel panel;
+  /// Styles for clock, dates, prayer labels/times and next-prayer countdown.
+  /// Quranic Ayat and Tarjuma deliberately use their own typography settings.
+  final WallpaperTypography typography;
 
   static const minClockScale = 0.6;
   static const maxClockScale = 1.6;
@@ -223,6 +229,7 @@ class WallpaperSettings {
     WallpaperAlign? contentAlign,
     double? contentSpacing,
     TextPanel? panel,
+    WallpaperTypography? typography,
   }) {
     return WallpaperSettings(
       showClock: showClock ?? this.showClock,
@@ -318,6 +325,7 @@ class WallpaperSettings {
         maxContentSpacing,
       ),
       panel: panel ?? this.panel,
+      typography: typography ?? this.typography,
     );
   }
 
@@ -374,6 +382,7 @@ class WallpaperSettings {
     'contentAlign': contentAlign.name,
     'contentSpacing': contentSpacing,
     'panel': panel.name,
+    'typography': typography.toJson(),
   };
 
   /// Tolerant: a missing, wrong-typed or out-of-range value falls back to the
@@ -518,6 +527,7 @@ class WallpaperSettings {
         maxContentSpacing,
       ),
       panel: e('panel', TextPanel.values, d.panel),
+      typography: WallpaperTypography.fromJson(j['typography']),
     );
   }
 
