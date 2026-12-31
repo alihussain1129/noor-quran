@@ -1188,6 +1188,18 @@ Future<void> _cleanup(
   WallpaperGenerationStore store,
   Set<String> keep,
 ) async {
-  // Intentionally disabled: preserve all generated wallpapers and temporary
-  // files. A later, reader-aware retention policy can be added safely.
+  // The schedule has already been atomically persisted by the caller.
+  // Keep every generation it references; the store additionally protects its
+  // active/previous fallback and applies a 30-minute reader grace period.
+  try {
+    final removed = await store.pruneUnreferenced(
+      keepIds: keep,
+      grace: const Duration(minutes: 30),
+    );
+    if (removed > 0) {
+      _log('cleanup: removed $removed obsolete wallpaper generations/temp dirs');
+    }
+  } catch (error, stack) {
+    _log('cleanup skipped: $error\\n$stack');
+  }
 }
