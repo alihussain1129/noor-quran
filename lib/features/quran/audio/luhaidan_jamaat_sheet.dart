@@ -365,7 +365,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     try {
       await player.durationStream
           .firstWhere((duration) => duration != null)
-          .timeout(const Duration(seconds: 15));
+          .timeout(const Duration(seconds: 5));
     } catch (_) {
       // Some streams do not expose a decoded duration. In that case a saved
       // timing map cannot be checked against the current media version.
@@ -470,7 +470,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         try {
           await player.durationStream
               .firstWhere((duration) => duration != null)
-              .timeout(const Duration(seconds: 15));
+              .timeout(const Duration(seconds: 5));
         } catch (_) {
           // The feed duration remains a fallback for validating the marks.
         }
