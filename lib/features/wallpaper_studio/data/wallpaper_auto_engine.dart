@@ -95,6 +95,104 @@ Future<Directory> resolveGenerationRoot(SharedPreferences prefs) async {
   return Directory(p.join(p.dirname(dbDir), 'files', 'noor_wallpaper'));
 }
 
+/// Refreshes date, Hijri and prayer data for a manually selected wallpaper.
+/// The Ayah/Hadith and its already-rendered text layer are preserved.
+Future<AutoRunResult> refreshWallpaperDateData(
+  ProviderContainer container,
+) async {
+  try {
+    final prefs = container.read(sharedPrefsProvider);
+    final settings = container.read(wallpaperSettingsProvider);
+    final prayer = container.read(prayerSettingsProvider);
+    final root = await resolveGenerationRoot(prefs);
+    final store = WallpaperGenerationStore(root);
+    final active = await store.resolveActive();
+
+    Map<String, Object?>? previous;
+    Uint8List? layer;
+    Uint8List? background;
+    if (active != null) {
+      final decoded = jsonDecode(await active.file('snapshot.json').readAsString());
+      if (decoded is! Map) {
+        return const AutoRunResult(false, 'The active wallpaper snapshot is invalid.');
+      }
+      previous = Map<String, Object?>.from(decoded);
+      if (active.hasLayer) layer = await active.file('layer.png').readAsBytes();
+      if (active.hasBackground) {
+        background = await active.file('background.png').readAsBytes();
+      }
+    } else {
+      final raw = prefs.getString(liveWallpaperSnapshotPreferenceKey);
+      if (raw == null) {
+        return const AutoRunResult(true, 'No manually selected live wallpaper needs a date refresh.');
+      }
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) {
+        return const AutoRunResult(false, 'The saved live wallpaper snapshot is invalid.');
+      }
+      previous = Map<String, Object?>.from(decoded);
+    }
+
+    final ayahRaw = previous['ayah'];
+    AyahContent? ayah;
+    if (ayahRaw is Map) {
+      final surah = ayahRaw['surah'];
+      final number = ayahRaw['ayah'];
+      final arabic = ayahRaw['arabic'];
+      if (surah is int && number is int && arabic is String) {
+        ayah = AyahContent(
+          surah: surah,
+          ayah: number,
+          arabic: arabic,
+          translation: ayahRaw['translation'] is String
+              ? ayahRaw['translation'] as String
+              : null,
+        );
+      }
+    }
+
+    final base = buildWallpaperSnapshot(
+      settings: settings,
+      prayer: prayer,
+      now: DateTime.now(),
+      ayah: ayah,
+    );
+    if (previous['dateKey'] == base['dateKey']) {
+      return const AutoRunResult(true, 'Wallpaper date and prayer data are current.');
+    }
+
+    final oldContent = previous['content'];
+    final updated = oldContent is Map && oldContent['kind'] == 'hadith'
+        ? withHadithContent(base, Map<String, Object?>.from(oldContent))
+        : base;
+    final json = jsonEncode(updated);
+
+    if (active != null) {
+      final id = await store.publish(
+        snapshotJson: json,
+        layer: layer,
+        background: background,
+      );
+      if (id == null) {
+        return const AutoRunResult(false, 'The updated wallpaper date data could not be saved.');
+      }
+    }
+    final saved = await prefs.setString(liveWallpaperSnapshotPreferenceKey, json);
+    if (!saved) {
+      return const AutoRunResult(false, 'The updated wallpaper date data could not be saved.');
+    }
+    return AutoRunResult(
+      true,
+      'Wallpaper date, Hijri date and prayer countdown data refreshed.',
+      created: active != null,
+      activated: active != null,
+    );
+  } catch (error, stack) {
+    _log('wallpaper date refresh failed: $error\\n$stack');
+    return const AutoRunResult(false, 'Wallpaper date and prayer data could not be refreshed.');
+  }
+}
+
 /// Refreshes the older direct-live-wallpaper path, which stores its
 /// snapshot in Android preferences rather than a generation directory.
 Future<AutoRunResult> _refreshLegacyLiveWallpaperText(
