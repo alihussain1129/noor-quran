@@ -2,8 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/wallpaper_studio/data/content_layer.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_typography.dart';
 
 void main() {
+  test('reference typography changes rendered reference pixels only', () async {
+    final airy = await renderContentLayerPng(
+      width: 360,
+      height: 780,
+      arabic: 'وَقَالَ الَّذِينَ آمَنُوا',
+      reference: 'Al-Furqan 25:4',
+      color: Colors.white,
+      referenceStyle: const WallpaperTextStyle(
+        preset: WallpaperFontPreset.airy,
+        scale: 1,
+      ),
+    );
+    final mono = await renderContentLayerPng(
+      width: 360,
+      height: 780,
+      arabic: 'وَقَالَ الَّذِينَ آمَنُوا',
+      reference: 'Al-Furqan 25:4',
+      color: Colors.white,
+      referenceStyle: const WallpaperTextStyle(
+        preset: WallpaperFontPreset.mono,
+        scale: 1.35,
+        bold: true,
+      ),
+    );
+    expect(mono, isNot(equals(airy)));
+  });
+
+
   group('wallpaper content foreground colour', () {
     test('dark panel always uses light text, even on a bright wallpaper', () {
       expect(
