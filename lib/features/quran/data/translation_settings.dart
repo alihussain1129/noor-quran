@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
 import 'translation_repository.dart';
+import 'quran_language.dart' as quran_language;
 
 /// Ids of translation packs the reader has chosen to hide.
 class HiddenTranslationsNotifier extends Notifier<Set<String>> {
@@ -50,25 +51,17 @@ final showEnglishProvider = NotifierProvider<ShowEnglishNotifier, bool>(
   ShowEnglishNotifier.new,
 );
 
-bool isUrduLanguage(String language) {
-  final lang = language.trim().toLowerCase().replaceAll('_', '-');
-  return lang == 'ur' || lang == 'urdu' || lang.startsWith('ur-');
-}
+bool isUrduLanguage(String language) =>
+    quran_language.isUrduLanguage(language);
 
 bool isUrduPack(TranslationPack p) => isUrduLanguage(p.language);
 
-bool isArabicLanguage(String language) {
-  final lang = language.trim().toLowerCase().replaceAll('_', '-');
-  return lang == 'ar' || lang.startsWith('ar-');
-}
+bool isArabicLanguage(String language) =>
+    quran_language.isArabicLanguage(language);
 
 bool isEnglishPack(TranslationPack p) {
-  final lang = p.language.trim().toLowerCase().replaceAll('_', '-');
   final id = p.id.trim().toLowerCase();
-  return lang == 'en' ||
-      lang == 'eng' ||
-      lang.startsWith('en-') ||
-      lang == 'english' ||
+  return quran_language.isEnglishLanguage(p.language) ||
       id.startsWith('en.') ||
       id.contains('english');
 }
