@@ -164,10 +164,11 @@ void main() {
     expect(updatedId, isNot(originalId));
     final updatedGeneration = await store.loadGeneration(updatedId);
     expect(updatedGeneration, isNotNull);
-    expect(updatedGeneration!.hasLayer, isTrue);
-    expect(updatedGeneration.hasBackground, isTrue);
+    final refreshedGeneration = updatedGeneration!;
+    expect(refreshedGeneration.hasLayer, isTrue);
+    expect(refreshedGeneration.hasBackground, isTrue);
     final updated = jsonDecode(
-      await updatedGeneration!.file('snapshot.json').readAsString(),
+      await refreshedGeneration.file('snapshot.json').readAsString(),
     ) as Map<String, dynamic>;
     final expectedDate =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-'
