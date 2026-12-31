@@ -22,6 +22,48 @@ class QuranAudioDownloads {
     return dir;
   }
 
+  /// Removes only abandoned transfer files older than one day. A backup is
+  /// restored when the destination is missing; completed audio is never
+  /// automatically deleted.
+  Future<int> cleanupStaleTemporaryFiles({
+    DateTime? now,
+    Duration maxAge = const Duration(hours: 24),
+  }) async {
+    final dir = await audioDirectory();
+    final cutoff = (now ?? DateTime.now()).subtract(maxAge);
+    var cleaned = 0;
+    await for (final entity in dir.list()) {
+      if (entity is! File) continue;
+      final path = entity.path;
+      final isPartial = path.endsWith('.part');
+      final isBackup = path.endsWith('.backup');
+      if (!isPartial && !isBackup) continue;
+      DateTime modified;
+      try {
+        modified = await entity.lastModified();
+      } catch (_) {
+        continue;
+      }
+      if (modified.isAfter(cutoff)) continue;
+      try {
+        if (isBackup) {
+          final destination = File(path.substring(0, path.length - '.backup'.length));
+          if (!await destination.exists()) {
+            await entity.rename(destination.path);
+          } else {
+            await entity.delete();
+          }
+        } else {
+          await entity.delete();
+        }
+        cleaned++;
+      } catch (_) {
+        // Keep files that cannot be safely recovered or removed.
+      }
+    }
+    return cleaned;
+  }
+
   Future<File> download({
     required Uri source,
     required String fileName,
