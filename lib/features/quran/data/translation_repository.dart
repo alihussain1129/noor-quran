@@ -39,7 +39,7 @@ class TranslationRepository {
             sourceId: r['content_source_id']! as String,
             language: r['language']! as String,
             isRtl:
-                r['direction'] == 'rtl' ||
+                (r['direction'] as String?)?.trim().toLowerCase() == 'rtl' ||
                 isRightToLeftLanguage(r['language']! as String),
             title: r['title']! as String,
             translator: r['translator']! as String,
