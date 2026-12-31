@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -164,6 +165,7 @@ class QuranAudioController extends ChangeNotifier {
         ? null
         : await _loadWordTimeline(
             wordTimingUrl,
+            db: db,
             surah: surah,
             audioUrl: audioUrl,
             localPath: audioUrl == null ? path : null,
@@ -523,26 +525,18 @@ class QuranAudioController extends ChangeNotifier {
 
   Future<WordTimeline?> _loadWordTimeline(
     String url, {
+    required Database db,
     required int surah,
     required String? audioUrl,
     required String? localPath,
     required int? audioMs,
   }) async {
-    try {
-      final response = await _dio.get<dynamic>(
-        url,
-        options: Options(
-          responseType: ResponseType.json,
-          receiveTimeout: const Duration(seconds: 30),
-        ),
-      );
+    Future<WordTimeline?> validate(Object? payload) async {
       final timeline = WordTimeline.tryParse(
-        response.data,
+        payload,
         expectedSurah: surah,
       );
       if (timeline == null) return null;
-
-      // Never apply timestamps to a different recitation file.
       if (audioUrl != null && timeline.audioUrl != audioUrl) return null;
       if (localPath != null) {
         final digest = await sha256.bind(File(localPath).openRead()).first;
@@ -554,6 +548,29 @@ class QuranAudioController extends ChangeNotifier {
         return null;
       }
       return timeline;
+    }
+
+    final cached = await _readTimingCache(
+      db: db, surah: surah, kind: 'word', sourceKey: url,
+    );
+    final cachedTimeline = await validate(cached);
+    if (cachedTimeline != null) return cachedTimeline;
+
+    try {
+      final response = await _dio.get<dynamic>(
+        url,
+        options: Options(
+          responseType: ResponseType.json,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      final timeline = await validate(response.data);
+      if (timeline == null) return null;
+      await _writeTimingCache(
+        db: db, surah: surah, kind: 'word',
+        sourceKey: url, payload: response.data,
+      );
+      return timeline;
     } catch (_) {
       return null;
     }
@@ -564,8 +581,18 @@ class QuranAudioController extends ChangeNotifier {
     int surah,
     int? audioMs,
   ) async {
-    final cached = await _readCache(db, surah, audioMs);
-    if (cached != null) return cached;
+    final legacy = await _readCache(db, surah, audioMs);
+    if (legacy != null) return legacy;
+
+    final cached = await _readTimingCache(
+      db: db, surah: surah, kind: 'ayah', sourceKey: '',
+    );
+    final cachedSpans = AyahTimeline.parseSpans(cached);
+    final cachedTimeline = cachedSpans == null
+        ? null
+        : AyahTimeline.tryCreate(cachedSpans, audioMs: audioMs);
+    if (cachedTimeline != null) return cachedTimeline;
+
     try {
       final response = await _dio.get<dynamic>(
         _timingEndpoint,
@@ -578,10 +605,65 @@ class QuranAudioController extends ChangeNotifier {
       if (spans == null) return null;
       final timeline = AyahTimeline.tryCreate(spans, audioMs: audioMs);
       if (timeline == null) return null;
-      await _writeCache(db, surah, timeline.spans);
+      await _writeTimingCache(
+        db: db, surah: surah, kind: 'ayah', sourceKey: '',
+        payload: [
+          for (final span in timeline.spans)
+            {'ayah': span.ayah, 'start_time': span.startMs, 'end_time': span.endMs},
+        ],
+      );
       return timeline;
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<Object?> _readTimingCache({
+    required Database db,
+    required int surah,
+    required String kind,
+    required String sourceKey,
+  }) async {
+    try {
+      final rows = await db.query(
+        'quran_audio_timing_cache',
+        columns: ['payload_json'],
+        where: 'reciter_id = ? AND surah = ? AND kind = ? AND source_key = ?',
+        whereArgs: [
+          kind == 'word' ? 'mp3quran:luhaidan' : _reciterId,
+          surah, kind, sourceKey,
+        ],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      return jsonDecode(rows.single['payload_json'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeTimingCache({
+    required Database db,
+    required int surah,
+    required String kind,
+    required String sourceKey,
+    required Object payload,
+  }) async {
+    try {
+      await db.insert(
+        'quran_audio_timing_cache',
+        {
+          'reciter_id': kind == 'word' ? 'mp3quran:luhaidan' : _reciterId,
+          'surah': surah,
+          'kind': kind,
+          'source_key': sourceKey,
+          'payload_json': jsonEncode(payload),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (_) {
+      // Timing cache is best-effort; it must never interrupt recitation.
     }
   }
 
@@ -608,24 +690,4 @@ class QuranAudioController extends ChangeNotifier {
     }
   }
 
-  Future<void> _writeCache(Database db, int surah, List<AyahSpan> spans) async {
-    await db.transaction((txn) async {
-      await txn.delete(
-        'quran_audio_verse_timing',
-        where: 'reciter_id = ? AND surah = ?',
-        whereArgs: [_reciterId, surah],
-      );
-      final batch = txn.batch();
-      for (final span in spans) {
-        batch.insert('quran_audio_verse_timing', {
-          'reciter_id': _reciterId,
-          'surah': surah,
-          'ayah': span.ayah,
-          'start_ms': span.startMs,
-          'end_ms': span.endMs,
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-      await batch.commit(noResult: true);
-    });
-  }
 }
