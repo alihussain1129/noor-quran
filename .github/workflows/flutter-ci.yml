@@ -74,6 +74,16 @@ jobs:
       - name: Analyze Dart and Flutter source
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
+      # Wallpaper photos are intentionally not downloaded in ordinary CI.
+      # Supply an empty, temporary manifest so Flutter's asset bundler can run
+      # tests without fetching or packaging the excluded photo collection.
+      - name: Prepare temporary wallpaper asset placeholders for tests
+        run: |
+          mkdir -p assets/wallpapers/photos
+          if [ ! -f assets/wallpapers/manifest.json ]; then
+            printf '%s\n' '{"version":4,"source":"CI placeholder","count":0,"photos":[]}' > assets/wallpapers/manifest.json
+          fi
+
       - name: Run Flutter tests
         run: flutter test --reporter expanded
 
@@ -180,4 +190,3 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
-
