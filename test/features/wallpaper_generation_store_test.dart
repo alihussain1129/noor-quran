@@ -248,6 +248,42 @@ void main() {
     expect(pointer()['previous'], ia);
   });
 
+  test('schedule-aware cleanup preserves scheduled and fallback generations', () async {
+    final s = store();
+    final first = await pub(s);
+    final second = await pub(s);
+    final third = await pub(s);
+    final fourth = await pub(s);
+    expect([first, second, third, fourth].every((id) => id != null), isTrue);
+
+    // The pointer protects fourth (active) and third (previous). The
+    // schedule protects first even though it is older than both.
+    final removed = await s.pruneUnreferenced(
+      keepIds: {first!},
+      grace: Duration.zero,
+    );
+
+    expect(removed, 1);
+    expect(genDirs(), containsAll([first, third, fourth]));
+    expect(genDirs(), isNot(contains(second)));
+    expect((await s.resolveActive(verifyHashes: true))!.id, fourth);
+  });
+
+  test('schedule-aware cleanup keeps recent unreferenced generations', () async {
+    final s = store();
+    final old = await pub(s);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final active = await pub(s);
+
+    final removed = await s.pruneUnreferenced(
+      keepIds: const {},
+      grace: const Duration(hours: 1),
+    );
+
+    expect(removed, 0);
+    expect(genDirs(), containsAll([old, active]));
+  });
+
   test('pruning keeps three generations, and does nothing when off', () async {
     final off = store();
     for (var i = 0; i < 5; i++) {
