@@ -266,6 +266,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 onPlaybackStarted: (surah, ayah) {
                   if (surah != n) {
                     unawaited(context.push('/quran/surah/$surah?ayah=$ayah'));
+                  } else {
+                    _setAyah(ayah);
                   }
                 },
               ),
@@ -388,6 +390,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 onPlaybackStarted: (surah, ayah) {
                   if (surah != n) {
                     unawaited(context.push('/quran/surah/$surah?ayah=$ayah'));
+                  } else {
+                    _setAyah(ayah);
                   }
                 },
               ),
