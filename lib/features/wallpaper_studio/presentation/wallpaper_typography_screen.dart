@@ -10,13 +10,14 @@ class WallpaperTypographyScreen extends ConsumerWidget {
   const WallpaperTypographyScreen({super.key});
 
   static const _presets = <(WallpaperFontPreset, String, String)>[
-    (WallpaperFontPreset.system, 'System', 'Clean Android system sans-serif'),
-    (WallpaperFontPreset.iphone, 'iPhone-inspired', 'Light, spacious appearance'),
-    (WallpaperFontPreset.samsung, 'Samsung-inspired', 'Balanced modern sans-serif'),
-    (WallpaperFontPreset.pixel, 'Pixel-inspired', 'Crisp, slightly stronger sans-serif'),
-    (WallpaperFontPreset.serif, 'Classic serif', 'Traditional editorial look'),
-    (WallpaperFontPreset.rounded, 'Rounded', 'Soft rounded lettering'),
-    (WallpaperFontPreset.mono, 'Monospaced', 'Technical, evenly spaced lettering'),
+    (WallpaperFontPreset.airy, 'Airy Light', 'Thin, spacious lock-screen lettering'),
+    (WallpaperFontPreset.balanced, 'Balanced', 'Neutral everyday sans-serif'),
+    (WallpaperFontPreset.crisp, 'Crisp Medium', 'Clear lettering with a little more weight'),
+    (WallpaperFontPreset.condensed, 'Narrow', 'Compact lettering for tighter layouts'),
+    (WallpaperFontPreset.editorial, 'Editorial', 'Refined traditional serif lettering'),
+    (WallpaperFontPreset.rounded, 'Soft Rounded', 'Friendly rounded lettering'),
+    (WallpaperFontPreset.serif, 'Classic Serif', 'Traditional serif lettering'),
+    (WallpaperFontPreset.mono, 'Mono', 'Evenly spaced monospaced lettering'),
     (WallpaperFontPreset.custom, 'My own style', 'Choose a font family and tune it'),
   ];
 
@@ -56,7 +57,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(16)),
-            child: const Text('Device-inspired presets are visual approximations using available Android font families. They do not install or copy proprietary Apple, Samsung or Google fonts.'),
+            child: const Text('These are neutral typography styles built from fonts available on the device. They are not branded phone fonts, and they do not install proprietary font files.'),
           ),
           const SizedBox(height: 12),
           for (final section in sections)
