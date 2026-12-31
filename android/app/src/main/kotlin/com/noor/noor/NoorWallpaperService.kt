@@ -1,5 +1,7 @@
 package com.noor.noor
 
+import android.app.WallpaperColors
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -208,6 +210,13 @@ class NoorWallpaperService : WallpaperService() {
     }
 
     private inner class NoorEngine : Engine() {
+        // Keep launcher system surfaces neutral instead of deriving a green
+        // accent from the wallpaper's fallback gradient.
+        override fun onComputeColors(): WallpaperColors {
+            val primary = Color.valueOf(Color.rgb(17, 27, 42))
+            val secondary = Color.valueOf(Color.rgb(29, 40, 56))
+            return WallpaperColors(primary, secondary, null, 0)
+        }
         private val lockStateReceiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: android.content.Intent?) {
                 draw()
@@ -298,6 +307,7 @@ class NoorWallpaperService : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
+            notifyColorsChanged()
             draw()
         }
 
@@ -667,8 +677,8 @@ class NoorWallpaperService : WallpaperService() {
             // Fill any remaining letterboxed areas with the Noor gradient.
             backgroundPaint.shader = LinearGradient(
                 0f, 0f, 0f, surfaceHeight,
-                0xFF092D2DL.toInt(),
-                0xFF125352L.toInt(),
+                0xFF111B2AL.toInt(),
+                0xFF1D2838L.toInt(),
                 Shader.TileMode.CLAMP,
             )
             canvas.drawRect(0f, 0f, surfaceWidth, surfaceHeight, backgroundPaint)
@@ -772,8 +782,8 @@ class NoorWallpaperService : WallpaperService() {
                 backgroundShaderHeight = h.toInt()
                 backgroundShader = LinearGradient(
                     0f, 0f, 0f, h,
-                    0xFF092D2DL.toInt(),
-                    0xFF125352L.toInt(),
+                    0xFF111B2AL.toInt(),
+                    0xFF1D2838L.toInt(),
                     Shader.TileMode.CLAMP,
                 )
             }
