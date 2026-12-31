@@ -6,7 +6,7 @@ import '../../../app/theme/noor_reader_palette.dart';
 import '../data/quran_providers.dart';
 import '../data/translation_providers.dart';
 import '../data/translation_settings.dart';
-import 'ayah_translations.dart' show urduFontFamily;
+import '../data/reader_settings.dart';
 import 'quran_ayah_presentation.dart';
 
 /// Read-only panel: the Arabic of one ayah and its Urdu translation(s), shown
@@ -111,6 +111,7 @@ class _UrduLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final urduFont = ref.watch(readerSettingsProvider).urduFont;
     final text = ref
         .watch(translationSurahProvider((pack: pack, surah: surah)))
         .maybeWhen(data: (m) => m[ayah], orElse: () => null);
@@ -120,7 +121,9 @@ class _UrduLine extends ConsumerWidget {
       textDirection: TextDirection.rtl,
       style: TextStyle(
         color: color,
-        fontFamily: urduFontFamily,
+        fontFamily: urduFont == UrduReaderFont.nastaliq
+            ? 'NotoNastaliqUrdu'
+            : 'NotoNaskhArabic',
         fontSize: 19,
         height: 2.0,
       ),
