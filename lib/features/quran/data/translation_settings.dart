@@ -69,7 +69,7 @@ bool isEnglishPack(TranslationPack p) {
 /// the order the packs came in.
 List<TranslationPack> orderedTranslations(Iterable<TranslationPack> packs) {
   int rank(TranslationPack p) =>
-      p.language == 'ur' ? 0 : (isEnglishPack(p) ? 2 : 1);
+      isUrduPack(p) ? 0 : (isEnglishPack(p) ? 2 : 1);
   final list = packs.toList();
   final index = {for (var i = 0; i < list.length; i++) list[i].id: i};
   list.sort((a, b) {
