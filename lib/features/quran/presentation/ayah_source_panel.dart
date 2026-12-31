@@ -54,7 +54,7 @@ class AyahSourcePanel extends ConsumerWidget {
         .watch(translationPacksProvider)
         .maybeWhen(
           data: (v) => v
-              .where((t) => t.language == 'ur' && !hidden.contains(t.id))
+              .where((t) => isUrduPack(t) && !hidden.contains(t.id))
               .toList(),
           orElse: () => const <TranslationPack>[],
         );
