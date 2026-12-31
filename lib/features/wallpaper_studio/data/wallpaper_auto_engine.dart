@@ -780,7 +780,11 @@ Future<AutoRunResult> _publishPlan({
   );
   await tmp.rename(schedFile.path);
 
-  await _cleanup(root, store, {...ids.values});
+  final scheduledGenerationIds = <String>{
+    for (final slot in slotsJson)
+      if (slot['id'] is String) slot['id'] as String,
+  };
+  await _cleanup(root, store, scheduledGenerationIds);
 
   final kept = ids.length - built;
   final skipped = failed > 0 ? ' $failed skipped.' : '';
