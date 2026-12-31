@@ -708,6 +708,11 @@ class NoorWallpaperService : WallpaperService() {
             fun textStyle(group: String): JSONObject? = typography?.optJSONObject(group)
             fun styleScale(group: String): Float =
                 (textStyle(group)?.optDouble("scale", 1.0) ?: 1.0).toFloat().coerceIn(0.65f, 1.8f)
+            fun styleColor(group: String): Int? {
+                val style = textStyle(group) ?: return null
+                if (!style.has("color") || style.isNull("color")) return null
+                return style.optLong("color", 0L).toInt()
+            }
             fun styleTypeface(group: String, defaultBold: Boolean): Typeface {
                 val style = textStyle(group)
                 val preset = style?.optString("preset", "system") ?: "system"
@@ -814,7 +819,7 @@ class NoorWallpaperService : WallpaperService() {
                 "bottom" -> h * 0.76f
                 else -> 120f * k
             }
-            val clockColor = adaptiveTextColor(
+            val clockColor = styleColor("clock") ?: adaptiveTextColor(
                 backgroundForSampling,
                 w.toInt(),
                 h.toInt(),
@@ -833,7 +838,7 @@ class NoorWallpaperService : WallpaperService() {
                 drawStyledText(canvas, "clock", text, x, y, p)
                 y += 36f * k * scale
             }
-            val dateColor = adaptiveTextColor(
+            val dateColor = styleColor("dates") ?: adaptiveTextColor(
                 backgroundForSampling,
                 w.toInt(),
                 h.toInt(),
@@ -910,7 +915,8 @@ class NoorWallpaperService : WallpaperService() {
                             halfHeightFraction = 0.025f,
                             custom = useCustomTextColor && flag("customColorPrayerTimes", true),
                         )
-                        val c = if (!(useCustomTextColor && flag("customColorPrayerTimes", true)) && isNext && Color.luminance(localColor) > 0.5f) gold else localColor
+                        val chosenPrayerColor = styleColor("prayers") ?: localColor
+                        val c = if (styleColor("prayers") == null && !(useCustomTextColor && flag("customColorPrayerTimes", true)) && isNext && Color.luminance(chosenPrayerColor) > 0.5f) gold else chosenPrayerColor
                         val label = primaryTextPaint
                         configureTextPaint(label, 11f * k * styleScale("prayers"), c, Paint.Align.CENTER, false, shadowOn, strength, k)
                         label.typeface = styleTypeface("prayers", false)
@@ -938,9 +944,10 @@ class NoorWallpaperService : WallpaperService() {
                         halfHeightFraction = 0.03f,
                         custom = useCustomTextColor && flag("customColorCountdown", true),
                     )
+                    val chosenCountdownColor = styleColor("countdown") ?: nextColor
                     val p = textPaint(
                         16f * k * styleScale("countdown"),
-                        if (!(useCustomTextColor && flag("customColorCountdown", true)) && Color.luminance(nextColor) > 0.5f) gold else nextColor,
+                        if (styleColor("countdown") == null && !(useCustomTextColor && flag("customColorCountdown", true)) && Color.luminance(chosenCountdownColor) > 0.5f) gold else chosenCountdownColor,
                         Paint.Align.CENTER,
                         true,
                         shadowOn,
