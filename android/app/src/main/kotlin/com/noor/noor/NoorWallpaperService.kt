@@ -435,8 +435,8 @@ class NoorWallpaperService : WallpaperService() {
             val right = (centerX + halfWidthFraction).coerceIn(0f, 1f)
             val top = (centerY - halfHeightFraction).coerceIn(0f, 1f)
             val bottom = (centerY + halfHeightFraction).coerceIn(0f, 1f)
-            val topColor = 0xFF092D2D.toInt()
-            val bottomColor = 0xFF125352.toInt()
+            val topColor = 0xFF111B2A.toInt()
+            val bottomColor = 0xFF1D2838.toInt()
             val darkness = overlay.coerceIn(0f, 0.8f)
 
             for (row in 0..8) {
@@ -778,7 +778,7 @@ class NoorWallpaperService : WallpaperService() {
                 else -> w / 2f
             }
 
-            // Background: brand dark green gradient, then the darkness overlay.
+            // Background: neutral dark blue-grey gradient, then the darkness overlay.
             if (backgroundShader == null || backgroundShaderHeight != h.toInt()) {
                 backgroundShaderHeight = h.toInt()
                 backgroundShader = LinearGradient(
