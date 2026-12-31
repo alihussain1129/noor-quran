@@ -284,6 +284,31 @@ void main() {
     expect(genDirs(), containsAll([old, active]));
   });
 
+  test('schedule cleanup removes only abandoned temporary generations', () async {
+    root.createSync(recursive: true);
+    final stale = Directory(
+      '${root.path}/.tmp-g-abc123-0123456789abcdef',
+    )..createSync();
+    final recent = Directory(
+      '${root.path}/.tmp-g-def456-fedcba9876543210',
+    )..createSync();
+    stale.setLastModifiedSync(
+      DateTime.now().subtract(const Duration(hours: 2)),
+    );
+    recent.setLastModifiedSync(
+      DateTime.now().add(const Duration(minutes: 5)),
+    );
+
+    final removed = await store().pruneUnreferenced(
+      keepIds: const {},
+      grace: const Duration(minutes: 30),
+    );
+
+    expect(removed, 1);
+    expect(stale.existsSync(), isFalse);
+    expect(recent.existsSync(), isTrue);
+  });
+
   test('pruning keeps three generations, and does nothing when off', () async {
     final off = store();
     for (var i = 0; i < 5; i++) {
