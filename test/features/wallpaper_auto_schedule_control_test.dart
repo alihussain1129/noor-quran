@@ -10,6 +10,10 @@ import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_engine.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_generation_store.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
 
+final _testPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -132,7 +136,11 @@ void main() {
         'translationLang': 'urdu',
       },
     };
-    final originalId = await store.publish(snapshotJson: jsonEncode(previous));
+    final originalId = await store.publish(
+      snapshotJson: jsonEncode(previous),
+      layer: _testPng,
+      background: _testPng,
+    );
     expect(originalId, isNotNull);
     final schedule = File('${root.path}/schedule.json');
     await schedule.writeAsString(jsonEncode({
@@ -155,6 +163,8 @@ void main() {
     expect(updatedId, isNot(originalId));
     final updatedGeneration = await store.loadGeneration(updatedId);
     expect(updatedGeneration, isNotNull);
+    expect(updatedGeneration!.hasLayer, isTrue);
+    expect(updatedGeneration.hasBackground, isTrue);
     final updated = jsonDecode(
       await updatedGeneration!.file('snapshot.json').readAsString(),
     ) as Map<String, dynamic>;
