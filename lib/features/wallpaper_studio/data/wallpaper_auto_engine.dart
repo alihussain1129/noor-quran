@@ -205,7 +205,7 @@ Future<AutoRunResult> refreshActiveWallpaperText(
       background: background,
     );
     if (published == null) {
-      return const AutoRunResult(false, 'The updated text colour could not be activated.');
+      return const AutoRunResult(false, 'The updated wallpaper text settings could not be activated.');
     }
     // Publishing the generation changes the on-disk pointer, but Android's
     // wallpaper engine otherwise notices it only on its next minute tick.
@@ -223,7 +223,7 @@ Future<AutoRunResult> refreshActiveWallpaperText(
     }
     return const AutoRunResult(
       true,
-      'Wallpaper text colour updated.',
+      'Wallpaper text appearance updated.',
       created: true,
       activated: true,
     );
