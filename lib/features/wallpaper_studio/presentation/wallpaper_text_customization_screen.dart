@@ -168,6 +168,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           customColorCountdown: customColorCountdown,
         ),
       );
+      if (!context.mounted) return;
       final result = await refreshActiveWallpaperText(
         ProviderScope.containerOf(context),
       );
