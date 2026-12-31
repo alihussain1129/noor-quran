@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../quran/data/surah_names.dart';
 import 'content_layer.dart';
 import 'hadith_layer.dart';
 import 'live_wallpaper_channel.dart';
@@ -75,9 +76,7 @@ Future<bool> publishLiveContent({
         arabic: showArabic ? arabic : null,
         translation: translation,
         urdu: ayah['translationLang'] == 'urdu',
-        reference: ayah['reference'] is String
-            ? ayah['reference'] as String
-            : '${ayah['surah']}:${ayah['ayah']}',
+        reference: _ayahReference(ayah),
         referenceStyle: settings.typography.reference,
         color: fallbackColor,
         shadow: settings.shadow,
@@ -102,6 +101,22 @@ Future<bool> publishLiveContent({
     }
   }
   return _saveLegacySnapshot(data, layer, width, height);
+}
+
+String _ayahReference(Map<dynamic, dynamic> ayah) {
+  final surah = ayah['surah'];
+  final number = ayah['ayah'];
+  if (surah is int &&
+      surah >= 1 &&
+      surah <= surahNames.length &&
+      number is int &&
+      number > 0) {
+    return '${surahNames[surah - 1]} $surah:$number';
+  }
+  final supplied = ayah['reference'];
+  return supplied is String && supplied.trim().isNotEmpty
+      ? supplied
+      : 'Quran reference unavailable';
 }
 
 Future<bool> _saveLegacySnapshot(
