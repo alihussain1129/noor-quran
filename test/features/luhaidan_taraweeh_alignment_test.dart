@@ -45,6 +45,36 @@ void main() {
     expect(resolved.hasQuranReference, isTrue);
   });
 
+  test('calibrates and reloads timings for a manually selected passage', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final episode = LuhaidanJamaatEpisode(
+      id: 'manual-sync-episode',
+      title: 'Unidentified recitation',
+      audioUrl: Uri.parse('https://media.example.org/manual-sync.mp3'),
+    );
+    await store.saveManualPassage(
+      episode,
+      surahNumber: 108,
+      startAyah: 1,
+      endAyah: 3,
+    );
+    final passage = await store.loadPassage(episode);
+    expect(passage, isNotNull);
+    await store.save(
+      passage!,
+      spans: const [
+        AyahSpan(1, 0, 1800),
+        AyahSpan(2, 1800, 3600),
+        AyahSpan(3, 3600, 5400),
+      ],
+      durationMs: 6000,
+    );
+    final timeline = await store.load(passage, actualDurationMs: 6000);
+    expect(timeline, isNotNull);
+    expect(timeline!.ayahAt(4200), 3);
+  });
+
   test('does not reuse a manual passage when the episode audio URL changes', () async {
     final prefs = await SharedPreferences.getInstance();
     final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
