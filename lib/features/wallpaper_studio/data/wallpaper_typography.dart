@@ -79,7 +79,6 @@ class WallpaperTextStyle {
     WallpaperFontPreset.rounded => 'sans-serif-rounded',
     WallpaperFontPreset.mono => 'monospace',
     WallpaperFontPreset.custom => customFamily,
-    WallpaperFontPreset.system => 'sans-serif',
   };
 }
 
