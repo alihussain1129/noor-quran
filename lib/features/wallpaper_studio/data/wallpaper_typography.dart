@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 enum WallpaperFontPreset { system, iphone, samsung, pixel, serif, rounded, mono, custom }
 
 /// Typography for one non-Quranic wallpaper text group.
