@@ -49,7 +49,12 @@ void main() {
     );
 
     test('invalid stored font selections fall back safely', () async {
-      final c = _container(await _prefs({'reader.urdu_font': 99, 'reader.english_font': -1}));
+      final c = _container(
+        await _prefs({
+          'reader.urdu_font': 99,
+          'reader.english_font': -1,
+        }),
+      );
       final s = c.read(readerSettingsProvider);
       expect(s.urduFont, UrduReaderFont.nastaliq);
       expect(s.englishFont, EnglishReaderFont.manrope);
@@ -66,8 +71,12 @@ void main() {
       await c1
           .read(readerSettingsProvider.notifier)
           .setWordHighlightEnabled(false);
-      await c1.read(readerSettingsProvider.notifier).setUrduFont(UrduReaderFont.naskh);
-      await c1.read(readerSettingsProvider.notifier).setEnglishFont(EnglishReaderFont.system);
+      await c1
+          .read(readerSettingsProvider.notifier)
+          .setUrduFont(UrduReaderFont.naskh);
+      await c1
+          .read(readerSettingsProvider.notifier)
+          .setEnglishFont(EnglishReaderFont.system);
       final s = _container(prefs).read(readerSettingsProvider);
       expect(s.arabicSize, 32);
       expect(s.lineHeight, 2.4);
