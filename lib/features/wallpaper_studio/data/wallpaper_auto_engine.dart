@@ -207,6 +207,183 @@ Future<AutoRunResult> refreshWallpaperDateData(
   }
 }
 
+/// Recalculates date, Hijri and prayer data for every existing rotation
+/// slot without changing its Ayah/Hadith, text layer or background.
+Future<AutoRunResult> refreshScheduledWallpaperDateData(
+  ProviderContainer container,
+  SharedPreferences prefs,
+) async {
+  final root = await resolveGenerationRoot(prefs);
+  final scheduleFile = File(p.join(root.path, 'schedule.json'));
+  if (!await scheduleFile.exists()) {
+    return const AutoRunResult(true, 'No automatic wallpaper schedule needs a date refresh.');
+  }
+  final lock = await _takeEngineLock(root);
+  if (lock == null) {
+    return const AutoRunResult(false, 'Another wallpaper update is running. Please try again shortly.');
+  }
+  try {
+    final decoded = jsonDecode(await scheduleFile.readAsString());
+    if (decoded is! Map<String, dynamic> || decoded['v'] != 1) {
+      return const AutoRunResult(false, 'The wallpaper rotation schedule is invalid.');
+    }
+    final rawSlots = decoded['slots'];
+    if (rawSlots is! List || rawSlots.isEmpty) {
+      return const AutoRunResult(true, 'The wallpaper rotation schedule has no slots.');
+    }
+    final prayer = container.read(prayerSettingsProvider);
+    final store = WallpaperGenerationStore(root);
+    final updatedSlots = <Map<String, Object?>>[];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    var currentSlotId = '';
+    var currentSlotStart = -1;
+    var created = 0;
+
+    const liveDataKeys = [
+      'dateKey',
+      'gregorian',
+      'hijri',
+      'prayers',
+      'tomorrowFajr',
+    ];
+
+    for (final rawSlot in rawSlots) {
+      if (rawSlot is! Map ||
+          rawSlot['id'] is! String ||
+          rawSlot['s'] is! int) {
+        return const AutoRunResult(false, 'A wallpaper rotation slot is invalid.');
+      }
+      final slot = Map<String, Object?>.from(rawSlot);
+      final generation = await store.loadGeneration(slot['id'] as String);
+      if (generation == null) {
+        return const AutoRunResult(
+          false,
+          'A scheduled wallpaper generation could not be verified. The existing schedule was kept.',
+        );
+      }
+      final rawSnapshot = jsonDecode(
+        await generation.file('snapshot.json').readAsString(),
+      );
+      if (rawSnapshot is! Map) {
+        return const AutoRunResult(false, 'A scheduled wallpaper snapshot is invalid.');
+      }
+      final previous = Map<String, Object?>.from(rawSnapshot);
+      final rawSettings = previous['settings'];
+      if (rawSettings is! Map) {
+        return const AutoRunResult(false, 'A scheduled wallpaper settings snapshot is missing.');
+      }
+      final settings = WallpaperSettings.fromJson(
+        Map<String, Object?>.from(rawSettings),
+      );
+      final slotStart = DateTime.fromMillisecondsSinceEpoch(slot['s'] as int);
+      AyahContent? ayah;
+      final ayahRaw = previous['ayah'];
+      if (ayahRaw is Map) {
+        final surah = ayahRaw['surah'];
+        final number = ayahRaw['ayah'];
+        final arabic = ayahRaw['arabic'];
+        if (surah is! int || number is! int || arabic is! String) {
+          return const AutoRunResult(false, 'A scheduled Quran Ayah snapshot is invalid.');
+        }
+        ayah = AyahContent(
+          surah: surah,
+          ayah: number,
+          arabic: arabic,
+          translation: ayahRaw['translation'] is String
+              ? ayahRaw['translation'] as String
+              : null,
+        );
+      }
+      final base = buildWallpaperSnapshot(
+        settings: settings,
+        prayer: prayer,
+        now: slotStart,
+        ayah: ayah,
+      );
+      final oldContent = previous['content'];
+      final updated = oldContent is Map && oldContent['kind'] == 'hadith'
+          ? withHadithContent(base, Map<String, Object?>.from(oldContent))
+          : base;
+      final isCurrent = liveDataKeys.every(
+        (key) => jsonEncode(previous[key]) == jsonEncode(updated[key]),
+      );
+      if (isCurrent) {
+        updatedSlots.add(slot);
+      } else {
+        final layer = generation.hasLayer
+            ? await generation.file('layer.png').readAsBytes()
+            : null;
+        final background = generation.hasBackground
+            ? await generation.file('background.png').readAsBytes()
+            : null;
+        final newId = await store.publish(
+          snapshotJson: jsonEncode(updated),
+          layer: layer,
+          background: background,
+          activate: false,
+        );
+        if (newId == null) {
+          return const AutoRunResult(
+            false,
+            'A wallpaper date update could not be saved. The existing schedule was kept.',
+          );
+        }
+        created++;
+        slot['id'] = newId;
+        updatedSlots.add(slot);
+      }
+      final start = slot['s'] as int;
+      if (start <= nowMs && start >= currentSlotStart) {
+        currentSlotStart = start;
+        currentSlotId = slot['id']! as String;
+      }
+    }
+
+    if (created == 0) {
+      return const AutoRunResult(true, 'All scheduled wallpaper dates and prayer times are current.');
+    }
+    if (currentSlotId.isEmpty) {
+      currentSlotId = updatedSlots.first['id']! as String;
+    }
+    decoded['slots'] = updatedSlots;
+    decoded['createdAt'] = nowMs;
+    final temp = File('${root.path}/schedule.json.tmp');
+    await temp.writeAsString(jsonEncode(decoded), flush: true);
+    await temp.rename(scheduleFile.path);
+    if (!await store.activateExisting(currentSlotId)) {
+      return const AutoRunResult(
+        false,
+        'The updated schedule was saved, but its current wallpaper could not be activated.',
+        created: true,
+      );
+    }
+    try {
+      await store.pruneUnreferenced(
+        keepIds: updatedSlots
+            .map((slot) => slot['id'])
+            .whereType<String>()
+            .toSet(),
+      );
+    } catch (_) {
+      // Cleanup is best effort; the committed schedule remains valid.
+    }
+    return AutoRunResult(
+      true,
+      'Scheduled wallpaper dates, Hijri dates and prayer countdowns were refreshed.',
+      created: created,
+      activated: true,
+    );
+  } catch (error, stack) {
+    _log('scheduled wallpaper date refresh failed: $error\\n$stack');
+    return const AutoRunResult(
+      false,
+      'Scheduled wallpaper dates and prayer times could not be refreshed.',
+    );
+  } finally {
+    _releaseEngineLock(lock);
+  }
+}
+
 /// Re-renders every generation already referenced by schedule.json while
 /// preserving each slot's Ayah/Hadith and background. A text-colour change must
 /// not silently replace the user's upcoming wallpaper choices.
