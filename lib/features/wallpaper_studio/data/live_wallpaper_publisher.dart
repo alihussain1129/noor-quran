@@ -9,7 +9,6 @@ import 'content_layer.dart';
 import 'hadith_layer.dart';
 import 'live_wallpaper_channel.dart';
 import 'wallpaper_image_renderer.dart';
-import 'wallpaper_layer.dart';
 import 'wallpaper_settings.dart';
 
 /// Sends the snapshot to the Android wallpaper.
