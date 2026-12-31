@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/storage/prefs.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
