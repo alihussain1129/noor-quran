@@ -1,0 +1,128 @@
+import 'dart:convert';
+
+enum WallpaperFontPreset { system, iphone, samsung, pixel, serif, rounded, mono, custom }
+
+/// Typography for one non-Quranic wallpaper text group.
+class WallpaperTextStyle {
+  const WallpaperTextStyle({
+    this.preset = WallpaperFontPreset.system,
+    this.scale = 1,
+    this.bold = false,
+    this.italic = false,
+    this.letterSpacing = 0,
+    this.customFamily = 'sans-serif',
+  });
+
+  final WallpaperFontPreset preset;
+  final double scale;
+  final bool bold;
+  final bool italic;
+  final double letterSpacing;
+  final String customFamily;
+
+  WallpaperTextStyle copyWith({
+    WallpaperFontPreset? preset,
+    double? scale,
+    bool? bold,
+    bool? italic,
+    double? letterSpacing,
+    String? customFamily,
+  }) => WallpaperTextStyle(
+    preset: preset ?? this.preset,
+    scale: _clamp(scale ?? this.scale, 0.65, 1.8),
+    bold: bold ?? this.bold,
+    italic: italic ?? this.italic,
+    letterSpacing: _clamp(letterSpacing ?? this.letterSpacing, -1.5, 4),
+    customFamily: _families.contains(customFamily) ? customFamily! : this.customFamily,
+  );
+
+  Map<String, Object?> toJson() => {
+    'preset': preset.name,
+    'scale': scale,
+    'bold': bold,
+    'italic': italic,
+    'letterSpacing': letterSpacing,
+    'customFamily': customFamily,
+  };
+
+  factory WallpaperTextStyle.fromJson(Object? value) {
+    if (value is! Map) return const WallpaperTextStyle();
+    final map = value;
+    final presetName = map['preset'];
+    final preset = WallpaperFontPreset.values.where((e) => e.name == presetName).firstOrNull
+        ?? WallpaperFontPreset.system;
+    final family = map['customFamily'];
+    return WallpaperTextStyle(
+      preset: preset,
+      scale: map['scale'] is num ? _clamp((map['scale'] as num).toDouble(), 0.65, 1.8) : 1,
+      bold: map['bold'] == true,
+      italic: map['italic'] == true,
+      letterSpacing: map['letterSpacing'] is num
+          ? _clamp((map['letterSpacing'] as num).toDouble(), -1.5, 4)
+          : 0,
+      customFamily: family is String && _families.contains(family) ? family : 'sans-serif',
+    );
+  }
+
+  static const _families = <String>{
+    'sans-serif', 'sans-serif-light', 'sans-serif-medium',
+    'sans-serif-condensed', 'sans-serif-rounded', 'serif', 'monospace',
+  };
+
+  String get androidFamily => switch (preset) {
+    WallpaperFontPreset.iphone => 'sans-serif-light',
+    WallpaperFontPreset.samsung => 'sans-serif',
+    WallpaperFontPreset.pixel => 'sans-serif-medium',
+    WallpaperFontPreset.serif => 'serif',
+    WallpaperFontPreset.rounded => 'sans-serif-rounded',
+    WallpaperFontPreset.mono => 'monospace',
+    WallpaperFontPreset.custom => customFamily,
+    WallpaperFontPreset.system => 'sans-serif',
+  };
+}
+
+class WallpaperTypography {
+  const WallpaperTypography({
+    this.clock = const WallpaperTextStyle(preset: WallpaperFontPreset.iphone, scale: 1.0),
+    this.dates = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
+    this.prayers = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
+    this.countdown = const WallpaperTextStyle(preset: WallpaperFontPreset.system, scale: 1.0),
+  });
+
+  final WallpaperTextStyle clock;
+  final WallpaperTextStyle dates;
+  final WallpaperTextStyle prayers;
+  final WallpaperTextStyle countdown;
+
+  WallpaperTypography copyWith({
+    WallpaperTextStyle? clock,
+    WallpaperTextStyle? dates,
+    WallpaperTextStyle? prayers,
+    WallpaperTextStyle? countdown,
+  }) => WallpaperTypography(
+    clock: clock ?? this.clock,
+    dates: dates ?? this.dates,
+    prayers: prayers ?? this.prayers,
+    countdown: countdown ?? this.countdown,
+  );
+
+  Map<String, Object?> toJson() => {
+    'clock': clock.toJson(),
+    'dates': dates.toJson(),
+    'prayers': prayers.toJson(),
+    'countdown': countdown.toJson(),
+  };
+
+  factory WallpaperTypography.fromJson(Object? value) {
+    if (value is! Map) return const WallpaperTypography();
+    return WallpaperTypography(
+      clock: WallpaperTextStyle.fromJson(value['clock']),
+      dates: WallpaperTextStyle.fromJson(value['dates']),
+      prayers: WallpaperTextStyle.fromJson(value['prayers']),
+      countdown: WallpaperTextStyle.fromJson(value['countdown']),
+    );
+  }
+}
+
+double _clamp(double value, double min, double max) =>
+    value.isNaN ? min : value.clamp(min, max).toDouble();
