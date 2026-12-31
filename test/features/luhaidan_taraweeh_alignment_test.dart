@@ -20,6 +20,72 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  test('persists a manually selected passage for an unidentified episode', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final episode = LuhaidanJamaatEpisode(
+      id: 'episode-without-passage',
+      title: 'Beautiful recitation by Sheikh Muhammad Al-Luhaidan',
+      audioUrl: Uri.parse('https://media.example.org/unidentified.mp3'),
+    );
+
+    expect(await store.loadPassage(episode), isNull);
+    await store.saveManualPassage(
+      episode,
+      surahNumber: 36,
+      startAyah: 1,
+      endAyah: 12,
+    );
+
+    final resolved = await store.loadPassage(episode);
+    expect(resolved, isNotNull);
+    expect(resolved!.surahNumber, 36);
+    expect(resolved.startAyah, 1);
+    expect(resolved.endAyah, 12);
+    expect(resolved.hasQuranReference, isTrue);
+  });
+
+  test('does not reuse a manual passage when the episode audio URL changes', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final episode = LuhaidanJamaatEpisode(
+      id: 'episode-without-passage',
+      title: 'Unidentified recitation',
+      audioUrl: Uri.parse('https://media.example.org/original.mp3'),
+    );
+    await store.saveManualPassage(
+      episode,
+      surahNumber: 36,
+      startAyah: 1,
+      endAyah: 12,
+    );
+    final replaced = LuhaidanJamaatEpisode(
+      id: episode.id,
+      title: episode.title,
+      audioUrl: Uri.parse('https://media.example.org/replaced.mp3'),
+    );
+    expect(await store.loadPassage(replaced), isNull);
+  });
+
+  test('rejects a manual Ayah range outside the selected Surah', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
+    final episode = LuhaidanJamaatEpisode(
+      id: 'short-surah',
+      title: 'Unidentified recitation',
+      audioUrl: Uri.parse('https://media.example.org/short.mp3'),
+    );
+    await expectLater(
+      store.saveManualPassage(
+        episode,
+        surahNumber: 108,
+        startAyah: 1,
+        endAyah: 4,
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('saves and reloads exact per-episode Ayah boundaries', () async {
     final prefs = await SharedPreferences.getInstance();
     final store = LuhaidanTaraweehAlignmentStore(preferences: prefs);
