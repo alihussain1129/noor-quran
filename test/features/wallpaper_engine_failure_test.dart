@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_generation_store.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_auto_engine.dart';
+import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final Uint8List _png = base64Decode(
@@ -75,4 +76,48 @@ void main() {
       }
     },
   );
+  test('manual live wallpaper receives text colour updates immediately', () async {
+    SharedPreferences.setMockInitialValues({
+      'wallpaper.auto.root': root.path,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final store = WallpaperGenerationStore(root);
+    final initial = const WallpaperSettings();
+    final id = await store.publish(
+      snapshotJson: jsonEncode({
+        'v': 1,
+        'dateKey': '2026-12-31',
+        'settings': initial.toJson(),
+        'ayah': null,
+      }),
+      layer: _png,
+      background: _png,
+    );
+    expect(id, isNotNull);
+
+    final container = ProviderContainer(
+      overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+    await container.read(wallpaperSettingsProvider.notifier).update(
+      (current) => current.copyWith(
+        textColorMode: WallpaperTextColorMode.custom,
+        textColor: 0xFFFFA6B8,
+      ),
+    );
+
+    final result = await refreshActiveWallpaperText(container);
+    expect(result.ok, isTrue);
+    expect(result.activated, isTrue);
+
+    final active = await store.resolveActive();
+    expect(active, isNotNull);
+    final snapshot = jsonDecode(
+      await active!.file('snapshot.json').readAsString(),
+    ) as Map<String, dynamic>;
+    final settings = snapshot['settings'] as Map<String, dynamic>;
+    expect(settings['textColorMode'], 'custom');
+    expect(settings['textColor'], 0xFFFFA6B8);
+  });
+
 }
