@@ -169,12 +169,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           customColorCountdown: customColorCountdown,
         ),
       );
-      final prefs = ref.read(sharedPrefsProvider);
-      if (prefs.getBool(kAutoEnabledKey) ?? false) {
-        await refreshActiveWallpaperText(
-          ProviderScope.containerOf(context),
-        );
-      }
+      await refreshActiveWallpaperText(
+        ProviderScope.containerOf(context),
+      );
     }
 
     Future<void> update({
@@ -187,12 +184,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           textColor: colour,
         ),
       );
-      final prefs = ref.read(sharedPrefsProvider);
-      if (prefs.getBool(kAutoEnabledKey) ?? false) {
-        await refreshActiveWallpaperText(
-          ProviderScope.containerOf(context),
-        );
-      }
+      await refreshActiveWallpaperText(
+        ProviderScope.containerOf(context),
+      );
     }
 
     return Scaffold(
