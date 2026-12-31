@@ -56,8 +56,15 @@ class _ManualLocationDialogState extends State<_ManualLocationDialog> {
       setState(() => _error = 'Enter both numbers, for example 31.5204.');
       return;
     }
-    if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-      setState(() => _error = 'Latitude is -90 to 90, longitude -180 to 180.');
+    if (!lat.isFinite ||
+        !lon.isFinite ||
+        lat < -90 ||
+        lat > 90 ||
+        lon < -180 ||
+        lon > 180) {
+      setState(
+        () => _error = 'Enter finite coordinates: latitude -90 to 90, longitude -180 to 180.',
+      );
       return;
     }
     Navigator.of(context).pop((lat, lon));
