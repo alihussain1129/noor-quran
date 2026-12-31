@@ -306,7 +306,8 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             for (final item in const [
               ('clock', 'Clock'),
-              ('dates', 'Gregorian and Hijri dates'),
+              ('gregorianDate', 'Gregorian date'),
+              ('hijriDate', 'Hijri date'),
               ('prayerNames', 'Prayer names'),
               ('prayerTimes', 'Prayer times'),
               ('countdown', 'Next-prayer countdown'),
