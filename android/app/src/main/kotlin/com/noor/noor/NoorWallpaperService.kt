@@ -131,6 +131,14 @@ internal object NoorGenerations {
         return best?.id
     }
 
+    /// Explicit Flutter refreshes must invalidate this metadata cache too:
+    /// rapid atomic replacements can share the same timestamp and byte length.
+    @Synchronized
+    fun invalidateScheduleCache() {
+        cachedScheduleStamp = Long.MIN_VALUE
+        cachedScheduleSlots = emptyList()
+    }
+
     /** Changes whenever schedule.json is replaced; -1 when it does not exist. */
     fun scheduleStamp(root: File): Long {
         val f = File(root, SCHEDULE)
@@ -219,6 +227,7 @@ class NoorWallpaperService : WallpaperService() {
                     // invisible even though the new files were published.
                     genStamp = Long.MIN_VALUE
                     loadingStamp = Long.MIN_VALUE
+                    NoorGenerations.invalidateScheduleCache()
                     layerStamp = -1L
                     backgroundStamp = -1L
                 }
