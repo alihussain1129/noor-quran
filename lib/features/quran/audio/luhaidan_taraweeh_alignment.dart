@@ -96,7 +96,7 @@ class LuhaidanTaraweehAlignmentStore {
     final saved = await load(episode);
     if (saved == null) return null;
     final duration = await actualDuration();
-    if (duration == null) return saved;
+    if (duration == null || duration <= 0) return saved;
     return load(episode, actualDurationMs: duration);
   }
 
