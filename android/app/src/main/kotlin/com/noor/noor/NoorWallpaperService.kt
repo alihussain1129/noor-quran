@@ -685,10 +685,14 @@ class NoorWallpaperService : WallpaperService() {
             // visible bands at the top and bottom. Use cover scaling and crop
             // symmetrically instead; the background and transparent content
             // layer share this transform so their alignment remains exact.
+            // Overscan slightly beyond the exact cover bounds. Some
+            // launchers/compositors round the wallpaper surface and viewport
+            // independently; an exact edge-to-edge fit can expose a thin
+            // strip of the fallback gradient at the top or bottom.
             val fitScale = maxOf(
                 tileWidth / designWidth.toFloat(),
                 surfaceHeight / designHeight.toFloat(),
-            )
+            ) * 1.04f
             val offsetX = (tileWidth - designWidth * fitScale) / 2f
             val offsetY = (surfaceHeight - designHeight * fitScale) / 2f
 
