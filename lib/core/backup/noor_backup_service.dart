@@ -581,7 +581,6 @@ class NoorBackupService {
     }
 
     final filesRoot = Directory(filesDirectory);
-    final safetyFiles = Directory(p.join(safetyPath, 'app_files'));
     await _clearAppFiles(
       filesRoot,
       preserve: {p.join(filesDirectory, _safetyFolderName), markerPath},
