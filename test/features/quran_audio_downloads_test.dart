@@ -34,6 +34,48 @@ void main() {
     expect(await root.list().toList(), isEmpty);
   });
 
+  test('stale partial files are removed but downloaded audio is preserved', () async {
+    final downloads = QuranAudioDownloads(storageDirectory: root);
+    final completed = File('${root.path}/completed.mp3');
+    final partial = File('${root.path}/unfinished.mp3.part');
+    await completed.writeAsBytes([0x49, 0x44, 0x33, 1, 2, 3]);
+    await partial.writeAsBytes([1, 2, 3]);
+    final now = DateTime.now();
+    await partial.setLastModified(now.subtract(const Duration(days: 2)));
+
+    final cleaned = await downloads.cleanupStaleTemporaryFiles(now: now);
+
+    expect(cleaned, 1);
+    expect(await completed.exists(), isTrue);
+    expect(await partial.exists(), isFalse);
+  });
+
+  test('stale backup is restored when its downloaded destination is missing', () async {
+    final downloads = QuranAudioDownloads(storageDirectory: root);
+    final backup = File('${root.path}/track.mp3.backup');
+    await backup.writeAsBytes([0x49, 0x44, 0x33, 4, 5, 6]);
+    final now = DateTime.now();
+    await backup.setLastModified(now.subtract(const Duration(days: 2)));
+
+    final cleaned = await downloads.cleanupStaleTemporaryFiles(now: now);
+
+    expect(cleaned, 1);
+    expect(await File('${root.path}/track.mp3').readAsBytes(),
+        [0x49, 0x44, 0x33, 4, 5, 6]);
+    expect(await backup.exists(), isFalse);
+  });
+
+  test('recent transfer files are not touched', () async {
+    final downloads = QuranAudioDownloads(storageDirectory: root);
+    final partial = File('${root.path}/recent.mp3.part');
+    await partial.writeAsBytes([1, 2, 3]);
+
+    final cleaned = await downloads.cleanupStaleTemporaryFiles();
+
+    expect(cleaned, 0);
+    expect(await partial.exists(), isTrue);
+  });
+
   test('failed replacement preserves the previous downloaded audio', () async {
     final destination = File('${root.path}/track.mp3');
     await destination.writeAsBytes([1, 2, 3]);
