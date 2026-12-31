@@ -161,7 +161,17 @@ Future<AutoRunResult> refreshWallpaperDateData(
       now: DateTime.now(),
       ayah: ayah,
     );
-    if (previousSnapshot['dateKey'] == base['dateKey']) {
+    const liveDataKeys = [
+      'dateKey',
+      'gregorian',
+      'hijri',
+      'prayers',
+      'tomorrowFajr',
+    ];
+    final liveDataIsCurrent = liveDataKeys.every(
+      (key) => jsonEncode(previousSnapshot[key]) == jsonEncode(base[key]),
+    );
+    if (liveDataIsCurrent) {
       return const AutoRunResult(true, 'Wallpaper date and prayer data are current.');
     }
 
