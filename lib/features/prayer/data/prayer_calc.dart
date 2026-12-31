@@ -36,7 +36,9 @@ adhan.CalculationParameters _params(PrayerSettings s) {
 List<PrayerTime> prayerTimesFor(PrayerSettings s, DateTime date) {
   final lat = s.latitude;
   final lon = s.longitude;
-  if (lat == null || lon == null) return const [];
+  if (lat == null || lon == null || !areValidPrayerCoordinates(lat, lon)) {
+    return const [];
+  }
   final t = adhan.PrayerTimes(
     coordinates: adhan.Coordinates(lat, lon),
     date: DateTime(date.year, date.month, date.day),
