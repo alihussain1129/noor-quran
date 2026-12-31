@@ -158,9 +158,6 @@ class QuranAudioController extends ChangeNotifier {
     });
 
     final audioMs = _player.player.duration?.inMilliseconds;
-    final timeline = wordTimingUrl == null
-        ? await _loadTimeline(db, surah, audioMs)
-        : null;
     final wordTimeline = wordTimingUrl == null
         ? null
         : await _loadWordTimeline(
@@ -171,6 +168,12 @@ class QuranAudioController extends ChangeNotifier {
             localPath: audioUrl == null ? path : null,
             audioMs: audioMs,
           );
+    // Word timing is more detailed, but it is an optional enhancement. If
+    // its payload is missing, unavailable offline, or does not match this
+    // audio file, fall back to the verified Ayah-level timing cache.
+    final timeline = wordTimeline == null
+        ? await _loadTimeline(db, surah, audioMs)
+        : null;
     if (generation != _generation) return false;
     if (timeline == null && wordTimeline == null) {
       notifyListeners();
@@ -202,7 +205,7 @@ class QuranAudioController extends ChangeNotifier {
     String? wordTimingUrl,
   }) async {
     if (wordTimingUrl != null) {
-      final timeline = await _loadWordTimeline(
+      final wordTimeline = await _loadWordTimeline(
         wordTimingUrl,
         db: db,
         surah: surah,
@@ -210,7 +213,9 @@ class QuranAudioController extends ChangeNotifier {
         localPath: localPath,
         audioMs: null,
       );
-      return timeline != null;
+      if (wordTimeline != null) return true;
+      // Preserve Ayah highlighting when word-level data is unavailable or
+      // belongs to a different audio file.
     }
     return await _loadTimeline(db, surah, null) != null;
   }
