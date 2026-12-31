@@ -258,8 +258,23 @@ void main() {
 
     // The pointer protects fourth (active) and third (previous). The
     // schedule protects first even though it is older than both.
-    final removed = await s.pruneUnreferenced(
+    final firstPass = await s.pruneUnreferenced(
       keepIds: {first!},
+      grace: Duration.zero,
+    );
+
+    // The first pass records when the generation became unreferenced; it
+    // must not use the generation's old creation time as the grace clock.
+    expect(firstPass, 0);
+    expect(genDirs(), contains(second));
+    final retired = File('${root.path}/.retired-$second');
+    expect(retired.existsSync(), isTrue);
+    retired.setLastModifiedSync(
+      DateTime.now().subtract(const Duration(minutes: 1)),
+    );
+
+    final removed = await s.pruneUnreferenced(
+      keepIds: {first},
       grace: Duration.zero,
     );
 
