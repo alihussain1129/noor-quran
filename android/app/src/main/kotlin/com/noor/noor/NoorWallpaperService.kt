@@ -860,19 +860,19 @@ class NoorWallpaperService : WallpaperService() {
                 drawStyledText(canvas, "clock", text, x, y, p)
                 y += 36f * k * scale
             }
-            val dateColor = adaptiveTextColor(
+            val gregorianDateColor = adaptiveTextColor(
                 backgroundForSampling,
                 w.toInt(),
                 h.toInt(),
                 (x / w).coerceIn(0f, 1f),
                 (y / h).coerceIn(0f, 1f),
                 overlay,
-                elementColor("dates"),
-                custom = useCustomTextColor && flag("customColorDates", true),
+                elementColor("gregorianDate"),
+                custom = useCustomTextColor,
             )
             if (flag("showGregorian", true) && !hideDup) {
                 val text = gregorianFormatter.format(date)
-                val p = textPaint(15f * k * styleScale("dates"), dateColor, pAlign, false, shadowOn, strength, k)
+                val p = textPaint(15f * k * styleScale("dates"), gregorianDateColor, pAlign, false, shadowOn, strength, k)
                 p.typeface = styleTypeface("dates", false)
                 fit(p, text, w - 56f * k)
                 drawStyledText(canvas, "dates", text, x, y, p)
@@ -887,7 +887,17 @@ class NoorWallpaperService : WallpaperService() {
             val hijri = if (fresh && !hideDup && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
             if (hijri != null) {
                 val text = "${hijri.optInt("day")} ${hijri.optString("monthName")} ${hijri.optInt("year")} AH"
-                val p = textPaint(15f * k * styleScale("dates"), dateColor, pAlign, false, shadowOn, strength, k)
+                val hijriDateColor = adaptiveTextColor(
+                    backgroundForSampling,
+                    w.toInt(),
+                    h.toInt(),
+                    (x / w).coerceIn(0f, 1f),
+                    (y / h).coerceIn(0f, 1f),
+                    overlay,
+                    elementColor("hijriDate"),
+                    custom = useCustomTextColor,
+                )
+                val p = textPaint(15f * k * styleScale("dates"), hijriDateColor, pAlign, false, shadowOn, strength, k)
                 p.typeface = styleTypeface("dates", false)
                 fit(p, text, w - 56f * k)
                 drawStyledText(canvas, "dates", text, x, y, p)
