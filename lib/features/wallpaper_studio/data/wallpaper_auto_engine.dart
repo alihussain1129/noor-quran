@@ -402,6 +402,7 @@ Future<AutoRunResult?> _refreshScheduledWallpaperText(
       snapshot['settings'] = effective.toJson();
       final newId = await store.publish(
         snapshotJson: jsonEncode(snapshot),
+        activate: false,
         layer: removeLayer
             ? null
             : (layer ??
