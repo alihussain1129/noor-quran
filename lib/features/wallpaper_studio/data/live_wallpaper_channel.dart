@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 
 const liveWallpaperChannelName = 'com.noor.noor/live_wallpaper';
+const liveWallpaperSnapshotPreferenceKey = 'wallpaper.live.legacy.snapshot';
+const liveWallpaperWidthPreferenceKey = 'wallpaper.live.legacy.width';
+const liveWallpaperHeightPreferenceKey = 'wallpaper.live.legacy.height';
 const _channel = MethodChannel(liveWallpaperChannelName);
 
 /// Hands the day's snapshot and the ayah image to the Android wallpaper.
