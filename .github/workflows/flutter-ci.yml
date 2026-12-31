@@ -84,8 +84,27 @@ jobs:
             printf '%s\n' '{"version":4,"source":"CI placeholder","count":0,"photos":[]}' > assets/wallpapers/manifest.json
           fi
 
-      - name: Run Flutter tests
-        run: flutter test --reporter expanded
+      # Run the Taraweeh/Quran synchronization tests explicitly so their
+      # results are visible and cannot be hidden by broad test discovery.
+      - name: Verify Taraweeh passage selection and Ayah synchronization
+        run: |
+          flutter test --reporter expanded \
+            test/features/luhaidan_jamaat_repository_test.dart \
+            test/features/luhaidan_taraweeh_alignment_test.dart \
+            test/features/quran/ayah_timeline_test.dart
+
+      # The 100-photo bundle is intentionally absent from ordinary CI.
+      # Keep its dedicated asset-verification test for the distributable
+      # workflow, where the licensed offline photo bundle is restored.
+      - name: Run remaining Flutter tests
+        shell: bash
+        run: |
+          mapfile -d '' test_files < <(
+            find test -type f -name '*_test.dart' \
+              ! -path 'test/features/wallpaper_bundled_assets_test.dart' \
+              -print0 | sort -z
+          )
+          flutter test --reporter expanded "${test_files[@]}"
 
   distributable-release:
     permissions:
