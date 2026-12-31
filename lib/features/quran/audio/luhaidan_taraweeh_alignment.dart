@@ -35,7 +35,7 @@ class LuhaidanTaraweehAlignmentStore {
       if (raw == null) return null;
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return null;
-      final item = decoded[episode.id];
+      final item = decoded[episode.audioUrl.toString()] ?? decoded[episode.id];
       if (item is! Map ||
           item['audioUrl'] != episode.audioUrl.toString() ||
           item['surah'] is! int ||
@@ -86,7 +86,7 @@ class LuhaidanTaraweehAlignmentStore {
     } catch (_) {
       all = <String, dynamic>{};
     }
-    all[episode.id] = {
+    all[episode.audioUrl.toString()] = {
       'audioUrl': episode.audioUrl.toString(),
       'surah': surahNumber,
       'startAyah': startAyah,
@@ -109,7 +109,7 @@ class LuhaidanTaraweehAlignmentStore {
       if (raw == null) return null;
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return null;
-      final item = decoded[episode.id];
+      final item = decoded[episode.audioUrl.toString()] ?? decoded[episode.id];
       if (item is! Map ||
           item['audioUrl'] != episode.audioUrl.toString() ||
           item['surah'] != episode.surahNumber ||
@@ -207,7 +207,7 @@ class LuhaidanTaraweehAlignmentStore {
     } catch (_) {
       all = <String, dynamic>{};
     }
-    all[episode.id] = {
+    all[episode.audioUrl.toString()] = {
       'audioUrl': episode.audioUrl.toString(),
       'surah': episode.surahNumber,
       'startAyah': episode.startAyah,
