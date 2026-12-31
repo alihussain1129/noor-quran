@@ -283,16 +283,21 @@ class LuhaidanJamaatRepository {
       return (surahNumber: surahNumber, startAyah: null, endAyah: null);
     }
 
-    final start = int.tryParse(match.group(1)!);
-    final end = int.tryParse(match.group(2) ?? match.group(1)!);
+    final first = int.tryParse(match.group(1)!);
+    final second = int.tryParse(match.group(2) ?? match.group(1)!);
     final maximum = surahMetaData[surahNumber - 1].ayahs;
-    if (start == null ||
-        end == null ||
-        start < 1 ||
-        end < start ||
-        end > maximum) {
+    if (first == null ||
+        second == null ||
+        first < 1 ||
+        second < 1 ||
+        first > maximum ||
+        second > maximum) {
       return (surahNumber: surahNumber, startAyah: null, endAyah: null);
     }
+    // Publisher titles occasionally list the endpoints in descending order.
+    // Normalize them so the reader and timeline always move forward.
+    final start = first < second ? first : second;
+    final end = first > second ? first : second;
     return (surahNumber: surahNumber, startAyah: start, endAyah: end);
   }
 
