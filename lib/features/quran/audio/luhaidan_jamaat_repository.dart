@@ -29,10 +29,25 @@ class LuhaidanJamaatEpisode {
   final int? startAyah;
   final int? endAyah;
 
-  bool get hasSurahReference => surahNumber != null;
-
   bool get hasQuranReference =>
-      hasSurahReference && startAyah != null && endAyah != null;
+      surahNumber != null && startAyah != null && endAyah != null;
+
+  LuhaidanJamaatEpisode withQuranReference({
+    required int surahNumber,
+    required int startAyah,
+    required int endAyah,
+  }) {
+    return LuhaidanJamaatEpisode(
+      id: id,
+      title: title,
+      audioUrl: audioUrl,
+      publishedAt: publishedAt,
+      duration: duration,
+      surahNumber: surahNumber,
+      startAyah: startAyah,
+      endAyah: endAyah,
+    );
+  }
 }
 
 class LuhaidanJamaatRepository {
