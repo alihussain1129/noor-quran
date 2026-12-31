@@ -395,6 +395,17 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             ),
           ),
           const SizedBox(height: NoorSpacing.md),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/wallpaper/text-style'),
+            icon: const Icon(Icons.text_fields_rounded),
+            label: const Text('Customize time, date and prayer text styles'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/wallpaper/customize'),
+            icon: const Icon(Icons.palette_outlined),
+            label: const Text('Customize wallpaper text colours'),
+          ),
+          const SizedBox(height: NoorSpacing.md),
           if (_busy) const LinearProgressIndicator(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
