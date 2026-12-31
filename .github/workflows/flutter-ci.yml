@@ -14,6 +14,14 @@ on:
         required: false
         default: false
         type: boolean
+      source_branch:
+        description: "Source branch to build for this distributable"
+        required: true
+        default: feature/al-luhaidan-word-sync
+        type: choice
+        options:
+          - feature/al-luhaidan-word-sync
+          - feature/live-wallpaper-studio-optimization
 
 permissions:
   contents: read
@@ -21,7 +29,9 @@ permissions:
 # Keep only the newest CI run for a branch/PR. Rapid feature commits should not
 # leave obsolete builds queued ahead of the current verification run.
 concurrency:
-  group: noor-quran-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
+  # Manual dispatches get a unique group so a second click cannot cancel an
+  # already-running signed build. Push/PR runs still supersede stale CI runs.
+  group: noor-quran-ci-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -32,6 +42,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -118,6 +130,8 @@ jobs:
     steps:
       - name: Check out trusted feature branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch || github.ref }}
 
       - name: Validate signing secrets are configured
         env:
