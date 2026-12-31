@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,9 +85,23 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       final downloadedFontBytes = await _directoryBytes(
         Directory('${support.path}/fonts'),
       );
+      final temporaryDirectory = await getTemporaryDirectory();
+      final applicationCacheDirectory = await getApplicationCacheDirectory();
+      final temporaryPath = p.normalize(temporaryDirectory.absolute.path);
+      final applicationCachePath = p.normalize(
+        applicationCacheDirectory.absolute.path,
+      );
+      // On Android these APIs can resolve to the same cache directory. If
+      // either path contains the other, count the parent once because the
+      // recursive scan already includes the nested directory.
       final temporaryCacheBytes =
-          await _directoryBytes(await getTemporaryDirectory()) +
-          await _directoryBytes(await getApplicationCacheDirectory());
+          temporaryPath == applicationCachePath ||
+              p.isWithin(temporaryPath, applicationCachePath)
+          ? await _directoryBytes(temporaryDirectory)
+          : p.isWithin(applicationCachePath, temporaryPath)
+          ? await _directoryBytes(applicationCacheDirectory)
+          : await _directoryBytes(temporaryDirectory) +
+                await _directoryBytes(applicationCacheDirectory);
 
       if (!mounted) return;
       setState(() {
