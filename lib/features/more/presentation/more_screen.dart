@@ -201,6 +201,15 @@ class MoreScreen extends ConsumerWidget {
                   onTap: () => context.push('/more/sources'),
                 ),
                 ListTile(
+                  leading: Icon(Icons.storage_rounded, color: cs.primary),
+                  title: const Text('Storage & downloads'),
+                  subtitle: const Text(
+                    'Review and remove offline Quran audio saved on this device',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/more/storage'),
+                ),
+                ListTile(
                   leading: Icon(Icons.backup_rounded, color: cs.primary),
                   title: const Text('Backup & restore'),
                   subtitle: const Text(
