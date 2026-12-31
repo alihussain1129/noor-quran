@@ -657,7 +657,13 @@ class NoorWallpaperService : WallpaperService() {
             val tileCount = kotlin.math.ceil(surfaceWidth / tileWidth)
                 .toInt()
                 .coerceAtLeast(1)
-            val fitScale = minOf(
+            // A live wallpaper must cover the complete launcher viewport.
+            // Contain/fit scaling leaves the source image shorter than the
+            // surface on many phones, exposing the fallback green gradient as
+            // visible bands at the top and bottom. Use cover scaling and crop
+            // symmetrically instead; the background and transparent content
+            // layer share this transform so their alignment remains exact.
+            val fitScale = maxOf(
                 tileWidth / designWidth.toFloat(),
                 surfaceHeight / designHeight.toFloat(),
             )
@@ -676,6 +682,12 @@ class NoorWallpaperService : WallpaperService() {
             for (tileIndex in 0 until tileCount) {
                 val tileLeft = tileIndex * tileWidth
                 val canvasSave = canvas.save()
+                canvas.clipRect(
+                    tileLeft,
+                    0f,
+                    minOf(tileLeft + tileWidth, surfaceWidth),
+                    surfaceHeight,
+                )
                 canvas.translate(tileLeft + offsetX, offsetY)
                 canvas.scale(fitScale, fitScale)
 
