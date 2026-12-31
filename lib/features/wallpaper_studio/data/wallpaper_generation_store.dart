@@ -588,12 +588,15 @@ class WallpaperGenerationStore {
       // A crashed publish can leave a .tmp-g-* directory. It is safe to
       // remove only after the same grace period and while holding the store
       // lock; recent/in-progress work is never touched.
-      final tempPattern = RegExp(r'^\.tmp-g-[0-9a-z]+-[0-9a-f]+$');
+      // The temporary directory name is `.tmp-` followed by a valid generation ID.
+      // Reuse the generation validator instead of maintaining a second pattern.
+      bool isTemporaryGeneration(String name) =>
+          name.startsWith('.tmp-') && _idPattern.hasMatch(name.substring(5));
       if (root.existsSync()) {
         for (final entity in root.listSync()) {
           if (entity is! Directory) continue;
           final name = p.basename(entity.path);
-          if (!tempPattern.hasMatch(name) || !held.stillOwner()) continue;
+          if (!isTemporaryGeneration(name) || !held.stillOwner()) continue;
           try {
             if (entity.statSync().modified.isBefore(cutoff)) {
               await entity.delete(recursive: true);
