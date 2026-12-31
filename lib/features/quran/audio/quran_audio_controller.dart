@@ -590,7 +590,7 @@ class QuranAudioController extends ChangeNotifier {
       if (timeline == null) return null;
       await _writeTimingCache(
         db: db, surah: surah, kind: 'word',
-        sourceKey: url, payload: response.data,
+        sourceKey: url, payload: response.data as Object,
       );
       return timeline;
     } catch (_) {
