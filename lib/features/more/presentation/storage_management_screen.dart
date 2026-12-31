@@ -79,10 +79,10 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
 
       final support = await getApplicationSupportDirectory();
       final personalWallpaperBytes = await _directoryBytes(
-        Directory('\${support.path}/noor_wallpapers'),
+        Directory('${support.path}/noor_wallpapers'),
       );
       final downloadedFontBytes = await _directoryBytes(
-        Directory('\${support.path}/fonts'),
+        Directory('${support.path}/fonts'),
       );
       final temporaryCacheBytes =
           await _directoryBytes(await getTemporaryDirectory()) +
@@ -122,12 +122,12 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) {
-      return '\${(bytes / 1024).toStringAsFixed(1)} KB';
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
     }
     if (bytes < 1024 * 1024 * 1024) {
-      return '\${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
     }
-    return '\${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 
   String _displayName(File file) {
@@ -144,7 +144,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Remove downloaded recording?'),
         content: Text(
-          '“\${_displayName(file)}” will be removed from this device. You can download it again later.',
+          '“${_displayName(file)}” will be removed from this device. You can download it again later.',
         ),
         actions: [
           TextButton(
@@ -204,7 +204,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                 subtitle: Text(
                   _loading
                       ? 'Calculating downloaded audio…'
-                      : '\${_files.length} recordings · \${_formatBytes(_audioBytes)}',
+                      : '${_files.length} recordings · ${_formatBytes(_audioBytes)}',
                 ),
               ),
             ),
@@ -218,7 +218,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                     subtitle: Text(
                       _loading
                           ? 'Checking saved generations…'
-                          : '$_generationCount saved · \${_formatBytes(_generationBytes)}',
+                          : '$_generationCount saved · ${_formatBytes(_generationBytes)}',
                     ),
                     trailing: const Icon(Icons.lock_outline_rounded),
                   ),
@@ -314,7 +314,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                         ),
                         subtitle: Text(() {
                           try {
-                            return '\${_formatBytes(_files[i].lengthSync())} · \${DateFormat.yMMMd().format(_files[i].lastModifiedSync())}';
+                            return '${_formatBytes(_files[i].lengthSync())} · ${DateFormat.yMMMd().format(_files[i].lastModifiedSync())}';
                           } on FileSystemException {
                             return 'File details unavailable';
                           }
