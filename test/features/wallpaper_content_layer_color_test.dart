@@ -5,6 +5,7 @@ import 'package:noor/features/wallpaper_studio/data/wallpaper_settings.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_typography.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('reference typography changes rendered reference pixels only', () async {
     final airy = await renderContentLayerPng(
       width: 360,
