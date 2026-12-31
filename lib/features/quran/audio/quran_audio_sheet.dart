@@ -450,7 +450,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         db: _db,
         wordTimingUrl: _wordTimingUrl(surah),
       ).timeout(
-        const Duration(seconds: 12),
+        // Word timings are optional. Allow their bounded request to fail and
+        // the Ayah-level fallback to finish before declaring offline sync
+        // unavailable; a 12-second outer timeout used to cut that fallback
+        // off while the word-timing request was still in flight.
+        const Duration(seconds: 60),
         onTimeout: () => false,
       );
 
