@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'quran_language.dart' show isRightToLeftLanguage;
+
 class TranslationPack {
   const TranslationPack({
     required this.id,
@@ -36,7 +38,9 @@ class TranslationRepository {
             id: r['id']! as String,
             sourceId: r['content_source_id']! as String,
             language: r['language']! as String,
-            isRtl: r['direction'] == 'rtl',
+            isRtl:
+                r['direction'] == 'rtl' ||
+                isRightToLeftLanguage(r['language']! as String),
             title: r['title']! as String,
             translator: r['translator']! as String,
             publisher: r['publisher'] as String?,
