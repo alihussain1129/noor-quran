@@ -610,6 +610,16 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
     }
   }
 
+  Future<AyahTimeline?> _loadEpisodeTimeline(
+    LuhaidanJamaatEpisode episode,
+  ) async {
+    final passage = episode.hasQuranReference
+        ? episode
+        : await _alignmentStore.loadPassage(episode);
+    if (passage == null) return null;
+    return _alignmentStore.load(passage);
+  }
+
   String _formatDuration(Duration? duration) {
     if (duration == null) return 'Duration not supplied';
     final minutes = duration.inMinutes;
@@ -720,7 +730,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                         // metadata. They are not reliable enough to validate
                         // calibrated Ayah timings; playback validates the
                         // actual decoded recording when it is available.
-                        future: _alignmentStore.load(episode),
+                        future: _loadEpisodeTimeline(episode),
                         builder: (context, alignmentSnapshot) {
                           final isSynced = alignmentSnapshot.data != null;
                           return ListenableBuilder(
