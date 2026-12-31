@@ -208,7 +208,6 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
     try {
-      final savedTimeline = await _alignmentStore.load(episode);
       await _audio.playExternal(
         id: episode.id,
         title: episode.title,
@@ -224,13 +223,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       // A publisher can replace an MP3 at the same URL. Validate saved Ayah
       // boundaries against the duration decoded from the actual recording
       // before allowing live Quran highlighting to use them.
-      final durationMs = savedTimeline == null ? null : await _decodedDurationMs();
-      final timeline = savedTimeline == null || durationMs == null
-          ? null
-          : await _alignmentStore.load(
-              episode,
-              actualDurationMs: durationMs,
-            );
+      final timeline = await _alignmentStore.loadForPlayback(
+        episode,
+        actualDuration: _decodedDurationMs,
+      );
 
       if (episode.hasQuranReference && timeline == null) {
         await _calibrate(episode, playbackAlreadyStarted: true);
