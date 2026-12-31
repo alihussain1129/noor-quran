@@ -59,7 +59,10 @@ void main() {
         '${now.year}-${now.month.toString().padLeft(2, '0')}-'
         '${now.day.toString().padLeft(2, '0')}';
     expect(updated['dateKey'], expectedDate);
-    expect((updated['ayah'] as Map)['arabic'], previous['ayah']!['arabic']);
+    expect(
+      (updated['ayah'] as Map)['arabic'],
+      (previous['ayah'] as Map)['arabic'],
+    );
     expect(updated['hijri'], isA<Map>());
   });
 
@@ -100,7 +103,10 @@ void main() {
       await active.file('snapshot.json').readAsString(),
     ) as Map<String, dynamic>;
     expect(updated['dateKey'], isNot('1900-01-01'));
-    expect((updated['ayah'] as Map)['arabic'], previous['ayah']!['arabic']);
+    expect(
+      (updated['ayah'] as Map)['arabic'],
+      (previous['ayah'] as Map)['arabic'],
+    );
   });
 
   test('clearing automatic rotation preserves the active wallpaper files', () async {
