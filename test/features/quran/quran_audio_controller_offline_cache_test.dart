@@ -6,7 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   sqfliteFfiInit();
 
-  test('copies legacy Ayah timings into the download-independent offline cache',
+  test('copies legacy Ayah timings into the offline cache for offline playback',
       () async {
     final db = await AppDatabase.open(
       factory: databaseFactoryFfi,
