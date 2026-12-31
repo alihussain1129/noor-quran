@@ -23,6 +23,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
   int _generationCount = 0;
   int _generationBytes = 0;
   int _personalWallpaperBytes = 0;
+  int _downloadedFontBytes = 0;
   int _temporaryCacheBytes = 0;
 
   @override
@@ -83,14 +84,19 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       final personalWallpaperBytes = await _directoryBytes(
         Directory('${support.path}/noor_wallpapers'),
       );
+      final downloadedFontBytes = await _directoryBytes(
+        Directory('${support.path}/fonts'),
+      );
       final temporaryCacheBytes =
-          await _directoryBytes(await getTemporaryDirectory());
+          await _directoryBytes(await getTemporaryDirectory()) +
+          await _directoryBytes(await getApplicationCacheDirectory());
       if (!mounted) return;
       setState(() {
         _files = files;
         _generationCount = generationCount;
         _generationBytes = generationBytes;
         _personalWallpaperBytes = personalWallpaperBytes;
+        _downloadedFontBytes = downloadedFontBytes;
         _temporaryCacheBytes = temporaryCacheBytes;
         _loading = false;
       });
@@ -231,11 +237,22 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.cached_rounded),
-                    title: const Text('Temporary app cache'),
+                    leading: const Icon(Icons.font_download_outlined),
+                    title: const Text('Downloaded Quran fonts'),
                     subtitle: Text(
                       _loading
-                          ? 'Checking temporary files…'
+                          ? 'Checking downloaded fonts…'
+                          : _formatBytes(_downloadedFontBytes),
+                    ),
+                    trailing: const Icon(Icons.lock_outline_rounded),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.cached_rounded),
+                    title: const Text('App cache'),
+                    subtitle: Text(
+                      _loading
+                          ? 'Checking cached files…'
                           : _formatBytes(_temporaryCacheBytes),
                     ),
                     trailing: const Icon(Icons.info_outline_rounded),
@@ -245,7 +262,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Wallpaper generations and personal photos are protected here. Only downloaded audio recordings can be removed below. Completed downloads are never automatically deleted.',
+              'Wallpaper generations, personal photos and downloaded fonts are protected here. Cache sizes include the app cache and temporary files. Only downloaded audio recordings can be removed below; completed downloads are never automatically deleted.',
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
             const SizedBox(height: 20),
