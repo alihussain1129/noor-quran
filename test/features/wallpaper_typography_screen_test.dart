@@ -33,11 +33,11 @@ void main() {
 
     final slider = find.byType(Slider).first;
     await tester.ensureVisible(slider);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     final before = container.read(wallpaperSettingsProvider).typography.clock.scale;
 
     await tester.drag(slider, const Offset(110, 0));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     final after = container.read(wallpaperSettingsProvider).typography.clock.scale;
     expect(after, greaterThan(before));
@@ -70,11 +70,11 @@ void main() {
     final sliders = find.byType(Slider);
     final slider = sliders.at(1);
     await tester.ensureVisible(slider);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     final before = container.read(wallpaperSettingsProvider).typography.clock.letterSpacing;
 
     await tester.drag(slider, const Offset(110, 0));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     final after = container.read(wallpaperSettingsProvider).typography.clock.letterSpacing;
     expect(after, greaterThan(before));
