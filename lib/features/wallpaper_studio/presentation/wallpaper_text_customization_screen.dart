@@ -348,13 +348,13 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   Text(
                     '7:11 PM',
                     style: TextStyle(
-                      color: Color(settings.textColor),
+                      color: Color(settings.textColorFor('clock')),
                       fontSize: 34,
                       fontWeight: FontWeight.w300,
                     ),
                   ),
                   Text(
-                    'Wednesday, 30 December 2026  •  20 Rajab 1448 AH',
+                    'Wednesday, 30 December 2026',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Color(settings.textColorFor('gregorianDate')),
@@ -394,7 +394,21 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                   Text(
                     'Fajr in 10h 23m',
                     style: TextStyle(
-                      color: Color(settings.textColor),
+                      color: Color(settings.textColorFor('countdown')),
+                    ),
+                  ),
+                  Text(
+                    'Fajr     Dhuhr     Asr     Maghrib     Isha',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(settings.textColorFor('prayerNames')),
+                    ),
+                  ),
+                  Text(
+                    '5:12 AM   12:30 PM   3:45 PM   5:20 PM   7:00 PM',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(settings.textColorFor('prayerTimes')),
                     ),
                   ),
                 ],
