@@ -290,6 +290,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
         }
       }
 
+      if (!mounted) return;
       final marks = <int>[];
       var nextAyah = episode.startAyah!;
       String? calibrationError;
