@@ -732,7 +732,7 @@ class NoorWallpaperService : WallpaperService() {
             if (flag("showClock", true) && !hideDup) {
                 val text = (if (use24) clock24Formatter else clock12Formatter).format(date)
                 val p = textPaint(64f * k * scale * styleScale("clock"), clockColor, pAlign, true, shadowOn, strength, k)
-                p.typeface = styleTypeface("clock", true)
+                p.typeface = styleTypeface("clock", false)
                 fit(p, text, w - 56f * k)
                 drawStyledText(canvas, "clock", text, x, y, p)
                 y += 36f * k * scale
@@ -820,7 +820,7 @@ class NoorWallpaperService : WallpaperService() {
                         label.typeface = styleTypeface("prayers", false)
                         val time = secondaryTextPaint
                         configureTextPaint(time, 15f * k * styleScale("prayers"), c, Paint.Align.CENTER, true, shadowOn, strength, k)
-                        time.typeface = styleTypeface("prayers", true)
+                        time.typeface = styleTypeface("prayers", false)
                         drawStyledText(canvas, "prayers", names[key] ?: key, cx, baseline - 22f * k, label)
                         drawStyledText(canvas, "prayers", timeFmt.format(Date(prayers.optLong(key, 0L))), cx, baseline, time)
                     }
@@ -851,7 +851,7 @@ class NoorWallpaperService : WallpaperService() {
                         strength,
                         k,
                     )
-                    p.typeface = styleTypeface("countdown", true)
+                    p.typeface = styleTypeface("countdown", false)
                     drawStyledText(canvas, "countdown", text, w / 2f, rowY, p)
                 }
             }
