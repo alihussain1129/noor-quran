@@ -48,20 +48,6 @@ Future<void> main() async {
     debugPrint('Noor audio background initialization deferred: $e');
   }
   final prefs = await SharedPreferences.getInstance();
-  // Persist the background Dart entry point even when automatic wallpapers
-  // are disabled; Android uses it to rebuild prayer alarms after system time
-  // and timezone broadcasts without opening the UI.
-  try {
-    await Workmanager().initialize(noorBackgroundDispatcher);
-    await registerWallpaperDateRefreshJob();
-  } catch (e) {
-    debugPrint('Noor background dispatcher initialization skipped: $e');
-  }
-  try {
-    await NoorBackupService.cleanupStaleTemporaryFiles();
-  } catch (e) {
-    debugPrint('Noor temporary backup cleanup skipped: $e');
-  }
   try {
     await NoorBackupService.recoverInterruptedRestore(prefs);
   } catch (e) {
@@ -152,6 +138,10 @@ Future<void> main() async {
 /// the app is visible so the first screen appears sooner.
 void _deferredStartup(SharedPreferences prefs, Database db) {
   Future<void>.delayed(const Duration(seconds: 2), () {
+    // Background scheduling and stale-temp cleanup are not prerequisites for
+    // opening Noor. Defer them until the real app is already visible so a
+    // slow Android background service cannot hold the user on the splash.
+    unawaited(_initializeBackgroundJobs());
     // Full integrity check of the stored Quran text, now that the first
     // screen is already showing. A failure reinstalls from the bundled file.
     unawaited(
@@ -179,6 +169,26 @@ void _deferredStartup(SharedPreferences prefs, Database db) {
       ).whenComplete(prayerContainer.dispose),
     );
   });
+}
+
+Future<void> _initializeBackgroundJobs() async {
+  // Persist the background Dart entry point even when automatic wallpapers
+  // are disabled; Android uses it to rebuild prayer alarms after time changes.
+  try {
+    await Workmanager()
+        .initialize(noorBackgroundDispatcher)
+        .timeout(const Duration(seconds: 8));
+    await registerWallpaperDateRefreshJob()
+        .timeout(const Duration(seconds: 8));
+  } catch (e) {
+    debugPrint('Noor background dispatcher initialization skipped: $e');
+  }
+  try {
+    await NoorBackupService.cleanupStaleTemporaryFiles()
+        .timeout(const Duration(seconds: 4));
+  } catch (e) {
+    debugPrint('Noor temporary backup cleanup skipped: $e');
+  }
 }
 
 /// Skips the slow full check when the quick check already passes. The full
