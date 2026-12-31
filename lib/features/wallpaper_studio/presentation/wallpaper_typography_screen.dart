@@ -116,24 +116,25 @@ class WallpaperTypographyScreen extends ConsumerWidget {
       WallpaperTextStyle Function(WallpaperTypography) read,
       WallpaperTypography Function(WallpaperTypography, WallpaperTextStyle) write,
       String sample,
+      bool fontControls,
     })>[
       (title: 'Clock', subtitle: 'Time and AM/PM', style: styles.clock,
-        read: (a) => a.clock, write: (a, v) => a.copyWith(clock: v), sample: '9:33 PM'),
+        read: (a) => a.clock, write: (a, v) => a.copyWith(clock: v), sample: '9:33 PM', fontControls: true),
       (title: 'Dates', subtitle: 'Gregorian and Hijri dates', style: styles.dates,
         read: (a) => a.dates, write: (a, v) => a.copyWith(dates: v),
-        sample: 'Thursday, 31 December 2026  •  21 Rajab 1448 AH'),
+        sample: 'Thursday, 31 December 2026  •  21 Rajab 1448 AH', fontControls: true),
       (title: 'Arabic Ayah', subtitle: 'Quranic Arabic text', style: styles.arabic,
-        read: (a) => a.arabic, write: (a, v) => a.copyWith(arabic: v), sample: 'الرَّحْمَٰنِ الرَّحِيمِ'),
+        read: (a) => a.arabic, write: (a, v) => a.copyWith(arabic: v), sample: 'الرَّحْمَٰنِ الرَّحِيمِ', fontControls: false),
       (title: 'Translation', subtitle: 'Urdu or English translation', style: styles.translation,
         read: (a) => a.translation, write: (a, v) => a.copyWith(translation: v),
-        sample: 'بے شک اللہ نہایت مہربان، رحم فرمانے والا ہے۔'),
+        sample: 'بے شک اللہ نہایت مہربان، رحم فرمانے والا ہے۔', fontControls: false),
       (title: 'Prayer names and times', subtitle: 'Fajr, Dhuhr, Asr, Maghrib and Isha', style: styles.prayers,
         read: (a) => a.prayers, write: (a, v) => a.copyWith(prayers: v),
-        sample: 'Fajr     Dhuhr     Asr     Maghrib     Isha\n5:35      12:06      3:32      5:09      6:36'),
+        sample: 'Fajr     Dhuhr     Asr     Maghrib     Isha\n5:35      12:06      3:32      5:09      6:36', fontControls: true),
       (title: 'Next-prayer countdown', subtitle: 'For example: Fajr in 8h 1m', style: styles.countdown,
-        read: (a) => a.countdown, write: (a, v) => a.copyWith(countdown: v), sample: 'Fajr in 8h 1m'),
+        read: (a) => a.countdown, write: (a, v) => a.copyWith(countdown: v), sample: 'Fajr in 8h 1m', fontControls: true),
       (title: 'Ayah and Hadith reference', subtitle: 'Surah reference, hadith source and citation', style: styles.reference,
-        read: (a) => a.reference, write: (a, v) => a.copyWith(reference: v), sample: "Ali 'Imran 3:113"),
+        read: (a) => a.reference, write: (a, v) => a.copyWith(reference: v), sample: "Ali 'Imran 3:113", fontControls: true),
     ];
 
     return Scaffold(
@@ -214,6 +215,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
+                    if (section.fontControls) ...[
                     DropdownButtonFormField<WallpaperFontPreset>(
                       value: section.style.preset,
                       decoration: const InputDecoration(labelText: 'Font style', border: OutlineInputBorder()),
@@ -295,6 +297,7 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                       ),
                       onChangeEnd: (_) => _save(context, ref, (all) => all),
                     ),
+                    ],
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 12),
