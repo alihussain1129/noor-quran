@@ -305,6 +305,7 @@ Future<AutoRunResult> refreshActiveWallpaperText(
       background = await active.file('background.png').readAsBytes();
     }
     Uint8List? layer;
+    var removeExistingLayer = false;
     final width = prefs.getInt(kAutoWidthKey) ?? 1080;
     final height = prefs.getInt(kAutoHeightKey) ?? 1920;
     final ayah = snapshot['ayah'];
@@ -329,6 +330,9 @@ Future<AutoRunResult> refreshActiveWallpaperText(
             backgroundPng: background,
             backgroundOverlayOpacity: effective.overlayOpacity,
           );
+        } else {
+          snapshot['ayah'] = null;
+          removeExistingLayer = true;
         }
       }
     } else {
@@ -341,13 +345,22 @@ Future<AutoRunResult> refreshActiveWallpaperText(
         if (reference is! String || reference.trim().isEmpty) {
           return const AutoRunResult(false, 'The active hadith reference is missing.');
         }
+        final arabic = effective.showArabic && content['arabic'] is String
+            ? content['arabic'] as String?
+            : null;
+        final translation = effective.showTranslation &&
+                content['translation'] is String
+            ? content['translation'] as String?
+            : null;
+        if ((arabic == null || arabic.trim().isEmpty) &&
+            (translation == null || translation.trim().isEmpty)) {
+          return const AutoRunResult(false, 'The current settings hide all Hadith text.');
+        }
         layer = await renderHadithLayerPng(
           width: width,
           height: height,
-          arabic: content['arabic'] is String ? content['arabic'] as String : null,
-          translation: content['translation'] is String
-              ? content['translation'] as String
-              : null,
+          arabic: arabic,
+          translation: translation,
           urdu: content['translationLang'] == TranslationLang.urdu.name,
           reference: reference,
           referenceStyle: effective.typography.reference,
@@ -368,7 +381,9 @@ Future<AutoRunResult> refreshActiveWallpaperText(
     snapshot['settings'] = effective.toJson();
     final published = await store.publish(
       snapshotJson: jsonEncode(snapshot),
-      layer: layer ?? (active.hasLayer ? await active.file('layer.png').readAsBytes() : null),
+      layer: removeExistingLayer
+          ? null
+          : (layer ?? (active.hasLayer ? await active.file('layer.png').readAsBytes() : null)),
       background: background,
     );
     if (published == null) {
