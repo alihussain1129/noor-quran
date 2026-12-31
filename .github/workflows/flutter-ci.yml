@@ -9,17 +9,17 @@ on:
       - "**"
   workflow_dispatch:
     inputs:
-      build_test_apk:
-        description: 'Build the test-only APK artifact'
+      build_distributable:
+        description: "Build and publish a signed ARM64 APK (only for an explicitly approved release)"
         required: false
-        type: boolean
         default: false
+        type: boolean
 
 permissions:
   contents: read
 
 # Keep only the newest CI run for a branch/PR. Rapid feature commits should not
-# leave dozens of obsolete builds queued ahead of the current test APK.
+# leave obsolete builds queued ahead of the current verification run.
 concurrency:
   group: noor-quran-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
@@ -32,32 +32,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
-      - name: Restore partial bundled wallpaper photo downloads
-        uses: actions/cache/restore@v4
-        with:
-          path: assets/wallpapers
-          key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
-          restore-keys: |
-            noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-
-
-      - name: Prepare wallpaper image tools
-        run: |
-          python3 -m venv /tmp/noor-image-tools
-          /tmp/noor-image-tools/bin/pip install --disable-pip-version-check Pillow
-
-      - name: Fetch and verify 100 offline wallpaper backgrounds
-        run: /tmp/noor-image-tools/bin/python tools/build_bundled_wallpapers.py --verify-only
-
-      - name: Optimize bundled wallpaper backgrounds for APK size
-        run: /tmp/noor-image-tools/bin/python tools/optimize_bundled_wallpapers.py
-
-      - name: Save wallpaper photo download progress
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: assets/wallpapers
-          key: noor-offline-wallpapers-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ hashFiles('tools/build_bundled_wallpapers.py') }}-${{ github.run_id }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -103,23 +77,11 @@ jobs:
       - name: Run Flutter tests
         run: flutter test --reporter expanded
 
-      - name: Build personal offline release-mode APK (debug signed)
-        if: (github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true) || (github.ref == 'refs/heads/feature/al-luhaidan-word-sync') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/al-luhaidan-word-sync')
-        run: ALLOW_DEBUG_SIGNING=1 flutter build apk --release --target-platform android-arm64
-
-      - name: Upload personal offline APK
-        if: (github.event_name == 'workflow_dispatch' && inputs.build_test_apk == true) || (github.ref == 'refs/heads/feature/al-luhaidan-word-sync') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/al-luhaidan-word-sync')
-        uses: actions/upload-artifact@v4
-        with:
-          name: noor-quran-personal-offline-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
-
-
   distributable-release:
-    # Signing secrets are never exposed to pull-request builds.
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/al-luhaidan-word-sync') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/al-luhaidan-word-sync')
+    permissions:
+      contents: write
+    # Release signing and publication require an explicit manual opt-in.
+    if: github.event_name == 'workflow_dispatch' && inputs.build_distributable == true
     needs: analyze-test-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
