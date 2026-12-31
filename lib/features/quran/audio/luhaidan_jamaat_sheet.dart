@@ -183,12 +183,13 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   }
 
   Future<LuhaidanJamaatEpisode?> _resolvePassage(
-    LuhaidanJamaatEpisode episode,
-  ) async {
+    LuhaidanJamaatEpisode episode, {
+    bool chooseAgain = false,
+  }) async {
     if (episode.hasQuranReference) return episode;
     final saved = await _alignmentStore.loadPassage(episode);
-    if (saved != null) return saved;
-    final selection = await _selectPassage(episode);
+    if (saved != null && !chooseAgain) return saved;
+    final selection = await _selectPassage(saved ?? episode);
     if (selection == null) return null;
     await _alignmentStore.saveManualPassage(
       episode,
@@ -201,6 +202,15 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       startAyah: selection.startAyah,
       endAyah: selection.endAyah,
     );
+  }
+
+  Future<void> _changePassage(LuhaidanJamaatEpisode episode) async {
+    try {
+      final updated = await _resolvePassage(episode, chooseAgain: true);
+      if (updated != null && mounted) setState(() {});
+    } catch (error) {
+      if (mounted) _message('Could not save the selected passage: $error');
+    }
   }
 
   Future<void> _play(LuhaidanJamaatEpisode episode) async {
@@ -516,6 +526,14 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                   spacing: 2,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
+                                    if (passage != null && !episode.hasQuranReference)
+                                      IconButton(
+                                        tooltip: 'Change selected passage',
+                                        onPressed: _calibratingId != null
+                                            ? null
+                                            : () => _changePassage(episode),
+                                        icon: const Icon(Icons.edit_outlined),
+                                      ),
                                     IconButton(
                                       tooltip: isSynced
                                           ? 'Recalibrate Ayah sync'
