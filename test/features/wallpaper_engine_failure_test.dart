@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/wallpaper_studio/data/wallpaper_generation_store.dart';
@@ -27,6 +28,7 @@ Map<String, List<int>> _snapshot(Directory root) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory base;
   late Directory root;
 
@@ -78,6 +80,20 @@ void main() {
     },
   );
   test('manual live wallpaper receives text colour updates immediately', () async {
+    const channel = MethodChannel('com.noor.noor/live_wallpaper');
+    var refreshCalls = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'refresh') {
+        refreshCalls++;
+        return true;
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
     SharedPreferences.setMockInitialValues({
       'wallpaper.auto.root': root.path,
     });
@@ -110,6 +126,7 @@ void main() {
     final result = await refreshActiveWallpaperText(container);
     expect(result.ok, isTrue);
     expect(result.activated, isTrue);
+    expect(refreshCalls, 1, reason: 'Android must redraw without waiting for its minute tick.');
 
     final active = await store.resolveActive();
     expect(active, isNotNull);
