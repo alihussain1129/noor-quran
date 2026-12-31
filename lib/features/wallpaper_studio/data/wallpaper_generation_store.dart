@@ -597,7 +597,13 @@ class WallpaperGenerationStore {
           try {
             await retired.delete();
           } catch (_) {
-            // A stale marker cannot make a referenced generation removable.
+            // If deletion fails, reset the marker so a later retirement still
+            // receives a full reader grace period.
+            try {
+              await retired.setLastModified(DateTime.now());
+            } catch (_) {
+              // The generation remains protected while it is in [keep].
+            }
           }
         }
       }
