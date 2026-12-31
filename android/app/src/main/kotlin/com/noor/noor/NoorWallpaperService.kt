@@ -984,10 +984,9 @@ class NoorWallpaperService : WallpaperService() {
                         0.5f,
                         (rowY / h).coerceIn(0f, 1f),
                         overlay,
-                        textColor,
+                        elementColor("countdown"),
                         halfWidthFraction = 0.28f,
                         halfHeightFraction = 0.03f,
-                        elementColor("countdown"),
                         custom = useCustomTextColor && flag("customColorCountdown", true),
                     )
                     val p = textPaint(
