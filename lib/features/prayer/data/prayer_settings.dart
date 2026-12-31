@@ -75,6 +75,14 @@ class PrayerSettings {
   );
 }
 
+bool areValidPrayerCoordinates(double latitude, double longitude) =>
+    latitude.isFinite &&
+    longitude.isFinite &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180;
+
 const _kMethod = 'prayer.method';
 const _kHanafi = 'prayer.hanafi';
 const _kAlarmsEnabled = 'prayer.alarms.enabled';
@@ -97,12 +105,7 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
     final lat = p.getDouble(_kLat);
     final lon = p.getDouble(_kLon);
     final valid =
-        lat != null &&
-        lon != null &&
-        lat >= -90 &&
-        lat <= 90 &&
-        lon >= -180 &&
-        lon <= 180;
+        lat != null && lon != null && areValidPrayerCoordinates(lat, lon);
     return PrayerSettings(
       method: method,
       hanafi: p.getBool(_kHanafi) ?? true,
@@ -129,6 +132,13 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
   }
 
   Future<void> setLocation(double lat, double lon) async {
+    if (!areValidPrayerCoordinates(lat, lon)) {
+      throw ArgumentError.value(
+        (lat, lon),
+        'coordinates',
+        'Latitude and longitude must be finite and within geographic bounds.',
+      );
+    }
     state = state.copyWith(latitude: lat, longitude: lon);
     final p = ref.read(sharedPrefsProvider);
     await p.setDouble(_kLat, lat);
