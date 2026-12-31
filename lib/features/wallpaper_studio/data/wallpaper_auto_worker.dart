@@ -51,7 +51,13 @@ void noorBackgroundDispatcher() {
               (prefs.getBool(kAutoEnabledKey) ?? false) &&
               (settings.rotation != RotationInterval.manual ||
                   settings.customIntervalEnabled);
-          if (automaticScheduleIsActive) return true;
+          if (automaticScheduleIsActive) {
+            final result = await refreshScheduledWallpaperDateData(
+              container,
+              prefs,
+            );
+            return result.ok;
+          }
           if (prefs.getBool(kAutoEnabledKey) ?? false) {
             await clearAutoWallpaperSchedule(prefs);
           }
