@@ -14,6 +14,7 @@ import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_position.dart';
 import '../data/tafseer_providers.dart';
 import '../data/reader_settings.dart';
+import '../data/translation_settings.dart' show isUrduLanguage;
 import 'ayah_source_panel.dart';
 import 'quran_text_style.dart' show uthmaniFontFamily, uthmaniQuranStyle;
 import 'tafseer_blocks_view.dart';
@@ -287,14 +288,14 @@ class _Body extends ConsumerWidget {
     final entry = ref.watch(
       tafseerEntryProvider((pack: pack.id, surah: surah, ayah: ayah)),
     );
-    final family = switch (pack.language) {
-      'ur' => urduFont == UrduReaderFont.nastaliq
-          ? 'NotoNastaliqUrdu'
-          : 'NotoNaskhArabic',
-      'ar' => uthmaniFontFamily,
-      _ => null,
-    };
-    final big = pack.language == 'ur' || pack.language == 'ar';
+    final urdu = isUrduLanguage(pack.language);
+    final arabic = pack.language.trim().toLowerCase() == 'ar';
+    final family = urdu
+        ? (urduFont == UrduReaderFont.nastaliq
+            ? 'NotoNastaliqUrdu'
+            : 'NotoNaskhArabic')
+        : (arabic ? uthmaniFontFamily : null);
+    final big = urdu || arabic;
     final info = [pack.title, ?pack.publisher, ?pack.edition].join(' · ');
 
     return NoorPanel(
