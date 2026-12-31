@@ -443,6 +443,16 @@ Future<AutoRunResult?> _refreshScheduledWallpaperText(
         created: true,
       );
     }
+    try {
+      await store.pruneUnreferenced(
+        keepIds: updatedSlots
+            .map((slot) => slot['id'])
+            .whereType<String>()
+            .toSet(),
+      );
+    } catch (_) {
+      // Cleanup is best effort; the newly committed schedule remains valid.
+    }
     return AutoRunResult(
       true,
       'Wallpaper text appearance updated across the current and upcoming rotation slots.',
