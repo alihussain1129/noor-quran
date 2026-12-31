@@ -742,15 +742,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
-                      onPressed: () => showLuhaidanJamaatSheet(
-                        context,
-                        onPlaybackStarted: (surah, ayah) {
-                          if (!mounted) return;
-                          // Dismiss the parent Quran-audio sheet as well.
-                          Navigator.of(context).pop();
-                          widget.onPlaybackStarted?.call(surah, ayah);
-                        },
-                      ),
+                      onPressed: () => showLuhaidanJamaatSheet(context),
                       icon: const Icon(Icons.mosque_rounded),
                       label: const Text('Jamaat & Taraweeh recordings'),
                     ),
