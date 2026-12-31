@@ -134,7 +134,7 @@ class LuhaidanTaraweehAlignmentStore {
             rawSpan['endMs'] is! int) {
           return null;
         }
-        spans.add(AyahSpan(
+        spans.add(const AyahSpan(
           rawSpan['ayah'] as int,
           rawSpan['startMs'] as int,
           rawSpan['endMs'] as int,
