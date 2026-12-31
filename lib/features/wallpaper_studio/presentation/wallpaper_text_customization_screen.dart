@@ -189,7 +189,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: () => context.push('/wallpaper/text-style'),
             icon: const Icon(Icons.text_fields_rounded),
-            label: const Text('Customize font style and size'),
+            label: const Text('Customize each element: font, size and colour'),
           ),
           const SizedBox(height: 20),
           SegmentedButton<WallpaperTextColorMode>(
@@ -212,7 +212,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           Text(
             settings.textColorMode == WallpaperTextColorMode.intelligent
                 ? 'Noor automatically chooses a readable colour for each wallpaper background.'
-                : 'Your chosen colour is applied consistently to the clock, dates, Ayat, translation, reference, prayer names and times, and countdown.',
+                : 'This is the shared default colour. You can override it independently for the clock, dates, Arabic Ayah, translation, reference, prayer times and countdown in text styles.',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -284,7 +284,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'One colour is used consistently for every text element on the wallpaper.',
+              'This shared colour is used wherever an individual text element has not selected its own colour.',
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 24),
