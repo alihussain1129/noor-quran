@@ -243,7 +243,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
       await _downloads.download(
         source: episode.audioUrl,
         fileName: _downloadFileName(episode),
-        onProgress: (received, total) {},
+        onProgress: null,
       );
       _message('Recording downloaded. It is ready for offline playback.');
     } catch (error) {
@@ -494,7 +494,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'When a recording title does not identify its passage, choose its Surah and Ayah range manually. Noor then opens that passage; each recording needs its own timing calibration before live Ayah highlighting is enabled.',
+                  'When a recording title does not identify its passage, choose its Surah and Ayah range manually. Noor then opens that passage; each recording needs a one-time timing calibration before live Ayah highlighting is enabled. Tap the timer to set up or recalibrate a recording; Play starts setup automatically when needed.',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 6),
