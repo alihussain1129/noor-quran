@@ -193,6 +193,28 @@ class QuranAudioController extends ChangeNotifier {
     return true;
   }
 
+  /// Preloads validated timing data while the device is online so a
+  /// downloaded recitation can keep highlighting Ayahs without connectivity.
+  Future<bool> prepareOfflineTiming({
+    required int surah,
+    required String localPath,
+    required Database db,
+    String? wordTimingUrl,
+  }) async {
+    if (wordTimingUrl != null) {
+      final timeline = await _loadWordTimeline(
+        wordTimingUrl,
+        db: db,
+        surah: surah,
+        audioUrl: null,
+        localPath: localPath,
+        audioMs: null,
+      );
+      return timeline != null;
+    }
+    return await _loadTimeline(db, surah, null) != null;
+  }
+
   /// Plays a standalone recording through the shared background-capable
   /// player without applying Quran timings or changing the saved Surah state.
   Future<void> playExternal({
