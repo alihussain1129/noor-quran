@@ -6,7 +6,7 @@ import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../data/tafseer_blocks_providers.dart';
 import '../data/tafseer_inline.dart';
-import 'ayah_translations.dart' show urduFontFamily;
+import '../data/reader_settings.dart';
 
 TafseerBlocksPackInfo? selectedInlinePack(
   List<TafseerBlocksPackInfo> packs,
@@ -37,6 +37,7 @@ class AyahTafseer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final urduFont = ref.watch(readerSettingsProvider).urduFont;
     final s = ref.watch(tafseerInlineProvider);
     if (!s.enabled) return const SizedBox.shrink();
     final packs = ref
@@ -92,7 +93,11 @@ class AyahTafseer extends ConsumerWidget {
             textDirection: dir,
             style: TextStyle(
               color: body,
-              fontFamily: urdu ? urduFontFamily : null,
+              fontFamily: urdu
+                  ? (urduFont == UrduReaderFont.nastaliq
+                        ? 'NotoNastaliqUrdu'
+                        : 'NotoNaskhArabic')
+                  : null,
               fontSize: urdu ? 19 : 15,
               height: urdu ? 2.0 : 1.55,
             ),
