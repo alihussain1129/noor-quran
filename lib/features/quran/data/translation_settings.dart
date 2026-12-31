@@ -57,10 +57,16 @@ bool isUrduLanguage(String language) {
 
 bool isUrduPack(TranslationPack p) => isUrduLanguage(p.language);
 
+bool isArabicLanguage(String language) {
+  final lang = language.trim().toLowerCase().replaceAll('_', '-');
+  return lang == 'ar' || lang.startsWith('ar-');
+}
+
 bool isEnglishPack(TranslationPack p) {
-  final lang = p.language.trim().toLowerCase();
+  final lang = p.language.trim().toLowerCase().replaceAll('_', '-');
   final id = p.id.trim().toLowerCase();
   return lang == 'en' ||
+      lang == 'eng' ||
       lang.startsWith('en-') ||
       lang == 'english' ||
       id.startsWith('en.') ||
