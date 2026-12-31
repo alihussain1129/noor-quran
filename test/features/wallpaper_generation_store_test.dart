@@ -266,21 +266,22 @@ void main() {
     // The first pass records when the generation became unreferenced; it
     // must not use the generation's old creation time as the grace clock.
     expect(firstPass, 0);
-    expect(genDirs(), contains(second));
-    final retired = File('${root.path}/.retired-$second');
+    final secondId = second!;
+    expect(genDirs(), contains(secondId));
+    final retired = File('${root.path}/.retired-$secondId');
     expect(retired.existsSync(), isTrue);
     retired.setLastModifiedSync(
       DateTime.now().subtract(const Duration(minutes: 1)),
     );
 
     final removed = await s.pruneUnreferenced(
-      keepIds: {first},
+      keepIds: {first!},
       grace: Duration.zero,
     );
 
     expect(removed, 1);
     expect(genDirs(), containsAll([first, third, fourth]));
-    expect(genDirs(), isNot(contains(second)));
+    expect(genDirs(), isNot(contains(secondId)));
     expect((await s.resolveActive(verifyHashes: true))!.id, fourth);
   });
 
