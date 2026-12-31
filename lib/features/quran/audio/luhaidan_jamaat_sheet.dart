@@ -407,12 +407,18 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
           passage,
           playbackAlreadyStarted: true,
         );
-        if (!synced && mounted) {
-          _message(
-            'Recording is playing. Live Ayah highlighting will activate after its one-time sync is saved.',
-          );
+        if (!synced || !mounted) {
+          // Do not open a reader that looks like a live-synchronised session
+          // while this recording has no verified timing map. Playback remains
+          // active in this sheet, where the user can retry the one-time sync.
+          if (mounted) {
+            _message(
+              'Live Ayah highlighting is not active yet. Complete this recording’s one-time sync, then open the Quran reader.',
+            );
+          }
+          return;
         }
-        if (mounted) _openReader(passage);
+        _openReader(passage);
         return;
       }
 
@@ -435,7 +441,17 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   void _openReader(LuhaidanJamaatEpisode episode) {
     final surah = episode.surahNumber;
-    if (!mounted || surah == null) return;
+    // The reader's live decoration is driven by the controller's current
+    // position. Refuse navigation unless the exact episode has an attached
+    // and validated timing map; otherwise the reader would silently show no
+    // highlight while the audio continues.
+    if (!mounted ||
+        surah == null ||
+        !_audio.isExternalPlayback ||
+        _audio.playingExternalId != episode.id ||
+        !_audio.hasTiming) {
+      return;
+    }
     // Close this episode sheet first. The parent Quran-audio sheet is closed
     // by its callback before the reader route is pushed.
     Navigator.of(context).pop();
