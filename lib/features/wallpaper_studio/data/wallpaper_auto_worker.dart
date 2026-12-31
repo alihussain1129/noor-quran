@@ -37,6 +37,11 @@ void noorBackgroundDispatcher() {
         );
       }
       if (task == kWallpaperDateRefreshTaskName) {
+        final hasLegacySnapshot =
+            prefs.getString(liveWallpaperSnapshotPreferenceKey) != null;
+        final hasKnownGenerationRoot =
+            (prefs.getString(kAutoRootKey)?.isNotEmpty ?? false);
+        if (!hasLegacySnapshot && !hasKnownGenerationRoot) return true;
         final container = ProviderContainer(
           overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
         );
