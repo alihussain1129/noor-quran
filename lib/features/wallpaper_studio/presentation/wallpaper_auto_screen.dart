@@ -349,12 +349,12 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   }
 
   Widget _heading(String text) => Padding(
-    padding: const EdgeInsets.only(top: NoorSpacing.lg, bottom: NoorSpacing.sm),
+    padding: const EdgeInsets.only(top: NoorSpacing.xl, bottom: NoorSpacing.sm),
     child: Text(
       text,
-      style: TextStyle(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontWeight: FontWeight.w700,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.2,
       ),
     ),
   );
@@ -395,33 +395,25 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
       body: ListView(
         padding: const EdgeInsets.all(NoorSpacing.md),
         children: [
-          Container(
-            padding: const EdgeInsets.all(NoorSpacing.md),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [
-                  Theme.of(context).colorScheme.secondaryContainer,
-                  Theme.of(context).colorScheme.surfaceContainerHigh,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant
-                    .withValues(alpha: 0.55),
-              ),
-            ),
-            child: const Column(
+          Padding(
+            padding: const EdgeInsets.only(bottom: NoorSpacing.xs),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Personalise your live wallpaper',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                  'Make it yours',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
                 ),
-                SizedBox(height: 5),
+                const SizedBox(height: NoorSpacing.xs),
                 Text(
-                  'Choose what appears, when your wallpaper changes, and which photographs Noor uses. Your settings are saved automatically.',
+                  'Choose what appears, how your wallpaper changes, and which photographs it uses. Your settings are saved automatically.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
