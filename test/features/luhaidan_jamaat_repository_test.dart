@@ -4,7 +4,7 @@ import 'package:noor/features/quran/audio/luhaidan_jamaat_repository.dart';
 void main() {
   test('offline filenames are bounded and tied to the exact recording URL', () {
     final original = LuhaidanJamaatEpisode(
-      id: 'episode-${'x' * 400}',
+      id: "episode-${List.filled(400, "x").join()}",
       title: 'Surah Al-Isra',
       audioUrl: Uri.parse('https://media.example.org/original.mp3'),
     );
