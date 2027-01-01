@@ -91,7 +91,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       ? _luhaidanReciterId
       : _misharyReciterId;
   String get _reciterName =>
-      _useLuhaidan ? 'Sheikh Muhammad Al-Luhaidan' : 'Mishary Alafasi';
+      _useLuhaidan ? 'Sheikh Muhammad Al-Luhaidan' : 'Mishary Rashid Alafasy';
   String get _recordingName => 'Hafs an Asim · Murattal';
   Uri _audioUri(int surah) {
     final server = _useLuhaidan ? _luhaidanAudioServer : _misharyAudioServer;
@@ -793,7 +793,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
               decoration: const InputDecoration(labelText: 'Reciter'),
               items: const [
                 DropdownMenuItem(value: true, child: Text('Sheikh Muhammad Al-Luhaidan')),
-                DropdownMenuItem(value: false, child: Text('Mishary Alafasi')),
+                DropdownMenuItem(value: false, child: Text('Mishary Rashid Alafasy')),
               ],
               onChanged: _downloadingAll || _cancellations.isNotEmpty || _playingSurah != null
                   ? null
