@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/content/content_providers.dart';
+import '../data/quran_providers.dart';
 import '../audio/quran_audio_downloads.dart';
 import '../audio/quran_audio_controller.dart';
 import '../data/surah_meta_data.dart';
@@ -146,7 +147,47 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DefaultTabController(
+    length: 2,
+    child: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: TabBar(
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              labelColor: Theme.of(context).colorScheme.onPrimary,
+              unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              tabs: const [
+                Tab(icon: Icon(Icons.headphones_rounded), text: 'Audio'),
+                Tab(icon: Icon(Icons.menu_book_rounded), text: 'Quran Text'),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: TabBarView(
+            children: [
+              _buildAudioDownloads(context),
+              const _QuranTextDownloadTab(),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildAudioDownloads(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return FutureBuilder<List<File>>(
@@ -416,6 +457,85 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+class _QuranTextDownloadTab extends ConsumerWidget {
+  const _QuranTextDownloadTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final summary = ref.watch(offlineContentSummaryProvider);
+    final indopak = ref.watch(indopakEditionInstalledProvider);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: colors.primaryContainer.withValues(alpha: .6),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.menu_book_rounded, color: colors.primary, size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Quran text editions', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text('Manage the Arabic script available for offline reading.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          elevation: 0,
+          child: ListTile(
+            leading: Icon(Icons.verified_rounded, color: colors.primary),
+            title: const Text('Uthmani script'),
+            subtitle: summary.when(
+              data: (value) => Text('${value.quranAyahCount} Arabic Ayahs stored on this device'),
+              loading: () => const Text('Checking installed Quran text…'),
+              error: (_, _) => const Text('Arabic Quran text is managed locally'),
+            ),
+            trailing: const Icon(Icons.check_circle_rounded),
+          ),
+        ),
+        Card(
+          elevation: 0,
+          child: ListTile(
+            leading: Icon(Icons.translate_rounded, color: colors.primary),
+            title: const Text('IndoPak Nastaleeq'),
+            subtitle: Text(indopak.value == true
+                ? 'Installed and available in Quran Settings'
+                : 'Not installed · requires the complete verified text and compatible font'),
+            trailing: Icon(
+              indopak.value == true ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+              color: indopak.value == true ? colors.primary : colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () => context.push('/quran/settings'),
+          icon: const Icon(Icons.tune_rounded),
+          label: const Text('Manage reading script'),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Quran text editions are installed only as complete, integrity-checked content. This screen reports the installed editions; it does not start an unverified text download.',
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.45),
+        ),
+      ],
     );
   }
 }
