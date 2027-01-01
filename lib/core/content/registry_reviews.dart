@@ -80,9 +80,7 @@ Future<void> applyRegistryReviews(Database db) async {
 
   await db.update(
     'content_source',
-    {
-      'notes': 'MP3Quran.net is the configured streaming source. Offline storage and redistribution permissions are pending explicit owner review.',
-    },
+    {'notes': _mp3QuranSourceNote},
     where: 'id = ? AND (notes LIKE ? OR notes LIKE ?)',
     whereArgs: [
       'mp3quran_audio',
