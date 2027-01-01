@@ -195,6 +195,16 @@ class LuhaidanJamaatRepository {
       _cachedEpisodes = saved;
       return saved;
     }
+
+    // A refresh can fail after this repository has already loaded a valid
+    // catalogue in memory (for example, when its preference cache could not
+    // be written). Do not discard that usable list just because the device
+    // is currently offline.
+    final memoryCached = _cachedEpisodes;
+    if (memoryCached != null && memoryCached.isNotEmpty) {
+      return memoryCached;
+    }
+
     throw const SocketException(
       'Taraweeh recordings are not available offline yet. Open this section '
       'while connected once to save the episode catalogue.',
