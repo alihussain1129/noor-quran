@@ -652,7 +652,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         reciterId: _reciterId,
         audioUrl: _audioUri(surah).toString(),
         wordTimingUrl: _wordTimingUrl(surah),
-        timingSourceId: 'mp3quran_word_timings',
+        timingSourceId: _useLuhaidan
+            ? 'luhaidan_word_timings'
+            : 'mp3quran_word_timings',
         timingAudioUrl: _audioUri(surah).toString(),
         cacheWordTimings: true,
         allowAyahTiming: true,
