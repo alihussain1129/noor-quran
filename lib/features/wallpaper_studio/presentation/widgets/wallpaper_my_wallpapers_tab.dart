@@ -146,7 +146,7 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                 maxCrossAxisExtent: 230,
                 crossAxisSpacing: NoorSpacing.sm,
                 mainAxisSpacing: NoorSpacing.sm,
-                childAspectRatio: 0.66,
+                childAspectRatio: 0.72,
               ),
             ),
           ),
