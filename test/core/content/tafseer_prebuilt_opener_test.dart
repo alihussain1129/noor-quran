@@ -119,6 +119,36 @@ void main() {
     expect(rows[1]['text'], 'x1');
   });
 
+  test('a manifest with an invalid source digest is refused', () async {
+    await licence();
+    final manifest = File('${src.path}.manifest.json');
+    final data = jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
+    data['sourceFileSha256'] = 'not-a-sha';
+    manifest.writeAsStringSync(jsonEncode(data));
+    await expectLater(open(), integrity('sourceFileSha256'));
+    expect(File(dest).existsSync(), isFalse);
+  });
+
+  test('a manifest reporting uncovered Ayahs is refused', () async {
+    await licence();
+    final manifest = File('${src.path}.manifest.json');
+    final data = jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
+    data['uncoveredAyahCount'] = 1;
+    manifest.writeAsStringSync(jsonEncode(data));
+    await expectLater(open(), integrity('uncovered Ayahs'));
+    expect(File(dest).existsSync(), isFalse);
+  });
+
+  test('the database empty-text count must match its manifest', () async {
+    await licence();
+    final manifest = File('${src.path}.manifest.json');
+    final data = jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
+    data['emptyTextBlocks'] = 1;
+    manifest.writeAsStringSync(jsonEncode(data));
+    await expectLater(open(), integrity('empty text blocks'));
+    expect(File(dest).existsSync(), isFalse);
+  });
+
   test('a pending licence is refused and nothing is written', () async {
     await licence(status: 'licence_pending', redistribute: null, offline: null);
     await expectLater(open(), throwsA(isA<LicenceNotCleared>()));
