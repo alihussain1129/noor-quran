@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/quran/audio/word_timing_cache.dart';
+import 'package:noor/features/quran/audio/word_timeline.dart';
 
 void main() {
   late Directory root;
@@ -40,6 +43,43 @@ void main() {
     expect(await cache.read(audio), {'surah': 1, 'words': []});
     expect(await cache.sidecarFor(audio).exists(), isTrue);
     expect(await backup.exists(), isFalse);
+  });
+
+  test('cached timings can be verified against the offline audio file', () async {
+    final cache = QuranWordTimingCache();
+    final digest = sha256.convert(await audio.readAsBytes()).toString();
+    final words = [
+      for (var ayah = 1; ayah <= 7; ayah++)
+        {
+          'ayah': '1:$ayah',
+          'position': 1,
+          'start': ayah.toDouble(),
+          'end': ayah + 0.5,
+        },
+    ];
+    final payload = {
+      'surah': 1,
+      'audio': {
+        'url': 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/001.mp3',
+        'sha256': digest,
+        'duration': 20,
+      },
+      'words': words,
+    };
+
+    expect(await cache.write(audio, payload), isTrue);
+    final timeline = WordTimeline.tryParse(
+      await cache.read(audio),
+      expectedSurah: 1,
+    );
+    expect(
+      timeline?.matchesRecording(
+        expectedAudioSha256: digest,
+        expectedDurationMs: 20000,
+        expectedAyahCount: 7,
+      ),
+      isTrue,
+    );
   });
 
   test('removes malformed cached JSON and reports a cache miss', () async {
