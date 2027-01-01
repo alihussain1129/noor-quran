@@ -97,11 +97,11 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     final dir = await _downloads.audioDirectory();
     final file = File('${dir.path}/${_fileName(episode)}');
     if (!await file.exists() || await file.length() == 0) return null;
-    final header = await file.openRead(0, 3).fold<List<int>>(
+    final header = await file.openRead(0, 12).fold<List<int>>(
       <int>[],
       (bytes, chunk) => bytes..addAll(chunk),
     );
-    return QuranAudioDownloads.hasMpegAudioHeader(header) ? file : null;
+    return QuranAudioDownloads.hasSupportedAudioHeader(header) ? file : null;
   }
 
   String _downloadErrorMessage(Object error) {
@@ -118,7 +118,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       return 'Could not connect to the recording server. Check your connection and try again.';
     }
     if (error is StateError) {
-      return 'The server did not provide a valid MP3 recording. Please try again later.';
+      return 'The server did not provide a supported audio recording. Please try again later.';
     }
     return 'Could not download this recording. Please try again.';
   }
@@ -155,7 +155,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       return true;
     } catch (error) {
       // A completed destination remains usable even if post-download backup
-      // cleanup failed. Verify the actual MP3 before reporting an error.
+      // cleanup failed. Verify the actual audio file before reporting an error.
       File? completedFile;
       try {
         completedFile = await _localFile(episode);
