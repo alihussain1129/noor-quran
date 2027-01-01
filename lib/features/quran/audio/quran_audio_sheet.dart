@@ -82,6 +82,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   bool _downloadingAll = false;
   int? _savedPlaybackSurah;
   int _savedPlaybackPositionMs = 0;
+  int _savedPlaybackAyah = 1;
   String _savedPlaybackReciter = '';
   String _savedPlaybackPath = '';
   String _savedPlaybackUrl = '';
@@ -183,6 +184,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       _savedPlaybackSurah = surah;
       _savedPlaybackPositionMs =
           prefs.getInt('quran_audio.last_position_ms') ?? 0;
+      _savedPlaybackAyah = (prefs.getInt('quran_audio.last_ayah') ?? 1)
+          .clamp(1, surahMetaData[surah - 1].ayahs)
+          .toInt();
       _savedPlaybackReciter =
           prefs.getString('quran_audio.last_reciter') ?? '';
       _savedPlaybackPath =
@@ -216,7 +220,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         surah: surah,
         path: hasLocalFile ? existingSavedFile.path : '',
         db: _db,
-        startingAyah: 1,
+        startingAyah: _savedPlaybackAyah,
         initialPosition: Duration(milliseconds: _savedPlaybackPositionMs),
         reciterId: _savedPlaybackReciter.isEmpty
             ? _reciterId
@@ -225,7 +229,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: _wordTimingUrlFor(surah, isLuhaidan),
         timingSourceId: isLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: isLuhaidan,
-        onPlaybackStarted: () => _openReaderAfterPlayback(surah, 1),
+        onPlaybackStarted: (actualAyah) =>
+            _openReaderAfterPlayback(surah, actualAyah),
       );
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'resumed'));
@@ -566,8 +571,15 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     });
   }
 
-  void _openReaderAfterPlayback(int surah, int ayah) {
+  void _openReaderAfterPlayback(
+    int surah,
+    int ayah, {
+    int? requestedAyah,
+  }) {
     if (!mounted) return;
+    if (requestedAyah != null && requestedAyah != ayah) {
+      _message(AppLocalizations.of(context).quranTimingUnavailable);
+    }
     Navigator.of(context).pop();
     widget.onPlaybackStarted?.call(surah, ayah);
   }
@@ -590,7 +602,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: _wordTimingUrl(surah),
         timingSourceId: _useLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: _useLuhaidan,
-        onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
+        onPlaybackStarted: (actualAyah) => _openReaderAfterPlayback(
+          surah,
+          actualAyah,
+          requestedAyah: startingAyah,
+        ),
       );
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'played'));
@@ -617,7 +633,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: _wordTimingUrl(surah),
         timingSourceId: _useLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: _useLuhaidan,
-        onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
+        onPlaybackStarted: (actualAyah) => _openReaderAfterPlayback(
+          surah,
+          actualAyah,
+          requestedAyah: startingAyah,
+        ),
       );
     } catch (error) {
       if (mounted) _message(_audioErrorMessage(error, action: 'streamed'));
