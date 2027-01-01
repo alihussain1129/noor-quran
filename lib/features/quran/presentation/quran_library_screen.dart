@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../audio/quran_audio_controller.dart';
 import '../data/bookmark_providers.dart';
+import '../data/bookmark_repository.dart';
 import '../data/reading_position.dart';
 import '../data/surah_names.dart';
 import '../data/surah_meta_data.dart';
@@ -131,7 +132,14 @@ class _BookmarksLibraryTab extends ConsumerWidget {
                   leading: Icon(Icons.star_rounded, color: colors.tertiary),
                   title: Text(surahNames[item.surah - 1], style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('Ayah ${item.ayah}'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: IconButton(
+                    tooltip: 'Remove bookmark',
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () async {
+                      await ref.read(bookmarkRepositoryProvider).remove(item.surah, item.ayah);
+                      ref.invalidate(bookmarksProvider);
+                    },
+                  ),
                   onTap: () => context.push('/quran/surah/${item.surah}?ayah=${item.ayah}'),
                 ),
               ),
@@ -180,7 +188,11 @@ class _ReadingHistoryTab extends ConsumerWidget {
               title: Text(surahMetaData[playingSurah - 1].transliteration, style: const TextStyle(fontWeight: FontWeight.w700)),
               subtitle: const Text('Current recitation'),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push('/quran/audio/surah/$playingSurah'),
+              onTap: () => context.push(
+                audio.isExternalPlayback
+                    ? '/quran/surah/$playingSurah?ayah=${audio.currentAyah ?? 1}'
+                    : '/quran/audio/surah/$playingSurah',
+              ),
             ),
           )
         else
