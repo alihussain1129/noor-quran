@@ -8,11 +8,11 @@ import 'package:noor/core/content/tafseer_prebuilt_opener.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 // All text is fake on purpose. None of it is tafseer.
-Map<String, Object?> _pack() => {
+Map<String, Object?> _pack({String sourceId = 's1'}) => {
   'format': 'noor-tafseer-blocks-pack',
   'v': 1,
   'id': 'p1',
-  'sourceId': 's1',
+  'sourceId': sourceId,
   'title': 'Test pack',
   'author': 'Test author',
   'language': 'ur',
@@ -51,15 +51,7 @@ void main() {
   setUp(() async {
     dir = Directory.systemTemp.createTempSync('opener_');
     dest = '${dir.path}/installed/t.db';
-    final json = File('${dir.path}/pack.json')
-      ..writeAsStringSync(jsonEncode(_pack()));
-    await buildPrebuiltTafseerDb(
-      factory: databaseFactoryFfi,
-      source: json,
-      outPath: '${dir.path}/src/t.db',
-      requireFullCoverage: false,
-    );
-    src = File('${dir.path}/src/t.db');
+    await buildSource();
     appDb = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await appDb.execute('''
       CREATE TABLE content_licence (
@@ -76,6 +68,18 @@ void main() {
     await appDb.close();
     dir.deleteSync(recursive: true);
   });
+
+  Future<void> buildSource({String sourceId = 's1'}) async {
+    final json = File('${dir.path}/pack.json')
+      ..writeAsStringSync(jsonEncode(_pack(sourceId: sourceId)));
+    await buildPrebuiltTafseerDb(
+      factory: databaseFactoryFfi,
+      source: json,
+      outPath: '${dir.path}/src/t.db',
+      requireFullCoverage: false,
+    );
+    src = File('${dir.path}/src/t.db');
+  }
 
   Future<void> licence({
     String status = 'verified',
@@ -129,13 +133,26 @@ void main() {
     expect(File(dest).existsSync(), isFalse);
   });
 
-  test('a manifest reporting uncovered Ayahs is refused', () async {
+  test('partial imported packs are allowed but the bundled Saadi pack must be complete', () async {
     await licence();
-    final manifest = File('${src.path}.manifest.json');
-    final data = jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
-    data['uncoveredAyahCount'] = 1;
-    manifest.writeAsStringSync(jsonEncode(data));
-    await expectLater(open(), integrity('uncovered Ayahs'));
+    final genericManifest = File('${src.path}.manifest.json');
+    final genericData =
+        jsonDecode(genericManifest.readAsStringSync()) as Map<String, Object?>;
+    expect(genericData['uncoveredAyahCount'], greaterThan(0));
+    final generic = await open();
+    await generic.db.close();
+
+    await buildSource(sourceId: 'quranenc_urdu_saadi_ur');
+    await licence(sourceId: 'quranenc_urdu_saadi_ur');
+    final saadiManifest = File('${src.path}.manifest.json');
+    final saadiData =
+        jsonDecode(saadiManifest.readAsStringSync()) as Map<String, Object?>;
+    saadiData['uncoveredAyahCount'] = 1;
+    saadiManifest.writeAsStringSync(jsonEncode(saadiData));
+    await expectLater(
+      open(expected: 'quranenc_urdu_saadi_ur'),
+      integrity('uncovered Ayahs'),
+    );
     expect(File(dest).existsSync(), isFalse);
   });
 
