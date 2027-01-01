@@ -15,6 +15,7 @@ import '../data/reading_position.dart';
 import '../data/surah_favourites.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
+import '../data/surah_search.dart';
 import 'quran_text_style.dart';
 
 enum _Filter { all, makki, madani, favourites }
