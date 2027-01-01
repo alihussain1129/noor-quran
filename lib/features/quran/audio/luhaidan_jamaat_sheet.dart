@@ -49,6 +49,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   bool _downloadingAll = false;
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
+  String? _statusMessage;
 
   @override
   void initState() {
@@ -184,9 +185,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
 
   void _message(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    setState(() => _statusMessage = message);
   }
 
   Future<({int surahNumber, int startAyah, int endAyah})?> _selectPassage(
@@ -755,6 +754,47 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
               ),
             ),
           ),
+          if (_statusMessage != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+              child: Material(
+                color: colors.tertiaryContainer.withValues(alpha: .72),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 19,
+                        color: colors.onTertiaryContainer,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          _statusMessage!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onTertiaryContainer,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Dismiss message',
+                        onPressed: () => setState(() => _statusMessage = null),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: colors.onTertiaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Row(
