@@ -10,6 +10,7 @@ import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../audio/quran_audio_sheet.dart';
+import '../audio/luhaidan_jamaat_sheet.dart';
 import '../audio/quran_audio_controller.dart';
 import '../data/quran_providers.dart';
 import '../data/reading_position.dart';
@@ -93,7 +94,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               tabs: [
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
                 Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
-                Tab(icon: Icon(Icons.download_outlined), text: 'Downloads'),
+                Tab(icon: Icon(Icons.library_books_outlined), text: 'Library'),
                 Tab(icon: Icon(Icons.tune_rounded), text: 'Settings'),
               ],
             ),
@@ -228,7 +229,57 @@ class _QuranAudioLibraryTab extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          child: Material(
+            color: colors.primaryContainer.withValues(alpha: .62),
+            borderRadius: BorderRadius.circular(18),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => showLuhaidanJamaatSheet(
+                context,
+                onPlaybackStarted: (number, ayah) {
+                  if (context.mounted) {
+                    context.push('/quran/surah/$number?ayah=$ayah');
+                  }
+                },
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: .12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(Icons.mosque_rounded, color: colors.primary, size: 25),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Taraweeh recordings',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colors.onSurface, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 3),
+                          Text('Listen to saved recitations and follow the selected passage.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant, height: 1.35)),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: colors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
