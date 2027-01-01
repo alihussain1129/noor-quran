@@ -42,6 +42,21 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
               else _fallback(),
               const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x12000000), Color(0xD9082523)]))),
               Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: rotationEnabled ? const Color(0xFFE4EEDC) : const Color(0xFFF1E8D7),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Text(
+                    rotationEnabled ? 'AUTOMATIC ROTATION ON' : 'AUTOMATIC ROTATION OFF',
+                    style: const TextStyle(
+                      color: Color(0xFF173F38), fontSize: 10,
+                      fontWeight: FontWeight.w900, letterSpacing: .35,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 7),
                 Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFE9D7A8), borderRadius: BorderRadius.circular(30)), child: Text('${builtinCount ?? 142} built-in backgrounds', style: const TextStyle(color: Color(0xFF173F38), fontSize: 11, fontWeight: FontWeight.w800))),
                 const SizedBox(height: 9),
                 const Text('Find your background', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3)),
