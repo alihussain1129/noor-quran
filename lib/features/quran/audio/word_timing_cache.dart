@@ -11,21 +11,31 @@ class QuranWordTimingCache {
 
   Future<Object?> read(File audio) async {
     final sidecar = sidecarFor(audio);
-    if (!await sidecar.exists()) {
-      final backup = File('${sidecar.path}.backup');
-      if (await backup.exists()) {
-        try {
-          await backup.rename(sidecar.path);
-        } on FileSystemException {
-          return null;
-        }
+    final backup = File('${sidecar.path}.backup');
+    if (!await sidecar.exists() && await backup.exists()) {
+      try {
+        await backup.rename(sidecar.path);
+      } on FileSystemException {
+        return null;
       }
     }
     if (!await sidecar.exists()) return null;
     try {
-      return jsonDecode(await sidecar.readAsString());
+      final payload = jsonDecode(await sidecar.readAsString());
+      await _deleteIfPresent(backup);
+      return payload;
     } on FormatException {
       await _deleteIfPresent(sidecar);
+      if (await backup.exists()) {
+        try {
+          await backup.rename(sidecar.path);
+          return jsonDecode(await sidecar.readAsString());
+        } on FormatException {
+          await _deleteIfPresent(sidecar);
+        } on FileSystemException {
+          return null;
+        }
+      }
       return null;
     } on FileSystemException {
       return null;
