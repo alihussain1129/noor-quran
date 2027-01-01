@@ -176,7 +176,7 @@
   "prayerSettings": "إعدادات الصلاة",
   "prayerLocationSaved": "تم حفظ الموقع",
   "prayerLocationPrivate": "يبقى موقعك التقريبي محفوظًا على هذا الهاتف.",
-  "prayerLocationPrompt": "حدّد موقعك التقريبي لعرض مواقيت الصلاة المحلية.",
+  "prayerLocationPrompt": "حدّد موقعك التقريبي لعرض مواقيت الصلاة المحلية. يبقى على هذا الهاتف ولا يُرفع أبدًا.",
   "prayerChangeLocation": "تغيير",
   "prayerEnterManually": "إدخال الموقع يدويًا",
   "prayerToday": "مواقيت الصلاة اليوم",
