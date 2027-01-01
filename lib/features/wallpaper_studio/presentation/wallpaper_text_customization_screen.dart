@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/builtin_wallpaper_catalog.dart';
 import '../data/wallpaper_auto_engine.dart';
 import '../data/wallpaper_settings.dart';
 import '../data/wallpaper_settings_store.dart';
+
+final Future<BuiltinWallpaperCatalog> _wallpaperPreviewCatalog =
+    BuiltinWallpaperCatalog.load();
 
 class WallpaperTextCustomizationScreen extends ConsumerWidget {
   const WallpaperTextCustomizationScreen({super.key});
@@ -143,6 +147,103 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
     }
   }
 
+  Widget _preview(WallpaperSettings settings) {
+    return FutureBuilder<BuiltinWallpaperCatalog>(
+      future: _wallpaperPreviewCatalog,
+      builder: (context, snapshot) {
+        final asset = snapshot.data?.images.isNotEmpty == true
+            ? snapshot.data!.images.first.asset
+            : null;
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: SizedBox(
+            height: 330,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (asset != null)
+                  Image.asset(asset, fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => _previewFallback())
+                else
+                  _previewFallback(),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: .38),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x33000000), Color(0x99000000)],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        children: [
+                          Text('7:11 PM', style: TextStyle(
+                            color: Color(settings.textColorFor('clock')),
+                            fontSize: 31, fontWeight: FontWeight.w600,
+                          )),
+                          Text('Wednesday, 30 December 2026', style: TextStyle(
+                            color: Color(settings.textColorFor('gregorianDate')),
+                          )),
+                          Text('20 Rajab 1448 AH', style: TextStyle(
+                            color: Color(settings.textColorFor('hijriDate')),
+                          )),
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          Text('وَقَالَ الَّذِينَ كَفَرُوا',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(settings.textColor), fontSize: 25)),
+                          const SizedBox(height: 5),
+                          Text('اور کافروں نے کہا', textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(settings.textColor), fontSize: 17)),
+                          const SizedBox(height: 6),
+                          Text('Al-Furqan 25:4',
+                            style: TextStyle(color: Color(settings.textColor))),
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          Text('Fajr in 10h 23m', style: TextStyle(
+                            color: Color(settings.textColorFor('countdown')),
+                            fontWeight: FontWeight.w700,
+                          )),
+                          const SizedBox(height: 8),
+                          Text('Fajr     Dhuhr     Asr     Maghrib     Isha',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(settings.textColorFor('prayerNames')), fontSize: 11)),
+                          Text('5:12 AM   12:30 PM   3:45 PM   5:20 PM   7:00 PM',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(settings.textColorFor('prayerTimes')), fontSize: 11)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _previewFallback() => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF7D9C8B), Color(0xFF174D46), Color(0xFF082E2B)],
+      ),
+    ),
+    child: Center(child: Icon(Icons.mosque_rounded, color: Color(0x66FFFFFF), size: 82)),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(wallpaperSettingsProvider);
@@ -183,7 +284,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customize wallpaper fonts'),
+        title: const Text('Text appearance'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.pop(),
@@ -196,7 +297,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
             'Choose the colour for every text element on your live wallpaper.',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
+          _preview(settings),
+          const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () => context.push('/wallpaper/text-style'),
             icon: const Icon(Icons.text_fields_rounded),
@@ -337,89 +440,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                 onTap: () => updateElementColour(item.$1),
               ),
             const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF183B48),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    '7:11 PM',
-                    style: TextStyle(
-                      color: Color(settings.textColorFor('clock')),
-                      fontSize: 34,
-                      fontWeight: FontWeight.w300,
-                    ),
-                  ),
-                  Text(
-                    'Wednesday, 30 December 2026',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(settings.textColorFor('gregorianDate')),
-                    ),
-                  ),
-                  Text(
-                    '20 Rajab 1448 AH',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(settings.textColorFor('hijriDate')),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'وَقَالَ الَّذِينَ كَفَرُوا',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(settings.textColor),
-                      fontSize: 23,
-                    ),
-                  ),
-                  Text(
-                    'اور کافروں نے کہا',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(settings.textColor),
-                      fontSize: 20,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Al-Furqan 25:4',
-                    style: TextStyle(
-                      color: Color(settings.textColor),
-                    ),
-                  ),
-                  Text(
-                    'Fajr in 10h 23m',
-                    style: TextStyle(
-                      color: Color(settings.textColorFor('countdown')),
-                    ),
-                  ),
-                  Text(
-                    'Fajr     Dhuhr     Asr     Maghrib     Isha',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(settings.textColorFor('prayerNames')),
-                    ),
-                  ),
-                  Text(
-                    '5:12 AM   12:30 PM   3:45 PM   5:20 PM   7:00 PM',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(settings.textColorFor('prayerTimes')),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Preview only. The wallpaper background and layout are not changed.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+
           ],
           const SizedBox(height: 20),
           OutlinedButton.icon(
