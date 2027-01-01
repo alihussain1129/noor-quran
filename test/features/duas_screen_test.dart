@@ -92,15 +92,23 @@ void main() {
     t,
   ) async {
     await _host(t);
-    expect(find.text('No duas are installed.'), findsOneWidget);
+    expect(find.text('Your dua library is empty'), findsOneWidget);
     expect(find.textContaining('SYNTHETIC'), findsNothing);
-    expect(find.text('Import additional pack'), findsOneWidget);
+    await t.tap(find.text('My Library'));
+    await t.pumpAndSettle();
+    expect(find.text('No installed packs'), findsOneWidget);
+    await t.tap(find.text('Import'));
+    await t.pumpAndSettle();
+    expect(find.text('Add an offline dua pack'), findsOneWidget);
   });
 
   testWidgets('it explains the bundled dua library and licence rule', (t) async {
     await _host(t);
-    expect(find.textContaining('Noor includes Quranic supplications'), findsOneWidget);
-    expect(find.textContaining('licence status'), findsOneWidget);
+    expect(find.textContaining('Explore Quranic and Prophetic supplications'), findsOneWidget);
+    expect(find.text('Search duas'), findsOneWidget);
+    await t.tap(find.text('Import'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('legally permitted'), findsOneWidget);
   });
 
   testWidgets('search finds a dua by its translation and opens its details', (t) async {
@@ -123,8 +131,8 @@ void main() {
     );
     expect(find.text('SYN CAT A'), findsOneWidget);
     expect(find.text('SYN CAT B'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('No duas are installed.'), findsNothing);
+    expect(find.text('2 duas'), findsOneWidget);
+    expect(find.text('Your dua library is empty'), findsNothing);
   });
 
   testWidgets('an unverified licence is shown as not verified', (t) async {
@@ -134,6 +142,8 @@ void main() {
       packs: [_pack],
       registry: [_registry(VerificationStatus.licencePending)],
     );
+    await t.tap(find.text('My Library'));
+    await t.pumpAndSettle();
     expect(find.text('SYNTHETIC PACK'), findsOneWidget);
     expect(find.textContaining('Licence not verified'), findsOneWidget);
   });
@@ -145,13 +155,17 @@ void main() {
       packs: [_pack],
       registry: [_registry(VerificationStatus.verified, allowed: true)],
     );
+    await t.tap(find.text('My Library'));
+    await t.pumpAndSettle();
     expect(find.textContaining('Licence verified'), findsOneWidget);
     expect(find.textContaining('not verified'), findsNothing);
   });
 
   testWidgets('a missing import folder gives an honest note', (t) async {
     await _host(t, dir: Directory('/definitely/not/here'));
-    await t.tap(find.text('Import additional pack'));
+    await t.tap(find.text('Import'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Import pack files'));
     await t.pumpAndSettle();
     expect(find.textContaining('Import folder not found'), findsOneWidget);
   });
