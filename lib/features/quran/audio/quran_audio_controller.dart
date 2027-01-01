@@ -572,6 +572,7 @@ class QuranAudioController extends ChangeNotifier {
           expectedSurah: surah,
           audioUrl: boundUrl,
           durationMs: audioMs,
+          expectedAyahCount: surahMetaData[surah - 1].ayahs,
           audioSha256: digest,
         );
       }
