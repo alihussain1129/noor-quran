@@ -22,6 +22,14 @@ const _mp3QuranSourceNote =
     'MP3Quran API Ayah/word timing metadata is a separate source and remains '
     'pending explicit owner review.';
 
+const _mp3QuranTimingReviewNote =
+    'The project owner explicitly approved personal, on-device caching of '
+    'MP3Quran v4 timing metadata for the two built-in recitations on '
+    '2027-01-01. The API documentation labels the API UNLICENSED; this is '
+    'not a provider licence or permission to redistribute. Keep timing data '
+    'private to Noor and limit use to personal offline synchronization. '
+    'Re-review provider terms before expanding this scope.';
+
 const _luhaidanTimingReviewNote =
     'Reviewed against the quran-word-timings repository README and its '
     'CC0 1.0 dedication. Scope: word timing metadata for Muhammad Al-Luhaidan '
@@ -101,6 +109,26 @@ Future<void> applyRegistryReviews(Database db) async {
           'redistribution permissions are pending explicit owner review. '
           'Word timing metadata is reviewed separately.',
     ],
+  );
+
+  // The project owner approved only personal, local caching of MP3Quran
+  // v4 timing metadata. The API docs are marked UNLICENSED, so this is not
+  // recorded as a provider licence and redistribution remains disabled.
+  await db.update(
+    'content_licence',
+    {
+      'licence_name': 'Owner-approved personal local cache (not a provider licence)',
+      'licence_url': 'https://docs.mp3quran.net/conventions',
+      'attribution': 'Timing metadata: MP3Quran.net API v4. Not for redistribution.',
+      'redistribution_allowed': 0,
+      'offline_storage_allowed': 1,
+      'update_policy': 'Personal local caching inside Noor only, approved by the project owner on 2027-01-01. The API documentation is marked UNLICENSED; this record is not a licence grant from MP3Quran.net. Do not redistribute or expose timing payloads. Re-check provider terms before changing scope.',
+      'verification_status': 'verified',
+      'verified_on': '2027-01-01',
+      'notes': _mp3QuranTimingReviewNote,
+    },
+    where: 'id = ? AND verification_status = ?',
+    whereArgs: ['lic_mp3quran_word_timings', 'licence_pending'],
   );
 
   // Word timing metadata is dedicated to the public domain under CC0 1.0.
