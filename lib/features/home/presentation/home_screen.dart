@@ -34,7 +34,11 @@ class HomeScreen extends ConsumerWidget {
     final now = today ?? DateTime.now();
     final last = ref.watch(lastReadProvider);
     final lastValid =
-        last != null && last.surah >= 1 && last.surah <= 114 && last.ayah >= 1;
+        last != null &&
+        last.surah >= 1 &&
+        last.surah <= surahMetaData.length &&
+        last.ayah >= 1 &&
+        last.ayah <= surahMetaData[last.surah - 1].ayahs;
 
     final greeting = now.hour < 12
         ? l.greetingMorning
