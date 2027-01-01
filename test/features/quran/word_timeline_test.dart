@@ -140,6 +140,7 @@ void main() {
         expectedSurah: 1,
         audioUrl: url,
         durationMs: 45000,
+          expectedAyahCount: 1,
         audioSha256:
             '8ee25de09c572e0d90b05090253f4b5a4b33ce52390cc8e0ba30f144c9c55450',
       )!;
@@ -168,6 +169,7 @@ void main() {
           expectedSurah: 2,
           audioUrl: url,
           durationMs: 45000,
+          expectedAyahCount: 1,
         ),
         isNull,
       );
@@ -177,6 +179,7 @@ void main() {
           expectedSurah: 1,
           audioUrl: url,
           durationMs: 45000,
+          expectedAyahCount: 1,
           audioSha256: 'bad',
         ),
         isNull,
@@ -187,6 +190,7 @@ void main() {
           expectedSurah: 1,
           audioUrl: url,
           durationMs: 45000,
+          expectedAyahCount: 1,
         ),
         isNull,
       );
