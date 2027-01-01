@@ -103,7 +103,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
 
   String _misharyWordTimingUrl(int surah) =>
       'https://api.mp3quran.net/v4/recitations/mishary-alafasy/r1/'
-      'surahs/$surah/word-timings';
+      'surahs/$surah/word-timings?include=text';
 
   final QuranAudioController _audio = QuranAudioController.instance;
   int? get _playingSurah => _audio.playingSurah;
