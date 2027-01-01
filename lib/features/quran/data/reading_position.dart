@@ -66,7 +66,7 @@ class ReadingHistoryNotifier extends Notifier<List<ReadingHistoryEntry>> {
               visitedAt: visitedAt,
             );
           })
-          .where((item) => _validAyah(item.surah, item.ayah))
+          .where((item) => _validAyah(item.surah, item.ayah) && item.visitedAt > 0)
           .take(_maximumEntries)
           .toList(growable: false);
     } catch (_) {
