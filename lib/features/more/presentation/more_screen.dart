@@ -178,13 +178,7 @@ class MoreScreen extends ConsumerWidget {
                 title: l.moreReadingPlan,
                 onTap: () => context.push('/more/quran-plan'),
               ),
-              _DestinationTile(
-                icon: Icons.menu_book_rounded,
-                title: l.moreTafseer,
-                subtitle: l.moreTafseerSubtitle,
-                onTap: () => context.push('/more/tafseer'),
-                showDivider: false,
-              ),
+
             ],
           ),
           const SizedBox(height: NoorSpacing.lg),
