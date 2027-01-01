@@ -118,10 +118,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   palette: palette,
                   title: settings.hasLocation
                       ? l.prayerLocationSaved
-                      : l.prayerLocationNeeded,
+                      : l.prayerLocationTitle,
                   subtitle: settings.hasLocation
                       ? l.prayerLocationPrivate
-                      undefined
+                      : l.prayerLocationPrompt,
                   busy: _busy,
                   onUseLocation: () => unawaited(_locate()),
                   onManualLocation: _busy ? null : _manualLocation,
