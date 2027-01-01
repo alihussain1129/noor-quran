@@ -66,6 +66,41 @@ class QuranAudioController extends ChangeNotifier {
   bool get hasTiming => _timeline != null || _wordTimeline != null;
   bool get timingLoading => _timingLoading;
 
+  /// Prepares CC0 word timings when a matching Al-Luhaidan audio file is
+  /// downloaded. This makes the first offline playback highlight-ready.
+  Future<bool> cacheWordTimingForDownloadedAudio({
+    required File audioFile,
+    required int surah,
+    required String timingUrl,
+    required String audioUrl,
+  }) async {
+    try {
+      if (!await audioFile.exists() || await audioFile.length() == 0) {
+        return false;
+      }
+      final response = await _dio.get<dynamic>(
+        timingUrl,
+        options: Options(
+          responseType: ResponseType.json,
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 6),
+        ),
+      );
+      final timeline = WordTimeline.tryParse(
+        response.data,
+        expectedSurah: surah,
+      );
+      if (timeline == null || timeline.audioUrl != audioUrl) return false;
+      final digest = await sha256.bind(audioFile.openRead()).first;
+      if (digest.toString() != timeline.audioSha256) return false;
+      await _wordTimingCache.write(audioFile, response.data);
+      return true;
+    } catch (_) {
+      // Timing preparation is optional; never fail a valid audio download.
+      return false;
+    }
+  }
+
   /// Starts playback and synchronisation. Returns false when playback runs
   /// without reliable ayah timing (no highlight is shown in that case).
   Future<bool> play({
