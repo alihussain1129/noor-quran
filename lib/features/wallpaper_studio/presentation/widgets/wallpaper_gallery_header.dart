@@ -110,7 +110,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '$selectedCount selected for automatic rotation',
+                      '${gallery.where((item) => item.enabled).length} selected across your gallery',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: const Color(0xFF42625C),
                       ),
@@ -224,7 +224,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
                 ),
               ),
               Text(
-                '$selectedCount / $visibleCount selected',
+                '$selectedCount of $visibleCount selected in this folder',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
