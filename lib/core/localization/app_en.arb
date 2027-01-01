@@ -332,5 +332,6 @@
   "searchCouldNotLoad": "Search results couldn't be loaded.",
   "quranSearch": "Search Quran",
   "quranTimingSourcePendingReview": "Synced Ayah and word highlighting for this reciter is paused until its timing-data source is reviewed. Audio playback and downloads remain available.",
-  "quranJamaatTaraweeh": "Jamaat & Taraweeh recordings"
+  "quranJamaatTaraweeh": "Jamaat & Taraweeh recordings",
+  "readerTafseerUnderAyah": "Show Tafseer under each Ayah"
 }
