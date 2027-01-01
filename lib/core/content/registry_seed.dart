@@ -53,10 +53,10 @@ Future<void> seedContentRegistry(Database db) async {
       'url': 'https://docs.mp3quran.net/api/v4/',
       'category': 'quran_audio_timing',
       'notes':
-          'Provider-generated Ayah and word timing metadata for MP3Quran recitations. '
-          'Separate from the CC0 Al-Luhaidan timing dataset. Streaming or '
-          'display permission does not imply offline-storage or redistribution '
-          'permission; keep disabled until explicit source review.',
+          'Provider-generated Ayah and word timing metadata for MP3Quran v4. '
+          'The project owner approved personal on-device caching in Noor on '
+          '2027-01-01 only. API documentation is marked UNLICENSED; this is '
+          'not a provider licence and redistribution remains disabled.',
     },
     {
       'id': 'luhaidan_word_timings',
