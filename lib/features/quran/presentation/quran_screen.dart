@@ -88,31 +88,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: l.quranAudioDownloads,
-              icon: Icon(Icons.headphones_rounded, color: p.accentText),
-              onPressed: () {
-                final audioSurah = last != null &&
-                        last.surah >= 1 &&
-                        last.surah <= 114
-                    ? last.surah
-                    : 1;
-                final audioAyah = last != null && last.surah == audioSurah
-                    ? last.ayah
-                          .clamp(1, surahMetaData[audioSurah - 1].ayahs)
-                          .toInt()
-                    : 1;
-                showQuranAudioSheet(
-                  context,
-                  surah: audioSurah,
-                  ayah: audioAyah,
-                  onPlaybackStarted: (surah, ayah) {
-                    if (!context.mounted) return;
-                    context.push('/quran/audio/surah/$surah?ayah=$ayah');
-                  },
-                );
-              },
-            ),
-            IconButton(
               tooltip: AppLocalizations.of(context).quranSearch,
               icon: Icon(Icons.manage_search_rounded, color: p.accentText),
               onPressed: () => context.push('/quran/search'),
