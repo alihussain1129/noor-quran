@@ -47,6 +47,7 @@ class QuranAudioController extends ChangeNotifier {
   StreamSubscription<PlayerState>? _stateSub;
   int _lastPositionSaveSecond = -1;
   bool _savingPosition = false;
+  bool _timingLoading = false;
 
   int? get playingSurah => _playingSurah;
   String? get playingReciterId => _playingReciterId;
@@ -63,6 +64,7 @@ class QuranAudioController extends ChangeNotifier {
   int? get currentAyah => _currentAyah;
   bool get repeatAyah => _repeatAyah;
   bool get hasTiming => _timeline != null || _wordTimeline != null;
+  bool get timingLoading => _timingLoading;
 
   /// Starts playback and synchronisation. Returns false when playback runs
   /// without reliable ayah timing (no highlight is shown in that case).
@@ -99,6 +101,7 @@ class QuranAudioController extends ChangeNotifier {
     _currentWord = null;
     _currentAyah = null;
     _repeatSeekPending = false;
+    _timingLoading = true;
     notifyListeners();
 
     try {
@@ -187,6 +190,7 @@ class QuranAudioController extends ChangeNotifier {
         ? await _loadTimeline(db, surah, audioMs)
         : null;
     if (generation != _generation) return false;
+    _timingLoading = false;
     if (timeline == null && wordTimeline == null) {
       notifyListeners();
       return false;
@@ -247,6 +251,7 @@ class QuranAudioController extends ChangeNotifier {
     // Ayah is currently being recited. Even with a verified timeline, wait
     // until the player's actual position enters its first span.
     _currentAyah = null;
+    _timingLoading = false;
     _repeatAyah = false;
     _repeatSeekPending = false;
     notifyListeners();
@@ -538,6 +543,7 @@ class QuranAudioController extends ChangeNotifier {
     _wordTimeline = null;
     _currentWord = null;
     _currentAyah = null;
+    _timingLoading = false;
     _repeatAyah = false;
     _repeatSeekPending = false;
   }
