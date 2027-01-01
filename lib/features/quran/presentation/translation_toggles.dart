@@ -25,13 +25,13 @@ class TranslationToggles extends ConsumerWidget {
           ),
         ),
       ),
-      error: (error, stackTrace) => Column(
+      error: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Translations could not be loaded.'),
+          Text(AppLocalizations.of(context).quranTranslationsLoadError),
           TextButton(
             onPressed: () => ref.invalidate(translationPacksProvider),
-            child: const Text('Retry'),
+            child: Text(AppLocalizations.of(context).quranTryAgain),
           ),
         ],
       ),
@@ -57,9 +57,9 @@ class TranslationToggles extends ConsumerWidget {
             if (hasEnglish)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('English translation'),
-                subtitle: const Text(
-                  'Show English with your other translations. Off by default.',
+                title: Text(AppLocalizations.of(context).quranEnglishTranslation),
+                subtitle: Text(
+                  AppLocalizations.of(context).quranShowEnglishSubtitle,
                 ),
                 value: showEnglish,
                 onChanged: (v) =>
