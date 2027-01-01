@@ -172,7 +172,7 @@ class HomeScreen extends ConsumerWidget {
                       locale: locale,
                     ),
                   ],
-                  if (lastValid && last != null) ...[
+                  if (lastValid) ...[
                     const SizedBox(height: NoorSpacing.md),
                     FadeSlideIn(
                       index: 2,
