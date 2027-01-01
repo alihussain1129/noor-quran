@@ -7,13 +7,17 @@ import 'package:noor/features/quran/data/tafseer_blocks_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 // All text is fake on purpose. None of it is tafseer.
-TafseerBlocksPack _pack(String id, String title, String text) =>
-    parseTafseerBlocksPack(
+TafseerBlocksPack _pack(
+  String id,
+  String title,
+  String text, {
+  String? sourceId,
+}) => parseTafseerBlocksPack(
       jsonEncode({
         'format': 'noor-tafseer-blocks-pack',
         'v': 1,
         'id': id,
-        'sourceId': 'src_$id',
+        'sourceId': sourceId ?? 'src_$id',
         'title': title,
         'author': 'Test author',
         'language': 'ur',
@@ -53,6 +57,23 @@ void main() {
   tearDown(() async {
     await main.close();
     await pre.close();
+  });
+
+  test('the reviewed Urdu Saadi edition has a clear display title', () async {
+    await TafseerBlocksRepository(pre).install(
+      _pack(
+        'quranenc_urdu_saadi_ur',
+        'أردو',
+        'test',
+        sourceId: 'quranenc_urdu_saadi_ur',
+      ),
+    );
+    final packs = await TafseerBlocksRepository(
+      main,
+      prebuilt: pre,
+      prebuiltPackIds: {'quranenc_urdu_saadi_ur'},
+    ).packs();
+    expect(packs.single.title, "Tafsir al-Sa'di (Urdu)");
   });
 
   test('without a prebuilt database nothing changes', () async {
