@@ -226,5 +226,9 @@
   "quranWordTimingNotice": "الفاظ کی نمایاں کاری خودکار اوقات پر مبنی ہے، اس لیے مکمل درست نہ بھی ہو سکتی ہے۔",
   "quranLoadError": "قرآن کا متن لوڈ نہیں ہو سکا۔ آپ کی محفوظ شدہ مطالعے کی جگہ محفوظ ہے۔ دوبارہ کوشش کریں۔",
   "quranTryAgain": "دوبارہ کوشش کریں",
-  "quranAudioDownloads": "قرآن آڈیو اور ڈاؤن لوڈز"
+  "quranAudioDownloads": "قرآن آڈیو اور ڈاؤن لوڈز",
+  "readerReadingMode": "مطالعے کا انداز",
+  "readerTranslationTafseer": "ترجمہ اور تفسیر",
+  "readerTextAppearance": "متن اور رسم الخط",
+  "readerAudioHighlighting": "آڈیو نمایاں کاری"
 }
