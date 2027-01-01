@@ -114,7 +114,7 @@ jobs:
       contents: write
     # Release signing and publication require an explicit manual opt-in.
     # Ordinary pushes, pull requests, and default manual verification never build or publish an APK.
-    if: github.event_name == 'workflow_dispatch' && inputs.build_distributable == true
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_distributable == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-distributable]'))
     needs: analyze-test-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
