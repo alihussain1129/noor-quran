@@ -194,10 +194,7 @@ class QuranAudioDownloads {
     final dir = await audioDirectory();
     final files = <File>[];
     await for (final entity in dir.list()) {
-      if (entity is File &&
-          !entity.path.endsWith('.part') &&
-          !entity.path.endsWith('.backup') &&
-          !entity.path.endsWith('.word-timings.json')) {
+      if (entity is File && entity.path.toLowerCase().endsWith('.mp3')) {
         files.add(entity);
       }
     }
