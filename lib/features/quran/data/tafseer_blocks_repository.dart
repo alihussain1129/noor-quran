@@ -94,6 +94,13 @@ class TafseerBlocksRepository {
     return all;
   }
 
+  String _displayTitle(String sourceId, String sourceTitle) {
+    if (sourceId == 'quranenc_urdu_saadi_ur') {
+      return "Tafsir al-Sa'di (Urdu)";
+    }
+    return sourceTitle;
+  }
+
   Future<List<TafseerBlocksPackInfo>> _packsFrom(Database db) async {
     final r = await db.query('tafseer_block_pack', orderBy: 'title');
     return [
@@ -101,7 +108,10 @@ class TafseerBlocksRepository {
         TafseerBlocksPackInfo(
           id: m['id']! as String,
           sourceId: m['source_id']! as String,
-          title: m['title']! as String,
+          title: _displayTitle(
+            m['source_id']! as String,
+            m['title']! as String,
+          ),
           author: m['author']! as String,
           translator: m['translator'] as String?,
           language: m['language']! as String,
