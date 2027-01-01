@@ -320,5 +320,6 @@
   "readerReadingMode": "Reading mode",
   "readerTranslationTafseer": "Translation & Tafseer",
   "readerTextAppearance": "Text & script",
-  "readerAudioHighlighting": "Audio highlighting"
+  "readerAudioHighlighting": "Audio highlighting",
+  "taraweehOfflineUnavailable": "Offline downloads are disabled until the podcast publisher's storage permission is reviewed. Online streaming remains available."
 }
