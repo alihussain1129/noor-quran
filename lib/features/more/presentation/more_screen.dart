@@ -34,13 +34,13 @@ class MoreScreen extends ConsumerWidget {
         children: [
           _DestinationTile(
             icon: Icons.person_outline_rounded,
-            title: 'My Info',
-            subtitle: 'Personal details and prayer preferences',
+            title: l.moreMyInfo,
+            subtitle: l.morePersonalDetails,
             onTap: () => context.push('/my-info'),
             prominent: true,
           ),
           const SizedBox(height: NoorSpacing.sm),
-          _SectionTitle(title: 'Preferences'),
+          _SectionTitle(title: l.morePreferences),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
@@ -89,9 +89,9 @@ class MoreScreen extends ConsumerWidget {
                     title: Text(l.language),
                     subtitle: Text(
                       switch (locale?.languageCode ?? 'system') {
-                        'en' => 'English',
-                        'ur' => 'اردو',
-                        'ar' => 'العربية',
+                        'en' => l.moreLanguageEnglish,
+                        'ur' => l.moreLanguageUrdu,
+                        'ar' => l.moreLanguageArabic,
                         _ => l.languageSystem,
                       },
                     ),
@@ -107,15 +107,15 @@ class MoreScreen extends ConsumerWidget {
                         ),
                         const ButtonSegment(
                           value: 'en',
-                          label: Text('English'),
+                          label: Text(l.moreLanguageEnglish),
                         ),
                         const ButtonSegment(
                           value: 'ur',
-                          label: Text('اردو'),
+                          label: Text(l.moreLanguageUrdu),
                         ),
                         const ButtonSegment(
                           value: 'ar',
-                          label: Text('العربية'),
+                          label: Text(l.moreLanguageArabic),
                         ),
                       ],
                       selected: {locale?.languageCode ?? 'system'},
@@ -133,7 +133,7 @@ class MoreScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: NoorSpacing.lg),
-          _SectionTitle(title: 'Explore'),
+          _SectionTitle(title: l.moreExplore),
           _DestinationGroup(
             children: [
               _DestinationTile(
@@ -170,35 +170,35 @@ class MoreScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: NoorSpacing.lg),
-          _SectionTitle(title: 'Quran tools'),
+          _SectionTitle(title: l.moreQuranTools),
           _DestinationGroup(
             children: [
               _DestinationTile(
                 icon: Icons.track_changes_rounded,
-                title: 'Reading plan',
+                title: l.moreReadingPlan,
                 onTap: () => context.push('/more/quran-plan'),
               ),
               _DestinationTile(
                 icon: Icons.menu_book_rounded,
-                title: 'Tafseer',
-                subtitle: 'Read and manage editions',
+                title: l.moreTafseer,
+                subtitle: l.moreTafseerSubtitle,
                 onTap: () => context.push('/more/tafseer'),
                 showDivider: false,
               ),
             ],
           ),
           const SizedBox(height: NoorSpacing.lg),
-          _SectionTitle(title: 'App'),
+          _SectionTitle(title: l.moreApp),
           _DestinationGroup(
             children: [
               _DestinationTile(
                 icon: Icons.storage_outlined,
-                title: 'Storage & downloads',
+                title: l.moreStorageDownloads,
                 onTap: () => context.push('/more/storage'),
               ),
               _DestinationTile(
                 icon: Icons.backup_outlined,
-                title: 'Backup & restore',
+                title: l.moreBackupRestore,
                 onTap: () => context.push('/more/backup'),
               ),
               _DestinationTile(
@@ -216,10 +216,10 @@ class MoreScreen extends ConsumerWidget {
           ),
           const SizedBox(height: NoorSpacing.sm),
           ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
+            contentPadding: EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
             leading: Icon(Icons.search_rounded, color: cs.primary),
-            title: const Text('Search all content'),
-            subtitle: const Text('Quran, Tafseer, Hadith and Duas'),
+            title: Text(l.moreSearchContent),
+            subtitle: Text(l.moreSearchSubtitle),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.push('/more/search'),
           ),
