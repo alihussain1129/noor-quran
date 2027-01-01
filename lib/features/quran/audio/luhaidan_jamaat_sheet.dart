@@ -738,6 +738,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                 FilledButton.tonalIcon(
                   onPressed: _downloadingAll ||
                           _downloading.isNotEmpty ||
+                          _checkingOfflineStoragePermission ||
                           !_offlineStorageAllowed
                       ? null
                       : () async {
@@ -747,7 +748,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                   icon: const Icon(Icons.download_for_offline_rounded),
                   label: const Text('Download Taraweeh & Jamaat for offline'),
                 ),
-                if (!_offlineStorageAllowed)
+                if (!_checkingOfflineStoragePermission && !_offlineStorageAllowed)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
@@ -862,6 +863,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                           onPressed: _downloadingAll ||
                                                   downloading ||
                                                   downloaded ||
+                                                  _checkingOfflineStoragePermission ||
                                                   !_offlineStorageAllowed
                                               ? null
                                               : () => _download(episode),
