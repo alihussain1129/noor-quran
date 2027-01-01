@@ -220,5 +220,8 @@
   "prayerChooseTone": "نماز کے الارم کی آواز منتخب کریں",
   "prayerTestAlarm": "الارم آزمائیں",
   "prayerSaveLocation": "مقام محفوظ کریں",
-  "prayerLocationTitle": "اپنا مقام مقرر کریں"
+  "prayerLocationTitle": "اپنا مقام مقرر کریں",
+  "quranTimingLoading": "تلاوت کے اوقات کی جانچ ہو رہی ہے…",
+  "quranTimingUnavailable": "یہ ریکارڈنگ چل سکتی ہے، لیکن آیات کے ہم آہنگ اوقات دستیاب نہیں ہیں۔",
+  "quranWordTimingNotice": "الفاظ کی نمایاں کاری خودکار اوقات پر مبنی ہے، اس لیے مکمل درست نہ بھی ہو سکتی ہے۔"
 }
