@@ -273,6 +273,8 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                     ),
                     Row(children: [
                       Expanded(child: SwitchListTile(
+                        dense: true,
+                        visualDensity: VisualDensity.compact,
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Bold'),
                         value: section.style.bold,
@@ -280,6 +282,8 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                           section.write(all, section.style.copyWith(bold: value))),
                       )),
                       Expanded(child: SwitchListTile(
+                        dense: true,
+                        visualDensity: VisualDensity.compact,
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Italic'),
                         value: section.style.italic,
