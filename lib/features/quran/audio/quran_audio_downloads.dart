@@ -196,7 +196,8 @@ class QuranAudioDownloads {
     await for (final entity in dir.list()) {
       if (entity is File &&
           !entity.path.endsWith('.part') &&
-          !entity.path.endsWith('.backup')) {
+          !entity.path.endsWith('.backup') &&
+          !entity.path.endsWith('.word-timings.json')) {
         files.add(entity);
       }
     }
