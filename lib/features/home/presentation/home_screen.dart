@@ -36,13 +36,13 @@ class HomeScreen extends ConsumerWidget {
     final lastValid =
         last != null && last.surah >= 1 && last.surah <= 114 && last.ayah >= 1;
 
-    void notBuilt() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l.notBuiltYet)));
-    }
+    final greeting = now.hour < 12
+        ? l.greetingMorning
+        : now.hour < 17
+        ? l.greetingAfternoon
+        : l.greetingEvening;
 
-    final tiles = <(IconData, String, String?)>[
+    final tiles = <(IconData, String, String)>[
       (Icons.menu_book_rounded, l.tabQuran, '/quran'),
       (Icons.access_time_rounded, l.tabPrayer, '/prayer'),
       (Icons.explore_rounded, l.itemQibla, '/more/qibla'),
@@ -93,6 +93,32 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          greeting,
+                          style: TextStyle(
+                            color: p.text,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l.salam,
+                          style: TextStyle(
+                            color: p.muted,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   FadeSlideIn(
                     index: 1,
                     child: NoorPanel(
@@ -154,9 +180,7 @@ class HomeScreen extends ConsumerWidget {
                             palette: p,
                             icon: t.$1,
                             label: t.$2,
-                            onTap: t.$3 == null
-                                ? notBuilt
-                                : () => context.go(t.$3!),
+                            onTap: () => context.go(t.$3),
                           ),
                       ],
                     ),
