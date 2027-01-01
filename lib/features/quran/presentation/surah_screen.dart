@@ -280,11 +280,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 ayah: _ayah,
                 onAyahChanged: _setAyah,
                 onPlaybackStarted: (surah, ayah) {
-                  if (surah != n) {
-                    unawaited(context.push('/quran/audio/surah/$surah?ayah=$ayah'));
-                  } else {
-                    _setAyah(ayah);
-                  }
+                  unawaited(context.push('/quran/audio/surah/$surah?ayah=$ayah'));
                 },
               ),
             ),
