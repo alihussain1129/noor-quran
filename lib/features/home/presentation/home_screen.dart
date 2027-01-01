@@ -8,10 +8,8 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
-import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../../../shared/widgets/noor_panel.dart';
-import '../../../shared/widgets/noor_skyline_header.dart';
 import '../../prayer/data/prayer_calc.dart';
 import '../../prayer/data/prayer_settings.dart';
 import '../../prayer/presentation/next_prayer_line.dart';
@@ -23,6 +21,9 @@ import '../../quran/data/surah_meta_data.dart';
 import '../../quran/presentation/quran_text_style.dart';
 import '../../wallpaper_studio/data/builtin_wallpaper_catalog.dart';
 import '../data/daily_ayah.dart';
+
+final Future<BuiltinWallpaperCatalog> _homeWallpaperCatalog =
+    BuiltinWallpaperCatalog.load();
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, this.today});
@@ -190,7 +191,7 @@ class _HomeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     return FutureBuilder<BuiltinWallpaperCatalog>(
-      future: BuiltinWallpaperCatalog.load(),
+      future: _homeWallpaperCatalog,
       builder: (context, snapshot) {
         final images = snapshot.data?.images;
         final asset = images != null && images.isNotEmpty ? images.first.asset : null;
@@ -231,7 +232,7 @@ class _HomeHero extends StatelessWidget {
                             const Icon(Icons.mosque_rounded, color: Color(0xFFF4E7C2), size: 30),
                             const SizedBox(width: 9),
                             Expanded(
-                              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              child: const Text('Noor Quran', maxLines: 1, overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                             ),
                             _HeroAction(icon: Icons.search_rounded, tooltip: AppLocalizations.of(context).searchHint, onTap: onSearch),
