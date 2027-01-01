@@ -485,9 +485,28 @@ class _WallpaperLibraryScreenState
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Wallpaper Studio',
-            style: TextStyle(fontWeight: FontWeight.w800),
+          toolbarHeight: 72,
+          titleSpacing: NoorSpacing.md,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Wallpaper Studio',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 21,
+                  letterSpacing: -0.35,
+                ),
+              ),
+              Text(
+                'Make this space your own',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
           actions: [
             IconButton(
@@ -495,17 +514,28 @@ class _WallpaperLibraryScreenState
               onPressed: _busy ? null : _add,
               icon: const Icon(Icons.add_photo_alternate_outlined),
             ),
+            const SizedBox(width: NoorSpacing.xs),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
-            tabs: [
-              Tab(icon: Icon(Icons.home_outlined), text: 'Overview'),
+            dividerColor: Colors.transparent,
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicator: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            labelColor: Theme.of(context).colorScheme.onPrimaryContainer,
+            unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            labelStyle: const TextStyle(fontWeight: FontWeight.w800),
+            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+            tabs: const [
+              Tab(icon: Icon(Icons.home_outlined, size: 19), text: 'Overview'),
               Tab(
-                icon: Icon(Icons.collections_bookmark_outlined),
+                icon: Icon(Icons.collections_bookmark_outlined, size: 19),
                 text: 'Built-in',
               ),
               Tab(
-                icon: Icon(Icons.photo_library_outlined),
+                icon: Icon(Icons.photo_library_outlined, size: 19),
                 text: 'My Wallpapers',
               ),
             ],
