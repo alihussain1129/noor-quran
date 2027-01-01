@@ -16,6 +16,12 @@ const _tanzilReviewNote =
     'file (sha256 bf4f57b9...12c8) and tanzil.net. Scope: Arabic Quran '
     'text only. This clearance does not cover any translations.';
 
+const _mp3QuranSourceNote =
+    'MP3Quran.net recitation audio. Personal offline storage is covered '
+    'by the bundled owner review with selected-reciter attribution. '
+    'MP3Quran API word-timing metadata is a separate source and remains '
+    'pending review.';
+
 const _luhaidanTimingReviewNote =
     'Reviewed against the quran-word-timings repository README and its '
     'CC0 1.0 dedication. Scope: word timing metadata for Muhammad Al-Luhaidan '
@@ -82,6 +88,20 @@ Future<void> applyRegistryReviews(Database db) async {
       'mp3quran_audio',
       '%expressly permits visitors and developers to copy site material%',
       '%published permission allows visitors and developers to copy%',
+    ],
+  );
+
+  // The audio owner review does not clear the separate provider timing API.
+  // Keep the source catalogue explicit about that distinction for existing installs.
+  await db.update(
+    'content_source',
+    {'notes': _mp3QuranSourceNote},
+    where: 'id = ? AND notes = ?',
+    whereArgs: [
+      'mp3quran_audio',
+      'Configured recitation streaming source. Offline storage and '
+          'redistribution permissions are pending explicit owner review. '
+          'Word timing metadata is reviewed separately.',
     ],
   );
 
