@@ -515,12 +515,23 @@ class _QuranTextDownloadTab extends ConsumerWidget {
           child: ListTile(
             leading: Icon(Icons.translate_rounded, color: colors.primary),
             title: const Text('IndoPak Nastaleeq'),
-            subtitle: Text(indopak.value == true
-                ? 'Installed and available in Quran Settings'
-                : 'Not installed · requires the complete verified text and compatible font'),
-            trailing: Icon(
-              indopak.value == true ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-              color: indopak.value == true ? colors.primary : colors.onSurfaceVariant,
+            subtitle: indopak.when(
+              data: (installed) => Text(installed
+                  ? 'Installed and available in Quran Settings'
+                  : 'Not installed · requires the complete verified text and compatible font'),
+              loading: () => const Text('Checking installed text and font…'),
+              error: (_, _) => const Text('Could not verify this edition right now.'),
+            ),
+            trailing: indopak.when(
+              data: (installed) => Icon(
+                installed ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                color: installed ? colors.primary : colors.onSurfaceVariant,
+              ),
+              loading: () => const SizedBox(
+                width: 18, height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              error: (_, _) => Icon(Icons.error_outline_rounded, color: colors.error),
             ),
           ),
         ),
