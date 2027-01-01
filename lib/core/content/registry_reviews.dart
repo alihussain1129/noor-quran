@@ -23,7 +23,7 @@ const _mp3QuranSourceNote =
     'pending explicit owner review.';
 
 const _mp3QuranTimingReviewNote =
-    'The project owner explicitly approved personal, on-device caching of '
+    'Owner-approved personal local cache of '
     'MP3Quran v4 timing metadata for the two built-in recitations on '
     '2027-01-01. The API documentation labels the API UNLICENSED; this is '
     'not a provider licence or permission to redistribute. Keep timing data '
