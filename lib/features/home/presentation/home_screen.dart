@@ -246,9 +246,9 @@ class _PrayerTimesStrip extends StatelessWidget {
         child: Row(
           children: [
             for (var i = 0; i < times.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
+              if (i > 0) const SizedBox(width: 4),
               SizedBox(
-                width: 66,
+                width: 57,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -312,7 +312,7 @@ class _WallpaperDiscovery extends StatelessWidget {
                   Image.asset(
                     asset,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _wallpaperFallback(),
+                    errorBuilder: (context, error, stackTrace) => _wallpaperFallback(),
                   )
                 else
                   _wallpaperFallback(),
