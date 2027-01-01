@@ -39,6 +39,49 @@ void main() {
       expect(episodes.single.publishedAt, DateTime.utc(2026, 12, 28, 10));
     });
 
+    test('extracts secure word-timed WebVTT transcript metadata', () {
+      final episodes = LuhaidanJamaatRepository.parsePodcastFeed('''
+        <rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+          <channel><item>
+            <title>Surah Al-Isra (19-23)</title>
+            <guid>episode-with-transcript</guid>
+            <enclosure url="https://media.example.org/isra.mp3"/>
+            <podcast:transcript
+              url="https://media.example.org/isra.vtt"
+              type="text/vtt"
+              rel="captions"/>
+          </item></channel>
+        </rss>
+      ''');
+
+      expect(episodes, hasLength(1));
+      expect(
+        episodes.single.transcriptUrl,
+        Uri.parse('https://media.example.org/isra.vtt'),
+      );
+      final passage = episodes.single.withQuranReference(
+        surahNumber: 17,
+        startAyah: 19,
+        endAyah: 23,
+      );
+      expect(passage.transcriptUrl, episodes.single.transcriptUrl);
+    });
+
+    test('ignores insecure or non-WebVTT transcript metadata', () {
+      final episodes = LuhaidanJamaatRepository.parsePodcastFeed('''
+        <rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+          <channel><item>
+            <title>Surah Al-Isra (19-23)</title>
+            <enclosure url="https://media.example.org/isra.mp3"/>
+            <podcast:transcript url="http://media.example.org/insecure.vtt" type="text/vtt"/>
+            <podcast:transcript url="https://media.example.org/plain.txt" type="text/plain"/>
+          </item></channel>
+        </rss>
+      ''');
+
+      expect(episodes.single.transcriptUrl, isNull);
+    });
+
     test('parses Apple podcast lookup episodes when the publisher RSS host is unavailable', () {
       final episodes = LuhaidanJamaatRepository.parseAppleLookup({
         'resultCount': 3,
