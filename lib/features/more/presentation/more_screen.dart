@@ -32,48 +32,6 @@ class MoreScreen extends ConsumerWidget {
           NoorSpacing.xl,
         ),
         children: [
-          Container(
-            padding: const EdgeInsets.all(NoorSpacing.md),
-            decoration: BoxDecoration(
-              color: cs.primary,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: cs.secondary.withValues(alpha: 0.75)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: cs.onPrimary.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.spa_outlined, color: cs.secondary, size: 26),
-                ),
-                const SizedBox(width: NoorSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Your spiritual space',
-                        style: TextStyle(
-                          color: cs.onPrimary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                        )),
-                      const SizedBox(height: 3),
-                      Text('Duas, Hadith, Dhikr and daily tools',
-                        style: TextStyle(
-                          color: cs.onPrimary.withValues(alpha: 0.78),
-                          fontSize: 12.5,
-                        )),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: NoorSpacing.md),
           _DestinationTile(
             icon: Icons.person_outline_rounded,
             title: l.moreMyInfo,
@@ -176,38 +134,43 @@ class MoreScreen extends ConsumerWidget {
           ),
           const SizedBox(height: NoorSpacing.lg),
           _SectionTitle(title: 'Worship & learning'),
-          _DestinationGroup(
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: NoorSpacing.sm,
+            crossAxisSpacing: NoorSpacing.sm,
+            childAspectRatio: 0.94,
             children: [
-              _DestinationTile(
+              _QuickDestination(
                 icon: Icons.blur_circular_rounded,
                 title: l.itemDhikr,
                 onTap: () => context.push('/more/dhikr'),
               ),
-              _DestinationTile(
+              _QuickDestination(
                 icon: Icons.favorite_border_rounded,
                 title: l.itemDuas,
                 onTap: () => context.push('/more/duas'),
               ),
-              _DestinationTile(
+              _QuickDestination(
                 icon: Icons.auto_stories_rounded,
                 title: l.itemHadith,
                 onTap: () => context.push('/more/hadith'),
               ),
-              _DestinationTile(
+              _QuickDestination(
                 icon: Icons.calendar_month_rounded,
                 title: l.itemCalendar,
                 onTap: () => context.push('/more/calendar'),
               ),
-              _DestinationTile(
+              _QuickDestination(
                 icon: Icons.nightlight_round,
                 title: l.itemRamadan,
                 onTap: () => context.push('/more/ramadan'),
               ),
-              _DestinationTile(
+              _QuickDestination(
                 icon: Icons.explore_outlined,
                 title: l.itemQibla,
                 onTap: () => context.push('/more/qibla'),
-                showDivider: false,
               ),
             ],
           ),
@@ -338,6 +301,52 @@ class _DestinationTile extends StatelessWidget {
         if (showDivider && !prominent)
           const Divider(height: 1, indent: 56, endIndent: NoorSpacing.md),
       ],
+    );
+  }
+}
+
+
+class _QuickDestination extends StatelessWidget {
+  const _QuickDestination({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(NoorSpacing.sm),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: cs.primary, size: 27),
+              const SizedBox(height: NoorSpacing.sm),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
