@@ -176,22 +176,36 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
           subtitle: 'Install a dua pack from My Library or Import.',
         )
       else
-        ...categories.map((category) => Card(
-          margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            leading: const Icon(Icons.auto_stories_outlined),
-            title: Text(category.name,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('${category.count} duas'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => DuaListScreen(category: category.name),
+        ...categories.asMap().entries.map((item) {
+          final category = item.value;
+          return Column(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: NoorSpacing.sm,
+                  vertical: 3,
+                ),
+                leading: Icon(
+                  Icons.auto_stories_outlined,
+                  color: cs.primary,
+                ),
+                title: Text(
+                  category.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text('${category.count} duas'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DuaListScreen(category: category.name),
+                  ),
+                ),
               ),
-            ),
-          ),
-        )),
+              if (item.key != categories.length - 1)
+                const Divider(height: 1, indent: 52),
+            ],
+          );
+        }),
     ],
   );
 
