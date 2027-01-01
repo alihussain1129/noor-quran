@@ -510,14 +510,6 @@ class _WallpaperLibraryScreenState
               ),
             ],
           ),
-          actions: [
-            IconButton(
-              tooltip: 'Import a wallpaper',
-              onPressed: _busy ? null : _add,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-            ),
-            const SizedBox(width: NoorSpacing.xs),
-          ],
           bottom: TabBar(
             isScrollable: true,
             dividerColor: Colors.transparent,
