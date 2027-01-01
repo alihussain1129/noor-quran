@@ -62,7 +62,7 @@ Future<void> applyRegistryReviews(Database db) async {
     'content_licence',
     {
       'licence_name': 'Provider terms awaiting owner review',
-      'licence_url': 'https://www.mp3quran.net/eng/privacy/',
+      'licence_url': 'https://www.mp3quran.org/eng/privacy',
       'attribution': 'Recitation audio provider: MP3Quran.net; reciter: as displayed.',
       'redistribution_allowed': 0,
       'offline_storage_allowed': 0,
