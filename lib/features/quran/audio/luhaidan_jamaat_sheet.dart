@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/surah_meta_data.dart';
-import '../../../core/localization/generated/app_localizations.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
@@ -695,7 +694,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final l = AppLocalizations.of(context);
     return FractionallySizedBox(
       heightFactor: 0.94,
       child: Column(
