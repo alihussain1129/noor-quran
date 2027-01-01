@@ -31,7 +31,7 @@ class WallpaperGalleryCard extends StatelessWidget {
       color: cs.surfaceContainerLow,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(
           color: item.enabled
               ? cs.primary.withValues(alpha: 0.55)
@@ -64,15 +64,15 @@ class WallpaperGalleryCard extends StatelessWidget {
                   left: 8,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
+                      horizontal: 8,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
                       color: item.enabled ? cs.primary : Colors.black54,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      item.enabled ? 'Selected' : 'Not selected',
+                      item.enabled ? 'In rotation' : 'Excluded',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -85,7 +85,7 @@ class WallpaperGalleryCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 8, 2),
+            padding: const EdgeInsets.fromLTRB(9, 7, 8, 1),
             child: Text(
               item.name,
               maxLines: 1,
@@ -95,7 +95,7 @@ class WallpaperGalleryCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 8, 2),
+            padding: const EdgeInsets.fromLTRB(9, 0, 8, 1),
             child: Row(
               children: [
                 Icon(
@@ -117,7 +117,7 @@ class WallpaperGalleryCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 3),
             child: Row(
               children: [
                 Expanded(
@@ -127,9 +127,9 @@ class WallpaperGalleryCard extends StatelessWidget {
                       item.enabled
                           ? Icons.check_circle_outline
                           : Icons.add_circle_outline,
-                      size: 17,
+                      size: 16,
                     ),
-                    label: Text(item.enabled ? 'Unselect' : 'Select'),
+                    label: Text(item.enabled ? 'Selected' : 'Include'),
                   ),
                 ),
                 PopupMenuButton<String>(
