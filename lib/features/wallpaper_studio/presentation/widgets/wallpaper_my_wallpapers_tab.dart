@@ -74,11 +74,6 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                     title: 'Your collection is empty',
                     description:
                         'Add photos from your phone. They stay in your personal collection on this device.',
-                    action: FilledButton.tonalIcon(
-                      onPressed: busy ? null : onAdd,
-                      icon: const Icon(Icons.add_photo_alternate_outlined),
-                      label: const Text('Add photos'),
-                    ),
                   )
                 else if (visibleGallery.isEmpty)
                   _emptyState(
