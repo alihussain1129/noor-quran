@@ -74,44 +74,76 @@ class _WallpaperStudioWithAutoState
     return Column(
       children: [
         Material(
-          color: cs.secondaryContainer,
+          color: Theme.of(context).scaffoldBackgroundColor,
           child: SafeArea(
             bottom: false,
-            child: InkWell(
-              onTap: () async {
-                await context.push('/wallpaper/auto');
-                if (mounted) {
-                  setState(() {});
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: NoorSpacing.md,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.autorenew_rounded,
-                      color: cs.onSecondaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NoorSpacing.md,
+                NoorSpacing.sm,
+                NoorSpacing.md,
+                NoorSpacing.xs,
+              ),
+              child: Material(
+                color: cs.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () async {
+                    await context.push('/wallpaper/auto');
+                    if (mounted) setState(() {});
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: NoorSpacing.md,
+                      vertical: NoorSpacing.sm,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        enabled
-                            ? 'Auto change is on. Photographs and text follow the Auto settings.'
-                            : 'Auto change is off. Tap to set it up.',
-                        style: TextStyle(
-                          color: cs.onSecondaryContainer,
-                          fontWeight: FontWeight.w700,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: enabled
+                                ? cs.primaryContainer
+                                : cs.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(
+                            Icons.autorenew_rounded,
+                            color: enabled
+                                ? cs.onPrimaryContainer
+                                : cs.onSurfaceVariant,
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: NoorSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                enabled ? 'Automatic rotation is on' : 'Automatic rotation is off',
+                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                enabled
+                                    ? 'Your selected wallpapers follow your schedule.'
+                                    : 'Set a schedule for your selected wallpapers.',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: NoorSpacing.xs),
+                        Icon(Icons.chevron_right_rounded, color: cs.primary),
+                      ],
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: cs.onSecondaryContainer,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
