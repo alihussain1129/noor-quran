@@ -23,46 +23,6 @@ class QuranSettingsScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [colors.primary, colors.primary.withValues(alpha: .82)],
-            ),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: colors.onPrimary.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(Icons.tune_rounded, color: colors.onPrimary, size: 25),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Your reading experience',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: colors.onPrimary, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text('A comfortable layout for every reading session.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onPrimary.withValues(alpha: .86))),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 22),
         _SettingsHeading(title: 'ARABIC & SCRIPT', subtitle: 'Choose the text appearance you read best.'),
         const SizedBox(height: 10),
         _SettingsCard(
