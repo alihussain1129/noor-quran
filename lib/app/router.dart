@@ -112,8 +112,7 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'audio/surah/:n',
                   builder: (_, state) => QuranAudioSurahScreen(
-                    number: int.tryParse(state.pathParameters['n'] ?? '') ?? 1,
-                    initialAyah: int.tryParse(state.uri.queryParameters['ayah'] ?? '') ?? 1,
+                    number: (int.tryParse(state.pathParameters['n'] ?? '') ?? 1).clamp(1, 114),
                   ),
                 ),
                 GoRoute(
