@@ -74,21 +74,15 @@ void main() {
     expect(find.text('Continue reading'), findsNothing);
   });
 
-  testWidgets('search narrows the list by meaning', (tester) async {
+  testWidgets('Surah discovery keeps search in one dedicated action', (
+    tester,
+  ) async {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'cow');
-    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.manage_search_rounded), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(find.text('Al-Baqara · The Cow'), findsOneWidget);
-    expect(find.text('Al-Faatiha · The Opening'), findsNothing);
-  });
-
-  testWidgets('search with no match shows an empty state', (tester) async {
-    await tester.pumpWidget(await _host(_two));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'zzzz');
-    await tester.pumpAndSettle();
-    expect(find.text('No surah matches your search.'), findsOneWidget);
+    expect(find.text('Al-Faatiha · The Opening'), findsOneWidget);
   });
 
   testWidgets('Madani filter hides Makki surahs', (tester) async {
