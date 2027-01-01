@@ -24,6 +24,7 @@ const _mp3QuranAudioSourceId = 'mp3quran_audio';
 const _selectedReciterPreference = 'quran_audio.reciter_id';
 const _luhaidanReciterId = 'mp3quran:luhaidan';
 const _misharyReciterId = 'mp3quran:123';
+const _misharyTimingCode = 'mishary-alafasy/r1';
 const _luhaidanAudioServer =
     'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/';
 const _misharyAudioServer =
