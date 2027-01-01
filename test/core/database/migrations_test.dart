@@ -45,6 +45,9 @@ void main() {
       migrations: appMigrations,
     );
     await seedContentRegistry(db);
+    final originalSourceCount = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM content_source',
+    );
     await db.close();
 
     final next = latestVersion(appMigrations) + 1;
@@ -60,7 +63,7 @@ void main() {
     final cols = await db.rawQuery('PRAGMA table_info(content_source)');
     expect(cols.map((c) => c['name']), contains('extra'));
     final count = await db.rawQuery('SELECT COUNT(*) AS c FROM content_source');
-    expect(count.first['c'], 5);
+    expect(count.first['c'], originalSourceCount.first['c']);
     await db.close();
   });
 
