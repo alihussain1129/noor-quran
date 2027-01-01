@@ -137,6 +137,138 @@ class WordTimeline {
     );
   }
 
+  /// Parses MP3Quran API v4 word timing tuples:
+  /// [ayah, word_position, start_ms, end_ms, occurrence].
+  ///
+  /// The timing response is tied to the exact chapter recording URL supplied
+  /// by the caller. A local-file SHA is attached when available so later
+  /// validation can reject timings for a replaced download.
+  static WordTimeline? tryParseMp3QuranV4(
+    Object? raw, {
+    required int expectedSurah,
+    required String audioUrl,
+    required int durationMs,
+    String audioSha256 = '',
+  }) {
+    final data = raw is Map && raw['data'] is Map
+        ? raw['data'] as Map
+        : raw;
+    if (data is! Map ||
+        _asInt(data['surah']) != expectedSurah ||
+        expectedSurah < 1 ||
+        expectedSurah > 114 ||
+        !audioUrl.startsWith('https://') ||
+        durationMs <= 0 ||
+        (audioSha256.isNotEmpty &&
+            !RegExp(r'^[a-fA-F0-9]{64}  /// Repeated recitations keep the same position and do not inflate this count.
+  int? wordCountForAyah(int ayah) {
+    final positions = <int>{};
+    for (final word in words) {
+      if (word.ayah == ayah) positions.add(word.position);
+    }
+    if (positions.isEmpty) return null;
+    final maximum = positions.reduce((a, b) => a > b ? a : b);
+    if (positions.length != maximum) return null;
+    for (var position = 1; position <= maximum; position++) {
+      if (!positions.contains(position)) return null;
+    }
+    return maximum;
+  }
+
+  /// Returns the word occurrence active at [positionMs].
+  /// Gaps, the recitation intro, and trailing silence return null.
+  WordSpan? wordAt(int positionMs) {
+    var low = 0;
+    var high = words.length - 1;
+    var found = -1;
+    while (low <= high) {
+      final mid = (low + high) >> 1;
+      if (words[mid].startMs <= positionMs) {
+        found = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    if (found < 0) return null;
+    final word = words[found];
+    return positionMs < word.endMs ? word : null;
+  }
+
+  static int? _secondsToMs(Object? value) {
+    if (value is num) {
+      if (!value.isFinite || value < 0) return null;
+      return (value * 1000).round();
+    }
+    return null;
+  }
+
+  static int? _asInt(Object? value) {
+    if (value is int) return value;
+    if (value is num && value.isFinite && value == value.roundToDouble()) {
+      return value.toInt();
+    }
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+}
+).hasMatch(audioSha256))) {
+      return null;
+    }
+    final rawWords = data['words'];
+    if (rawWords is! List || rawWords.isEmpty) return null;
+
+    final words = <WordSpan>[];
+    final occurrences = <String, int>{};
+    for (final item in rawWords) {
+      if (item is! List || item.length < 4) return null;
+      final ayah = _asInt(item[0]);
+      final position = _asInt(item[1]);
+      final start = _asInt(item[2]);
+      final end = _asInt(item[3]);
+      final suppliedOccurrence = item.length > 4 ? _asInt(item[4]) : null;
+      if (ayah == null ||
+          ayah < 1 ||
+          position == null ||
+          position < 1 ||
+          start == null ||
+          end == null ||
+          start < 0 ||
+          end <= start ||
+          end > durationMs + 3000 ||
+          (suppliedOccurrence != null && suppliedOccurrence < 1)) {
+        return null;
+      }
+      final key = '$ayah:$position';
+      final occurrence = suppliedOccurrence ?? ((occurrences[key] ?? 0) + 1);
+      occurrences[key] = occurrence;
+      words.add(
+        WordSpan(
+          ayah: ayah,
+          position: position,
+          occurrence: occurrence,
+          startMs: start,
+          endMs: end,
+        ),
+      );
+    }
+
+    for (var i = 1; i < words.length; i++) {
+      if (words[i].startMs < words[i - 1].startMs ||
+          words[i].startMs < words[i - 1].endMs) {
+        return null;
+      }
+    }
+
+    return WordTimeline._(
+      surah: expectedSurah,
+      audioUrl: audioUrl,
+      audioSha256: audioSha256.toLowerCase(),
+      durationMs: durationMs,
+      words: List.unmodifiable(words),
+    );
+  }
+
   /// Number of distinct Quran.com word positions represented for an ayah.
   /// Repeated recitations keep the same position and do not inflate this count.
   int? wordCountForAyah(int ayah) {
