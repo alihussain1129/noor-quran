@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/design_system/noor_tokens.dart';
 
-/// Overview tab for Wallpaper Studio. Navigation and live counts are supplied
-/// by the owning screen so this widget stays presentation-only.
+/// Editorial overview for the Wallpaper Studio. Actions and live counts are
+/// supplied by the owning screen; this widget does not own persistence.
 class WallpaperStudioOverviewTab extends StatelessWidget {
   const WallpaperStudioOverviewTab({
     super.key,
@@ -24,128 +24,335 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
   final VoidCallback onGalleryTap;
   final VoidCallback onSettingsTap;
 
-  Widget _statPill(BuildContext context, String label, IconData icon) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+  Widget _metric(
+    BuildContext context, {
+    required String value,
+    required String label,
+    required IconData icon,
+  }) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(NoorSpacing.md),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(30),
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65)),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 16),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Icon(icon, size: 19, color: theme.colorScheme.primary),
+            const SizedBox(height: NoorSpacing.sm),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _action({
+  Widget _destination(
+    BuildContext context, {
     required IconData icon,
+    required String eyebrow,
     required String title,
     required String subtitle,
+    required String trailing,
     required VoidCallback onTap,
-  }) =>
-      Card(
-        margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
-        child: ListTile(
-          leading: Icon(icon),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: onTap,
+  }) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(icon, color: theme.colorScheme.onPrimaryContainer),
+              ),
+              const SizedBox(width: NoorSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      eyebrow.toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: NoorSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    trailing,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: NoorSpacing.sm),
+                  Icon(Icons.arrow_forward_rounded, size: 19, color: theme.colorScheme.primary),
+                ],
+              ),
+            ],
+          ),
         ),
-      );
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final countLabel = builtinCount == null ? null : '$builtinCount photos';
+    final theme = Theme.of(context);
+    final totalLabel = builtinCount == null ? 'Built-in collection' : '$builtinCount photographs';
     return ListView(
-      padding: const EdgeInsets.all(NoorSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        NoorSpacing.md,
+        NoorSpacing.md,
+        NoorSpacing.md,
+        NoorSpacing.xl,
+      ),
       children: [
         Container(
-          padding: const EdgeInsets.all(NoorSpacing.lg),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                Theme.of(context).colorScheme.secondaryContainer,
-                Theme.of(context).colorScheme.surfaceContainerHigh,
-              ],
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF174F4C), Color(0xFF092D2D)],
             ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant
-                  .withValues(alpha: 0.55),
-            ),
+            borderRadius: BorderRadius.circular(26),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              const Icon(Icons.wallpaper_rounded, size: 30),
-              const SizedBox(height: 12),
-              Text(
-                'Your wallpaper studio',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Build a calm, personal wallpaper from Noor’s built-in photographs and your own private Gallery collection.',
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  if (countLabel != null) ...[
-                    _statPill(
-                      context,
-                      countLabel,
-                      Icons.auto_awesome_outlined,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  _statPill(
-                    context,
-                    '$savedCount saved',
-                    Icons.photo_library_outlined,
+              Positioned(
+                right: -42,
+                top: -52,
+                child: Container(
+                  width: 190,
+                  height: 190,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0x55C6A66B), width: 1.2),
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                '$enabledPersonalCount personal photos selected for automatic rotation',
-                style: Theme.of(context).textTheme.bodySmall,
+              Positioned(
+                right: 18,
+                top: 22,
+                child: Icon(
+                  Icons.mosque_rounded,
+                  size: 112,
+                  color: const Color(0x24F7F5EF),
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                '$importedPersonalCount personal photos saved on this device',
-                style: Theme.of(context).textTheme.bodySmall,
+              Padding(
+                padding: const EdgeInsets.all(NoorSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: const Color(0x22F7F5EF),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0x44F7F5EF)),
+                      ),
+                      child: const Text(
+                        'NOOR  ·  PERSONAL SPACE',
+                        style: TextStyle(
+                          color: Color(0xFFE8D7B5),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.35,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: NoorSpacing.lg),
+                    const SizedBox(
+                      width: 235,
+                      child: Text(
+                        'A calmer view,\nevery time you look.',
+                        style: TextStyle(
+                          color: Color(0xFFF7F5EF),
+                          fontSize: 27,
+                          height: 1.13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.55,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: NoorSpacing.sm),
+                    const SizedBox(
+                      width: 245,
+                      child: Text(
+                        'Create a thoughtful space with Quran-inspired wallpapers and photographs you love.',
+                        style: TextStyle(
+                          color: Color(0xFFD8E5DE),
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: NoorSpacing.lg),
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFF7F5EF),
+                        foregroundColor: const Color(0xFF125352),
+                      ),
+                      onPressed: onBuiltInTap,
+                      icon: const Icon(Icons.explore_outlined, size: 18),
+                      label: const Text('Explore wallpapers'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const SizedBox(height: NoorSpacing.lg),
-        _action(
-          icon: Icons.collections_bookmark_outlined,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Your collection',
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            Text(
+              'ON THIS DEVICE',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                letterSpacing: 1.0,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: NoorSpacing.sm),
+        Row(
+          children: [
+            _metric(
+              context,
+              value: builtinCount?.toString() ?? '—',
+              label: 'Built-in photos',
+              icon: Icons.photo_library_outlined,
+            ),
+            const SizedBox(width: NoorSpacing.sm),
+            _metric(
+              context,
+              value: importedPersonalCount.toString(),
+              label: 'Your photos',
+              icon: Icons.collections_outlined,
+            ),
+            const SizedBox(width: NoorSpacing.sm),
+            _metric(
+              context,
+              value: enabledPersonalCount.toString(),
+              label: 'In rotation',
+              icon: Icons.autorenew_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: NoorSpacing.xl),
+        Text(
+          'Make it yours',
+          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Choose a collection or fine-tune how your live wallpaper behaves.',
+          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: NoorSpacing.md),
+        _destination(
+          context,
+          icon: Icons.landscape_outlined,
+          eyebrow: 'Curated by Noor',
           title: 'Built-in photographs',
-          subtitle: builtinCount == null
-              ? 'Explore and select Noor’s built-in photographs.'
-              : 'Explore and select the $builtinCount built-in photographs.',
+          subtitle: 'Mosques, gardens, skies and more',
+          trailing: totalLabel,
           onTap: onBuiltInTap,
         ),
-        _action(
+        const SizedBox(height: NoorSpacing.sm),
+        _destination(
+          context,
           icon: Icons.photo_library_outlined,
-          title: 'My Gallery',
-          subtitle: 'Manage saved photos and choose what rotates.',
+          eyebrow: 'Your private collection',
+          title: 'My Wallpapers',
+          subtitle: 'Import photos and organise folders',
+          trailing: '$savedCount saved',
           onTap: onGalleryTap,
         ),
-        _action(
+        const SizedBox(height: NoorSpacing.sm),
+        _destination(
+          context,
           icon: Icons.tune_rounded,
+          eyebrow: 'Live experience',
           title: 'Live wallpaper settings',
-          subtitle: 'Configure content, clock, appearance and automatic changes.',
+          subtitle: 'Content, timing and text appearance',
+          trailing: 'Personalise',
           onTap: onSettingsTap,
+        ),
+        const SizedBox(height: NoorSpacing.md),
+        Container(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.shield_outlined, color: theme.colorScheme.primary, size: 20),
+              const SizedBox(width: NoorSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Your imported photographs stay on this device. Noor does not change your original Gallery files.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
