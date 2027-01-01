@@ -277,7 +277,14 @@ Future<PrebuiltOpenResult> openLicensedPrebuiltTafseerDb({
       );
     }
   } catch (_) {
-    await db.close();
+    try {
+      await db.close();
+    } catch (_) {}
+    // A database that fails any manifest/content check must never be left at
+    // the active destination where a later launch could mistake it as usable.
+    try {
+      if (destFile.existsSync()) await destFile.delete();
+    } catch (_) {}
     rethrow;
   }
   return PrebuiltOpenResult(db: db, copied: copied, manifest: m);
