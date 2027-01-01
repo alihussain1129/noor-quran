@@ -373,9 +373,15 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               });
             }
             if (continuous) {
+              final audio = QuranAudioController.instance;
+              final highlightedAyah = audio.isExternalPlayback &&
+                      audio.playingSurah == n
+                  ? audio.currentAyah
+                  : _ayah;
               return _ContinuousView(
                 ayahs: list,
                 current: _ayah,
+                highlightedAyah: highlightedAyah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
                 scriptEditionId: activeEditionId,
@@ -651,6 +657,7 @@ class _ContinuousView extends StatefulWidget {
   const _ContinuousView({
     required this.ayahs,
     required this.current,
+    required this.highlightedAyah,
     required this.size,
     required this.height,
     required this.scriptEditionId,
@@ -662,6 +669,8 @@ class _ContinuousView extends StatefulWidget {
   });
   final List<Ayah> ayahs;
   final int current;
+  /// Null while a synchronized external recording is between marked Ayahs.
+  final int? highlightedAyah;
   final double size;
   final double height;
   final String scriptEditionId;
@@ -895,7 +904,7 @@ class _ContinuousViewState extends State<_ContinuousView> {
                   openingBismillah: i == 0 ? widget.bismillah : null,
                   style: style,
                   palette: p,
-                  selected: widget.current == i + 1,
+                  selected: widget.highlightedAyah == i + 1,
                   wordHighlightEnabled: widget.wordHighlightEnabled,
                 ),
               ),
