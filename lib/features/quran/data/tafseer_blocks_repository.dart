@@ -101,6 +101,16 @@ class TafseerBlocksRepository {
     return sourceTitle;
   }
 
+  String _displayAttribution(String sourceId, String sourceAttribution) {
+    if (sourceId == 'quranenc_urdu_saadi_ur') {
+      return "Tafsir al-Sa'di (Urdu). Author: Abd al-Rahman ibn Nasir al-Sa'di. "
+          'Publisher: QuranEnc.com. Language: Urdu. Edition: 1.0.0. '
+          'Source: https://quranenc.com/en/browse/urdu_saadi. '
+          'Reproduced under QuranEnc.com publishing terms.';
+    }
+    return sourceAttribution;
+  }
+
   Future<List<TafseerBlocksPackInfo>> _packsFrom(Database db) async {
     final r = await db.query('tafseer_block_pack', orderBy: 'title');
     return [
@@ -118,7 +128,10 @@ class TafseerBlocksRepository {
           publisher: m['publisher'] as String?,
           version: m['version'] as String?,
           sourceUrl: m['source_url'] as String?,
-          attribution: m['attribution']! as String,
+          attribution: _displayAttribution(
+            m['source_id']! as String,
+            m['attribution']! as String,
+          ),
           licenceNote: m['licence_note'] as String?,
           blockCount: m['block_count']! as int,
         ),
