@@ -31,7 +31,7 @@ class WallpaperSpecialOccasionsCard extends StatelessWidget {
                   ),
                   SizedBox(height: 3),
                   Text(
-                    'On recognised dates including Ramadan, its last ten nights, Eid, Arafah and Ashura, Noor temporarily shows one relevant Quran Ayah or verified Hadith, then returns to your usual content preference.',
+                    'On recognised dates including Ramadan, its last ten nights, Eid, Arafah, Ashura and other recognised dates, Noor temporarily shows one relevant Quran Ayah or verified Hadith, then returns to your usual content preference.',
                   ),
                 ],
               ),
