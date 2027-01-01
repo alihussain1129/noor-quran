@@ -29,7 +29,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppLocalizations.of(tester.element(find.byType(SearchScreen))).searchSurahs), findsOneWidget);
+    final context = tester.element(find.byType(SearchScreen));
+    expect(
+      find.text(AppLocalizations.of(context).searchSurahs),
+      findsOneWidget,
+    );
     expect(find.text(surahMetaData.first.transliteration), findsOneWidget);
     expect(find.text(surahMetaData.first.english), findsOneWidget);
   });
