@@ -427,7 +427,6 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             ),
           ),
           const SizedBox(height: NoorSpacing.md),
-          const SizedBox(height: NoorSpacing.md),
           _heading('Appearance'),
           Card(
             margin: EdgeInsets.zero,
