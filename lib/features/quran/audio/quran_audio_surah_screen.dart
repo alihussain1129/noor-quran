@@ -121,7 +121,11 @@ class _QuranAudioSurahScreenState
                   : 1,
               onPlaybackStarted: (surah, ayah) {
                 if (context.mounted) {
-                  context.go('/quran/audio/surah/$surah?ayah=$ayah');
+                  context.go(
+                    _audio.isExternalPlayback
+                        ? '/quran/surah/$surah?ayah=$ayah'
+                        : '/quran/audio/surah/$surah?ayah=$ayah',
+                  );
                 }
               },
             ),
@@ -184,7 +188,11 @@ class _QuranAudioSurahScreenState
                     ayah: active ? (_audio.currentAyah ?? 1) : 1,
                     onPlaybackStarted: (surah, ayah) {
                       if (context.mounted) {
-                        context.go('/quran/audio/surah/$surah?ayah=$ayah');
+                        context.go(
+                    _audio.isExternalPlayback
+                        ? '/quran/surah/$surah?ayah=$ayah'
+                        : '/quran/audio/surah/$surah?ayah=$ayah',
+                  );
                       }
                     },
                   ),
