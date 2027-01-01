@@ -104,15 +104,14 @@ def main():
                 )
                 return 1
 
+        if type(manifest.get("blockCount")) is not int:
+            print("Refusing: invalid blockCount.")
+            return 1
         if type(manifest.get("emptyTextBlocks")) is not int:
             print("Refusing: invalid emptyTextBlocks count.")
             return 1
         if not 0 <= manifest["emptyTextBlocks"] <= manifest["blockCount"]:
             print("Refusing: emptyTextBlocks count is outside the pack.")
-            return 1
-
-        if type(manifest.get("blockCount")) is not int:
-            print("Refusing: invalid blockCount.")
             return 1
 
         if manifest["blockCount"] <= 0:
