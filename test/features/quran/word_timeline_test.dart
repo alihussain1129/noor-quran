@@ -153,6 +153,46 @@ void main() {
       expect(timeline.audioSha256, isNotEmpty);
     });
 
+    test('rejects missing or out-of-range Ayah coverage', () {
+      final missing = {
+        'data': {
+          'surah': 1,
+          'words': [
+            [1, 1, 100, 500, 1],
+          ],
+        },
+      };
+      expect(
+        WordTimeline.tryParseMp3QuranV4(
+          missing,
+          expectedSurah: 1,
+          audioUrl: url,
+          durationMs: 45000,
+          expectedAyahCount: 2,
+        ),
+        isNull,
+      );
+      final outOfRange = {
+        'data': {
+          'surah': 1,
+          'words': [
+            [1, 1, 100, 500, 1],
+            [2, 1, 600, 900, 1],
+          ],
+        },
+      };
+      expect(
+        WordTimeline.tryParseMp3QuranV4(
+          outOfRange,
+          expectedSurah: 1,
+          audioUrl: url,
+          durationMs: 45000,
+          expectedAyahCount: 1,
+        ),
+        isNull,
+      );
+    });
+
     test('rejects wrong surah, invalid hashes, and overlapping timings', () {
       final payload = {
         'data': {
