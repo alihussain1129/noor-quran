@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/tafseer_inline.dart';
 import '../data/translation_settings.dart';
+import '../data/translation_providers.dart';
 
 /// Height the switches need when used as an AppBar bottom.
 const double readerSwitchesHeight = 56;
@@ -27,26 +28,32 @@ class ReaderContentSwitches extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tarjuma = ref.watch(tarjumaVisibleProvider);
     final tafseer = ref.watch(tafseerInlineProvider.select((s) => s.enabled));
+    final hasTranslations = ref.watch(translationPacksProvider).maybeWhen(
+      data: (packs) => packs.isNotEmpty,
+      orElse: () => false,
+    );
     return SizedBox(
       height: readerSwitchesHeight,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
         child: Row(
           children: [
-            Expanded(
-              child: _Pill(
-                switchKey: const Key('tarjuma-switch'),
-                icon: Icons.menu_book_outlined,
-                label: 'Tarjuma',
-                on: tarjuma,
-                accent: accent,
-                text: text,
-                muted: muted,
-                onChanged: (v) =>
-                    unawaited(ref.read(tarjumaVisibleProvider.notifier).set(v)),
+            if (hasTranslations)
+              Expanded(
+                child: _Pill(
+                  switchKey: const Key('tarjuma-switch'),
+                  icon: Icons.menu_book_outlined,
+                  label: 'Tarjuma',
+                  on: tarjuma,
+                  accent: accent,
+                  text: text,
+                  muted: muted,
+                  onChanged: (v) => unawaited(
+                    ref.read(tarjumaVisibleProvider.notifier).set(v),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
+            if (hasTranslations) const SizedBox(width: 10),
             Expanded(
               child: _Pill(
                 switchKey: const Key('tafseer-switch'),
