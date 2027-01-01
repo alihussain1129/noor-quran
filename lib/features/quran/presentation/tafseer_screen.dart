@@ -89,7 +89,7 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
       // explicitly selected. Legacy imports remain available as alternatives.
       if (blockPacks.isNotEmpty) {
         selectedBlocks = blockPacks.first;
-      } else if (packs.isNotEmpty) {
+      } else if (packs.isNotEmpty && !blocksState.isLoading) {
         selected = packs.first;
       }
     }
