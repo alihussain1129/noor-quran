@@ -165,15 +165,17 @@ void main() {
     await db.close();
   });
 
-  test('MP3Quran API timings remain pending separate owner review', () async {
+  test('MP3Quran API timings allow owner-approved personal offline cache only', () async {
     final db = await open();
     await seedContentRegistry(db);
     await applyRegistryReviews(db);
     final timing = (await ContentRegistryRepository(db).entries())
         .firstWhere((e) => e.source.id == 'mp3quran_word_timings');
     expect(timing.licence?.status, VerificationStatus.licencePending);
-    expect(timing.licence?.offlineStorageAllowed, isNot(true));
+    expect(timing.licence?.offlineStorageAllowed, isTrue);
     expect(timing.licence?.redistributionAllowed, isNot(true));
+    expect(timing.licence?.notes, contains('Owner-approved personal local cache'));
+    expect(timing.licence?.updatePolicy, contains('not a licence grant'));
     expect(timing.canBundle, isFalse);
     await db.close();
   });
