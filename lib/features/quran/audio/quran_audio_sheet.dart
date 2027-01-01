@@ -30,7 +30,8 @@ const _misharyAudioServer =
 const _mp3QuranTimingBase =
     'https://api.mp3quran.net/v4/recitations/';
 const _misharyTimingCode = 'mishary-alafasy/r1';
-const _luhaidanTimingCode = 'muhammad-luhaidan/r1';
+const _luhaidanTimingBase =
+    'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/timings/';
 
 Future<void> showQuranAudioSheet(
   BuildContext context, {
@@ -229,7 +230,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             : _savedPlaybackReciter,
         audioUrl: hasLocalFile ? null : streamUrl,
         wordTimingUrl: _wordTimingUrlFor(surah, isLuhaidan),
-        timingSourceId: 'mp3quran_word_timings',
+        timingSourceId: isLuhaidan
+            ? 'luhaidan_word_timings'
+            : 'mp3quran_word_timings',
         timingAudioUrl: _audioUriForReciter(surah, isLuhaidan).toString(),
         cacheWordTimings: true,
         allowAyahTiming: true,
@@ -249,8 +252,10 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   }
 
   String _wordTimingUrlFor(int surah, bool luhaidan) {
-    final code = luhaidan ? _luhaidanTimingCode : _misharyTimingCode;
-    return '$_mp3QuranTimingBase/$code/surahs/$surah/word-timings?all=true';
+    if (luhaidan) {
+      return '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json';
+    }
+    return '$_mp3QuranTimingBase/$_misharyTimingCode/surahs/$surah/word-timings?all=true';
   }
 
   Future<void> _loadFiles() async {
@@ -456,16 +461,21 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         whereArgs: [_reciterId, surah],
       );
 
-      final timingCached =
-          await _audio.cacheMp3QuranWordTimingForDownloadedAudio(
-        database: ref.read(databaseProvider),
-        audioFile: file,
-        surah: surah,
-        recitationCode: _useLuhaidan
-            ? _luhaidanTimingCode
-            : _misharyTimingCode,
-        audioUrl: _audioUri(surah).toString(),
-      );
+      final timingCached = _useLuhaidan
+          ? await _audio.cacheWordTimingForDownloadedAudio(
+              database: ref.read(databaseProvider),
+              audioFile: file,
+              surah: surah,
+              timingUrl: _wordTimingUrl(surah)!,
+              audioUrl: _audioUri(surah).toString(),
+            )
+          : await _audio.cacheMp3QuranWordTimingForDownloadedAudio(
+              database: ref.read(databaseProvider),
+              audioFile: file,
+              surah: surah,
+              recitationCode: _misharyTimingCode,
+              audioUrl: _audioUri(surah).toString(),
+            );
       if (!timingCached && mounted) {
         _message(AppLocalizations.of(context).quranTimingUnavailable);
       }
@@ -607,7 +617,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         startingAyah: startingAyah,
         reciterId: _reciterId,
         wordTimingUrl: _wordTimingUrl(surah),
-        timingSourceId: 'mp3quran_word_timings',
+        timingSourceId: _useLuhaidan
+            ? 'luhaidan_word_timings'
+            : 'mp3quran_word_timings',
         timingAudioUrl: _audioUri(surah).toString(),
         cacheWordTimings: true,
         allowAyahTiming: true,
