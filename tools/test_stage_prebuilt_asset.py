@@ -70,7 +70,7 @@ class StagePrebuiltAssetTests(unittest.TestCase):
             "dbBytes": len(self.db_bytes),
             "integrityCheck": "ok",
             "blockCount": 7150,
-            "emptyTextBlocks": 0,
+            "emptyTextBlocks": 335,
             "uncoveredAyahCount": 0,
         }
         self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
@@ -112,6 +112,23 @@ class StagePrebuiltAssetTests(unittest.TestCase):
 
         self.assertEqual(result, 1)
         self.assertIn("dbSha256 mismatch", output)
+        self.assertFalse(self.output.exists())
+
+    def test_empty_structural_blocks_are_allowed_with_full_ayah_coverage(self):
+        self.write_review(True)
+        self.write_manifest()
+        result, output = self.run_main()
+        self.assertEqual(result, 0, output)
+
+    def test_invalid_empty_block_count_refuses(self):
+        self.write_review(True)
+        self.write_manifest()
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["emptyTextBlocks"] = manifest["blockCount"] + 1
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+        result, output = self.run_main()
+        self.assertEqual(result, 1)
+        self.assertIn("emptyTextBlocks count is outside the pack", output)
         self.assertFalse(self.output.exists())
 
     def test_zero_block_count_refuses_without_copying(self):
