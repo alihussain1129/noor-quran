@@ -28,7 +28,7 @@ class WordSpan {
 }
 
 /// Word-level timing bound to one exact audio recording.
-const int AyahTimingDurationToleranceMs = 3000;
+const int _durationToleranceMs = 3000;
 
 class WordTimeline {
   WordTimeline._({
@@ -248,7 +248,7 @@ class WordTimeline {
             audioSha256 != expectedAudioSha256.toLowerCase()) ||
         (expectedDurationMs != null &&
             (durationMs - expectedDurationMs).abs() >
-                AyahTimingDurationToleranceMs)) {
+                _durationToleranceMs)) {
       return false;
     }
     for (final word in words) {
