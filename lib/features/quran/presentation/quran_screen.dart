@@ -10,6 +10,7 @@ import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../audio/quran_audio_sheet.dart';
+import '../audio/quran_audio_controller.dart';
 import '../data/quran_providers.dart';
 import '../data/reading_position.dart';
 import '../data/surah_favourites.dart';
@@ -303,7 +304,10 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                     ayah: 1,
                     onPlaybackStarted: (number, ayah) {
                       if (context.mounted) {
-                        context.push('/quran/audio/surah/$number?ayah=$ayah');
+                        final route = QuranAudioController.instance.isExternalPlayback
+                            ? '/quran/surah/$number?ayah=$ayah'
+                            : '/quran/audio/surah/$number?ayah=$ayah';
+                        context.push(route);
                       }
                     },
                   ),
