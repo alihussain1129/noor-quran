@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
@@ -18,7 +20,86 @@ class ReadingPosition {
   String toString() => 'ReadingPosition($surah:$ayah)';
 }
 
+class ReadingHistoryEntry {
+  const ReadingHistoryEntry({
+    required this.surah,
+    required this.ayah,
+    required this.visitedAt,
+  });
+
+  final int surah;
+  final int ayah;
+  final int visitedAt;
+
+  Map<String, int> toJson() => {
+    'surah': surah,
+    'ayah': ayah,
+    'visitedAt': visitedAt,
+  };
+}
+
 bool _validSurah(int s) => s >= 1 && s <= 114;
+bool _validAyah(int surah, int ayah) =>
+    _validSurah(surah) && ayah >= 1 && ayah <= 286;
+
+class ReadingHistoryNotifier extends Notifier<List<ReadingHistoryEntry>> {
+  static const _key = 'quran.reading_history';
+  static const _maximumEntries = 30;
+
+  @override
+  List<ReadingHistoryEntry> build() {
+    final raw = ref.read(sharedPrefsProvider).getString(_key);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map((item) {
+            final surah = (item['surah'] as num?)?.toInt() ?? 0;
+            final ayah = (item['ayah'] as num?)?.toInt() ?? 0;
+            final visitedAt = (item['visitedAt'] as num?)?.toInt() ?? 0;
+            return ReadingHistoryEntry(
+              surah: surah,
+              ayah: ayah,
+              visitedAt: visitedAt,
+            );
+          })
+          .where((item) => _validAyah(item.surah, item.ayah))
+          .take(_maximumEntries)
+          .toList(growable: false);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> record(int surah, int ayah) async {
+    if (!_validAyah(surah, ayah)) return;
+    final entry = ReadingHistoryEntry(
+      surah: surah,
+      ayah: ayah,
+      visitedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    state = [
+      entry,
+      ...state.where((item) => item.surah != surah || item.ayah != ayah),
+    ].take(_maximumEntries).toList(growable: false);
+    await ref.read(sharedPrefsProvider).setString(
+      _key,
+      jsonEncode(state.map((item) => item.toJson()).toList()),
+    );
+  }
+
+  Future<void> clear() async {
+    state = const [];
+    await ref.read(sharedPrefsProvider).remove(_key);
+  }
+}
+
+final readingHistoryProvider =
+    NotifierProvider<ReadingHistoryNotifier, List<ReadingHistoryEntry>>(
+      ReadingHistoryNotifier.new,
+    );
 
 /// The last place the reader was. Identity is surah + ayah, never a page or
 /// scroll offset, so it survives font-size and mode changes.
@@ -31,16 +112,17 @@ class LastReadNotifier extends Notifier<ReadingPosition?> {
     final p = ref.read(sharedPrefsProvider);
     final s = p.getInt(_kSurah);
     final a = p.getInt(_kAyah);
-    if (s == null || a == null || !_validSurah(s) || a < 1) return null;
+    if (s == null || a == null || !_validAyah(s, a)) return null;
     return ReadingPosition(s, a);
   }
 
   Future<void> save(int surah, int ayah) async {
-    if (!_validSurah(surah) || ayah < 1) return;
+    if (!_validAyah(surah, ayah)) return;
     state = ReadingPosition(surah, ayah);
     final p = ref.read(sharedPrefsProvider);
     await p.setInt(_kSurah, surah);
     await p.setInt(_kAyah, ayah);
+    await ref.read(readingHistoryProvider.notifier).record(surah, ayah);
   }
 }
 
