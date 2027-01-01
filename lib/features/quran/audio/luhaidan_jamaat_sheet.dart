@@ -851,21 +851,36 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                 }
                 final episodes = snapshot.data ?? const [];
                 if (episodes.isEmpty) {
-                  return ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(28),
-                    children: [
-                      const SizedBox(height: 36),
-                      Icon(Icons.library_music_outlined, size: 48, color: colors.onSurfaceVariant),
-                      const SizedBox(height: 12),
-                      Text('No recordings available',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Text('Pull down to refresh the published recording feed.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
-                    ],
+                  return RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(28),
+                      children: [
+                        const SizedBox(height: 36),
+                        Icon(
+                          Icons.library_music_outlined,
+                          size: 48,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No recordings available',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Pull down to refresh the published recording feed.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 }
                 return RefreshIndicator(
