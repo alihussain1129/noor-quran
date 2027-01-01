@@ -28,6 +28,8 @@ class WordSpan {
 }
 
 /// Word-level timing bound to one exact audio recording.
+const int AyahTimingDurationToleranceMs = 3000;
+
 class WordTimeline {
   WordTimeline._({
     required this.surah,
@@ -228,6 +230,36 @@ class WordTimeline {
     }
     return timeline;
   }
+  /// Confirms that these timings belong to the selected recording and
+  /// contain a complete word sequence for every Ayah in the Surah.
+  ///
+  /// When audio is downloaded, its SHA-256 is the strongest identity check.
+  /// Streaming playback uses the exact provider URL and decoded duration.
+  bool matchesRecording({
+    String? expectedAudioUrl,
+    String? expectedAudioSha256,
+    int? expectedDurationMs,
+    required int expectedAyahCount,
+  }) {
+    if (expectedAyahCount < 1 ||
+        (expectedAudioUrl != null && audioUrl != expectedAudioUrl) ||
+        (expectedAudioSha256 != null &&
+            expectedAudioSha256.isNotEmpty &&
+            audioSha256 != expectedAudioSha256.toLowerCase()) ||
+        (expectedDurationMs != null &&
+            (durationMs - expectedDurationMs).abs() >
+                AyahTimingDurationToleranceMs)) {
+      return false;
+    }
+    for (final word in words) {
+      if (word.ayah < 0 || word.ayah > expectedAyahCount) return false;
+    }
+    for (var ayah = 1; ayah <= expectedAyahCount; ayah++) {
+      if (wordCountForAyah(ayah) == null) return false;
+    }
+    return true;
+  }
+
   /// Number of distinct Quran.com word positions represented for an ayah.
   /// Repeated recitations keep the same position and do not inflate this count.
   int? wordCountForAyah(int ayah) {
