@@ -283,15 +283,15 @@ class _LocationSummary extends StatelessWidget {
                 ),
               ),
               TextButton(
-                  onPressed: busy ? null : onUseLocation,
-                  child: busy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(actionLabel),
-                ),
+                onPressed: busy ? null : onUseLocation,
+                child: busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(actionLabel),
+              ),
             ],
           ),
           Text(
