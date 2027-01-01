@@ -210,7 +210,7 @@ class _TafseerPacksScreenState extends ConsumerState<TafseerPacksScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
-              onPressed: () => context.push('/more/tafseer-search'),
+              onPressed: () => context.push('/quran/tafseer-search'),
               icon: const Icon(Icons.search_rounded),
               label: const Text('Search tafseer'),
             ),
