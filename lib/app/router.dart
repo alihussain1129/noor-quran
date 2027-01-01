@@ -106,7 +106,7 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'downloads',
                   builder: (_, _) => Scaffold(
-                    appBar: AppBar(title: const Text('Quran Downloads')),
+                    appBar: AppBar(title: const Text('Downloads')),
                     body: const QuranDownloadsScreen(),
                   ),
                 ),
