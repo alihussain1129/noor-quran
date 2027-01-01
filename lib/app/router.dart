@@ -166,9 +166,7 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
           routes: [
             GoRoute(
               path: '/more',
-              builder: (_, state) => state.uri.path == '/more/settings'
-                  ? const SettingsScreen()
-                  : const MoreScreen(),
+              builder: (_, _) => const MoreScreen(),
               routes: [
                 GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
                 GoRoute(
