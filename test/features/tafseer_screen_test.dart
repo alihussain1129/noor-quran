@@ -5,10 +5,21 @@ import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/tafseer_position.dart';
 import 'package:noor/features/quran/data/tafseer_providers.dart';
+import 'package:noor/features/quran/data/tafseer_blocks_providers.dart';
 import 'package:noor/features/quran/presentation/tafseer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Fixture text is fake on purpose.
+const _blockPack = TafseerBlocksPackInfo(
+  id: 'block-pack',
+  sourceId: 'block-source',
+  title: 'BLOCK-TITLE',
+  author: 'BLOCK-AUTHOR',
+  language: 'ur',
+  attribution: 'BLOCK-ATTRIBUTION',
+  blockCount: 1,
+);
+
 const _pack = TafseerPack(
   id: 'test-pack',
   sourceId: 'test-source',
@@ -27,10 +38,25 @@ Future<SharedPreferences> _prefs() async {
 Widget _host({
   required List<TafseerPack> packs,
   required SharedPreferences prefs,
+  List<TafseerBlocksPackInfo> blockPacks = const [],
 }) => ProviderScope(
   overrides: [
     sharedPrefsProvider.overrideWithValue(prefs),
     tafseerPacksProvider.overrideWith((ref) async => packs),
+    tafseerBlocksPacksProvider.overrideWith((ref) async => blockPacks),
+    tafseerBlocksForAyahProvider.overrideWith(
+      (ref, key) async => [
+        const TafseerBlock(
+          id: 1,
+          surah: 1,
+          ayahStart: 1,
+          ayahEnd: 1,
+          type: 'ayah',
+          text: 'BLOCK-BODY',
+        ),
+      ],
+    ),
+    tafseerBlocksForSurahProvider.overrideWith((ref, key) async => const []),
     tafseerEntryProvider.overrideWith(
       (ref, key) async => TafseerEntry(
         ayahStart: key.ayah,
@@ -47,6 +73,23 @@ Widget _host({
 );
 
 void main() {
+  testWidgets('prefers the bundled block edition when both stores have packs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        packs: const [_pack],
+        blockPacks: const [_blockPack],
+        prefs: await _prefs(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('BLOCK-BODY'), findsOneWidget);
+    expect(find.text('BLOCK-AUTHOR'), findsOneWidget);
+    expect(find.text('TEST-BODY-1'), findsNothing);
+  });
+
   testWidgets('no pack installed shows the honest note', (tester) async {
     await tester.pumpWidget(_host(packs: const [], prefs: await _prefs()));
     await tester.pumpAndSettle();
