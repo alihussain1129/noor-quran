@@ -524,7 +524,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        enabled ? 'Your live wallpaper is active' : 'Make your screen your own',
+                                        enabled ? 'Automatic rotation is active' : 'Make your screen your own',
                                         style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
                                       ),
                                       const SizedBox(height: 4),
