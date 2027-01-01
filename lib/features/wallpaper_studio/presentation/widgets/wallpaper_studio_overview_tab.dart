@@ -84,12 +84,11 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final totalLabel = builtinCount == null ? 'Built-in collection' : '$builtinCount photos';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(NoorSpacing.md, NoorSpacing.lg, NoorSpacing.md, NoorSpacing.xl),
       children: [
-        Text('Wallpaper Studio', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        Text('Make this space your own', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         const SizedBox(height: NoorSpacing.xs),
         Text('A quieter, more personal look for your screen.', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
         const SizedBox(height: NoorSpacing.lg),
@@ -169,8 +168,6 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
             Expanded(child: Text('Your personal photos stay on this device. Original Gallery files are left unchanged.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.4))),
           ],
         ),
-        const SizedBox(height: NoorSpacing.sm),
-        Text(totalLabel, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
       ],
     );
   }
