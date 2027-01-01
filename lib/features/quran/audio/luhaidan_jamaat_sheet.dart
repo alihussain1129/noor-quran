@@ -428,17 +428,39 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       // save the user's confirmed passage, and reuse it for later playback.
       final passage = await _resolvePassage(episode);
       if (passage == null || !mounted) return;
-      await _audio.playExternal(
-        id: passage.id,
-        title: passage.title,
-        audioUrl: passage.audioUrl.toString(),
-        localFilePath: (await _localFile(passage))?.path,
-        artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
-        reciterId: 'mp3quran:luhaidan',
-        surah: passage.surahNumber,
-        startAyah: passage.startAyah,
-      );
+      final offlineFile = await _localFile(passage);
+      var streamedAfterOfflineFailure = false;
+      try {
+        await _audio.playExternal(
+          id: passage.id,
+          title: passage.title,
+          audioUrl: passage.audioUrl.toString(),
+          localFilePath: offlineFile?.path,
+          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
+          reciterId: 'mp3quran:luhaidan',
+          surah: passage.surahNumber,
+          startAyah: passage.startAyah,
+        );
+      } catch (_) {
+        // A file can pass its header check but still be unreadable by the
+        // platform decoder. If an offline copy exists, recover by streaming
+        // the publisher source rather than leaving Play permanently broken.
+        if (offlineFile == null) rethrow;
+        streamedAfterOfflineFailure = true;
+        await _audio.playExternal(
+          id: passage.id,
+          title: passage.title,
+          audioUrl: passage.audioUrl.toString(),
+          artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
+          reciterId: 'mp3quran:luhaidan',
+          surah: passage.surahNumber,
+          startAyah: passage.startAyah,
+        );
+      }
       if (!mounted) return;
+      if (streamedAfterOfflineFailure) {
+        _message('The saved copy could not be opened. Streaming this recording instead.');
+      }
 
       // Validate saved timing against the decoded recording before applying
       // it. The same episode must never inherit timings from another MP3.
