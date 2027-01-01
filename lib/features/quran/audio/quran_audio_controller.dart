@@ -107,7 +107,7 @@ class QuranAudioController extends ChangeNotifier {
       )) {
         return false;
       }
-      return _wordTimingCache.write(audioFile, response.data);
+      return await _wordTimingCache.write(audioFile, response.data);
     } catch (_) {
       // Timing preparation is optional; never fail a valid audio download.
       return false;
@@ -260,7 +260,7 @@ class QuranAudioController extends ChangeNotifier {
         );
     final wordTimeline = wordTimingAllowed
         ? await _loadWordTimeline(
-            wordTimingUrl!,
+            wordTimingUrl,
             surah: surah,
             audioUrl: audioUrl,
             timingAudioUrl: timingAudioUrl ?? audioUrl,
