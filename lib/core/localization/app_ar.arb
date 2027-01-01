@@ -243,5 +243,8 @@
   "quranSearch": "البحث في القرآن",
   "quranTimingSourcePendingReview": "تم إيقاف تمييز الآيات والكلمات المتزامن لهذا القارئ حتى مراجعة مصدر بيانات التوقيت. يظل تشغيل الصوت وتنزيله متاحين.",
   "quranJamaatTaraweeh": "تسجيلات الجماعة والتراويح",
-  "readerTafseerUnderAyah": "عرض التفسير أسفل كل آية"
+  "readerTafseerUnderAyah": "عرض التفسير أسفل كل آية",
+  "tafseerUnderEachAyah": "التفسير أسفل كل آية",
+  "tafseerAboutSurah": "حول هذه السورة",
+  "tafseerLoading": "جارٍ تحميل التفسير…"
 }
