@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/content/content_providers.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/content/content_registry_repository.dart';
 import '../../../core/storage/prefs.dart';
 import '../data/surah_meta_data.dart';
@@ -820,6 +821,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   }
 
   Widget _playerPanel(ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final surah = _playingSurah!;
     final timingsReady = _timingSurah == surah &&
         (_timings.isNotEmpty || _audio.wordTimeline != null);
@@ -950,11 +952,21 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             },
           ),
           if (!timingsReady)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'Loading Ayah timings… Previous/next and repeat will be available when timings load.',
-                style: TextStyle(fontSize: 11),
+                _audio.timingLoading
+                    ? l.quranTimingLoading
+                    : l.quranTimingUnavailable,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          if (_audio.wordTimeline != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l.quranWordTimingNotice,
+                style: theme.textTheme.bodySmall,
               ),
             ),
         ],
