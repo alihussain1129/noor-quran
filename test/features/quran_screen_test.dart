@@ -90,7 +90,9 @@ void main() {
   ) async {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Quran audio & downloads'), findsOneWidget);
+    expect(find.text('Listen'), findsOneWidget);
+    expect(find.text('Downloads'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('Madani filter hides Makki surahs', (tester) async {
