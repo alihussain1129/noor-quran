@@ -157,7 +157,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
         return ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: SizedBox(
-            height: 330,
+            height: 270,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -291,11 +291,11 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
           Text(
             'Choose the colour for every text element on your live wallpaper.',
-            style: Theme.of(context).textTheme.bodyLarge,
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 14),
           _preview(settings),
@@ -329,7 +329,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
                 : 'This is the shared fallback colour. You can set separate colours for the clock, Gregorian and Hijri dates, Arabic Ayah, translation, reference, prayer names and times, and countdown.',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
           if (settings.textColorMode == WallpaperTextColorMode.custom) ...[
             Text('Global font colour', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -399,7 +399,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
               icon: const Icon(Icons.colorize_rounded),
               label: const Text('Choose global colour'),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             Text('Independent text colours', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(
@@ -416,7 +416,9 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
               ('countdown', 'Next-prayer countdown'),
             ])
               ListTile(
-                contentPadding: EdgeInsets.zero,
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 title: Text(item.$2),
                 subtitle: Text(
                   '#${settings.textColorFor(item.$1).toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
