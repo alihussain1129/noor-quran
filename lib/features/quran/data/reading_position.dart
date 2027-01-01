@@ -123,7 +123,13 @@ class LastReadNotifier extends Notifier<ReadingPosition?> {
     final p = ref.read(sharedPrefsProvider);
     await p.setInt(_kSurah, surah);
     await p.setInt(_kAyah, ayah);
-    await ref.read(readingHistoryProvider.notifier).record(surah, ayah);
+    final history = ref.read(readingHistoryProvider);
+    final alreadyMostRecent = history.isNotEmpty &&
+        history.first.surah == surah &&
+        history.first.ayah == ayah;
+    if (!alreadyMostRecent) {
+      await ref.read(readingHistoryProvider.notifier).record(surah, ayah);
+    }
   }
 }
 
