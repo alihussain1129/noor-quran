@@ -16,8 +16,7 @@ import 'word_timing_cache.dart';
 import '../data/surah_meta_data.dart';
 
 const _reciterId = 'mp3quran:123';
-const _timingReadId = 123;
-const _timingEndpoint = 'https://www.mp3quran.net/api/v3/ayat_timing';
+const _mp3QuranV4Base = 'https://api.mp3quran.net/v4/recitations';
 
 /// Owns playback state and ayah synchronisation for Quran recitation. It
 /// outlives the audio sheet, so the reader and the player bar keep following
@@ -108,6 +107,65 @@ class QuranAudioController extends ChangeNotifier {
       )) {
         return false;
       }
+      return await _wordTimingCache.write(audioFile, response.data);
+    } catch (_) {
+      // Timing preparation is optional; never fail a valid audio download.
+      return false;
+    }
+  }
+
+  /// Downloads MP3Quran v4 word timings and stores them beside the exact
+  /// downloaded recording. The sidecar is private to Noor and is read before
+  /// any network request during offline playback.
+  Future<bool> cacheMp3QuranWordTimingForDownloadedAudio({
+    required Database database,
+    required File audioFile,
+    required int surah,
+    required String recitationCode,
+    required String audioUrl,
+  }) async {
+    if (surah < 1 || surah > surahMetaData.length) return false;
+    try {
+      if (!await audioFile.exists() || await audioFile.length() == 0) {
+        return false;
+      }
+      if (!await _timingSourceCleared(
+        database,
+        'mp3quran_word_timings',
+        requireOfflineStorage: true,
+      )) {
+        return false;
+      }
+
+      final probe = AudioPlayer();
+      int? durationMs;
+      try {
+        await probe.setFilePath(audioFile.path);
+        durationMs = probe.duration?.inMilliseconds;
+      } finally {
+        await probe.dispose();
+      }
+      if (durationMs == null || durationMs <= 0) return false;
+
+      final response = await _dio.get<dynamic>(
+        '$_mp3QuranV4Base/$recitationCode/surahs/$surah/word-timings',
+        queryParameters: const {'all': 'true'},
+        options: Options(
+          responseType: ResponseType.json,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 25),
+        ),
+      );
+      final digest = (await sha256.bind(audioFile.openRead()).first).toString();
+      final timeline = WordTimeline.tryParseMp3QuranV4(
+        response.data,
+        expectedSurah: surah,
+        audioUrl: audioUrl,
+        durationMs: durationMs,
+        expectedAyahCount: surahMetaData[surah - 1].ayahs,
+        audioSha256: digest,
+      );
+      if (timeline == null) return false;
       return await _wordTimingCache.write(audioFile, response.data);
     } catch (_) {
       // Timing preparation is optional; never fail a valid audio download.
@@ -743,9 +801,9 @@ class QuranAudioController extends ChangeNotifier {
           : null;
     }
 
-    // A downloaded recording can keep CC0 timing data beside it, allowing
-    // word highlighting to work without a network. Provider timing metadata
-    // is not cached unless its own offline-storage permission is cleared.
+    // A downloaded recording keeps its approved word-timing payload beside
+    // the audio. This is checked first so playback remains synchronized
+    // without a network connection.
     if (cacheLocally && localFile != null) {
       final cached = await _wordTimingCache.read(localFile);
       if (cached != null) {
