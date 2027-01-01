@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/content/content_providers.dart';
@@ -10,7 +11,9 @@ import '../audio/quran_audio_controller.dart';
 import '../data/surah_meta_data.dart';
 
 class QuranDownloadsScreen extends ConsumerStatefulWidget {
-  const QuranDownloadsScreen({super.key});
+  const QuranDownloadsScreen({super.key, this.onBrowseRecitations});
+
+  final VoidCallback? onBrowseRecitations;
 
   @override
   ConsumerState<QuranDownloadsScreen> createState() => _QuranDownloadsScreenState();
@@ -20,8 +23,6 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
   final _downloads = QuranAudioDownloads();
   late Future<List<File>> _files;
   late Future<List<Map<String, Object?>>> _transfers;
-  TabController? _tabController;
-  bool _wasDownloadsTab = false;
 
   @override
   void initState() {
@@ -30,29 +31,13 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
     _transfers = _loadTransfers();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final controller = DefaultTabController.maybeOf(context);
-    if (controller == _tabController) return;
-    _tabController?.removeListener(_onTabChanged);
-    _tabController = controller;
-    _wasDownloadsTab = controller?.index == 2;
-    controller?.addListener(_onTabChanged);
-  }
-
-  void _onTabChanged() {
-    final controller = _tabController;
-    if (controller == null) return;
-    final selected = controller.index == 2 && !controller.indexIsChanging;
-    if (selected && !_wasDownloadsTab) _refresh();
-    _wasDownloadsTab = selected;
-  }
-
-  @override
-  void dispose() {
-    _tabController?.removeListener(_onTabChanged);
-    super.dispose();
+  void _browseRecitations() {
+    final callback = widget.onBrowseRecitations;
+    if (callback != null) {
+      callback();
+    } else {
+      context.go('/quran?tab=listen');
+    }
   }
 
   Future<List<Map<String, Object?>>> _loadTransfers() async {
@@ -255,7 +240,7 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                             foregroundColor: colors.primary,
                             backgroundColor: colors.onPrimary,
                           ),
-                          onPressed: () => DefaultTabController.of(context).animateTo(1),
+                          onPressed: _browseRecitations,
                           icon: const Icon(Icons.headphones_rounded, size: 18),
                           label: const Text('Browse'),
                         ),
