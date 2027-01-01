@@ -18,6 +18,35 @@ Map<String, Object?> _payload({
       ],
 };
 
+List<Map<String, Object?>> _completeFatihaWords() {
+  final words = <Map<String, Object?>>[];
+  var startMs = 1000;
+  for (var ayah = 1; ayah <= 7; ayah++) {
+    for (var position = 1; position <= 3; position++) {
+      words.add({
+        'ayah': '1:$ayah',
+        'position': position,
+        'start': startMs / 1000,
+        'end': (startMs + 180) / 1000,
+      });
+      startMs += 200;
+    }
+  }
+  return words;
+}
+
+Map<String, Object?> _completeFatihaPayload({
+  List<Map<String, Object?>>? words,
+}) => {
+  'surah': 1,
+  'audio': {
+    'url': 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/001.mp3',
+    'sha256': '8ee25de09c572e0d90b05090253f4b5a4b33ce52390cc8e0ba30f144c9c55450',
+    'duration': 20,
+  },
+  'words': words ?? _completeFatihaWords(),
+};
+
 void main() {
   group('WordTimeline.tryParse', () {
     test('parses detailed timing and binds it to the expected surah', () {
@@ -233,6 +262,90 @@ void main() {
           expectedAyahCount: 1,
         ),
         isNull,
+      );
+    });
+  });
+
+  group('matchesRecording', () {
+    final audioUrl =
+        'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/001.mp3';
+    const digest =
+        '8ee25de09c572e0d90b05090253f4b5a4b33ce52390cc8e0ba30f144c9c55450';
+
+    test('accepts complete timing bound to the exact downloaded recording', () {
+      final timeline = WordTimeline.tryParse(
+        _completeFatihaPayload(),
+        expectedSurah: 1,
+      )!;
+      expect(
+        timeline.matchesRecording(
+          expectedAudioUrl: audioUrl,
+          expectedAudioSha256: digest,
+          expectedDurationMs: 20000,
+          expectedAyahCount: 7,
+        ),
+        isTrue,
+      );
+    });
+
+    test('rejects a different URL, file hash, or recording duration', () {
+      final timeline = WordTimeline.tryParse(
+        _completeFatihaPayload(),
+        expectedSurah: 1,
+      )!;
+      expect(
+        timeline.matchesRecording(
+          expectedAudioUrl: 'https://example.com/other.mp3',
+          expectedDurationMs: 20000,
+          expectedAyahCount: 7,
+        ),
+        isFalse,
+      );
+      expect(
+        timeline.matchesRecording(
+          expectedAudioSha256: '0' * 64,
+          expectedAyahCount: 7,
+        ),
+        isFalse,
+      );
+      expect(
+        timeline.matchesRecording(
+          expectedDurationMs: 24000,
+          expectedAyahCount: 7,
+        ),
+        isFalse,
+      );
+    });
+
+    test('rejects incomplete and out-of-range Ayah coverage', () {
+      final incomplete = _completeFatihaWords()
+          .where((word) => word['ayah'] != '1:4')
+          .toList(growable: false);
+      final incompleteTimeline = WordTimeline.tryParse(
+        _completeFatihaPayload(words: incomplete),
+        expectedSurah: 1,
+      )!;
+      expect(
+        incompleteTimeline.matchesRecording(expectedAyahCount: 7),
+        isFalse,
+      );
+
+      final outOfRange = [
+        ..._completeFatihaWords(),
+        {
+          'ayah': '1:8',
+          'position': 1,
+          'start': 5.0,
+          'end': 5.2,
+        },
+      ];
+      final outOfRangeTimeline = WordTimeline.tryParse(
+        _completeFatihaPayload(words: outOfRange),
+        expectedSurah: 1,
+      )!;
+      expect(
+        outOfRangeTimeline.matchesRecording(expectedAyahCount: 7),
+        isFalse,
       );
     });
   });
