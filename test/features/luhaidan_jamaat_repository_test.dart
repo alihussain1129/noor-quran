@@ -2,6 +2,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/quran/audio/luhaidan_jamaat_repository.dart';
 
 void main() {
+  test('offline filenames are bounded and tied to the exact recording URL', () {
+    final original = LuhaidanJamaatEpisode(
+      id: 'episode-${'x' * 400}',
+      title: 'Surah Al-Isra',
+      audioUrl: Uri.parse('https://media.example.org/original.mp3'),
+    );
+    final replacement = LuhaidanJamaatEpisode(
+      id: original.id,
+      title: original.title,
+      audioUrl: Uri.parse('https://media.example.org/replacement.mp3'),
+    );
+
+    final originalName = LuhaidanJamaatEpisode.offlineFileNameFor(original);
+    expect(originalName, hasLength(75));
+    expect(originalName, startsWith('jamaat_'));
+    expect(
+      LuhaidanJamaatEpisode.offlineFileNameFor(replacement),
+      isNot(originalName),
+    );
+    expect(
+      LuhaidanJamaatEpisode.offlineFileNameFor(original),
+      originalName,
+    );
+  });
+
   group('LuhaidanJamaatRepository.parsePodcastFeed', () {
     test('parses publisher episodes and their audio metadata', () {
       const feed = '''
