@@ -139,10 +139,20 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
   }
 
   Future<void> _openTafseer(int surah, int ayah) async {
-    final packs = await ref.read(tafseerPacksProvider.future);
-    final blockPacks = await ref.read(tafseerBlocksPacksProvider.future);
+    var hasPacks = false;
+    try {
+      hasPacks = (await ref.read(tafseerBlocksPacksProvider.future)).isNotEmpty;
+    } catch (_) {
+      // A failure in one storage format must not hide the other installed packs.
+    }
+    try {
+      hasPacks =
+          (await ref.read(tafseerPacksProvider.future)).isNotEmpty || hasPacks;
+    } catch (_) {
+      // Legacy packs are optional when the block-based edition is available.
+    }
     if (!mounted) return;
-    if (packs.isEmpty && blockPacks.isEmpty) {
+    if (!hasPacks) {
       _note(AppLocalizations.of(context).readerNoTafseer);
       return;
     }
