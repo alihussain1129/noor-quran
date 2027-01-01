@@ -9,6 +9,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../data/search_providers.dart';
 import '../data/surah_names.dart';
 import '../data/surah_meta_data.dart';
+import '../data/surah_meta_model.dart';
 import '../data/surah_search.dart';
 import 'quran_text_style.dart';
 
