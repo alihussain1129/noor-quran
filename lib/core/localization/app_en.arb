@@ -329,5 +329,6 @@
   "quranShowEnglishSubtitle": "Show English with your other translations. Off by default.",
   "searchSurahs": "Surahs",
   "searchAyahs": "Ayahs",
-  "searchCouldNotLoad": "Search results couldn't be loaded."
+  "searchCouldNotLoad": "Search results couldn't be loaded.",
+  "quranSearch": "Search Quran"
 }
