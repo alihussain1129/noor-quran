@@ -140,6 +140,9 @@ class WordTimeline {
   /// Parses MP3Quran API v4 word timing tuples:
   /// [ayah, word_position, start_ms, end_ms, occurrence].
   ///
+  /// This adapter is not enabled for app playback while the separate provider
+  /// timing source remains pending owner review in the content registry.
+  ///
   /// The timing response is tied to the exact chapter recording URL supplied
   /// by the caller. A local-file SHA is attached when available so later
   /// validation can reject timings for a replaced download.
