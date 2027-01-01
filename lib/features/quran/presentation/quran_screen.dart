@@ -19,7 +19,6 @@ import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import '../data/surah_search.dart';
 import 'quran_downloads_screen.dart';
-import 'quran_settings_screen.dart';
 import 'quran_text_style.dart';
 
 enum _Filter { all, makki, madani, favourites }
@@ -67,7 +66,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     return NoorBackdrop(
       palette: p,
       child: DefaultTabController(
-        length: 4,
+        length: 3,
         child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -95,7 +94,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
                 Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
                 Tab(icon: Icon(Icons.library_books_outlined), text: 'Library'),
-                Tab(icon: Icon(Icons.tune_rounded), text: 'Preferences'),
               ],
             ),
           ),
@@ -109,6 +107,11 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               tooltip: AppLocalizations.of(context).itemBookmarks,
               icon: Icon(Icons.bookmarks_outlined, color: p.accentText),
               onPressed: () => context.push('/quran/bookmarks'),
+            ),
+            IconButton(
+              tooltip: 'Quran preferences',
+              icon: Icon(Icons.tune_rounded, color: p.accentText),
+              onPressed: () => context.push('/quran/settings'),
             ),
           ],
         ),
@@ -210,7 +213,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             ),
             const _QuranAudioLibraryTab(),
             const QuranDownloadsScreen(),
-            const QuranSettingsScreen(),
           ],
         ),
       ),
