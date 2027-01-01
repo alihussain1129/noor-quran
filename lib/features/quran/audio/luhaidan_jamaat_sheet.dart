@@ -90,12 +90,8 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     await next;
   }
 
-  String _fileName(LuhaidanJamaatEpisode episode) {
-    final id = episode.id.codeUnits
-        .map((unit) => unit.toRadixString(16).padLeft(2, '0'))
-        .join();
-    return 'jamaat_$id.mp3';
-  }
+  String _fileName(LuhaidanJamaatEpisode episode) =>
+      LuhaidanJamaatEpisode.offlineFileNameFor(episode);
 
   Future<File?> _localFile(LuhaidanJamaatEpisode episode) async {
     final dir = await _downloads.audioDirectory();
