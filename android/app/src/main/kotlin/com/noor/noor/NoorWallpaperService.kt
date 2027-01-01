@@ -282,7 +282,7 @@ class NoorWallpaperService : WallpaperService() {
         private var baseTypeface: Typeface? = null
         private var regularTypeface: Typeface? = null
         private var boldTypeface: Typeface? = null
-        private val clock12Formatter = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+        private val clock12Formatter = SimpleDateFormat("h:mm", Locale.ENGLISH)
         private val clock24Formatter = SimpleDateFormat("HH:mm", Locale.ENGLISH)
         private val gregorianFormatter = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH)
         private val dateKeyFormatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -799,8 +799,8 @@ class NoorWallpaperService : WallpaperService() {
                 paint.textAlign = oldAlign
             }
 
-            // Keep the live wallpaper clock in 24-hour format; never render AM/PM.
-            val use24 = true
+            // Use a 12-hour clock without an AM/PM suffix on the wallpaper.
+            val use24 = false
             val textColor = if (st != null && st.has("textColor")) {
                 st.optLong("textColor", 0xFFF7F5EFL).toInt()
             } else {
