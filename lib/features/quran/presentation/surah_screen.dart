@@ -1090,9 +1090,6 @@ class _AyahTile extends StatelessWidget {
     return ListenableBuilder(
       listenable: audio,
       builder: (context, _) {
-        final wordSyncActive = wordHighlightEnabled &&
-            audio.playingSurah == ayah.surah &&
-            audio.wordTimeline != null;
         // Keep the whole Ayah visibly active while word-level timing is
         // running. Word highlighting supplements the recited-Ayah state; it
         // must not suppress the only visible Ayah-level synchronization cue.
