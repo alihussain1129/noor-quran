@@ -128,11 +128,11 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 }
               },
               itemBuilder: (context) => const [
+                PopupMenuItem(value: 'settings', child: Text('Quran Settings')),
+                PopupMenuDivider(),
                 PopupMenuItem(value: 'tafseer', child: Text('Tafseer')),
                 PopupMenuItem(value: 'downloads', child: Text('Downloads')),
                 PopupMenuItem(value: 'tafseer-search', child: Text('Search Tafseer')),
-                PopupMenuDivider(),
-                PopupMenuItem(value: 'settings', child: Text('Quran Settings')),
               ],
             ),
           ],
