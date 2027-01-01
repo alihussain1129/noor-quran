@@ -170,6 +170,7 @@ class WallpaperAutoScreen extends ConsumerStatefulWidget {
 class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   bool _busy = false;
   bool _failed = false;
+  bool? _pendingAutoEnabled;
   String? _message;
   late Future<List<WallpaperImageEntry>> _galleryFuture;
   late final Future<bool> _active = isLiveWallpaperActive();
@@ -200,11 +201,15 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final container = ProviderScope.containerOf(context);
     final prefs = ref.read(sharedPrefsProvider);
     final size = _screenSize();
+    if (_busy) return;
     setState(() {
       _busy = true;
+      _failed = false;
+      _pendingAutoEnabled = on;
       _message = null;
     });
     String text;
+    var failed = false;
     try {
       if (on) {
         final r = await enableAutoWallpaper(
@@ -219,14 +224,17 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             'Auto change is off. The wallpaper you set in Wallpaper Studio '
             'is shown again.';
       }
-    } catch (e) {
-      text = 'Something went wrong: $e';
+    } catch (_) {
+      text = 'Automatic rotation could not be updated. Please try again.';
+      failed = true;
     }
     if (!mounted) {
       return;
     }
     setState(() {
       _busy = false;
+      _failed = failed;
+      if (!failed) _pendingAutoEnabled = null;
       _message = text;
     });
   }
@@ -585,7 +593,22 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                     if (_busy) const LinearProgressIndicator(),
                     if (_message != null) ...[
                       const SizedBox(height: NoorSpacing.sm),
-                      Text(_message!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(
+                        _message!,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: _failed ? Theme.of(context).colorScheme.error : null,
+                        ),
+                      ),
+                      if (_failed && _pendingAutoEnabled != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: _busy ? null : () => _toggle(_pendingAutoEnabled!),
+                            icon: const Icon(Icons.replay_rounded),
+                            label: const Text('Retry'),
+                          ),
+                        ),
                     ],
                   ],
                 ),
@@ -743,6 +766,26 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                           return const Padding(
                             padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
                             child: LinearProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(NoorSpacing.md),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.error_outline_rounded),
+                                  const SizedBox(width: NoorSpacing.sm),
+                                  const Expanded(
+                                    child: Text('Your personal wallpaper collection could not be loaded.'),
+                                  ),
+                                  TextButton(
+                                    onPressed: _refreshGallery,
+                                    child: const Text('Retry'),
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         }
                         final gallery = (snapshot.data ?? const <WallpaperImageEntry>[])
