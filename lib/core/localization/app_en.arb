@@ -326,5 +326,8 @@
   "readerNoTafseerPacks": "No verified Tafseer edition is installed in this build. Quran reading remains available.",
   "quranTranslationsLoadError": "Translations couldn't be loaded.",
   "quranEnglishTranslation": "English translation",
-  "quranShowEnglishSubtitle": "Show English with your other translations. Off by default."
+  "quranShowEnglishSubtitle": "Show English with your other translations. Off by default.",
+  "searchSurahs": "Surahs",
+  "searchAyahs": "Ayahs",
+  "searchCouldNotLoad": "Search results couldn't be loaded."
 }
