@@ -230,5 +230,6 @@
   "readerReadingMode": "مطالعے کا انداز",
   "readerTranslationTafseer": "ترجمہ اور تفسیر",
   "readerTextAppearance": "متن اور رسم الخط",
-  "readerAudioHighlighting": "آڈیو نمایاں کاری"
+  "readerAudioHighlighting": "آڈیو نمایاں کاری",
+  "taraweehOfflineUnavailable": "پوڈکاسٹ ناشر کی آف لائن محفوظ کرنے کی اجازت کی جانچ تک ڈاؤن لوڈ بند ہیں۔ آن لائن سننا دستیاب ہے۔"
 }
