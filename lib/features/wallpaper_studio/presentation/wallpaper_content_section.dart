@@ -21,8 +21,14 @@ class WallpaperContentSection extends ConsumerWidget {
   final ValueChanged<WallpaperSettings> onChanged;
 
   Widget _head(BuildContext context, String t) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-    child: Text(t, style: Theme.of(context).textTheme.titleMedium),
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 7),
+    child: Text(
+      t,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.1,
+      ),
+    ),
   );
 
   Widget _slider(
