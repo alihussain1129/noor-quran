@@ -223,7 +223,7 @@ class WallpaperTextCustomizationScreen extends ConsumerWidget {
           Text(
             settings.textColorMode == WallpaperTextColorMode.intelligent
                 ? 'Noor automatically chooses a readable colour for each wallpaper background.'
-                : 'This is the shared default colour. You can override it independently for the clock, dates, Arabic Ayah, translation, reference, prayer times and countdown in text styles.',
+                : 'This is the shared fallback colour. You can set separate colours for the clock, Gregorian and Hijri dates, Arabic Ayah, translation, reference, prayer names and times, and countdown.',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
