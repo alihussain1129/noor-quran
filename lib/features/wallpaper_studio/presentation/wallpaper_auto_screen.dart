@@ -218,6 +218,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
           height: size.height,
         ).timeout(const Duration(minutes: 6));
         text = r.message;
+        failed = !r.ok;
       } else {
         await disableAutoWallpaper(prefs);
         text =
