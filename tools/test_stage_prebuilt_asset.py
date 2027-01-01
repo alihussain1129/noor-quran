@@ -25,6 +25,9 @@ class StagePrebuiltAssetTests(unittest.TestCase):
         stage.BUILD = self.build
         stage.REVIEW = self.review
         stage.OUT = self.output
+        stage.SOURCE_JSON = self.root / 'source.json'
+        self.source_bytes = b'reviewed-source-json-bytes'
+        stage.SOURCE_JSON.write_bytes(self.source_bytes)
 
         self.db = self.build / stage.NAME
         self.manifest = self.build / (stage.NAME + ".manifest.json")
@@ -62,10 +65,13 @@ class StagePrebuiltAssetTests(unittest.TestCase):
             "packId": stage.SOURCE_ID,
             "sourceId": stage.SOURCE_ID,
             "schemaVersion": 1,
+            "sourceFileSha256": hashlib.sha256(self.source_bytes).hexdigest(),
             "dbSha256": digest or hashlib.sha256(self.db_bytes).hexdigest(),
             "dbBytes": len(self.db_bytes),
             "integrityCheck": "ok",
-            "blockCount": 10,
+            "blockCount": 7150,
+            "emptyTextBlocks": 0,
+            "uncoveredAyahCount": 0,
         }
         self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
 
