@@ -175,8 +175,16 @@ class QuranAudioController extends ChangeNotifier {
 
     // Resume immediately after the audio source is ready. Timing metadata may
     // be unavailable offline, but it must never hold the recording at 0:00.
-    if (initialPosition != null && initialPosition > Duration.zero) {
-      await _player.seek(initialPosition);
+    // A saved position beyond a replaced/shorter recording restarts safely.
+    var resumePosition = initialPosition;
+    final duration = _player.player.duration;
+    if (resumePosition != null &&
+        duration != null &&
+        resumePosition >= duration) {
+      resumePosition = Duration.zero;
+    }
+    if (resumePosition != null && resumePosition > Duration.zero) {
+      await _player.seek(resumePosition);
     }
 
     // Notify the UI as soon as the audio source is ready and playback has
@@ -190,7 +198,7 @@ class QuranAudioController extends ChangeNotifier {
       audioUrl: audioUrl,
       reciterId: reciterId,
       wordTimingUrl: wordTimingUrl,
-      initialPosition: initialPosition,
+      initialPosition: resumePosition,
       startingAyah: startingAyah,
     );
     _positionSaveSub = _player.positionStream.listen((position) {
@@ -234,7 +242,7 @@ class QuranAudioController extends ChangeNotifier {
     _timeline = timeline;
     _wordTimeline = wordTimeline;
     _positionSub = _player.positionStream.listen(_onPosition);
-    if (initialPosition != null && initialPosition > Duration.zero) {
+    if (resumePosition != null && resumePosition > Duration.zero) {
       _onPosition(_player.player.position);
       await _savePlaybackPosition(_player.player.position, force: true);
     } else if (startingAyah > 1) {
