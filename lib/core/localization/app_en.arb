@@ -309,5 +309,6 @@
   "prayerRingNeedsNotifications": "Turn on prayer notifications first.",
   "prayerChooseTone": "Choose prayer tone",
   "prayerTestAlarm": "Test alarm",
-  "prayerSaveLocation": "Save location"
+  "prayerSaveLocation": "Save location",
+  "prayerLocationTitle": "Set your location"
 }
