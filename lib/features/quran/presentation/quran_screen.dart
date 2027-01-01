@@ -73,11 +73,22 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             l.quranReaderTitle,
             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
           ),
-          bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(58),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(58),
             child: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.center,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: const EdgeInsets.fromLTRB(0, 5, 0, 5),
+              indicator: BoxDecoration(
+                color: p.accent.withValues(alpha: .18),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              labelColor: p.accentText,
+              unselectedLabelColor: p.muted,
+              labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
               tabs: [
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
                 Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
