@@ -18,13 +18,15 @@ import '../data/surah_favourites.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import '../data/surah_search.dart';
-import 'quran_downloads_screen.dart';
+import 'quran_library_screen.dart';
 import 'quran_text_style.dart';
 
 enum _Filter { all, makki, madani, favourites }
 
 class QuranScreen extends ConsumerStatefulWidget {
-  const QuranScreen({super.key});
+  const QuranScreen({super.key, this.initialTab = 0});
+
+  final int initialTab;
 
   @override
   ConsumerState<QuranScreen> createState() => _QuranScreenState();
@@ -67,6 +69,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       palette: p,
       child: DefaultTabController(
         length: 3,
+        initialIndex: initialTab.clamp(0, 2),
         child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -93,7 +96,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               tabs: [
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
                 Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
-                Tab(icon: Icon(Icons.library_books_outlined), text: 'Library'),
+                Tab(icon: Icon(Icons.library_books_outlined), text: 'My Library'),
               ],
             ),
           ),
@@ -103,15 +106,28 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               icon: Icon(Icons.manage_search_rounded, color: p.accentText),
               onPressed: () => context.push('/quran/search'),
             ),
-            IconButton(
-              tooltip: AppLocalizations.of(context).itemBookmarks,
-              icon: Icon(Icons.bookmarks_outlined, color: p.accentText),
-              onPressed: () => context.push('/quran/bookmarks'),
-            ),
-            IconButton(
-              tooltip: 'Quran preferences',
-              icon: Icon(Icons.tune_rounded, color: p.accentText),
-              onPressed: () => context.push('/quran/settings'),
+            PopupMenuButton<String>(
+              tooltip: 'Quran sections',
+              icon: Icon(Icons.grid_view_rounded, color: p.accentText),
+              onSelected: (value) {
+                switch (value) {
+                  case 'tafseer':
+                    context.push('/quran/tafseer-home');
+                  case 'downloads':
+                    context.push('/quran/downloads');
+                  case 'settings':
+                    context.push('/quran/settings');
+                  case 'tafseer-search':
+                    context.push('/quran/tafseer-search');
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'tafseer', child: Text('Tafseer')),
+                PopupMenuItem(value: 'downloads', child: Text('Downloads')),
+                PopupMenuItem(value: 'tafseer-search', child: Text('Search Tafseer')),
+                PopupMenuDivider(),
+                PopupMenuItem(value: 'settings', child: Text('Quran Settings')),
+              ],
             ),
           ],
         ),
@@ -212,7 +228,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           },
             ),
             const _QuranAudioLibraryTab(),
-            const QuranDownloadsScreen(),
+            const QuranLibraryScreen(),
           ],
         ),
       ),
@@ -228,187 +244,178 @@ class _QuranAudioLibraryTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-          child: Material(
-            color: colors.primaryContainer.withValues(alpha: .62),
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => showLuhaidanJamaatSheet(
-                context,
-                onPlaybackStarted: (number, ayah) {
-                  if (context.mounted) {
-                    context.push('/quran/surah/$number?ayah=$ayah');
-                  }
-                },
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest.withValues(alpha: .55),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: .12),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(Icons.mosque_rounded, color: colors.primary, size: 25),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Taraweeh recordings',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: colors.onSurface, fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 3),
-                          Text('Listen to saved recitations and follow the selected passage.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant, height: 1.35)),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: colors.primary),
-                  ],
+              child: TabBar(
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                labelColor: colors.onPrimary,
+                unselectedLabelColor: colors.onSurfaceVariant,
+                tabs: const [
+                  Tab(icon: Icon(Icons.headphones_rounded), text: 'Recitations'),
+                  Tab(icon: Icon(Icons.mosque_rounded), text: 'Taraweeh'),
+                ],
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [colors.primary, colors.primary.withValues(alpha: .82)],
-              ),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
+          Expanded(
+            child: TabBarView(
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colors.onPrimary.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Icon(Icons.headphones_rounded, size: 26, color: colors.onPrimary),
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                      child: Material(
+                        color: colors.primaryContainer.withValues(alpha: .55),
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => showQuranAudioSheet(
+                            context,
+                            surah: 1,
+                            ayah: 1,
+                            onPlaybackStarted: (number, ayah) {
+                              if (context.mounted) {
+                                context.push('/quran/audio/surah/$number?ayah=$ayah');
+                              }
+                            },
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                Icon(Icons.person_rounded, color: colors.primary, size: 28),
+                                const SizedBox(width: 12),
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Choose reciter', style: TextStyle(fontWeight: FontWeight.w800)),
+                                      SizedBox(height: 3),
+                                      Text('Select a reciter and manage playback options.'),
+                                    ],
+                                  ),
+                                ),
+                                Icon(Icons.chevron_right_rounded, color: colors.primary),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 2, 18, 8),
+                      child: Row(
+                        children: [
+                          Text('SURAH RECITATIONS',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colors.primary, letterSpacing: .8, fontWeight: FontWeight.w800)),
+                          const Spacer(),
+                          Text('114 Surahs',
+                            style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                        itemCount: surahMetaData.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final surah = surahMetaData[index];
+                          return Card(
+                            margin: EdgeInsets.zero,
+                            elevation: 0,
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: colors.primaryContainer,
+                                foregroundColor: colors.primary,
+                                child: Text('${surah.number}'),
+                              ),
+                              title: Text(surah.transliteration,
+                                style: const TextStyle(fontWeight: FontWeight.w700)),
+                              subtitle: Text('${surah.english} · ${surah.ayahs} Ayahs'),
+                              trailing: Icon(Icons.play_circle_fill_rounded,
+                                color: colors.primary, size: 28),
+                              onTap: () => showQuranAudioSheet(
+                                context,
+                                surah: surah.number,
+                                ayah: 1,
+                                onPlaybackStarted: (number, ayah) {
+                                  if (context.mounted) {
+                                    final route = QuranAudioController.instance.isExternalPlayback
+                                        ? '/quran/surah/$number?ayah=$ayah'
+                                        : '/quran/audio/surah/$number?ayah=$ayah';
+                                    context.push(route);
+                                  }
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 13),
-                Expanded(
+                Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Listen to the Quran',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: colors.onPrimary, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
-                      Text('Choose a Surah, follow each Ayah and save recitations for offline listening.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onPrimary.withValues(alpha: .84), height: 1.4)),
+                      const SizedBox(height: 20),
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Icon(Icons.mosque_rounded, color: colors.primary, size: 42),
+                      ),
+                      const SizedBox(height: 18),
+                      Text('Taraweeh recordings',
+                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Browse saved Taraweeh recitations, select a passage and follow the Ayah highlighting in the Quran reader.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant, height: 1.45),
+                      ),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => showLuhaidanJamaatSheet(
+                            context,
+                            onPlaybackStarted: (number, ayah) {
+                              if (context.mounted) context.push('/quran/surah/$number?ayah=$ayah');
+                            },
+                          ),
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: const Text('Open Taraweeh recordings'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-          child: Row(
-            children: [
-              Text('CHOOSE A SURAH',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.primary, letterSpacing: 1.05, fontWeight: FontWeight.w800)),
-              const Spacer(),
-              Text('114 Surahs',
-                style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
-            itemCount: surahMetaData.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final surah = surahMetaData[index];
-              return Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(17),
-                  border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
-                ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(17),
-                  onTap: () => showQuranAudioSheet(
-                    context,
-                    surah: surah.number,
-                    ayah: 1,
-                    onPlaybackStarted: (number, ayah) {
-                      if (context.mounted) {
-                        final route = QuranAudioController.instance.isExternalPlayback
-                            ? '/quran/surah/$number?ayah=$ayah'
-                            : '/quran/audio/surah/$number?ayah=$ayah';
-                        context.push(route);
-                      }
-                    },
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer.withValues(alpha: .7),
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Text('${surah.number}',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: colors.primary, fontWeight: FontWeight.w800)),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(surah.transliteration,
-                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                              const SizedBox(height: 3),
-                              Text('${surah.english} · ${surah.ayahs} Ayahs',
-                                style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(surah.arabic,
-                          textDirection: TextDirection.rtl,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600, color: colors.primary)),
-                        const SizedBox(width: 9),
-                        Icon(Icons.play_circle_filled_rounded, color: colors.primary, size: 26),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
