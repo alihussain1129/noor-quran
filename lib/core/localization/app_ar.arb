@@ -236,5 +236,8 @@
   "readerNoTafseerPacks": "لا توجد نسخة تفسير موثوقة مثبتة في هذا الإصدار. تظل قراءة القرآن متاحة.",
   "quranTranslationsLoadError": "تعذّر تحميل الترجمات.",
   "quranEnglishTranslation": "الترجمة الإنجليزية",
-  "quranShowEnglishSubtitle": "اعرض الإنجليزية مع الترجمات الأخرى. معطّلة افتراضيًا."
+  "quranShowEnglishSubtitle": "اعرض الإنجليزية مع الترجمات الأخرى. معطّلة افتراضيًا.",
+  "searchSurahs": "السور",
+  "searchAyahs": "الآيات",
+  "searchCouldNotLoad": "تعذّر تحميل نتائج البحث."
 }
