@@ -51,10 +51,10 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
       children: [
         Text('Built-in wallpapers', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         const SizedBox(height: NoorSpacing.xs),
-        Text('Browse the collection and add favourites to automatic rotation.', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant, height: 1.4)),
+        Text('Explore the collection and choose which designs join automatic rotation.', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant, height: 1.4)),
         const SizedBox(height: NoorSpacing.md),
         Container(
-          padding: const EdgeInsets.all(NoorSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.sm),
           decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(18)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +93,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: NoorSpacing.lg),
+        const SizedBox(height: NoorSpacing.md),
         Row(
           children: [
             Expanded(child: Text('Collections', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
