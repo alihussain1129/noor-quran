@@ -86,6 +86,11 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
                   AppLocalizations.of(context).quranTimingUnavailable,
                   style: theme.textTheme.labelSmall,
                 ),
+              if (audio.wordTimeline != null)
+                Text(
+                  AppLocalizations.of(context).quranWordTimingNotice,
+                  style: theme.textTheme.labelSmall,
+                ),
               if (audio.currentWord?.isTimingUncertain == true)
                 Text(
                   'This word timing needs review',
