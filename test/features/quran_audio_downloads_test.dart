@@ -76,6 +76,20 @@ void main() {
     expect(await partial.exists(), isTrue);
   });
 
+  test('timing sidecars are not exposed as downloaded audio files', () async {
+    final downloads = QuranAudioDownloads(storageDirectory: root);
+    final audio = File('${root.path}/mishary_hafs_surah_001.mp3');
+    await audio.writeAsBytes([0x49, 0x44, 0x33, 1, 2, 3]);
+    await File('${audio.path}.word-timings.json').writeAsString('{"surah":1}');
+    await File('${audio.path}.word-timings.json.part').writeAsString('partial');
+
+    final files = await downloads.listDownloaded();
+
+    expect(files.map((file) => file.uri.pathSegments.last), [
+      'mishary_hafs_surah_001.mp3',
+    ]);
+  });
+
   test('failed replacement preserves the previous downloaded audio', () async {
     final destination = File('${root.path}/track.mp3');
     await destination.writeAsBytes([1, 2, 3]);
