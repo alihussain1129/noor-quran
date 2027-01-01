@@ -3,9 +3,13 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/surah_meta_data.dart';
+import '../../../core/content/content_models.dart';
+import '../../../core/content/content_providers.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
@@ -28,7 +32,7 @@ Future<void> showLuhaidanJamaatSheet(
   );
 }
 
-class _LuhaidanJamaatSheet extends StatefulWidget {
+class _LuhaidanJamaatSheet extends ConsumerStatefulWidget {
   const _LuhaidanJamaatSheet({required this.onPlaybackStarted});
 
   final void Function(int surah, int ayah) onPlaybackStarted;
@@ -37,7 +41,7 @@ class _LuhaidanJamaatSheet extends StatefulWidget {
   State<_LuhaidanJamaatSheet> createState() => _LuhaidanJamaatSheetState();
 }
 
-class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
+class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   final LuhaidanJamaatRepository _repository = LuhaidanJamaatRepository();
   final LuhaidanTaraweehAlignmentStore _alignmentStore =
       LuhaidanTaraweehAlignmentStore();
@@ -46,6 +50,8 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   final Map<String, double> _downloadProgress = {};
   final Set<String> _downloading = {};
   bool _downloadingAll = false;
+  bool _offlineStorageAllowed = false;
+  bool _checkingOfflineStoragePermission = true;
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
 
@@ -53,6 +59,29 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   void initState() {
     super.initState();
     _episodes = _repository.fetchEpisodes();
+    unawaited(_loadOfflineStoragePermission());
+  }
+
+  Future<void> _loadOfflineStoragePermission() async {
+    var allowed = false;
+    try {
+      final entries = await ref
+          .read(contentRegistryRepositoryProvider)
+          .entries();
+      for (final entry in entries) {
+        if (entry.source.id != 'luhaidan_taraweeh_podcast') continue;
+        allowed = entry.licence?.status == VerificationStatus.verified &&
+            entry.licence?.offlineStorageAllowed == true;
+        break;
+      }
+    } catch (_) {
+      allowed = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _offlineStorageAllowed = allowed;
+      _checkingOfflineStoragePermission = false;
+    });
   }
 
   Future<void> _refresh() async {
@@ -100,6 +129,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
 
   Future<bool> _download(
     LuhaidanJamaatEpisode episode, {
+    if (!_offlineStorageAllowed) {
+      _message(AppLocalizations.of(context).taraweehOfflineUnavailable);
+      return false;
+    }
     bool showSuccess = true,
     bool showFailure = true,
   }) async {
@@ -152,6 +185,10 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   }
 
   Future<void> _downloadAll(List<LuhaidanJamaatEpisode> episodes) async {
+    if (!_offlineStorageAllowed) {
+      _message(AppLocalizations.of(context).taraweehOfflineUnavailable);
+      return;
+    }
     if (_downloadingAll) return;
     setState(() => _downloadingAll = true);
     var completed = 0;
@@ -673,6 +710,7 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     return FractionallySizedBox(
       heightFactor: 0.92,
       child: Column(
@@ -698,7 +736,9 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                 ),
                 const SizedBox(height: 10),
                 FilledButton.tonalIcon(
-                  onPressed: _downloadingAll || _downloading.isNotEmpty
+                  onPressed: _downloadingAll ||
+                          _downloading.isNotEmpty ||
+                          !_offlineStorageAllowed
                       ? null
                       : () async {
                           final episodes = await _episodes;
@@ -707,6 +747,16 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                   icon: const Icon(Icons.download_for_offline_rounded),
                   label: const Text('Download Taraweeh & Jamaat for offline'),
                 ),
+                if (!_offlineStorageAllowed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l.taraweehOfflineUnavailable,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -804,8 +854,17 @@ class _LuhaidanJamaatSheetState extends State<_LuhaidanJamaatSheet> {
                                         final downloaded = fileSnapshot.data != null;
                                         final downloading = _downloading.contains(episode.id);
                                         return IconButton(
-                                          tooltip: downloaded ? 'Downloaded for offline' : 'Download recording',
-                                          onPressed: _downloadingAll || downloading || downloaded ? null : () => _download(episode),
+                                          tooltip: downloaded
+                                              ? 'Downloaded for offline'
+                                              : _offlineStorageAllowed
+                                                  ? 'Download recording'
+                                                  : l.taraweehOfflineUnavailable,
+                                          onPressed: _downloadingAll ||
+                                                  downloading ||
+                                                  downloaded ||
+                                                  !_offlineStorageAllowed
+                                              ? null
+                                              : () => _download(episode),
                                           icon: downloading
                                               ? SizedBox(
                                                   width: 22,
