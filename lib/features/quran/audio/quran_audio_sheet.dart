@@ -578,7 +578,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     int? requestedAyah,
   }) {
     if (!mounted) return;
-    if (requestedAyah != null && requestedAyah != ayah) {
+    if (requestedAyah != null && (!_audio.hasTiming || requestedAyah != ayah)) {
       _message(AppLocalizations.of(context).quranTimingUnavailable);
     }
     Navigator.of(context).pop();
