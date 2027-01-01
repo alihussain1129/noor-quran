@@ -33,16 +33,16 @@ Future<void> seedContentRegistry(Database db) async {
       'notes':
           'MP3Quran.net recitation audio. Personal offline storage is covered '
           'by the bundled owner review with selected-reciter attribution. '
-          'MP3Quran API word-timing metadata is a separate source and remains '
+          'MP3Quran API Ayah/word timing metadata is a separate source and remains '
           'pending review.',
     },
     {
       'id': 'mp3quran_word_timings',
-      'name': 'MP3Quran.net word timing API',
+      'name': 'MP3Quran.net recitation timing API',
       'url': 'https://api.mp3quran.net/v4/',
       'category': 'quran_audio_timing',
       'notes':
-          'Provider-generated word timing metadata for MP3Quran recitations. '
+          'Provider-generated Ayah and word timing metadata for MP3Quran recitations. '
           'Separate from the CC0 Al-Luhaidan timing dataset. Streaming or '
           'display permission does not imply offline-storage or redistribution '
           'permission; keep disabled until explicit source review.',
