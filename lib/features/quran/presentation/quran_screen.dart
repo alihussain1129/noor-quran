@@ -102,7 +102,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         ),
         body: installed.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(
+          error: (_, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(NoorSpacing.lg),
               child: Column(
