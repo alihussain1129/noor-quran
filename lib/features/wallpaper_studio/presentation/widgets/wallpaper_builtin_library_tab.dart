@@ -191,7 +191,7 @@ class WallpaperBuiltinLibraryTab extends StatelessWidget {
                       maxCrossAxisExtent: 230,
                       crossAxisSpacing: NoorSpacing.sm,
                       mainAxisSpacing: NoorSpacing.sm,
-                      childAspectRatio: 0.62,
+                      childAspectRatio: 0.68,
                     ),
                   ),
                 ),
