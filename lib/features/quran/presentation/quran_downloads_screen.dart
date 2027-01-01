@@ -2,11 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../audio/quran_audio_downloads.dart';
-import '../audio/quran_audio_sheet.dart';
 import '../data/surah_meta_data.dart';
 
 class QuranDownloadsScreen extends ConsumerStatefulWidget {
@@ -27,6 +25,26 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
   }
 
   void _refresh() => setState(() => _files = _downloads.listDownloaded());
+
+  Future<int> _totalBytes(List<File> files) async {
+    var total = 0;
+    for (final file in files) {
+      try {
+        if (await file.exists()) total += await file.length();
+      } on FileSystemException {
+        // A file may be removed while this screen is refreshing.
+      }
+    }
+    return total;
+  }
+
+  Future<int> _fileSize(File file) async {
+    try {
+      return await file.exists() ? await file.length() : 0;
+    } on FileSystemException {
+      return 0;
+    }
+  }
 
   int? _surahNumber(File file) {
     final match = RegExp(r'surah_(\d{3})\.mp3$', caseSensitive: false)
@@ -90,7 +108,6 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
           );
         }
         final files = snapshot.data ?? const <File>[];
-        final totalBytes = files.fold<int>(0, (sum, file) => sum + (file.statSync().size));
         return Column(
           children: [
             Padding(
@@ -108,20 +125,19 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${files.length} recitations saved', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 3),
-                    Text('${_size(totalBytes)} stored on this device', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    FutureBuilder<int>(
+                      future: _totalBytes(files),
+                      builder: (context, sizeSnapshot) => Text(
+                        '${sizeSnapshot.hasData ? _size(sizeSnapshot.data!) : 'Calculating storage…'} stored on this device',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ),
                   ])),
                   IconButton(onPressed: _refresh, tooltip: 'Refresh downloads', icon: const Icon(Icons.refresh_rounded)),
                   const SizedBox(width: 4),
                   FilledButton.tonalIcon(
-                    onPressed: () => showQuranAudioSheet(
-                      context,
-                      surah: 1,
-                      ayah: 1,
-                      onPlaybackStarted: (surah, ayah) {
-                        if (context.mounted) context.push('/quran/audio/surah/$surah?ayah=$ayah');
-                      },
-                    ),
-                    icon: const Icon(Icons.add_rounded, size: 18),
+                    onPressed: () => DefaultTabController.of(context).animateTo(1),
+                    icon: const Icon(Icons.headphones_rounded, size: 18),
                     label: const Text('Browse'),
                   ),
                 ]),
@@ -155,7 +171,12 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                               child: Icon(Icons.music_note_rounded, color: theme.colorScheme.primary),
                             ),
                             title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            subtitle: Text('${_reciter(file)} · ${_size(file.statSync().size)}'),
+                            subtitle: FutureBuilder<int>(
+                              future: _fileSize(file),
+                              builder: (context, sizeSnapshot) => Text(
+                                '${_reciter(file)} · ${sizeSnapshot.hasData ? _size(sizeSnapshot.data!) : 'Checking file…'}',
+                              ),
+                            ),
                             trailing: IconButton(
                               tooltip: 'Remove download',
                               onPressed: () => _remove(file, title),
