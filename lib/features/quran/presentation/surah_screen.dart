@@ -282,23 +282,6 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               onPressed: () => unawaited(_toggleBookmark(marked)),
             ),
             IconButton(
-              tooltip: continuous
-                  ? AppLocalizations.of(context).readerAyahByAyah
-                  : AppLocalizations.of(context).readerContinuous,
-              icon: Icon(
-                continuous
-                    ? Icons.view_carousel_outlined
-                    : Icons.view_agenda_outlined,
-              ),
-              onPressed: () => ref
-                  .read(readerSettingsProvider.notifier)
-                  .setMode(
-                    continuous
-                        ? ReadingMode.ayahByAyah
-                        : ReadingMode.continuous,
-                  ),
-            ),
-            IconButton(
               tooltip: AppLocalizations.of(context).readerReadingSettings,
               icon: const Icon(Icons.text_fields_rounded),
               onPressed: _openSettings,
@@ -1553,6 +1536,7 @@ class _SettingsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final s = ref.watch(readerSettingsProvider);
     final n = ref.read(readerSettingsProvider.notifier);
     final indopakInstalled = ref
@@ -1577,13 +1561,15 @@ class _SettingsSheet extends ConsumerWidget {
         ref.invalidate(indopakEditionInstalledProvider);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('IndoPak font downloaded and verified.')),
+            const SnackBar(
+              content: Text('IndoPak font downloaded and verified.'),
+            ),
           );
         }
-      } catch (error) {
+      } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Font download failed: $error')),
+            const SnackBar(content: Text('Font download failed. Please retry.')),
           );
         }
       }
@@ -1609,10 +1595,12 @@ class _SettingsSheet extends ConsumerWidget {
             SnackBar(content: Text('Installed $count IndoPak Quran verses.')),
           );
         }
-      } catch (error) {
+      } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('IndoPak sync failed: $error')),
+            const SnackBar(
+              content: Text('Quran text sync failed. Check the connection and retry.'),
+            ),
           );
         }
       }
@@ -1620,129 +1608,193 @@ class _SettingsSheet extends ConsumerWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(NoorSpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          NoorSpacing.md,
+          NoorSpacing.xs,
+          NoorSpacing.md,
+          NoorSpacing.md,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const TranslationToggles(),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                value: selectedEdition,
-                decoration: const InputDecoration(labelText: 'Quran script'),
-                items: [
-                  const DropdownMenuItem(
-                    value: tanzilEditionId,
-                    child: Text('Uthmani'),
+              Text(
+                l.readerReadingMode,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: NoorSpacing.xs),
+              SegmentedButton<ReadingMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: ReadingMode.continuous,
+                    icon: const Icon(Icons.view_agenda_outlined),
+                    label: Text(l.readerContinuous),
                   ),
-                  DropdownMenuItem(
-                    value: qfIndopakEditionId,
-                    enabled: indopakInstalled,
-                    child: Text(
-                      indopakInstalled
-                          ? 'IndoPak Nastaleeq'
-                          : 'IndoPak Nastaleeq · download required',
+                  ButtonSegment(
+                    value: ReadingMode.ayahByAyah,
+                    icon: const Icon(Icons.view_carousel_outlined),
+                    label: Text(l.readerAyahByAyah),
+                  ),
+                ],
+                selected: {s.mode},
+                onSelectionChanged: (values) {
+                  if (values.isNotEmpty) n.setMode(values.first);
+                },
+              ),
+              const Divider(height: NoorSpacing.xl),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                initiallyExpanded: true,
+                title: Text(l.readerTranslationTafseer),
+                children: const [
+                  TranslationToggles(),
+                  SizedBox(height: NoorSpacing.sm),
+                  TafseerToggles(),
+                ],
+              ),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text(l.readerTextAppearance),
+                children: [
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    value: selectedEdition,
+                    decoration: const InputDecoration(
+                      labelText: 'Quran script',
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        value: tanzilEditionId,
+                        child: Text('Uthmani'),
+                      ),
+                      DropdownMenuItem(
+                        value: qfIndopakEditionId,
+                        enabled: indopakInstalled,
+                        child: Text(
+                          indopakInstalled
+                              ? 'IndoPak Nastaleeq'
+                              : 'IndoPak Nastaleeq · download required',
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) n.setScriptEdition(value);
+                    },
+                  ),
+                  if (!indopakFontInstalled)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: downloadIndopakFont,
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text(
+                          'Download IndoPak font for offline use',
+                        ),
+                      ),
+                    )
+                  else
+                    const Padding(
+                      padding: EdgeInsets.only(top: NoorSpacing.xs),
+                      child: Text(qfFontCredit),
+                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: syncIndopakText,
+                      icon: const Icon(Icons.sync_rounded),
+                      label: Text(
+                        indopakInstalled
+                            ? 'Refresh IndoPak Quran text'
+                            : 'Download IndoPak Quran text',
+                      ),
                     ),
                   ),
-                ],
-                onChanged: (value) {
-                  if (value != null) n.setScriptEdition(value);
-                },
-              ),
-              if (!indopakFontInstalled)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: downloadIndopakFont,
-                    icon: const Icon(Icons.download_rounded),
-                    label: const Text('Download IndoPak font for offline use'),
+                  if (indopakTextSyncedAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
+                      child: Text(
+                        'Last Content Sync: ${indopakTextSyncedAt.toLocal()}',
+                      ),
+                    ),
+                  const Text(
+                    'Refresh at least every 7 days when internet is available. '
+                    'Installed Quran text remains readable offline.',
                   ),
-                )
-              else
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text(qfFontCredit),
-                ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: syncIndopakText,
-                  icon: const Icon(Icons.sync_rounded),
-                  label: Text(
-                    indopakInstalled
-                        ? 'Refresh IndoPak Quran text'
-                        : 'Download IndoPak Quran text',
+                  const SizedBox(height: NoorSpacing.md),
+                  DropdownButtonFormField<UrduReaderFont>(
+                    value: s.urduFont,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Urdu translation font',
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: UrduReaderFont.nastaliq,
+                        child: Text('Nastaliq'),
+                      ),
+                      DropdownMenuItem(
+                        value: UrduReaderFont.naskh,
+                        child: Text('Naskh'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) n.setUrduFont(value);
+                    },
                   ),
-                ),
-              ),
-              if (indopakTextSyncedAt != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    'Last Content Sync: ${indopakTextSyncedAt.toLocal()}',
+                  DropdownButtonFormField<EnglishReaderFont>(
+                    value: s.englishFont,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'English translation font',
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: EnglishReaderFont.manrope,
+                        child: Text('Manrope'),
+                      ),
+                      DropdownMenuItem(
+                        value: EnglishReaderFont.system,
+                        child: Text('System default'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) n.setEnglishFont(value);
+                    },
                   ),
-                ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10),
-                child: Text(
-                  'Refresh at least every 7 days when internet is available. Installed Quran text remains readable offline.',
-                ),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<UrduReaderFont>(
-                value: s.urduFont,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Urdu translation font'),
-                items: const [
-                  DropdownMenuItem(value: UrduReaderFont.nastaliq, child: Text('Nastaliq')),
-                  DropdownMenuItem(value: UrduReaderFont.naskh, child: Text('Naskh')),
+                  const SizedBox(height: NoorSpacing.sm),
+                  Text(l.readerArabicSize(s.arabicSize.round())),
+                  Slider(
+                    value: s.arabicSize,
+                    min: ReaderSettings.minArabicSize,
+                    max: ReaderSettings.maxArabicSize,
+                    onChanged: n.setArabicSize,
+                  ),
+                  Text(l.readerLineHeight(s.lineHeight.toStringAsFixed(1))),
+                  Slider(
+                    value: s.lineHeight,
+                    min: ReaderSettings.minLineHeight,
+                    max: ReaderSettings.maxLineHeight,
+                    onChanged: n.setLineHeight,
+                  ),
                 ],
-                onChanged: (value) {
-                  if (value != null) n.setUrduFont(value);
-                },
               ),
-              DropdownButtonFormField<EnglishReaderFont>(
-                value: s.englishFont,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'English translation font'),
-                items: const [
-                  DropdownMenuItem(value: EnglishReaderFont.manrope, child: Text('Manrope')),
-                  DropdownMenuItem(value: EnglishReaderFont.system, child: Text('System default')),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text(l.readerAudioHighlighting),
+                children: [
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Word-by-word audio highlighting'),
+                    value: s.wordHighlightEnabled,
+                    onChanged: n.setWordHighlightEnabled,
+                  ),
                 ],
-                onChanged: (value) {
-                  if (value != null) n.setEnglishFont(value);
-                },
               ),
-              const SizedBox(height: 12),
-              Text(
-                AppLocalizations.of(context)
-                    .readerArabicSize(s.arabicSize.round()),
-              ),
-              Slider(
-                value: s.arabicSize,
-                min: ReaderSettings.minArabicSize,
-                max: ReaderSettings.maxArabicSize,
-                onChanged: n.setArabicSize,
-              ),
-              Text(
-                AppLocalizations.of(context)
-                    .readerLineHeight(s.lineHeight.toStringAsFixed(1)),
-              ),
-              Slider(
-                value: s.lineHeight,
-                min: ReaderSettings.minLineHeight,
-                max: ReaderSettings.maxLineHeight,
-                onChanged: n.setLineHeight,
-              ),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Word-by-word audio highlighting'),
-                value: s.wordHighlightEnabled,
-                onChanged: n.setWordHighlightEnabled,
-              ),
-              const TafseerToggles(),
             ],
           ),
         ),
