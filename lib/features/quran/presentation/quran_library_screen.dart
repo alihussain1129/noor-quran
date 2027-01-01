@@ -152,59 +152,95 @@ class _BookmarksLibraryTab extends ConsumerWidget {
 class _ReadingHistoryTab extends ConsumerWidget {
   const _ReadingHistoryTab();
 
+  String _visitedAt(int timestamp) {
+    final date = DateTime.fromMillisecondsSinceEpoch(timestamp).toLocal();
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '$day/$month/${date.year} · $hour:$minute';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
-    final last = ref.watch(lastReadProvider);
+    final history = ref.watch(readingHistoryProvider);
     final audio = QuranAudioController.instance;
     return AnimatedBuilder(
       animation: audio,
       builder: (context, _) {
         final playingSurah = audio.playingSurah;
         return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-      children: [
-        Text('Recently opened', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 10),
-        if (last != null && last.surah >= 1 && last.surah <= surahMetaData.length)
-          Card(
-            elevation: 0,
-            child: ListTile(
-              leading: Icon(Icons.menu_book_rounded, color: colors.primary),
-              title: Text(surahMetaData[last.surah - 1].transliteration, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('Last reading position · Ayah ${last.ayah}'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push('/quran/surah/${last.surah}?ayah=${last.ayah}'),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Reading history',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+                if (history.isNotEmpty)
+                  TextButton(
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          title: const Text('Clear reading history?'),
+                          content: const Text('This removes saved reading visits from this device. Your current reading position stays unchanged.'),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Clear')),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true) {
+                        await ref.read(readingHistoryProvider.notifier).clear();
+                      }
+                    },
+                    child: const Text('Clear'),
+                  ),
+              ],
             ),
-          )
-        else
-          const _LibraryEmptyState(message: 'Your last reading position will appear here when you read the Quran.'),
-        const SizedBox(height: 20),
-        Text('Listening now', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 10),
-        if (playingSurah != null && playingSurah >= 1 && playingSurah <= surahMetaData.length)
-          Card(
-            elevation: 0,
-            child: ListTile(
-              leading: Icon(Icons.headphones_rounded, color: colors.primary),
-              title: Text(surahMetaData[playingSurah - 1].transliteration, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('Current recitation'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push(
-                audio.isExternalPlayback
-                    ? '/quran/surah/$playingSurah?ayah=${audio.currentAyah ?? 1}'
-                    : '/quran/audio/surah/$playingSurah',
-              ),
-            ),
-          )
-        else
-          const _LibraryEmptyState(message: 'Your active recitation will appear here while audio is playing.'),
-        const SizedBox(height: 12),
-        Text(
-          'History currently reflects your saved reading position and active recitation. A full multi-session history is not stored yet.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-        ),
-      ],
+            const SizedBox(height: 8),
+            if (history.isEmpty)
+              const _LibraryEmptyState(message: 'Surahs you read will appear here, with the last Ayah you visited.')
+            else
+              for (final entry in history.take(20))
+                Card(
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 7),
+                  child: ListTile(
+                    leading: Icon(Icons.menu_book_rounded, color: colors.primary),
+                    title: Text(surahMetaData[entry.surah - 1].transliteration,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('Ayah ${entry.ayah} · ${_visitedAt(entry.visitedAt)}'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/quran/surah/${entry.surah}?ayah=${entry.ayah}'),
+                  ),
+                ),
+            const SizedBox(height: 18),
+            Text('Listening now',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            if (playingSurah != null && playingSurah >= 1 && playingSurah <= surahMetaData.length)
+              Card(
+                elevation: 0,
+                child: ListTile(
+                  leading: Icon(Icons.headphones_rounded, color: colors.primary),
+                  title: Text(surahMetaData[playingSurah - 1].transliteration,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Current recitation'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(
+                    audio.isExternalPlayback
+                        ? '/quran/surah/$playingSurah?ayah=${audio.currentAyah ?? 1}'
+                        : '/quran/audio/surah/$playingSurah',
+                  ),
+                ),
+              )
+            else
+              const _LibraryEmptyState(message: 'Your active recitation will appear here while audio is playing.'),
+          ],
         );
       },
     );
