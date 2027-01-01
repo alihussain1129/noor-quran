@@ -14,11 +14,9 @@ class QuranAudioSurahScreen extends ConsumerStatefulWidget {
   const QuranAudioSurahScreen({
     super.key,
     required this.number,
-    this.initialAyah = 1,
   });
 
   final int number;
-  final int initialAyah;
 
   @override
   ConsumerState<QuranAudioSurahScreen> createState() =>
@@ -108,7 +106,6 @@ class _QuranAudioSurahScreenState
                   audio: _audio,
                   player: _player,
                   active: active,
-                  speed: _speed,
                 ),
               ],
             ),
@@ -197,13 +194,11 @@ class _PlaybackControls extends StatelessWidget {
     required this.audio,
     required this.player,
     required this.active,
-    required this.speed,
   });
 
   final QuranAudioController audio;
   final QuranAudioPlayer player;
   final bool active;
-  final double speed;
 
   @override
   Widget build(BuildContext context) {
