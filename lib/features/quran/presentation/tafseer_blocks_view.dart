@@ -87,7 +87,19 @@ class TafseerBlocksBody extends ConsumerWidget {
       ),
     );
 
-    final suraSection = suraBlocks.maybeWhen<List<Widget>>(
+    final suraSection = suraBlocks.when(
+      loading: () => const <Widget>[],
+      error: (_, _) => [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () => ref.invalidate(
+              tafseerBlocksForSurahProvider((pack: pack.id, surah: surah)),
+            ),
+            child: Text(l.quranTryAgain),
+          ),
+        ),
+      ],
       data: (v) => v.isEmpty
           ? const <Widget>[]
           : [
@@ -100,7 +112,7 @@ class TafseerBlocksBody extends ConsumerWidget {
                   iconColor: p.accentText,
                   collapsedIconColor: p.accentText,
                   title: Text(
-                    'About this sura',
+                    l.tafseerAboutSurah,
                     style: TextStyle(
                       color: p.accentText,
                       fontWeight: FontWeight.w700,
@@ -110,7 +122,6 @@ class TafseerBlocksBody extends ConsumerWidget {
                 ),
               ),
             ],
-      orElse: () => const <Widget>[],
     );
 
     return NoorPanel(
@@ -135,8 +146,25 @@ class TafseerBlocksBody extends ConsumerWidget {
               padding: EdgeInsets.symmetric(vertical: NoorSpacing.md),
               child: Center(child: CircularProgressIndicator.adaptive()),
             ),
-            error: (e, s) =>
-                Text(l.tafseerCouldNotRead, style: TextStyle(color: p.muted)),
+            error: (_, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.tafseerCouldNotRead,
+                  style: TextStyle(color: p.muted),
+                ),
+                TextButton(
+                  onPressed: () => ref.invalidate(
+                    tafseerBlocksForAyahProvider((
+                      pack: pack.id,
+                      surah: surah,
+                      ayah: ayah,
+                    )),
+                  ),
+                  child: Text(l.quranTryAgain),
+                ),
+              ],
+            ),
             data: (v) => v.isEmpty
                 ? Text(l.tafseerNoEntry, style: TextStyle(color: p.muted))
                 : Column(
