@@ -47,9 +47,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   final Map<String, double> _downloadProgress = {};
   final Set<String> _downloading = {};
   bool _downloadingAll = false;
-  // Keep podcast episodes in Noor's private app storage for offline playback.
-  // This does not bundle, export, or redistribute the publisher's recordings.
-  final bool _offlineStorageAllowed = true;
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
 
