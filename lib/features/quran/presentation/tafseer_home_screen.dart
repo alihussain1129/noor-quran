@@ -39,7 +39,9 @@ class _TafseerHomeScreenState extends ConsumerState<TafseerHomeScreen> {
     final selected = editions.any((item) => item.id == _packId)
         ? _packId
         : (editions.isEmpty ? null : editions.first.id);
-    final selectedEdition = editions.where((item) => item.id == selected).firstOrNull;
+    final selectedEdition = selected == null
+        ? null
+        : editions.firstWhere((item) => item.id == selected);
     final surah = surahMetaData[_surah - 1];
 
     bool installed(String key) => editions.any(
