@@ -74,7 +74,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
       palette: p,
       child: DefaultTabController(
         length: 3,
-        initialIndex: initialTab.clamp(0, 2),
+        initialIndex: initialTab.clamp(0, 2).toInt(),
         child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
