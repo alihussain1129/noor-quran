@@ -30,5 +30,27 @@ void main() {
         isFalse,
       );
     });
+
+    test('accepts an M4A audio container', () {
+      expect(
+        QuranAudioDownloads.hasM4aAudioHeader([
+          0x00, 0x00, 0x00, 0x18,
+          0x66, 0x74, 0x79, 0x70,
+          0x4D, 0x34, 0x41, 0x20,
+        ]),
+        isTrue,
+      );
+    });
+
+    test('rejects a non-audio MP4 container brand', () {
+      expect(
+        QuranAudioDownloads.hasM4aAudioHeader([
+          0x00, 0x00, 0x00, 0x18,
+          0x66, 0x74, 0x79, 0x70,
+          0x69, 0x73, 0x6F, 0x6D,
+        ]),
+        isFalse,
+      );
+    });
   });
 }
