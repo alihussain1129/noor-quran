@@ -873,6 +873,8 @@ class _ContinuousViewState extends State<_ContinuousView> {
                           listenable: QuranAudioController.instance,
                           builder: (context, _) {
                             final audio = QuranAudioController.instance;
+                            final bismillahAyah =
+                                widget.ayahs.first.surah == 1 ? 1 : 0;
                             return _timedArabicText(
                               text: widget.bismillah!,
                               style: style,
@@ -880,8 +882,9 @@ class _ContinuousViewState extends State<_ContinuousView> {
                                       widget.ayahs.first.surah
                                   ? audio.currentWord
                                   : null,
-                              ayah: 0,
-                              expectedWordCount: audio.wordTimeline?.wordCountForAyah(0),
+                              ayah: bismillahAyah,
+                              expectedWordCount: audio.wordTimeline
+                                  ?.wordCountForAyah(bismillahAyah),
                               enabled: widget.wordHighlightEnabled,
                               textAlign: TextAlign.center,
                             );
@@ -1222,6 +1225,7 @@ class _AyahView extends StatelessWidget {
     final isLiveRecited = audio.isExternalPlayback &&
         audio.playingSurah == surah &&
         audio.currentAyah == ayah.number;
+    final bismillahAyah = surah == 1 ? 1 : 0;
     final VoidCallback? prev = current > 1
         ? () => onSelect(current - 1)
         : onPrevSurah;
@@ -1301,8 +1305,9 @@ class _AyahView extends StatelessWidget {
                               activeWord: audio.playingSurah == surah
                                   ? audio.currentWord
                                   : null,
-                              ayah: 0,
-                              expectedWordCount: audio.wordTimeline?.wordCountForAyah(0),
+                              ayah: bismillahAyah,
+                              expectedWordCount: audio.wordTimeline
+                                  ?.wordCountForAyah(bismillahAyah),
                               enabled: wordHighlightEnabled,
                               textAlign: TextAlign.center,
                             ),
