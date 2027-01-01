@@ -191,6 +191,37 @@ class WallpaperRotationSection extends StatelessWidget {
           onChanged: onCustomIntervalChanged,
         ),
         if (customIntervalEnabled) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(NoorSpacing.md),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: NoorSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Your custom interval takes priority over the preset above. Turn it off to use the selected preset again.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSecondaryContainer,
+                          height: 1.35,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.sm),
           Row(
             children: [
               Expanded(
@@ -213,11 +244,31 @@ class WallpaperRotationSection extends StatelessWidget {
           ),
         ],
         if (rotation == RotationInterval.byPrayer && !hasLocation)
-          const Padding(
-            padding: EdgeInsets.only(top: NoorSpacing.sm),
-            child: Text(
-              'No location is saved yet, so it will change every 12 hours. '
-              'Set your location in the Prayer tab.',
+          Container(
+            margin: const EdgeInsets.only(top: NoorSpacing.sm),
+            padding: const EdgeInsets.all(NoorSpacing.md),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.errorContainer,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.location_off_outlined,
+                  color: Theme.of(context).colorScheme.onErrorContainer,
+                ),
+                const SizedBox(width: NoorSpacing.sm),
+                Expanded(
+                  child: Text(
+                    'Prayer-time rotation needs a saved location. Until you set one in the Prayer tab, Noor uses the 12-hour fallback.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                          height: 1.35,
+                        ),
+                  ),
+                ),
+              ],
             ),
           ),
       ],
