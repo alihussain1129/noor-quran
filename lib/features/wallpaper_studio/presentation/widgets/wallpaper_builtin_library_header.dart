@@ -49,13 +49,13 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Built-in wallpapers', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+        Text('Explore backgrounds', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         const SizedBox(height: NoorSpacing.xs),
-        Text('Explore the collection and choose which designs join automatic rotation.', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant, height: 1.4)),
+        Text('Preview a design and select the ones you want in rotation.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.4)),
         const SizedBox(height: NoorSpacing.md),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.sm),
-          decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(15)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -68,18 +68,18 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$totalCount wallpapers', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      Text('$totalCount backgrounds', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                       const SizedBox(height: 2),
-                      Text('${categories.length} collections', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                      Text('${categories.length} categories', style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
                     ],
                   ),
                   Text('$selectedCount selected', style: theme.textTheme.labelLarge?.copyWith(color: colors.primary, fontWeight: FontWeight.w700)),
                 ],
               ),
-              const SizedBox(height: NoorSpacing.md),
+              const SizedBox(height: NoorSpacing.xs),
               Row(
                 children: [
-                  Expanded(child: Text('Include in rotation', style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant))),
+                  Expanded(child: Text('Selected for rotation', style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant))),
                   TextButton(onPressed: busy || selectedCount == totalCount ? null : onSelectAll, child: const Text('Select all')),
                   TextButton(onPressed: busy || selectedCount == 0 ? null : onClear, child: const Text('Clear')),
                 ],
@@ -87,7 +87,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: LinearProgressIndicator(
-                  minHeight: 5,
+                  minHeight: 4,
                   value: totalCount == 0 ? 0 : selectedCount / totalCount,
                   backgroundColor: colors.surfaceContainerHighest,
                 ),
@@ -95,10 +95,10 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: NoorSpacing.md),
+        const SizedBox(height: NoorSpacing.sm),
         Row(
           children: [
-            Expanded(child: Text('Collections', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+            Expanded(child: Text('Categories', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
             if (hasCategory)
               PopupMenuButton<String>(
                 tooltip: 'Collection options',
