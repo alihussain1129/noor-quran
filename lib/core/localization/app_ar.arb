@@ -220,5 +220,8 @@
   "prayerChooseTone": "اختر نغمة الصلاة",
   "prayerTestAlarm": "اختبار المنبّه",
   "prayerSaveLocation": "حفظ الموقع",
-  "prayerLocationTitle": "حدّد موقعك"
+  "prayerLocationTitle": "حدّد موقعك",
+  "quranTimingLoading": "جارٍ التحقق من توقيت التلاوة…",
+  "quranTimingUnavailable": "يمكن تشغيل هذا التسجيل، لكن توقيت الآيات المتزامن غير متاح.",
+  "quranWordTimingNotice": "يعتمد تمييز الكلمات على توقيت آلي وقد لا يكون دقيقًا تمامًا."
 }
