@@ -96,7 +96,7 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
   }
 
   int? _surahNumber(File file) {
-    final match = RegExp(r'surah_(\d{3})\.(?:mp3|m4a)
+    final match = RegExp(r'surah_(\d{3})\.(?:mp3|m4a)$', caseSensitive: false)
         .firstMatch(file.uri.pathSegments.last);
     final value = int.tryParse(match?.group(1) ?? '');
     return value != null && value >= 1 && value <= 114 ? value : null;
