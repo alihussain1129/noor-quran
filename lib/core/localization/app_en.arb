@@ -308,5 +308,6 @@
   "prayerRingReady": "A full alarm instead of a quiet notification.",
   "prayerRingNeedsNotifications": "Turn on prayer notifications first.",
   "prayerChooseTone": "Choose prayer tone",
-  "prayerTestAlarm": "Test alarm"
+  "prayerTestAlarm": "Test alarm",
+  "prayerSaveLocation": "Save location"
 }
