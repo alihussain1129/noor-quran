@@ -166,6 +166,7 @@ class _ReadingHistoryTab extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final history = ref.watch(readingHistoryProvider);
     final audio = QuranAudioController.instance;
+
     return AnimatedBuilder(
       animation: audio,
       builder: (context, _) {
@@ -176,8 +177,12 @@ class _ReadingHistoryTab extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('Reading history',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  child: Text(
+                    'Reading history',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 if (history.isNotEmpty)
                   TextButton(
@@ -186,10 +191,21 @@ class _ReadingHistoryTab extends ConsumerWidget {
                         context: context,
                         builder: (dialogContext) => AlertDialog(
                           title: const Text('Clear reading history?'),
-                          content: const Text('This removes saved reading visits from this device. Your current reading position stays unchanged.'),
+                          content: const Text(
+                            'This removes saved reading visits from this device. '
+                            'Your current reading position stays unchanged.',
+                          ),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Clear')),
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, true),
+                              child: const Text('Clear'),
+                            ),
                           ],
                         ),
                       );
@@ -203,32 +219,55 @@ class _ReadingHistoryTab extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             if (history.isEmpty)
-              const _LibraryEmptyState(message: 'Surahs you read will appear here, with the last Ayah you visited.')
+              const _LibraryEmptyState(
+                message:
+                    'Surahs you read will appear here, with the last Ayah you visited.',
+              )
             else
               for (final entry in history.take(20))
                 Card(
                   elevation: 0,
                   margin: const EdgeInsets.only(bottom: 7),
                   child: ListTile(
-                    leading: Icon(Icons.menu_book_rounded, color: colors.primary),
-                    title: Text(surahMetaData[entry.surah - 1].transliteration,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('Ayah ${entry.ayah} · ${_visitedAt(entry.visitedAt)}'),
+                    leading: Icon(
+                      Icons.menu_book_rounded,
+                      color: colors.primary,
+                    ),
+                    title: Text(
+                      surahMetaData[entry.surah - 1].transliteration,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      'Ayah ${entry.ayah} · ${_visitedAt(entry.visitedAt)}',
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push('/quran/surah/${entry.surah}?ayah=${entry.ayah}'),
+                    onTap: () => context.push(
+                      '/quran/surah/${entry.surah}?ayah=${entry.ayah}',
+                    ),
                   ),
                 ),
             const SizedBox(height: 18),
-            Text('Listening now',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              'Listening now',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 8),
-            if (playingSurah != null && playingSurah >= 1 && playingSurah <= surahMetaData.length)
+            if (playingSurah != null &&
+                playingSurah >= 1 &&
+                playingSurah <= surahMetaData.length)
               Card(
                 elevation: 0,
                 child: ListTile(
-                  leading: Icon(Icons.headphones_rounded, color: colors.primary),
-                  title: Text(surahMetaData[playingSurah - 1].transliteration,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                  leading: Icon(
+                    Icons.headphones_rounded,
+                    color: colors.primary,
+                  ),
+                  title: Text(
+                    surahMetaData[playingSurah - 1].transliteration,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   subtitle: const Text('Current recitation'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(
@@ -239,7 +278,10 @@ class _ReadingHistoryTab extends ConsumerWidget {
                 ),
               )
             else
-              const _LibraryEmptyState(message: 'Your active recitation will appear here while audio is playing.'),
+              const _LibraryEmptyState(
+                message:
+                    'Your active recitation will appear here while audio is playing.',
+              ),
           ],
         );
       },
