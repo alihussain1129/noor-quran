@@ -25,6 +25,7 @@ import '../features/prayer/presentation/prayer_screen.dart';
 import '../features/qibla/presentation/qibla_screen.dart';
 import '../features/quran/presentation/bookmarks_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
+import '../features/quran/presentation/quran_downloads_screen.dart';
 import '../features/quran/presentation/quran_settings_screen.dart';
 import '../features/quran/audio/quran_audio_surah_screen.dart';
 import '../features/quran/presentation/search_screen.dart';
@@ -93,11 +94,28 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
           routes: [
             GoRoute(
               path: '/quran',
-              builder: (_, _) => const QuranScreen(),
+              builder: (_, state) => QuranScreen(
+                initialTab: state.uri.queryParameters['tab'] == 'listen' ? 1 : 0,
+              ),
               routes: [
                 GoRoute(
                   path: 'search',
                   builder: (_, _) => const SearchScreen(),
+                ),
+                GoRoute(
+                  path: 'downloads',
+                  builder: (_, _) => Scaffold(
+                    appBar: AppBar(title: const Text('Quran Downloads')),
+                    body: const QuranDownloadsScreen(),
+                  ),
+                ),
+                GoRoute(
+                  path: 'tafseer-home',
+                  builder: (_, _) => const TafseerHomeScreen(),
+                ),
+                GoRoute(
+                  path: 'tafseer-search',
+                  builder: (_, _) => const TafseerSearchScreen(),
                 ),
                 GoRoute(
                   path: 'tafseer/:s/:a',
