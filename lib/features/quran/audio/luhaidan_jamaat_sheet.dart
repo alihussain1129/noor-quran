@@ -712,54 +712,115 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final l = AppLocalizations.of(context);
     return FractionallySizedBox(
-      heightFactor: 0.92,
+      heightFactor: 0.94,
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Al-Luhaidan · Jamaat & Taraweeh',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            padding: const EdgeInsets.fromLTRB(18, 2, 18, 14),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [colors.primary, colors.primary.withValues(alpha: .82)],
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  'Published Jamaat and Taraweeh recordings attributed to Sheikh Muhammad Al-Luhaidan.',
-                  style: theme.textTheme.bodySmall,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Where the publisher names the Surah and Ayah range, Noor opens that Quran passage. Each recording needs its own one-time timing calibration before live Ayah highlighting is enabled.',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: 10),
-                FilledButton.tonalIcon(
-                  onPressed: _downloadingAll ||
-                          _downloading.isNotEmpty ||
-                          _checkingOfflineStoragePermission ||
-                          !_offlineStorageAllowed
-                      ? null
-                      : () async {
-                          final episodes = await _episodes;
-                          if (mounted) await _downloadAll(episodes);
-                        },
-                  icon: const Icon(Icons.download_for_offline_rounded),
-                  label: const Text('Download Taraweeh & Jamaat for offline'),
-                ),
-                if (!_checkingOfflineStoragePermission && !_offlineStorageAllowed)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      l.taraweehOfflineUnavailable,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: colors.onPrimary.withValues(alpha: .14),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(Icons.mosque_rounded, color: colors.onPrimary, size: 25),
                       ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Al-Luhaidan · Jamaat & Taraweeh',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: colors.onPrimary, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Published recordings by Sheikh Muhammad Al-Luhaidan',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onPrimary.withValues(alpha: .82)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 13),
+                  Text(
+                    'Choose a recording, set its Quran passage and calibrate Ayah timing for live highlighting.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onPrimary.withValues(alpha: .9), height: 1.4),
+                  ),
+                  const SizedBox(height: 15),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        foregroundColor: colors.primary,
+                        backgroundColor: colors.onPrimary,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      onPressed: _downloadingAll ||
+                              _downloading.isNotEmpty ||
+                              _checkingOfflineStoragePermission ||
+                              !_offlineStorageAllowed
+                          ? null
+                          : () async {
+                              final episodes = await _episodes;
+                              if (mounted) await _downloadAll(episodes);
+                            },
+                      icon: const Icon(Icons.download_for_offline_rounded),
+                      label: Text(_downloadingAll
+                          ? 'Preparing offline recordings…'
+                          : 'Download all for offline listening'),
                     ),
                   ),
+                  if (!_checkingOfflineStoragePermission && !_offlineStorageAllowed)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 9),
+                      child: Text(
+                        l.taraweehOfflineUnavailable,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onPrimary.withValues(alpha: .85)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Row(
+              children: [
+                Text('RECORDING LIBRARY',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    letterSpacing: 1.05, fontWeight: FontWeight.w800, color: colors.primary)),
+                const Spacer(),
+                Icon(Icons.wifi_tethering_rounded, size: 15, color: colors.onSurfaceVariant),
+                const SizedBox(width: 5),
+                Text('Podcast feed',
+                  style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
               ],
             ),
           ),
@@ -777,12 +838,18 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.cloud_off_rounded, size: 36),
+                          Icon(Icons.cloud_off_rounded, size: 42, color: colors.onSurfaceVariant),
                           const SizedBox(height: 12),
-                          const Text('Could not load the Taraweeh recordings.', textAlign: TextAlign.center),
-                          const SizedBox(height: 8),
-                          Text('Check your connection and try again. If the recording is unavailable, you can retry later.', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
-                          const SizedBox(height: 12),
+                          Text('Could not load the Taraweeh recordings.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 7),
+                          Text(
+                            'Check your connection and try again. If a recording is unavailable, you can retry later.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                          const SizedBox(height: 14),
                           FilledButton.icon(
                             onPressed: () => setState(() => _episodes = _repository.fetchEpisodes(refresh: true)),
                             icon: const Icon(Icons.refresh_rounded),
@@ -794,20 +861,34 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                   );
                 }
                 final episodes = snapshot.data ?? const [];
+                if (episodes.isEmpty) {
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(28),
+                    children: [
+                      const SizedBox(height: 36),
+                      Icon(Icons.library_music_outlined, size: 48, color: colors.onSurfaceVariant),
+                      const SizedBox(height: 12),
+                      Text('No recordings available',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      Text('Pull down to refresh the published recording feed.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                    ],
+                  );
+                }
                 return RefreshIndicator(
                   onRefresh: _refresh,
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                    padding: const EdgeInsets.fromLTRB(14, 2, 14, 26),
                     itemCount: episodes.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const SizedBox(height: 9),
                     itemBuilder: (context, index) {
                       final episode = episodes[index];
                       return FutureBuilder<AyahTimeline?>(
-                        // RSS episode durations are rounded publisher
-                        // metadata. They are not reliable enough to validate
-                        // calibrated Ayah timings; playback validates the
-                        // actual decoded recording when it is available.
                         future: _loadEpisodeTimeline(episode),
                         builder: (context, alignmentSnapshot) {
                           final isSynced = alignmentSnapshot.data != null;
@@ -817,121 +898,188 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                               final isCurrent = _audio.isExternalPlayback &&
                                   _audio.playingExternalId == episode.id;
                               final liveAyah = isCurrent ? _audio.currentAyah : null;
-                              return ListTile(
-                                selected: isCurrent,
-                                selectedTileColor: const Color(0xFF1E8E4E).withValues(alpha: 0.12),
-                                tileColor: isCurrent
-                                    ? const Color(0xFF1E8E4E).withValues(alpha: 0.08)
-                                    : null,
-                                leading: CircleAvatar(
-                                  backgroundColor: isCurrent
-                                      ? const Color(0xFF1E8E4E).withValues(alpha: 0.18)
-                                      : null,
-                                  child: Icon(
-                                    isCurrent ? Icons.graphic_eq_rounded : Icons.mosque_rounded,
-                                    color: isCurrent ? const Color(0xFF1E8E4E) : null,
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: colors.surface,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: isCurrent
+                                        ? colors.primary.withValues(alpha: .75)
+                                        : colors.outlineVariant.withValues(alpha: .6),
+                                    width: isCurrent ? 1.5 : 1,
                                   ),
                                 ),
-                                title: Text(
-                                  episode.title,
-                                  style: TextStyle(
-                                    fontWeight: isCurrent ? FontWeight.w800 : null,
-                                    color: isCurrent ? const Color(0xFF1E8E4E) : null,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  '${_passageLabel(episode)}\n'
-                                  '${_formatDate(episode.publishedAt)} · '
-                                  '${_formatDuration(episode.duration)} · '
-                                  '${isSynced ? 'Ayah sync ready' : episode.hasQuranReference ? 'Ayah sync needs setup' : episode.hasSurahReference ? 'Ayah range not supplied' : 'No verified Surah reference'}'
-                                  '${liveAyah == null ? '' : '\nNOW RECITING · AYAH $liveAyah'}',
-                                ),
-                                isThreeLine: true,
-                                trailing: Wrap(
-                                  spacing: 2,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    FutureBuilder<File?>(
-                                      future: _localFile(episode),
-                                      builder: (context, fileSnapshot) {
-                                        final hasLocalFile = fileSnapshot.data != null;
-                                        final downloaded = hasLocalFile && _offlineStorageAllowed;
-                                        final storedButBlocked = hasLocalFile && !_offlineStorageAllowed;
-                                        final downloading = _downloading.contains(episode.id);
-                                        return IconButton(
-                                          tooltip: downloaded
-                                              ? 'Downloaded for offline'
-                                              : storedButBlocked
-                                                  ? l.taraweehOfflineUnavailable
-                                                  : _offlineStorageAllowed
-                                                      ? 'Download recording'
-                                                      : l.taraweehOfflineUnavailable,
-                                          onPressed: _downloadingAll ||
-                                                  downloading ||
-                                                  downloaded ||
-                                                  _checkingOfflineStoragePermission ||
-                                                  !_offlineStorageAllowed
-                                              ? null
-                                              : () => _download(episode),
-                                          icon: downloading
-                                              ? SizedBox(
-                                                  width: 22,
-                                                  height: 22,
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    value: _downloadProgress[episode.id],
-                                                  ),
-                                                )
-                                              : Icon(
-                                                  downloaded
-                                                      ? Icons.download_done_rounded
-                                                      : storedButBlocked
-                                                          ? Icons.lock_outline_rounded
-                                                          : Icons.download_rounded,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(14, 13, 10, 10),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            width: 40,
+                                            height: 40,
+                                            decoration: BoxDecoration(
+                                              color: colors.primaryContainer.withValues(alpha: .7),
+                                              borderRadius: BorderRadius.circular(13),
+                                            ),
+                                            child: Icon(
+                                              isCurrent ? Icons.graphic_eq_rounded : Icons.mosque_rounded,
+                                              color: colors.primary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 11),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(episode.title,
+                                                  style: theme.textTheme.titleSmall?.copyWith(
+                                                    fontWeight: FontWeight.w800,
+                                                    color: isCurrent ? colors.primary : colors.onSurface),
                                                 ),
-                                        );
-                                      },
-                                    ),
-                                    IconButton(
-                                      tooltip: isSynced
-                                          ? 'Recalibrate Ayah sync'
-                                          : 'Set passage and calibrate Ayah sync',
-                                      onPressed: _calibratingId != null
-                                          ? null
-                                          : () async {
-                                              final passage = await _resolvePassage(episode);
-                                              if (passage == null || !mounted) return;
-                                              final synced = await _calibrate(passage);
-                                              if (mounted && synced) {
-                                                _openReader(passage);
-                                              }
-                                            },
-                                      icon: Icon(
-                                        isSynced
-                                            ? Icons.sync_rounded
-                                            : Icons.timer_outlined,
+                                                const SizedBox(height: 4),
+                                                Text(_passageLabel(episode),
+                                                  style: theme.textTheme.bodySmall?.copyWith(
+                                                    color: colors.onSurfaceVariant)),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    StreamBuilder<PlayerState>(
-                                      stream: QuranAudioPlayer.instance.player.playerStateStream,
-                                      builder: (context, playerSnapshot) {
-                                        final isPlaying = isCurrent && (playerSnapshot.data?.playing ?? false);
-                                        return IconButton.filledTonal(
-                                          tooltip: isCurrent ? (isPlaying ? 'Pause' : 'Resume') : 'Play',
-                                          onPressed: _calibratingId != null
-                                              ? null
-                                              : () {
-                                                  if (isCurrent) {
-                                                    _audio.togglePlay();
-                                                  } else {
-                                                    _play(episode);
-                                                  }
-                                                },
-                                          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                      const SizedBox(height: 10),
+                                      Wrap(
+                                        spacing: 7,
+                                        runSpacing: 6,
+                                        children: [
+                                          _TaraweehInfoPill(
+                                            icon: Icons.calendar_today_rounded,
+                                            label: _formatDate(episode.publishedAt),
+                                          ),
+                                          _TaraweehInfoPill(
+                                            icon: Icons.schedule_rounded,
+                                            label: _formatDuration(episode.duration),
+                                          ),
+                                          _TaraweehInfoPill(
+                                            icon: isSynced ? Icons.check_circle_rounded : Icons.sync_problem_rounded,
+                                            label: isSynced
+                                                ? 'Ayah sync ready'
+                                                : episode.hasQuranReference
+                                                    ? 'Sync setup needed'
+                                                    : episode.hasSurahReference
+                                                        ? 'Ayah range not supplied'
+                                                        : 'No verified Surah reference',
+                                            positive: isSynced,
+                                          ),
+                                        ],
+                                      ),
+                                      if (liveAyah != null) ...[
+                                        const SizedBox(height: 9),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: colors.primaryContainer.withValues(alpha: .65),
+                                            borderRadius: BorderRadius.circular(11),
+                                          ),
+                                          child: Text('NOW RECITING · AYAH $liveAyah',
+                                            style: theme.textTheme.labelMedium?.copyWith(
+                                              color: colors.primary, fontWeight: FontWeight.w800)),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              isSynced
+                                                  ? 'Live Quran highlighting is ready.'
+                                                  : 'Set the passage and sync this recording to enable live highlighting.',
+                                              style: theme.textTheme.bodySmall?.copyWith(
+                                                color: colors.onSurfaceVariant),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          FutureBuilder<File?>(
+                                            future: _localFile(episode),
+                                            builder: (context, fileSnapshot) {
+                                              final hasLocalFile = fileSnapshot.data != null;
+                                              final downloaded = hasLocalFile && _offlineStorageAllowed;
+                                              final storedButBlocked = hasLocalFile && !_offlineStorageAllowed;
+                                              final downloading = _downloading.contains(episode.id);
+                                              return IconButton(
+                                                visualDensity: VisualDensity.compact,
+                                                tooltip: downloaded
+                                                    ? 'Downloaded for offline'
+                                                    : storedButBlocked
+                                                        ? l.taraweehOfflineUnavailable
+                                                        : 'Download recording',
+                                                onPressed: _downloadingAll ||
+                                                        downloading ||
+                                                        downloaded ||
+                                                        _checkingOfflineStoragePermission ||
+                                                        !_offlineStorageAllowed
+                                                    ? null
+                                                    : () => _download(episode),
+                                                icon: downloading
+                                                    ? SizedBox(
+                                                        width: 20,
+                                                        height: 20,
+                                                        child: CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                          value: _downloadProgress[episode.id],
+                                                        ),
+                                                      )
+                                                    : Icon(
+                                                        downloaded
+                                                            ? Icons.download_done_rounded
+                                                            : storedButBlocked
+                                                                ? Icons.lock_outline_rounded
+                                                                : Icons.download_rounded,
+                                                      ),
+                                              );
+                                            },
+                                          ),
+                                          IconButton(
+                                            visualDensity: VisualDensity.compact,
+                                            tooltip: isSynced
+                                                ? 'Recalibrate Ayah sync'
+                                                : 'Set passage and calibrate Ayah sync',
+                                            onPressed: _calibratingId != null
+                                                ? null
+                                                : () async {
+                                                    final passage = await _resolvePassage(episode);
+                                                    if (passage == null || !mounted) return;
+                                                    final synced = await _calibrate(passage);
+                                                    if (mounted && synced) _openReader(passage);
+                                                  },
+                                            icon: Icon(isSynced ? Icons.sync_rounded : Icons.timer_outlined),
+                                          ),
+                                          StreamBuilder<PlayerState>(
+                                            stream: QuranAudioPlayer.instance.player.playerStateStream,
+                                            builder: (context, playerSnapshot) {
+                                              final isPlaying = isCurrent && (playerSnapshot.data?.playing ?? false);
+                                              return IconButton.filledTonal(
+                                                visualDensity: VisualDensity.compact,
+                                                tooltip: isCurrent ? (isPlaying ? 'Pause' : 'Resume') : 'Play',
+                                                onPressed: _calibratingId != null
+                                                    ? null
+                                                    : () {
+                                                        if (isCurrent) {
+                                                          _audio.togglePlay();
+                                                        } else {
+                                                          _play(episode);
+                                                        }
+                                                      },
+                                                icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               );
                             },
@@ -944,6 +1092,42 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TaraweehInfoPill extends StatelessWidget {
+  const _TaraweehInfoPill({
+    required this.icon,
+    required this.label,
+    this.positive = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool positive;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: positive
+            ? colors.primaryContainer.withValues(alpha: .7)
+            : colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: positive ? colors.primary : colors.onSurfaceVariant),
+          const SizedBox(width: 5),
+          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: positive ? colors.primary : colors.onSurfaceVariant,
+            fontWeight: FontWeight.w600)),
         ],
       ),
     );
