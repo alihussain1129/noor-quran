@@ -269,7 +269,7 @@ class _SettingsRow extends StatelessWidget {
         child: Icon(icon, color: palette.accentText, size: compact ? 20 : 23),
       ),
       title: Text(title, style: TextStyle(
-        color: palette.text, fontWeight: prominent ? FontWeight.w800 : FontWeight.w650,
+        color: palette.text, fontWeight: prominent ? FontWeight.w800 : FontWeight.w600,
         fontSize: compact ? 14 : 15,
       )),
       subtitle: subtitle == null ? null : Text(subtitle!,
