@@ -36,6 +36,54 @@ TafseerBlocksPack _pack(
       }),
     );
 
+TafseerBlocksPack _rangePack() => parseTafseerBlocksPack(
+  jsonEncode({
+    'format': 'noor-tafseer-blocks-pack',
+    'v': 1,
+    'id': 'range-pack',
+    'sourceId': 'src_range-pack',
+    'title': 'Range test',
+    'author': 'Test author',
+    'language': 'ur',
+    'attribution': 'Test attribution',
+    'blockCount': 4,
+    'blocks': [
+      {
+        'id': 1,
+        'surah': 1,
+        'ayahStart': 0,
+        'ayahEnd': 0,
+        'type': 'intro',
+        'text': 'surah introduction',
+      },
+      {
+        'id': 2,
+        'surah': 1,
+        'ayahStart': 1,
+        'ayahEnd': 3,
+        'type': 'passage',
+        'text': 'shared passage',
+      },
+      {
+        'id': 3,
+        'surah': 1,
+        'ayahStart': 2,
+        'ayahEnd': 2,
+        'type': 'ayah',
+        'text': 'single Ayah commentary',
+      },
+      {
+        'id': 4,
+        'surah': 1,
+        'ayahStart': 2,
+        'ayahEnd': 2,
+        'type': 'empty',
+        'text': '',
+      },
+    ],
+  }),
+);
+
 Future<Database> _open() => databaseFactoryFfi.openDatabase(
   inMemoryDatabasePath,
   options: OpenDatabaseOptions(
@@ -74,6 +122,28 @@ void main() {
       prebuiltPackIds: {'quranenc_urdu_saadi_ur'},
     ).packs();
     expect(packs.single.title, "Tafsir al-Sa'di (Urdu)");
+  });
+
+  test('Tafseer ranges, surah notes and empty blocks resolve correctly', () async {
+    final repo = TafseerBlocksRepository(main);
+    await repo.install(_rangePack());
+
+    expect(
+      (await repo.forSurah('range-pack', 1)).map((block) => block.text),
+      ['surah introduction'],
+    );
+    expect(
+      (await repo.forAyah('range-pack', 1, 2)).map((block) => block.text),
+      ['shared passage', 'single Ayah commentary'],
+    );
+    expect(
+      (await repo.forAyah('range-pack', 1, 3)).map((block) => block.text),
+      ['shared passage'],
+    );
+    final byStart = await repo.byAyahStart('range-pack', 1);
+    expect(byStart.keys.toList(), [1, 2]);
+    expect(byStart[1]!.single.text, 'shared passage');
+    expect(byStart[2]!.single.text, 'single Ayah commentary');
   });
 
   test('without a prebuilt database nothing changes', () async {
