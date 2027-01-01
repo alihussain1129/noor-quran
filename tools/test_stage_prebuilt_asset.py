@@ -104,6 +104,32 @@ class StagePrebuiltAssetTests(unittest.TestCase):
             self.manifest.read_bytes(),
         )
 
+    def test_source_json_digest_must_match_the_built_database_manifest(self):
+        self.write_review(True)
+        self.write_manifest()
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["sourceFileSha256"] = "0" * 64
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+
+        result, output = self.run_main()
+
+        self.assertEqual(result, 1)
+        self.assertIn("sourceFileSha256 mismatch", output)
+        self.assertFalse(self.output.exists())
+
+    def test_uncovered_ayahs_refuse_staging(self):
+        self.write_review(True)
+        self.write_manifest()
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["uncoveredAyahCount"] = 1
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+
+        result, output = self.run_main()
+
+        self.assertEqual(result, 1)
+        self.assertIn("uncoveredAyahCount mismatch", output)
+        self.assertFalse(self.output.exists())
+
     def test_corrupt_manifest_hash_refuses_without_copying(self):
         self.write_review(True)
         self.write_manifest(digest="0" * 64)
