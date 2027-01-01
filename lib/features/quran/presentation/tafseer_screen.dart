@@ -73,9 +73,9 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
     final ayah = _ayah.clamp(1, count);
     final packsState = ref.watch(tafseerPacksProvider);
     final blocksState = ref.watch(tafseerBlocksPacksProvider);
-    final packs = packsState.valueOrNull ?? const <TafseerPack>[];
+    final packs = packsState.asData?.value ?? const <TafseerPack>[];
     final blockPacks =
-        blocksState.valueOrNull ?? const <TafseerBlocksPackInfo>[];
+        blocksState.asData?.value ?? const <TafseerBlocksPackInfo>[];
     TafseerPack? selected;
     for (final pk in packs) {
       if (pk.id == _packId) selected = pk;
