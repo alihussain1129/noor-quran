@@ -7,7 +7,7 @@ import 'package:noor/features/more/presentation/more_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Calendar and Ramadan tiles show live subtitles', (t) async {
+  testWidgets('More screen exposes the simplified sections and preferences', (t) async {
     SharedPreferences.setMockInitialValues({});
     final p = await SharedPreferences.getInstance();
     t.view.physicalSize = const Size(800, 3200);
@@ -25,16 +25,17 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.textContaining(' AH'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Text &&
-            (w.data ?? '').contains('Ramadan') &&
-            ((w.data ?? '').contains('starts') ||
-                (w.data ?? '').contains('Day ')),
-      ),
-      findsOneWidget,
-    );
+
+    expect(find.text('Preferences'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Quran tools'), findsOneWidget);
+    expect(find.text('Reading plan'), findsOneWidget);
+    expect(find.text('Storage & downloads'), findsOneWidget);
+    expect(find.text('Backup & restore'), findsOneWidget);
+    expect(find.text('Search all content'), findsOneWidget);
+    expect(find.text('Audio library'), findsNothing);
+    expect(find.text('Family preferences'), findsNothing);
+    expect(find.text('Bookmarks'), findsNothing);
+    expect(t.takeException(), isNull);
   });
 }
