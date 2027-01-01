@@ -701,84 +701,60 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: Icon(
-                          Icons.mosque_rounded,
-                          color: colors.onPrimaryContainer,
-                          size: 23,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Jamaat & Taraweeh',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+            padding: const EdgeInsets.fromLTRB(20, 2, 18, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Jamaat & Taraweeh',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.35,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Sheikh Muhammad Al-Luhaidan',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Sheikh Muhammad Al-Luhaidan',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Choose a recording, confirm its Quran passage and sync Ayah timings for live highlighting.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.4,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
+                    OutlinedButton.icon(
                       onPressed: _downloadingAll || _downloading.isNotEmpty
                           ? null
                           : () async {
                               final episodes = await _episodes;
                               if (mounted) await _downloadAll(episodes);
                             },
-                      icon: const Icon(Icons.download_for_offline_rounded, size: 18),
-                      label: Text(
-                        _downloadingAll
-                            ? 'Preparing offline recordings…'
-                            : 'Download all',
-                      ),
+                      icon: _downloadingAll
+                          ? const SizedBox(
+                              width: 15,
+                              height: 15,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.download_rounded, size: 17),
+                      label: Text(_downloadingAll ? 'Preparing…' : 'Download all'),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Listen to the published recordings, set their Quran passage and sync Ayah timings for live highlighting.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    height: 1.4,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           if (_statusMessage != null)
