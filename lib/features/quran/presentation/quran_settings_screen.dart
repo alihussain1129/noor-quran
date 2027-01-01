@@ -27,7 +27,7 @@ class QuranSettingsScreen extends ConsumerWidget {
         const SizedBox(height: 10),
         _SettingsCard(
           icon: Icons.menu_book_rounded,
-          title: 'Quran script',
+          title: 'Arabic Script',
           subtitle: 'Select your preferred Arabic script edition.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +130,7 @@ class QuranSettingsScreen extends ConsumerWidget {
         const SizedBox(height: 10),
         _SettingsCard(
           icon: Icons.notes_rounded,
-          title: 'Show Tarjuma',
+          title: 'Urdu Translation',
           subtitle: 'Display Urdu translation alongside Arabic Ayahs.',
           trailing: Switch.adaptive(
             value: tarjumaVisible,
@@ -152,8 +152,8 @@ class QuranSettingsScreen extends ConsumerWidget {
         const SizedBox(height: 10),
         _SettingsCard(
           icon: Icons.graphic_eq_rounded,
-          title: 'Word highlighting',
-          subtitle: 'Highlight Arabic words during supported recitations.',
+          title: 'Word-by-word highlighting',
+          subtitle: 'Highlight each Arabic word during supported recitations.',
           trailing: Switch.adaptive(
             value: settings.wordHighlightEnabled,
             onChanged: notifier.setWordHighlightEnabled,
