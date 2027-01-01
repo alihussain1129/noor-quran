@@ -50,7 +50,7 @@ Future<void> seedContentRegistry(Database db) async {
     {
       'id': 'mp3quran_word_timings',
       'name': 'MP3Quran.net recitation timing API',
-      'url': 'https://api.mp3quran.net/v4/',
+      'url': 'https://docs.mp3quran.net/api/v4/',
       'category': 'quran_audio_timing',
       'notes':
           'Provider-generated Ayah and word timing metadata for MP3Quran recitations. '
