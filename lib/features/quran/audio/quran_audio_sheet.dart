@@ -476,7 +476,18 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
               recitationCode: _misharyTimingCode,
               audioUrl: _audioUri(surah).toString(),
             );
-      if (!timingCached && mounted) {
+      var ayahTimingCached = false;
+      // Mishary's MP3Quran catalogue may provide Ayah timings without a
+      // complete word timeline. Keep the reliable Ayah-level fallback so
+      // every downloaded Surah still follows the recitation offline.
+      if (!timingCached && !_useLuhaidan) {
+        ayahTimingCached = await _audio.prepareOfflineTiming(
+          surah: surah,
+          localPath: file.path,
+          db: ref.read(databaseProvider),
+        );
+      }
+      if (!timingCached && !ayahTimingCached && mounted) {
         _message(AppLocalizations.of(context).quranTimingUnavailable);
       }
 
