@@ -156,5 +156,21 @@
   "wallpaperSetDone": "وال پیپر تبدیل ہو گیا۔",
   "wallpaperSetFailed": "وال پیپر نہیں لگ سکا۔",
   "wallpaperLive": "لائیو وال پیپر لگائیں",
-  "wallpaperLiveFailed": "لائیو وال پیپر کی اسکرین نہیں کھل سکی۔"
+  "wallpaperLiveFailed": "لائیو وال پیپر کی اسکرین نہیں کھل سکی۔",
+  "moreMyInfo": "میری معلومات",
+  "morePersonalDetails": "ذاتی معلومات اور نماز کی ترجیحات",
+  "morePreferences": "ترجیحات",
+  "moreExplore": "دریافت کریں",
+  "moreQuranTools": "قرآن کے اوزار",
+  "moreReadingPlan": "مطالعے کا منصوبہ",
+  "moreTafseer": "تفسیر",
+  "moreTafseerSubtitle": "تفاسیر پڑھیں اور ان کا انتظام کریں",
+  "moreApp": "ایپ",
+  "moreStorageDownloads": "اسٹوریج اور ڈاؤن لوڈز",
+  "moreBackupRestore": "بیک اپ اور بحالی",
+  "moreSearchContent": "تمام مواد تلاش کریں",
+  "moreSearchSubtitle": "قرآن، تفسیر، حدیث اور دعائیں",
+  "moreLanguageEnglish": "انگریزی",
+  "moreLanguageUrdu": "اردو",
+  "moreLanguageArabic": "عربی"
 }
