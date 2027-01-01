@@ -12,6 +12,9 @@ import '../data/duas_providers.dart';
 import 'dua_list_screen.dart';
 import 'dua_detail_screen.dart';
 
+// The three destinations keep reading, installed content and pack management
+// separate without changing the offline content model.
+
 const _adbHelp =
     'adb shell mkdir -p /sdcard/Android/data/com.noor.noor/files/duas_import\n'
     'adb push pack.json /sdcard/Android/data/com.noor.noor/files/duas_import/';
@@ -116,6 +119,155 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
     };
   }
 
+  Widget _browseTab(
+    ColorScheme cs,
+    List<DuaCategory> categories,
+    AsyncValue<List<DuaEntry>>? searchResults,
+  ) => ListView(
+    padding: const EdgeInsets.all(NoorSpacing.md),
+    children: [
+      Text(
+        'Explore Quranic and Prophetic supplications from your installed offline packs.',
+        style: TextStyle(color: cs.onSurfaceVariant, height: 1.45),
+      ),
+      const SizedBox(height: NoorSpacing.md),
+      TextField(
+        onChanged: (value) => setState(() => _searchQuery = value),
+        decoration: const InputDecoration(
+          labelText: 'Search duas',
+          hintText: 'Arabic, Urdu, English or source reference',
+          prefixIcon: Icon(Icons.search_rounded),
+          border: OutlineInputBorder(),
+        ),
+      ),
+      const SizedBox(height: NoorSpacing.md),
+      if (_searchQuery.trim().isNotEmpty)
+        searchResults!.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => const Text('Could not search the offline dua library.'),
+          data: (matches) => matches.isEmpty
+              ? const _DuaEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: 'No matching duas',
+                  subtitle: 'Try another word or reference.',
+                )
+              : Card(
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(children: [
+                    for (final entry in matches)
+                      ListTile(
+                        title: Text(entry.title ?? entry.arabic,
+                            maxLines: 2, overflow: TextOverflow.ellipsis),
+                        subtitle: Text('${entry.category} · ${entry.reference ?? ''}'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DuaDetailScreen(entry: entry),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+      else if (categories.isEmpty)
+        const _DuaEmptyState(
+          icon: Icons.menu_book_outlined,
+          title: 'Your dua library is empty',
+          subtitle: 'Install a dua pack from My Library or Import.',
+        )
+      else
+        ...categories.map((category) => Card(
+          margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: const Icon(Icons.auto_stories_outlined),
+            title: Text(category.name,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text('${category.count} duas'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DuaListScreen(category: category.name),
+              ),
+            ),
+          ),
+        )),
+    ],
+  );
+
+  Widget _libraryTab(
+    ColorScheme cs,
+    List<DuaPack> packs,
+    List<RegistryEntry> registry,
+  ) => ListView(
+    padding: const EdgeInsets.all(NoorSpacing.md),
+    children: [
+      Text('Installed content',
+          style: TextStyle(color: cs.onSurfaceVariant, height: 1.4)),
+      const SizedBox(height: NoorSpacing.md),
+      if (packs.isEmpty)
+        const _DuaEmptyState(
+          icon: Icons.inventory_2_outlined,
+          title: 'No installed packs',
+          subtitle: 'Import a legally obtained pack to build your offline library.',
+        )
+      else
+        ...packs.map((pack) => Card(
+          margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
+          child: ListTile(
+            leading: const Icon(Icons.library_books_outlined),
+            title: Text(pack.title),
+            subtitle: Text('${pack.sourceName}\n${_status(pack, registry)}'),
+            isThreeLine: true,
+            trailing: IconButton(
+              tooltip: 'Remove pack',
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () => _remove(pack),
+            ),
+          ),
+        )),
+    ],
+  );
+
+  Widget _importTab(ColorScheme cs) => ListView(
+    padding: const EdgeInsets.all(NoorSpacing.md),
+    children: [
+      const _DuaEmptyState(
+        icon: Icons.file_download_outlined,
+        title: 'Add an offline dua pack',
+        subtitle: 'Only import content you are legally permitted to use. Source and licence information stays attached to each pack.',
+      ),
+      const SizedBox(height: NoorSpacing.md),
+      const Text('1. Create the import folder'),
+      const SizedBox(height: NoorSpacing.xs),
+      SelectableText(_adbHelp,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+      const SizedBox(height: NoorSpacing.md),
+      FilledButton.icon(
+        onPressed: _busy ? null : _install,
+        icon: _busy
+            ? const SizedBox(width: 18, height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.install_mobile_rounded),
+        label: Text(_busy ? 'Importing…' : 'Import pack files'),
+      ),
+      if (_note != null) ...[
+        const SizedBox(height: NoorSpacing.md),
+        Text(_note!, style: TextStyle(color: cs.error)),
+      ],
+      for (final result in _results)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            result.ok ? Icons.check_circle_outline : Icons.error_outline,
+            color: result.ok ? cs.primary : cs.error,
+          ),
+          title: Text(result.file.isEmpty ? result.message : result.file),
+          subtitle: result.file.isEmpty ? null : Text(result.message),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -132,163 +284,66 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
         .watch(contentRegistryProvider)
         .maybeWhen(data: (v) => v, orElse: () => const <RegistryEntry>[]);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Duas & Adhkar',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'Duas & Adhkar',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
+          ),
+          bottom: const TabBar(
+            isScrollable: true,
+            tabs: [
+              Tab(icon: Icon(Icons.menu_book_outlined), text: 'Browse'),
+              Tab(icon: Icon(Icons.inventory_2_outlined), text: 'My Library'),
+              Tab(icon: Icon(Icons.add_to_drive_outlined), text: 'Import'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _browseTab(cs, categories, searchResults),
+            _libraryTab(cs, packs, registry),
+            _importTab(cs),
+          ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(NoorSpacing.md),
+    );
+  }
+}
+
+
+class _DuaEmptyState extends StatelessWidget {
+  const _DuaEmptyState({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(NoorSpacing.lg),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.65)),
+      ),
+      child: Column(
         children: [
-          Text(
-            'Noor includes Quranic supplications and Prophetic duas for offline '
-            'reading. Each pack shows its source and licence status; pending '
-            'means available in this personal library but not cleared for '
-            'public redistribution.',
-            style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
-          ),
-          const SizedBox(height: NoorSpacing.md),
-          TextField(
-            onChanged: (value) => setState(() => _searchQuery = value),
-            decoration: const InputDecoration(
-              labelText: 'Search duas',
-              hintText: 'Arabic, Urdu, English or source reference',
-              prefixIcon: Icon(Icons.search_rounded),
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: NoorSpacing.md),
-          if (_searchQuery.trim().isNotEmpty)
-            searchResults!.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => const Text('Could not search the offline dua library.'),
-              data: (matches) => matches.isEmpty
-                  ? const Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(NoorSpacing.md),
-                        child: Text('No matching duas found.'),
-                      ),
-                    )
-                  : Card(
-                      child: Column(
-                        children: [
-                          for (final entry in matches)
-                            ListTile(
-                              title: Text(
-                                entry.title ?? entry.arabic,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text('${entry.category} · ${entry.reference ?? ''}'),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => DuaDetailScreen(entry: entry),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-            )
-          else if (categories.isEmpty)
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(NoorSpacing.md),
-                child: Text('No duas are installed.'),
-              ),
-            )
-          else
-            Card(
-              child: Column(
-                children: [
-                  for (final c in categories)
-                    ListTile(
-                      title: Text(c.name),
-                      trailing: Text(
-                        '${c.count}',
-                        semanticsLabel: '${c.count} duas',
-                      ),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => DuaListScreen(category: c.name),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          if (packs.isNotEmpty) ...[
-            const SizedBox(height: NoorSpacing.lg),
-            Text(
-              'Installed packs',
-              style: TextStyle(
-                color: cs.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: NoorSpacing.sm),
-            Card(
-              child: Column(
-                children: [
-                  for (final pk in packs)
-                    ListTile(
-                      title: Text(pk.title),
-                      subtitle: Text(
-                        '${pk.sourceName} · ${_status(pk, registry)}',
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Remove',
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        onPressed: () => _remove(pk),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: NoorSpacing.lg),
-          Text(
-            'Import an additional dua pack',
-            style: TextStyle(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          Icon(icon, size: 34, color: cs.primary),
           const SizedBox(height: NoorSpacing.sm),
-          const SelectableText(
-            _adbHelp,
-            style: TextStyle(fontFamily: 'monospace', fontSize: 12),
-          ),
-          const SizedBox(height: NoorSpacing.sm),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              onPressed: _busy ? null : _install,
-              icon: _busy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.download_rounded),
-              label: const Text('Import additional pack'),
-            ),
-          ),
-          if (_note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: NoorSpacing.sm),
-              child: Text(_note!),
-            ),
-          for (final r in _results)
-            Padding(
-              padding: const EdgeInsets.only(top: NoorSpacing.sm),
-              child: Text(
-                '${r.file.isEmpty ? '' : '${r.file}: '}${r.message}',
-                style: TextStyle(color: r.ok ? cs.primary : cs.error),
-              ),
-            ),
+          Text(title, textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: NoorSpacing.xs),
+          Text(subtitle, textAlign: TextAlign.center,
+              style: TextStyle(color: cs.onSurfaceVariant, height: 1.4)),
         ],
       ),
     );
