@@ -204,7 +204,7 @@ class _HomeHero extends StatelessWidget {
               children: [
                 if (asset != null)
                   Image.asset(asset, fit: BoxFit.cover, cacheWidth: 1100,
-                    errorBuilder: (_, _, _) => _heroFallback(p))
+                    errorBuilder: (context, error, stackTrace) => _heroFallback(p))
                 else
                   _heroFallback(p),
                 DecoratedBox(
@@ -233,7 +233,7 @@ class _HomeHero extends StatelessWidget {
                             const SizedBox(width: 9),
                             Expanded(
                               child: const Text('Noor Quran', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                                style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
                             ),
                             _HeroAction(icon: Icons.search_rounded, tooltip: AppLocalizations.of(context).searchHint, onTap: onSearch),
                             const SizedBox(width: 7),
