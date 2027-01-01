@@ -17,7 +17,7 @@ on:
       source_branch:
         description: "Source branch to build for this distributable"
         required: true
-        default: release/taraweeh-142-wallpapers-integration
+        default: feature/live-wallpaper-studio-optimization
         type: choice
         options:
           - release/taraweeh-142-wallpapers-integration
