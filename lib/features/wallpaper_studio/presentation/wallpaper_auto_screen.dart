@@ -706,9 +706,11 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                     const SizedBox(height: NoorSpacing.md),
                     if (_busy) const LinearProgressIndicator(),
                     SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                       title: const Text('Automatic rotation'),
-                      subtitle: const Text('Works with the app closed and after a restart. Noor must be your live wallpaper.'),
+                      subtitle: const Text('Runs in the background and after restart. Set Noor as your live wallpaper.'),
                       value: enabled,
                       onChanged: _busy ? null : _toggle,
                     ),
@@ -757,11 +759,13 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                             ? '$selectedCount built-in photographs selected'
                             : '$selectedCount of $total built-in photographs selected';
                         return Card(
+                          margin: EdgeInsets.zero,
+                          clipBehavior: Clip.antiAlias,
                           child: Padding(
-                            padding: const EdgeInsets.all(NoorSpacing.md),
+                            padding: const EdgeInsets.all(NoorSpacing.sm + 4),
                             child: Row(
                               children: [
-                                const Icon(Icons.photo_library_outlined, size: 26),
+                                const Icon(Icons.photo_library_outlined, size: 22),
                                 const SizedBox(width: NoorSpacing.md),
                                 Expanded(
                                   child: Column(
@@ -769,7 +773,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                                     children: [
                                       Text(countLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
                                       const SizedBox(height: 3),
-                                      Text('Choose photographs in the Built-in tab. Your existing collection is unchanged.',
+                                      Text('Choose backgrounds in Explore. Your personal collection stays separate.',
                                         style: Theme.of(context).textTheme.bodySmall),
                                     ],
                                   ),
