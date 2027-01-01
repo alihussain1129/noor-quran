@@ -181,7 +181,7 @@ class QuranAudioController extends ChangeNotifier {
     try {
       final rows = await database.query(
         'content_licence',
-        columns: ['verification_status', 'offline_storage_allowed'],
+        columns: ['verification_status', 'offline_storage_allowed', 'notes'],
         where: 'source_id = ?',
         whereArgs: [sourceId],
         limit: 1,
