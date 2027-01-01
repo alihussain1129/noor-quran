@@ -13,6 +13,7 @@ from pathlib import Path
 SOURCE_ID = "quranenc_urdu_saadi_ur"
 REVIEW = Path(f"assets/content/reviews/{SOURCE_ID}.json")
 BUILD = Path("build/tafseer_prebuilt")
+SOURCE_JSON = Path("tools/content_sources/tafseer/quranenc_urdu_saadi.json")
 OUT = Path("assets/prebuilt_tafseer")
 NAME = f"{SOURCE_ID}.db"
 FLAGS = (
@@ -77,13 +78,22 @@ def main():
         )
         digest = hashlib.sha256(db_path.read_bytes()).hexdigest()
 
+        if not SOURCE_JSON.is_file():
+            print("Refusing: the reviewed source JSON is missing.")
+            return 1
+        source_digest = hashlib.sha256(SOURCE_JSON.read_bytes()).hexdigest()
+
         checks = {
             "packId": SOURCE_ID,
             "sourceId": SOURCE_ID,
             "schemaVersion": 1,
+            "sourceFileSha256": source_digest,
             "dbSha256": digest,
             "dbBytes": db_path.stat().st_size,
             "integrityCheck": "ok",
+            "blockCount": 7150,
+            "emptyTextBlocks": 0,
+            "uncoveredAyahCount": 0,
         }
 
         for key, expected in checks.items():
