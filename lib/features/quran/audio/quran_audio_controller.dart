@@ -147,7 +147,7 @@ class QuranAudioController extends ChangeNotifier {
     String? timingAudioUrl,
     bool cacheWordTimings = true,
     bool allowAyahTiming = false,
-    VoidCallback? onPlaybackStarted,
+    ValueChanged<int>? onPlaybackStarted,
   }) async {
     final generation = ++_generation;
     _playbackSession++;
@@ -219,11 +219,6 @@ class QuranAudioController extends ChangeNotifier {
       await _player.seek(resumePosition);
     }
 
-    // Notify the UI as soon as the audio source is ready and playback has
-    // started. Timing downloads continue afterwards and must not delay opening
-    // the corresponding Surah reader.
-    onPlaybackStarted?.call();
-
     await _savePlaybackIdentity(
       surah: surah,
       path: path,
@@ -231,7 +226,9 @@ class QuranAudioController extends ChangeNotifier {
       reciterId: reciterId,
       wordTimingUrl: wordTimingUrl,
       initialPosition: resumePosition,
-      startingAyah: startingAyah,
+      startingAyah: resumePosition != null && resumePosition > Duration.zero
+          ? startingAyah
+          : 1,
     );
     _positionSaveSub = _player.positionStream.listen((position) {
       if (position.inSeconds > 0 && position.inSeconds % 5 == 0) {
@@ -279,22 +276,32 @@ class QuranAudioController extends ChangeNotifier {
     if (generation != _generation) return false;
     _timingLoading = false;
     if (timeline == null && wordTimeline == null) {
+      final actualStartAyah =
+          resumePosition != null && resumePosition > Duration.zero
+              ? startingAyah
+              : 1;
       notifyListeners();
+      onPlaybackStarted?.call(actualStartAyah);
       return false;
     }
 
     _timeline = timeline;
     _wordTimeline = wordTimeline;
     _positionSub = _player.positionStream.listen(_onPosition);
+    var actualStartAyah = 1;
     if (resumePosition != null && resumePosition > Duration.zero) {
+      actualStartAyah = startingAyah;
       _onPosition(_player.player.position);
       await _savePlaybackPosition(_player.player.position, force: true);
     } else if (startingAyah > 1) {
-      await seekToAyah(startingAyah);
+      final sought = await seekToAyah(startingAyah);
+      actualStartAyah = sought ? startingAyah : 1;
+      await _savePlaybackPosition(_player.player.position, force: true);
     } else {
       _onPosition(_player.player.position);
     }
     notifyListeners();
+    onPlaybackStarted?.call(actualStartAyah);
     return true;
   }
 
