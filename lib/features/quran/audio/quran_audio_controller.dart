@@ -16,6 +16,8 @@ import 'word_timing_cache.dart';
 import '../data/surah_meta_data.dart';
 
 const _reciterId = 'mp3quran:123';
+const _timingReadId = 123;
+const _timingEndpoint = 'https://www.mp3quran.net/api/v3/ayat_timing';
 const _mp3QuranV4Base = 'https://api.mp3quran.net/v4/recitations';
 
 /// Owns playback state and ayah synchronisation for Quran recitation. It
