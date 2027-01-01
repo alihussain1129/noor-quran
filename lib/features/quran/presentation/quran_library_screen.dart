@@ -9,8 +9,8 @@ import '../data/surah_names.dart';
 import '../data/surah_meta_data.dart';
 import 'quran_downloads_screen.dart';
 
-/// Saved Quran content is grouped by purpose: bookmarks, offline content,
-/// and the last saved reading position.
+/// Saved Quran content is grouped by purpose: bookmarks, offline downloads,
+/// and a local history of recently visited Ayahs.
 class QuranLibraryScreen extends ConsumerWidget {
   const QuranLibraryScreen({super.key});
 
