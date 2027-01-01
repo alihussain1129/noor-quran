@@ -84,7 +84,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not read this Tafseer.'), findsOneWidget);
+    expect(find.text('This tafseer could not be read.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
 }
