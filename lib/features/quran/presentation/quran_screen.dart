@@ -115,7 +115,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                       ? _EmptyState(
                           palette: p,
                           message:
-                              _filter == _Filter.favourites && _query.isEmpty
+                              _filter == _Filter.favourites
                               ? AppLocalizations.of(context).quranNoFavourites
                               : AppLocalizations.of(context).quranNoSurahMatch,
                         )
