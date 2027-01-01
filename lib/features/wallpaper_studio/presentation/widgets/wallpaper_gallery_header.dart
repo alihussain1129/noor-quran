@@ -41,12 +41,12 @@ class WallpaperGalleryHeader extends StatelessWidget {
             final heading = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('My Wallpapers', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                Text('My wallpapers', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
                 const SizedBox(height: 3),
-                Text('Your personal collection, organised your way.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                Text('Your photos, kept in one place.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
               ],
             );
-            final addButton = FilledButton.icon(
+            final addButton = FilledButton.tonalIcon(
               onPressed: busy ? null : onAdd,
               icon: const Icon(Icons.add_rounded, size: 18),
               label: const Text('Add photos'),
@@ -63,7 +63,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
         const SizedBox(height: NoorSpacing.md),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.sm),
-          decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(14)),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -82,7 +82,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: NoorSpacing.md),
+        const SizedBox(height: NoorSpacing.sm),
         LayoutBuilder(
           builder: (context, constraints) {
             final createButton = TextButton.icon(
@@ -93,7 +93,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
             if (constraints.maxWidth < 320) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Folders', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)), createButton],
+                children: [Text('Folders', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)), createButton],
               );
             }
             return Row(children: [Expanded(child: Text('Folders', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))), createButton]);
@@ -101,7 +101,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
         ),
         const SizedBox(height: NoorSpacing.xs),
         SizedBox(
-          height: 42,
+          height: 40,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
