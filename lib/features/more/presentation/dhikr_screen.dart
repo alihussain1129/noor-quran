@@ -351,9 +351,61 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
                 NoorSpacing.md,
                 96,
               ),
-              itemCount: list.length,
+              itemCount: list.length + 1,
               itemBuilder: (context, i) {
-                final c = list[i];
+                if (i == 0) {
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: NoorSpacing.md),
+                    padding: const EdgeInsets.all(NoorSpacing.md),
+                    decoration: BoxDecoration(
+                      color: cs.primary,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: cs.secondary.withValues(alpha: 0.8),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _t(context, 'today'),
+                                style: TextStyle(
+                                  color: cs.onPrimary.withValues(alpha: 0.8),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${store.todayTotal()}',
+                                style: TextStyle(
+                                  color: cs.onPrimary,
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                '${list.length} counters',
+                                style: TextStyle(
+                                  color: cs.onPrimary.withValues(alpha: 0.75),
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.spa_outlined,
+                          color: cs.secondary,
+                          size: 42,
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final c = list[i - 1];
                 final target = c.hasTarget ? ' / ${c.target}' : '';
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
