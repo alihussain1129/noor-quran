@@ -51,9 +51,11 @@ class QuranSettingsScreen extends ConsumerWidget {
               Text('Quran script', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: settings.scriptEditionId == qfIndopakEditionId && indopakInstalled.value != true
-                    ? tanzilEditionId
-                    : settings.scriptEditionId,
+                value: settings.scriptEditionId == tanzilEditionId ||
+                        (settings.scriptEditionId == qfIndopakEditionId &&
+                            indopakInstalled.value == true)
+                    ? settings.scriptEditionId
+                    : tanzilEditionId,
                 decoration: const InputDecoration(labelText: 'Arabic script edition'),
                 items: [
                   const DropdownMenuItem(value: tanzilEditionId, child: Text('Uthmani script')),
