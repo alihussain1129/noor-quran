@@ -602,62 +602,93 @@ class _ContinueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     final meta = surahMetaData[position.surah - 1];
-    final radius = BorderRadius.circular(NoorRadius.chip + 4);
+    final radius = BorderRadius.circular(22);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        NoorSpacing.md,
-        NoorSpacing.xs,
-        NoorSpacing.md,
-        NoorSpacing.sm,
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: p.surface,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: Material(
+        color: NoorColors.deepGreen,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
           borderRadius: radius,
-          border: Border.all(color: p.accent.withValues(alpha: 0.6)),
-          boxShadow: NoorShadows.soft(Theme.of(context).brightness),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: radius,
-            onTap: () => context.push(
-              '/quran/surah/${position.surah}?ayah=${position.ayah}',
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: NoorSpacing.md,
-                vertical: 12,
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.menu_book_rounded, color: p.accentText, size: 28),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context).quranContinueReading,
-                          style: TextStyle(
-                            color: p.text,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          AppLocalizations.of(context).quranContinueSubtitle(
-                            meta.transliteration,
-                            position.ayah,
-                          ),
-                          style: TextStyle(color: p.muted),
-                        ),
-                      ],
-                    ),
+          onTap: () => context.push(
+            '/quran/surah/${position.surah}?ayah=${position.ayah}',
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 78,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .10),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: p.accent.withValues(alpha: .65)),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: p.accentText),
-                ],
-              ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(Icons.auto_awesome_outlined,
+                        color: p.accent.withValues(alpha: .5), size: 58),
+                      Icon(Icons.menu_book_rounded, color: Colors.white, size: 39),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context).quranContinueReading,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        meta.transliteration,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Ayah ${position.ayah} of ${meta.ayahs}',
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.play_arrow_rounded, color: NoorColors.deepGreen, size: 18),
+                            const SizedBox(width: 4),
+                            Text('Continue',
+                              style: TextStyle(
+                                color: NoorColors.deepGreen,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                              )),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
