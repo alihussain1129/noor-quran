@@ -87,72 +87,53 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
 
   Widget _header(_Data d, HadithStore s, ColorScheme cs) {
     final isBukhari = s.collection == 'Sahih al-Bukhari';
-    final note = s.meta['authenticityNote'] ?? '';
     return Container(
       padding: const EdgeInsets.all(NoorSpacing.md),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            cs.primary,
-            Color.alphaBlend(Colors.black.withValues(alpha: 0.28), cs.primary),
-          ],
-        ),
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: cs.secondary.withValues(alpha: 0.85),
-          width: 1.2,
-        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            s.collection,
-            style: TextStyle(
-              color: cs.onPrimary,
-              fontWeight: FontWeight.w800,
-              fontSize: 20,
-            ),
-          ),
-          if (isBukhari) ...[
-            const SizedBox(height: NoorSpacing.xs),
-            Text(
-              '\u0635\u062D\u064A\u062D \u0627\u0644\u0628\u062E\u0627\u0631\u064A',
-              textDirection: TextDirection.rtl,
-              style: TextStyle(color: cs.secondary, fontSize: 30, height: 1.5),
-            ),
-            Text(
-              "Compiled by Imam Muhammad ibn Isma'il al-Bukhari",
-              style: TextStyle(color: cs.onPrimary.withValues(alpha: 0.88)),
-            ),
-          ],
-          const SizedBox(height: NoorSpacing.sm),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(NoorRadius.chip),
-              border: Border.all(color: cs.secondary),
+              color: cs.primary.withValues(alpha: 0.10),
+              shape: BoxShape.circle,
             ),
-            child: Text(
-              '${d.count} hadith · ${d.books.length} books',
-              style: TextStyle(
-                color: cs.secondary,
-                fontWeight: FontWeight.w800,
-              ),
+            child: Icon(Icons.menu_book_rounded, color: cs.primary, size: 25),
+          ),
+          const SizedBox(width: NoorSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.collection,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
+                ),
+                if (isBukhari)
+                  const Text(
+                    'صحيح البخاري',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(fontSize: 18, height: 1.5),
+                  ),
+                const SizedBox(height: 3),
+                Text(
+                  '${d.count} hadith · ${d.books.length} books',
+                  style: TextStyle(
+                    color: cs.onSurfaceVariant,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
             ),
           ),
-          if (note.isNotEmpty) ...[
-            const SizedBox(height: NoorSpacing.xs),
-            Text(
-              note,
-              style: TextStyle(
-                color: cs.onPrimary.withValues(alpha: 0.75),
-                fontSize: 12,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -190,60 +171,23 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
     required int count,
     required IconData icon,
     required VoidCallback onTap,
-  }) => Card(
-    margin: const EdgeInsets.only(bottom: NoorSpacing.sm),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: NoorSpacing.md,
-          vertical: 12,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: cs.primary.withValues(alpha: 0.10),
-                border: Border.all(color: cs.secondary.withValues(alpha: 0.7)),
-              ),
-              child: Icon(icon, color: cs.primary, size: 22),
-            ),
-            const SizedBox(width: NoorSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                    ),
-                  ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: cs.onSurfaceVariant,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Text(
-              '$count',
-              style: TextStyle(color: cs.primary, fontWeight: FontWeight.w800),
-            ),
-            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-          ],
-        ),
-      ),
+  }) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
+    leading: Icon(icon, color: cs.primary),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+    subtitle: subtitle == null ? null : Text(subtitle),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('$count', style: TextStyle(
+          color: cs.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        )),
+        const SizedBox(width: NoorSpacing.xs),
+        const Icon(Icons.chevron_right_rounded),
+      ],
     ),
+    onTap: onTap,
   );
 
   Widget _body(_Data d) {
@@ -269,7 +213,7 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             ),
           ),
         ),
-        for (final b in d.books)
+        for (final b in d.books) ...[
           _tile(
             cs,
             title: bookNameFor(s, b.book) ?? 'Book ${b.book}',
@@ -279,6 +223,8 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
             onTap: () =>
                 _open(bookNameFor(s, b.book) ?? 'Book ${b.book}', book: b.book),
           ),
+          const Divider(height: 1, indent: 52),
+        ],
         if (d.unplaced > 0)
           _tile(
             cs,
