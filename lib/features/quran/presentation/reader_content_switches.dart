@@ -60,7 +60,7 @@ class ReaderContentSwitches extends ConsumerWidget {
               child: _Pill(
                 switchKey: const Key('tafseer-switch'),
                 icon: Icons.auto_stories_outlined,
-                label: AppLocalizations.of(context).itemTafseer,
+                label: AppLocalizations.of(context).readerTafseer,
                 on: tafseer,
                 accent: accent,
                 text: text,
