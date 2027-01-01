@@ -410,7 +410,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         'surah': surah,
         'reciter_name': _reciterName,
         'source_id': _mp3QuranAudioSourceId,
-        'source_record_id': _useLuhaidan ? null : '123',
+        'source_record_id': _useLuhaidan
+            ? 'muhammad-luhaidan/r1'
+            : 'mishary-alafasy/r1',
         'source_url': uri.toString(),
         'status': 'downloading',
         'expected_bytes': bytes,
