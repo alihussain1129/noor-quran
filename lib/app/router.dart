@@ -95,6 +95,7 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
             GoRoute(
               path: '/quran',
               builder: (_, state) => QuranScreen(
+                key: ValueKey(state.uri.queryParameters['tab'] ?? 'read'),
                 initialTab: state.uri.queryParameters['tab'] == 'listen' ? 1 : 0,
               ),
               routes: [
@@ -116,6 +117,10 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'tafseer-search',
                   builder: (_, _) => const TafseerSearchScreen(),
+                ),
+                GoRoute(
+                  path: 'tafseer-packs',
+                  builder: (_, _) => const TafseerPacksScreen(),
                 ),
                 GoRoute(
                   path: 'tafseer/:s/:a',
