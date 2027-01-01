@@ -158,15 +158,21 @@ class WallpaperTypographyScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           for (final section in sections)
             Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(section.title, style: Theme.of(context).textTheme.titleMedium),
-                    Text(section.subtitle, style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 12),
+              margin: const EdgeInsets.only(bottom: 8),
+              clipBehavior: Clip.antiAlias,
+              child: ExpansionTile(
+                initiallyExpanded: section.title == 'Clock',
+                tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                title: Text(
+                  section.title,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                subtitle: Text(section.subtitle),
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     Text('Font colour', style: Theme.of(context).textTheme.labelLarge),
                     const SizedBox(height: 8),
                     Wrap(
@@ -314,8 +320,9 @@ class WallpaperTypographyScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
             ),
           OutlinedButton.icon(
