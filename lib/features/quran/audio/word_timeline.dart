@@ -160,59 +160,7 @@ class WordTimeline {
         !audioUrl.startsWith('https://') ||
         durationMs <= 0 ||
         (audioSha256.isNotEmpty &&
-            !RegExp(r'^[a-fA-F0-9]{64}  /// Repeated recitations keep the same position and do not inflate this count.
-  int? wordCountForAyah(int ayah) {
-    final positions = <int>{};
-    for (final word in words) {
-      if (word.ayah == ayah) positions.add(word.position);
-    }
-    if (positions.isEmpty) return null;
-    final maximum = positions.reduce((a, b) => a > b ? a : b);
-    if (positions.length != maximum) return null;
-    for (var position = 1; position <= maximum; position++) {
-      if (!positions.contains(position)) return null;
-    }
-    return maximum;
-  }
-
-  /// Returns the word occurrence active at [positionMs].
-  /// Gaps, the recitation intro, and trailing silence return null.
-  WordSpan? wordAt(int positionMs) {
-    var low = 0;
-    var high = words.length - 1;
-    var found = -1;
-    while (low <= high) {
-      final mid = (low + high) >> 1;
-      if (words[mid].startMs <= positionMs) {
-        found = mid;
-        low = mid + 1;
-      } else {
-        high = mid - 1;
-      }
-    }
-    if (found < 0) return null;
-    final word = words[found];
-    return positionMs < word.endMs ? word : null;
-  }
-
-  static int? _secondsToMs(Object? value) {
-    if (value is num) {
-      if (!value.isFinite || value < 0) return null;
-      return (value * 1000).round();
-    }
-    return null;
-  }
-
-  static int? _asInt(Object? value) {
-    if (value is int) return value;
-    if (value is num && value.isFinite && value == value.roundToDouble()) {
-      return value.toInt();
-    }
-    if (value is String) return int.tryParse(value);
-    return null;
-  }
-}
-).hasMatch(audioSha256))) {
+            !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(audioSha256))) {
       return null;
     }
     final rawWords = data['words'];
@@ -268,7 +216,6 @@ class WordTimeline {
       words: List.unmodifiable(words),
     );
   }
-
   /// Number of distinct Quran.com word positions represented for an ayah.
   /// Repeated recitations keep the same position and do not inflate this count.
   int? wordCountForAyah(int ayah) {
