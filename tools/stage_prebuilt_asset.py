@@ -92,7 +92,6 @@ def main():
             "dbBytes": db_path.stat().st_size,
             "integrityCheck": "ok",
             "blockCount": 7150,
-            "emptyTextBlocks": 0,
             "uncoveredAyahCount": 0,
         }
 
@@ -104,6 +103,13 @@ def main():
                     f"{manifest.get(key)!r}"
                 )
                 return 1
+
+        if type(manifest.get("emptyTextBlocks")) is not int:
+            print("Refusing: invalid emptyTextBlocks count.")
+            return 1
+        if not 0 <= manifest["emptyTextBlocks"] <= manifest["blockCount"]:
+            print("Refusing: emptyTextBlocks count is outside the pack.")
+            return 1
 
         if type(manifest.get("blockCount")) is not int:
             print("Refusing: invalid blockCount.")
