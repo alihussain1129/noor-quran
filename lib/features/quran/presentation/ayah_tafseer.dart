@@ -137,40 +137,61 @@ class TafseerToggles extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final packs = ref
-        .watch(tafseerBlocksPacksProvider)
-        .maybeWhen(
-          data: (v) => v,
-          orElse: () => const <TafseerBlocksPackInfo>[],
-        );
-    if (packs.isEmpty) return const SizedBox.shrink();
-    final s = ref.watch(tafseerInlineProvider);
-    final n = ref.read(tafseerInlineProvider.notifier);
-    final sel = selectedInlinePack(packs, s.packId)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Tafseer under each ayah'),
-          subtitle: Text('${sel.title} \u00b7 ${sel.author}'),
-          value: s.enabled,
-          onChanged: (v) => n.setEnabled(v),
-        ),
-        if (s.enabled && packs.length > 1)
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final p in packs)
-                ChoiceChip(
-                  label: Text(p.title),
-                  selected: p.id == sel.id,
-                  onSelected: (_) => n.setPack(p.id),
-                ),
-            ],
+    final l = AppLocalizations.of(context);
+    return ref.watch(tafseerBlocksPacksProvider).when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
-      ],
+        ),
+      ),
+      error: (_, _) => Text(
+        l.tafseerCouldNotRead,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      data: (packs) {
+        if (packs.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              l.readerNoTafseerPacks,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          );
+        }
+        final s = ref.watch(tafseerInlineProvider);
+        final n = ref.read(tafseerInlineProvider.notifier);
+        final sel = selectedInlinePack(packs, s.packId)!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Tafseer under each ayah'),
+              subtitle: Text('${sel.title} · ${sel.author}'),
+              value: s.enabled,
+              onChanged: (v) => n.setEnabled(v),
+            ),
+            if (s.enabled && packs.length > 1)
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final p in packs)
+                    ChoiceChip(
+                      label: Text(p.title),
+                      selected: p.id == sel.id,
+                      onSelected: (_) => n.setPack(p.id),
+                    ),
+                ],
+              ),
+          ],
+        );
+      },
     );
   }
 }
