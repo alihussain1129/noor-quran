@@ -240,5 +240,6 @@
   "searchSurahs": "السور",
   "searchAyahs": "الآيات",
   "searchCouldNotLoad": "تعذّر تحميل نتائج البحث.",
-  "quranSearch": "البحث في القرآن"
+  "quranSearch": "البحث في القرآن",
+  "quranTimingSourcePendingReview": "تم إيقاف تمييز الآيات والكلمات المتزامن لهذا القارئ حتى مراجعة مصدر بيانات التوقيت. يظل تشغيل الصوت وتنزيله متاحين."
 }
