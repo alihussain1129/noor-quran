@@ -8,6 +8,8 @@ import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../data/search_providers.dart';
 import '../data/surah_names.dart';
+import '../data/surah_meta_data.dart';
+import '../data/surah_search.dart';
 import 'quran_text_style.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -57,16 +59,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: _query.trim().isEmpty
           ? _Message(AppLocalizations.of(context).searchPrompt)
-          : ref
-                .watch(searchResultsProvider(_query))
-                .when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text('$e')),
-                  data: (res) => res.hits.isEmpty
-                      ? _Message(AppLocalizations.of(context).searchNoResults)
-                      : _Results(res),
-                ),
+          : _CombinedResults(
+              surahs: surahMetaData
+                  .where((surah) => surahMatches(surah, _query))
+                  .toList(growable: false),
+              state: ref.watch(searchResultsProvider(_query)),
+              onRetry: () => ref.invalidate(searchResultsProvider(_query)),
+            ),
     );
   }
 }
@@ -91,48 +90,126 @@ class _Message extends StatelessWidget {
   }
 }
 
-class _Results extends StatelessWidget {
-  const _Results(this.results);
-  final SearchResults results;
+class _CombinedResults extends StatelessWidget {
+  const _CombinedResults({
+    required this.surahs,
+    required this.state,
+    required this.onRetry,
+  });
+
+  final List<SurahMeta> surahs;
+  final AsyncValue<SearchResults> state;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final results = state.valueOrNull;
+    final loading = state.isLoading;
+    final failed = state.hasError;
+    if (surahs.isEmpty &&
+        (results?.hits.isEmpty ?? true) &&
+        !loading &&
+        !failed) {
+      return _Message(l.searchNoResults);
+    }
+
     final cs = Theme.of(context).colorScheme;
-    final hits = results.hits;
-    return ListView.builder(
+    return ListView(
       padding: const EdgeInsets.all(NoorSpacing.md),
-      itemCount: hits.length + (results.hasMore ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i == hits.length) {
-          return Padding(
-            padding: const EdgeInsets.all(NoorSpacing.md),
-            child: Text(
-              AppLocalizations.of(context).searchShowingFirst(hits.length),
-              textAlign: TextAlign.center,
-              style: TextStyle(color: cs.onSurfaceVariant),
+      children: [
+        if (surahs.isNotEmpty) ...[
+          _SectionHeading(l.searchSurahs),
+          for (final surah in surahs)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: Text(
+                  surah.number.toString(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                title: Text(surah.transliteration),
+                subtitle: Text(surah.english),
+                trailing: Text(
+                  surah.arabic,
+                  textDirection: TextDirection.rtl,
+                  style: uthmaniQuranStyle(size: 22),
+                ),
+                onTap: () => context.push('/quran/surah/${surah.number}'),
+              ),
             ),
-          );
-        }
-        final hit = hits[i];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            title: Text(
-              hit.text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textDirection: TextDirection.rtl,
-              style: uthmaniQuranStyle(size: 20, height: 1.8),
+        ],
+        if (loading || failed || (results?.hits.isNotEmpty ?? false)) ...[
+          _SectionHeading(l.searchAyahs),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(NoorSpacing.lg),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (failed)
+            Padding(
+              padding: const EdgeInsets.all(NoorSpacing.md),
+              child: Column(
+                children: [
+                  Text(
+                    l.searchCouldNotLoad,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: cs.onSurfaceVariant),
+                  ),
+                  TextButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text(l.quranTryAgain),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (final hit in results!.hits)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text(
+                    hit.text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    style: uthmaniQuranStyle(size: 20, height: 1.8),
+                  ),
+                  subtitle: Text(
+                    '${surahNames[hit.surah - 1]} · ${hit.surah}:${hit.ayah}',
+                  ),
+                  onTap: () => context.push(
+                    '/quran/surah/${hit.surah}?ayah=${hit.ayah}',
+                  ),
+                ),
+              ),
+          if (results?.hasMore == true)
+            Padding(
+              padding: const EdgeInsets.all(NoorSpacing.md),
+              child: Text(
+                l.searchShowingFirst(results!.hits.length),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: cs.onSurfaceVariant),
+              ),
             ),
-            subtitle: Text(
-              '${surahNames[hit.surah - 1]} · ${hit.surah}:${hit.ayah}',
-            ),
-            onTap: () => unawaited(
-              context.push('/quran/surah/${hit.surah}?ayah=${hit.ayah}'),
-            ),
-          ),
-        );
-      },
+        ],
+      ],
     );
   }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: NoorSpacing.sm, bottom: NoorSpacing.xs),
+    child: Text(
+      title,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+  );
 }
