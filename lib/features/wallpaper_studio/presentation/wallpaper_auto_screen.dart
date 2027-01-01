@@ -427,17 +427,35 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             ),
           ),
           const SizedBox(height: NoorSpacing.md),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/wallpaper/text-style'),
-            icon: const Icon(Icons.text_fields_rounded),
-            label: const Text('Customize time, date and prayer text styles'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/wallpaper/customize'),
-            icon: const Icon(Icons.palette_outlined),
-            label: const Text('Customize wallpaper text colours'),
-          ),
           const SizedBox(height: NoorSpacing.md),
+          _heading('Appearance'),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.text_fields_rounded),
+                  title: const Text('Text style'),
+                  subtitle: const Text('Fonts, size, weight and spacing'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/wallpaper/text-style'),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 56,
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: const Text('Text colours'),
+                  subtitle: const Text('Intelligent contrast or your own colours'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/wallpaper/customize'),
+                ),
+              ],
+            ),
+          ),
           if (_busy) const LinearProgressIndicator(),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
