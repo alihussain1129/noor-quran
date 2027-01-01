@@ -26,10 +26,20 @@ void main() {
       ],
     };
 
-    await cache.write(audio, payload);
+    expect(await cache.write(audio, payload), isTrue);
 
     expect(await cache.read(audio), payload);
     expect(await cache.sidecarFor(audio).exists(), isTrue);
+  });
+
+  test('recovers the last complete cache after an interrupted replacement', () async {
+    final cache = QuranWordTimingCache();
+    final backup = File('${cache.sidecarFor(audio).path}.backup');
+    await backup.writeAsString('{"surah":1,"words":[]}');
+
+    expect(await cache.read(audio), {'surah': 1, 'words': []});
+    expect(await cache.sidecarFor(audio).exists(), isTrue);
+    expect(await backup.exists(), isFalse);
   });
 
   test('removes malformed cached JSON and reports a cache miss', () async {
