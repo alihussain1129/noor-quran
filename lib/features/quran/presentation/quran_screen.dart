@@ -212,36 +212,45 @@ class _QuranAudioLibraryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(alpha: .55),
-              borderRadius: BorderRadius.circular(NoorRadius.card),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [colors.primary, colors.primary.withValues(alpha: .82)],
+              ),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Row(
               children: [
-                Icon(Icons.headphones_rounded,
-                    size: 34, color: theme.colorScheme.primary),
-                const SizedBox(width: 14),
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colors.onPrimary.withValues(alpha: .14),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Icon(Icons.headphones_rounded, size: 26, color: colors.onPrimary),
+                ),
+                const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Listen to the Quran',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          )),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colors.onPrimary, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
-                      Text('Choose a Surah to listen, follow Arabic Ayahs and manage recitations.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            height: 1.4,
-                          )),
+                      Text('Choose a Surah, follow each Ayah and save recitations for offline listening.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onPrimary.withValues(alpha: .84), height: 1.4)),
                     ],
                   ),
                 ),
@@ -249,18 +258,34 @@ class _QuranAudioLibraryTab extends StatelessWidget {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+          child: Row(
+            children: [
+              Text('CHOOSE A SURAH',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.primary, letterSpacing: 1.05, fontWeight: FontWeight.w800)),
+              const Spacer(),
+              Text('114 Surahs',
+                style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+            ],
+          ),
+        ),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
             itemCount: surahMetaData.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final surah = surahMetaData[index];
-              return Material(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(18),
+              return Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
+                ),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(17),
                   onTap: () => showQuranAudioSheet(
                     context,
                     surah: surah.number,
@@ -272,48 +297,41 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                     },
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
                     child: Row(
                       children: [
                         Container(
-                          width: 38,
-                          height: 38,
+                          width: 42,
+                          height: 42,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.primary.withValues(alpha: .09),
-                            borderRadius: BorderRadius.circular(12),
+                            color: colors.primaryContainer.withValues(alpha: .7),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           child: Text('${surah.number}',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                              )),
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colors.primary, fontWeight: FontWeight.w800)),
                         ),
-                        const SizedBox(width: 14),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(surah.transliteration,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  )),
+                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                               const SizedBox(height: 3),
                               Text('${surah.english} · ${surah.ayahs} Ayahs',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  )),
+                                style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                             ],
                           ),
                         ),
-                        Text(surah.arabic,
-                            textDirection: TextDirection.rtl,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            )),
                         const SizedBox(width: 8),
-                        Icon(Icons.play_circle_outline_rounded,
-                            color: theme.colorScheme.primary, size: 25),
+                        Text(surah.arabic,
+                          textDirection: TextDirection.rtl,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600, color: colors.primary)),
+                        const SizedBox(width: 9),
+                        Icon(Icons.play_circle_filled_rounded, color: colors.primary, size: 26),
                       ],
                     ),
                   ),
