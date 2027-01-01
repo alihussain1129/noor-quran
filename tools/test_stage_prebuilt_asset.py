@@ -124,7 +124,7 @@ class StagePrebuiltAssetTests(unittest.TestCase):
         result, output = self.run_main()
 
         self.assertEqual(result, 1)
-        self.assertIn("empty Tafseer database", output)
+        self.assertIn("blockCount mismatch", output)
         self.assertFalse(self.output.exists())
 
     def test_wrong_source_or_category_cannot_authorize_staging(self):
