@@ -95,11 +95,6 @@ class PrebuiltManifest {
         'manifest emptyTextBlocks exceeds blockCount',
       );
     }
-    if (uncoveredAyahCount != 0) {
-      throw const PrebuiltIntegrityError(
-        'manifest reports uncovered Ayahs',
-      );
-    }
     return PrebuiltManifest(
       packId: str('packId'),
       sourceId: str('sourceId'),
@@ -197,6 +192,14 @@ Future<PrebuiltOpenResult> openLicensedPrebuiltTafseerDb({
     throw PrebuiltIntegrityError(
       'manifest sourceId "${m.sourceId}" is not the expected '
       '"$expectedSourceId"',
+    );
+  }
+  // The bundled QuranEnc Sa'di edition is advertised as a complete Quran
+  // reference. Other user-imported prebuilt packs may intentionally be partial.
+  if (m.sourceId == 'quranenc_urdu_saadi_ur' &&
+      m.uncoveredAyahCount != 0) {
+    throw const PrebuiltIntegrityError(
+      'manifest reports uncovered Ayahs',
     );
   }
   if (m.schemaVersion != prebuiltTafseerSchemaVersion) {
