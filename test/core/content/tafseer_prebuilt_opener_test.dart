@@ -141,6 +141,8 @@ void main() {
     expect(genericData['uncoveredAyahCount'], greaterThan(0));
     final generic = await open();
     await generic.db.close();
+    final oldDestination = File(dest);
+    if (oldDestination.existsSync()) oldDestination.deleteSync();
 
     await buildSource(sourceId: 'quranenc_urdu_saadi_ur');
     await licence(sourceId: 'quranenc_urdu_saadi_ur');
