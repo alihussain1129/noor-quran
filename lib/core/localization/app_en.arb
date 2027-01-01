@@ -266,7 +266,7 @@
   "prayerSettings": "Prayer settings",
   "prayerLocationSaved": "Location saved",
   "prayerLocationPrivate": "Your approximate location stays on this phone.",
-  "prayerLocationPrompt": "Set an approximate location to see your local prayer times.",
+  "prayerLocationPrompt": "Set an approximate location to see local prayer times. It stays on this phone and is never uploaded.",
   "prayerChangeLocation": "Change",
   "prayerEnterManually": "Enter location manually",
   "prayerToday": "Today's prayer times",
