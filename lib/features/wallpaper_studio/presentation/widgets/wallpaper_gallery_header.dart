@@ -38,35 +38,31 @@ class WallpaperGalleryHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Your photographs',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'A personal collection, kept on this device.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+            Text(
+              'Your photographs',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
               ),
             ),
-            const SizedBox(width: NoorSpacing.sm),
-            FilledButton.icon(
-              onPressed: busy ? null : onAdd,
-              icon: const Icon(Icons.add_rounded, size: 19),
-              label: const Text('Add photos'),
+            const SizedBox(height: 4),
+            Text(
+              'A personal collection, kept on this device.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: NoorSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.icon(
+                onPressed: busy ? null : onAdd,
+                icon: const Icon(Icons.add_rounded, size: 19),
+                label: const Text('Add photos'),
+              ),
             ),
           ],
         ),
