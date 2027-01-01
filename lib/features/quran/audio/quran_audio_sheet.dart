@@ -98,9 +98,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
   }
   String _audioFileName(int surah) =>
       '${_useLuhaidan ? 'luhaidan' : 'mishary'}_hafs_surah_${surah.toString().padLeft(3, '0')}.mp3';
-  String? _wordTimingUrl(int surah) => _useLuhaidan
-      ? '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json'
-      : null;
+  String? _wordTimingUrl(int surah) => _wordTimingUrlFor(surah, _useLuhaidan);
+
+  String _misharyWordTimingUrl(int surah) =>
+      'https://api.mp3quran.net/v4/recitations/mishary-alafasy/r1/'
+      'surahs/$surah/word-timings';
 
   final QuranAudioController _audio = QuranAudioController.instance;
   int? get _playingSurah => _audio.playingSurah;
@@ -223,7 +225,10 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             ? _reciterId
             : _savedPlaybackReciter,
         audioUrl: hasLocalFile ? null : streamUrl,
-        wordTimingUrl: isLuhaidan ? _wordTimingUrlFor(surah) : null,
+        wordTimingUrl: _wordTimingUrlFor(surah, isLuhaidan),
+        timingAudioUrl: _audioUriForReciter(surah, isLuhaidan).toString(),
+        cacheWordTimings: isLuhaidan,
+        fallbackToAyahTiming: !isLuhaidan,
         onPlaybackStarted: () => _openReaderAfterPlayback(surah, 1),
       );
     } catch (error) {
@@ -238,8 +243,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     );
   }
 
-  String? _wordTimingUrlFor(int surah) =>
-      '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json';
+  String _wordTimingUrlFor(int surah, bool luhaidan) => luhaidan
+      ? '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json'
+      : _misharyWordTimingUrl(surah);
 
   Future<void> _loadFiles() async {
     try {
@@ -572,6 +578,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         startingAyah: startingAyah,
         reciterId: _reciterId,
         wordTimingUrl: _wordTimingUrl(surah),
+        timingAudioUrl: _audioUri(surah).toString(),
+        cacheWordTimings: _useLuhaidan,
+        fallbackToAyahTiming: !_useLuhaidan,
         onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
       );
     } catch (error) {
@@ -597,6 +606,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         reciterId: _reciterId,
         audioUrl: _audioUri(surah).toString(),
         wordTimingUrl: _wordTimingUrl(surah),
+        timingAudioUrl: _audioUri(surah).toString(),
+        cacheWordTimings: _useLuhaidan,
+        fallbackToAyahTiming: !_useLuhaidan,
         onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
       );
     } catch (error) {
