@@ -38,7 +38,7 @@ class _LuhaidanJamaatSheet extends ConsumerStatefulWidget {
   final void Function(int surah, int ayah) onPlaybackStarted;
 
   @override
-  State<_LuhaidanJamaatSheet> createState() => _LuhaidanJamaatSheetState();
+  ConsumerState<_LuhaidanJamaatSheet> createState() => _LuhaidanJamaatSheetState();
 }
 
 class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
@@ -129,13 +129,15 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
 
   Future<bool> _download(
     LuhaidanJamaatEpisode episode, {
-    if (!_offlineStorageAllowed) {
-      _message(AppLocalizations.of(context).taraweehOfflineUnavailable);
-      return false;
-    }
     bool showSuccess = true,
     bool showFailure = true,
   }) async {
+    if (!_offlineStorageAllowed) {
+      if (mounted) {
+        _message(AppLocalizations.of(context).taraweehOfflineUnavailable);
+      }
+      return false;
+    }
     if (_downloading.contains(episode.id)) return false;
     setState(() {
       _downloading.add(episode.id);
