@@ -315,6 +315,25 @@ class QuranAudioController extends ChangeNotifier {
     return true;
   }
 
+  /// Ensures validated Ayah-level timing is available locally for a
+  /// downloaded Surah. Existing legacy rows are migrated into the new cache;
+  /// otherwise timing is fetched once and persisted for later offline use.
+  Future<bool> prepareOfflineTiming({
+    required int surah,
+    required String localPath,
+    required Database db,
+    String? wordTimingUrl,
+  }) async {
+    if (surah < 1 || surah > surahMetaData.length) return false;
+    if (localPath.isNotEmpty) {
+      final file = File(localPath);
+      if (!await file.exists() || await file.length() <= 0) return false;
+    }
+    // The word-level recording cache is handled by
+    // cacheWordTimingForDownloadedAudio; this cache is the reliable fallback.
+    return await _loadTimeline(db, surah, null) != null;
+  }
+
   /// Plays a standalone recording through the shared background-capable
   /// player without applying Quran timings or changing the saved Surah state.
   Future<void> playExternal({
