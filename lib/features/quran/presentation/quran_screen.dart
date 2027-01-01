@@ -35,9 +35,14 @@ class QuranScreen extends ConsumerStatefulWidget {
 class _QuranScreenState extends ConsumerState<QuranScreen> {
   _Filter _filter = _Filter.all;
   bool _alphabetical = false;
+  String _query = '';
 
   List<SurahMeta> _visible(Set<int> favs) {
+    final query = foldLatin(_query.trim());
     final list = surahMetaData
+        .where((s) => query.isEmpty ||
+            foldLatin('${s.transliteration} ${s.english}').contains(query) ||
+            s.arabic.contains(_query.trim()))
         .where(
           (s) => switch (_filter) {
             _Filter.all => true,
@@ -176,6 +181,42 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 last != null && last.surah >= 1 && last.surah <= 114;
             return Column(
               children: [
+                if (lastValid) _ContinueCard(position: last, palette: p),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text('Browse Surahs',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: p.text, fontWeight: FontWeight.w800)),
+                      ),
+                      Text('114 Surahs',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: p.muted)),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: TextField(
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: InputDecoration(
+                      hintText: 'Search Surah…',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      isDense: true,
+                      filled: true,
+                      fillColor: p.surface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: p.line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: p.line),
+                      ),
+                    ),
+                  ),
+                ),
                 _FilterBar(
                   palette: p,
                   filter: _filter,
@@ -184,7 +225,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   onToggleSort: () =>
                       setState(() => _alphabetical = !_alphabetical),
                 ),
-                if (lastValid) _ContinueCard(position: last, palette: p),
                 Expanded(
                   child: visible.isEmpty
                       ? _EmptyState(
