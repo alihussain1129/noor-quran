@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'word_timing_cache.dart';
+
 /// App-private storage downloader. Callers resolve an HTTPS URL from the
 /// selected source and verify offline-storage permission in the content
 /// registry before invoking this class.
@@ -143,6 +145,8 @@ class QuranAudioDownloads {
         }
         rethrow;
       }
+      // A replacement recording must not inherit timings from the old file.
+      await QuranWordTimingCache().remove(destination);
       if (await backup.exists()) {
         // The new recording has already been committed at [destination].
         // Failure to remove the old backup must not report the download as
@@ -207,6 +211,7 @@ class QuranAudioDownloads {
         'Refusing to remove a file outside Noor audio storage.',
       );
     }
+    await QuranWordTimingCache().remove(file);
     if (await file.exists()) await file.delete();
   }
 }
