@@ -130,7 +130,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
                     label: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 190),
                       child: Text(
-                        '${categoryNames[category.id] ?? category.defaultName} · ${category.wallpaperIds.length}',
+                        '${categoryNames[category.id] ?? category.defaultName} · ${category.imageCount}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
