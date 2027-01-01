@@ -532,8 +532,8 @@ class _WallpaperLibraryScreenState
             tabs: const [
               Tab(icon: Icon(Icons.home_outlined, size: 19), text: 'Overview'),
               Tab(
-                icon: Icon(Icons.collections_bookmark_outlined, size: 19),
-                text: 'Built-in',
+                icon: Icon(Icons.explore_outlined, size: 19),
+                text: 'Explore',
               ),
               Tab(
                 icon: Icon(Icons.photo_library_outlined, size: 19),
