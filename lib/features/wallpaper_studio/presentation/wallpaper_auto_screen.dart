@@ -463,14 +463,23 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
             'Live Wallpaper',
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
             dividerColor: Colors.transparent,
-            tabs: [
-              Tab(icon: Icon(Icons.dashboard_outlined, size: 18), text: 'Overview'),
-              Tab(icon: Icon(Icons.menu_book_outlined, size: 18), text: 'Content'),
-              Tab(icon: Icon(Icons.text_fields_rounded, size: 18), text: 'Appearance'),
-              Tab(icon: Icon(Icons.autorenew_rounded, size: 18), text: 'Rotation'),
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicator: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            labelColor: Theme.of(context).colorScheme.onPrimaryContainer,
+            unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            unselectedLabelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            tabs: const [
+              Tab(icon: Icon(Icons.dashboard_outlined, size: 17), text: 'Overview'),
+              Tab(icon: Icon(Icons.menu_book_outlined, size: 17), text: 'Content'),
+              Tab(icon: Icon(Icons.text_fields_rounded, size: 17), text: 'Appearance'),
+              Tab(icon: Icon(Icons.autorenew_rounded, size: 17), text: 'Rotation'),
             ],
           ),
         ),
@@ -491,7 +500,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                         return ClipRRect(
                           borderRadius: BorderRadius.circular(22),
                           child: SizedBox(
-                            height: 230,
+                            height: 190,
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
@@ -582,15 +591,6 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                       ),
                     ),
                     const SizedBox(height: NoorSpacing.md),
-                    SwitchListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      tileColor: Theme.of(context).colorScheme.surface,
-                      title: const Text('Automatic rotation', style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text('Change backgrounds on your chosen schedule'),
-                      value: enabled,
-                      onChanged: _busy ? null : _toggle,
-                    ),
                     if (_busy) const LinearProgressIndicator(),
                     if (_message != null) ...[
                       const SizedBox(height: NoorSpacing.sm),
@@ -617,12 +617,12 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                   padding: const EdgeInsets.all(NoorSpacing.md),
                   children: [
                     Text(
-                      'Choose what appears on your wallpaper.',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      'Choose the elements shown on your screen.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: NoorSpacing.md),
+                    const SizedBox(height: NoorSpacing.sm),
                     WallpaperContentModeSection(
                       mode: settings.contentMode,
                       hadithStatus: _hadithStatus(hadith),
@@ -641,12 +641,12 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                   padding: const EdgeInsets.all(NoorSpacing.md),
                   children: [
                     Text(
-                      'Make every element clear and comfortable to read.',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      'Fine-tune the way every word appears.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: NoorSpacing.md),
+                    const SizedBox(height: NoorSpacing.sm),
                     Card(
                       margin: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
