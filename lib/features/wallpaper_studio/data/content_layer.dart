@@ -72,6 +72,8 @@ Future<Uint8List> renderContentLayerPng({
   String? note,
   String? credit,
   required Color color,
+  Color? arabicColor,
+  Color? translationColor,
   bool shadow = true,
   double shadowStrength = 0.6,
   String? tafseer,
@@ -179,12 +181,12 @@ Future<Uint8List> renderContentLayerPng({
             fontFamilyFallback: arabicIsQuran ? const <String>[] : null,
             fontSize: (both ? 22 : 26) * k * scale * arabicScale,
             height: 2.0 * arabicSpacing,
-            color: c,
+            color: arabicColor ?? c,
             shadows: shadows,
           ),
           TextDirection.rtl,
         ),
-        customColor: preserveRequestedColor && customColorAyah,
+        customColor: (arabicColor != null) || (preserveRequestedColor && customColorAyah),
       );
     }
     if (tr != null && hasTranslation) {
@@ -196,12 +198,12 @@ Future<Uint8List> renderContentLayerPng({
             fontFamily: urdu ? 'NotoNastaliqUrdu' : 'Manrope',
             fontSize: base * k * scale * translationScale,
             height: (urdu ? 2.0 : 1.5) * translationSpacing,
-            color: c.withValues(alpha: 0.95),
+            color: (translationColor ?? c).withValues(alpha: 0.95),
             shadows: shadows,
           ),
           urdu ? TextDirection.rtl : TextDirection.ltr,
         ),
-        customColor: preserveRequestedColor && customColorTranslation,
+        customColor: (translationColor != null) || (preserveRequestedColor && customColorTranslation),
       );
     }
     if (tfText != null || hasTafseerNote) {
@@ -274,12 +276,12 @@ Future<Uint8List> renderContentLayerPng({
           fontStyle: referenceStyle.italic ? FontStyle.italic : FontStyle.normal,
           letterSpacing: referenceStyle.letterSpacing * k,
           height: referenceIsArabic ? 1.8 : null,
-          color: c.withValues(alpha: 0.85),
+          color: (referenceStyle.color == null ? c : Color(referenceStyle.color!)).withValues(alpha: 0.85),
           shadows: shadows,
         ),
         referenceIsArabic ? TextDirection.rtl : TextDirection.ltr,
       ),
-      customColor: preserveRequestedColor && customColorReference,
+      customColor: referenceStyle.color != null || (preserveRequestedColor && customColorReference),
     );
     if (nt != null && nt.isNotEmpty) {
       add(
