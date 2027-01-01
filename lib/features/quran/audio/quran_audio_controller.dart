@@ -75,6 +75,9 @@ class QuranAudioController extends ChangeNotifier {
     String? reciterId,
     String? audioUrl,
     String? wordTimingUrl,
+    String? timingAudioUrl,
+    bool cacheWordTimings = true,
+    bool fallbackToAyahTiming = false,
     VoidCallback? onPlaybackStarted,
   }) async {
     final generation = ++_generation;
@@ -168,18 +171,21 @@ class QuranAudioController extends ChangeNotifier {
     });
 
     final audioMs = _player.player.duration?.inMilliseconds;
-    final timeline = wordTimingUrl == null
-        ? await _loadTimeline(db, surah, audioMs)
-        : null;
     final wordTimeline = wordTimingUrl == null
         ? null
         : await _loadWordTimeline(
             wordTimingUrl,
             surah: surah,
             audioUrl: audioUrl,
+            timingAudioUrl: timingAudioUrl ?? audioUrl,
             localPath: audioUrl == null ? path : null,
             audioMs: audioMs,
+            cacheLocally: cacheWordTimings,
           );
+    final timeline = wordTimeline == null &&
+            (wordTimingUrl == null || fallbackToAyahTiming)
+        ? await _loadTimeline(db, surah, audioMs)
+        : null;
     if (generation != _generation) return false;
     if (timeline == null && wordTimeline == null) {
       notifyListeners();
@@ -540,12 +546,30 @@ class QuranAudioController extends ChangeNotifier {
     String url, {
     required int surah,
     required String? audioUrl,
+    required String? timingAudioUrl,
     required String? localPath,
     required int? audioMs,
+    required bool cacheLocally,
   }) async {
     final localFile = localPath == null ? null : File(localPath);
 
     Future<WordTimeline?> parseAndVerify(Object? raw) async {
+      final isMp3QuranV4 = url.contains('/word-timings');
+      if (isMp3QuranV4) {
+        final boundUrl = timingAudioUrl ?? audioUrl;
+        if (boundUrl == null || audioMs == null) return null;
+        final digest = localFile == null
+            ? ''
+            : (await sha256.bind(localFile.openRead()).first).toString();
+        return WordTimeline.tryParseMp3QuranV4(
+          raw,
+          expectedSurah: surah,
+          audioUrl: boundUrl,
+          durationMs: audioMs,
+          audioSha256: digest,
+        );
+      }
+
       final timeline = WordTimeline.tryParse(raw, expectedSurah: surah);
       if (timeline == null) return null;
       if (audioUrl != null && timeline.audioUrl != audioUrl) return null;
@@ -561,9 +585,10 @@ class QuranAudioController extends ChangeNotifier {
       return timeline;
     }
 
-    // A downloaded recording can keep its verified timing data beside it,
-    // allowing word highlighting to work without a network.
-    if (localFile != null) {
+    // A downloaded recording can keep CC0 timing data beside it, allowing
+    // word highlighting to work without a network. Provider timing metadata
+    // is not cached unless its own offline-storage permission is cleared.
+    if (cacheLocally && localFile != null) {
       final cached = await _wordTimingCache.read(localFile);
       if (cached != null) {
         final timeline = await parseAndVerify(cached);
@@ -583,7 +608,7 @@ class QuranAudioController extends ChangeNotifier {
       );
       final timeline = await parseAndVerify(response.data);
       if (timeline == null) return null;
-      if (localFile != null) {
+      if (cacheLocally && localFile != null) {
         await _wordTimingCache.write(localFile, response.data);
       }
       return timeline;
@@ -603,7 +628,10 @@ class QuranAudioController extends ChangeNotifier {
       final response = await _dio.get<dynamic>(
         _timingEndpoint,
         queryParameters: {'surah': surah, 'read': _timingReadId},
-        options: Options(receiveTimeout: const Duration(seconds: 30)),
+        options: Options(
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 8),
+        ),
       );
       final data = response.data;
       final raw = data is Map ? data['ayat_timing'] : data;
