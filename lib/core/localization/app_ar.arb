@@ -156,5 +156,21 @@
   "wallpaperSetDone": "تم تحديث الخلفية.",
   "wallpaperSetFailed": "تعذّر تعيين الخلفية.",
   "wallpaperLive": "تعيين كخلفية حية",
-  "wallpaperLiveFailed": "تعذّر فتح شاشة الخلفية الحية."
+  "wallpaperLiveFailed": "تعذّر فتح شاشة الخلفية الحية.",
+  "moreMyInfo": "معلوماتي",
+  "morePersonalDetails": "البيانات الشخصية وتفضيلات الصلاة",
+  "morePreferences": "التفضيلات",
+  "moreExplore": "استكشف",
+  "moreQuranTools": "أدوات القرآن",
+  "moreReadingPlan": "خطة القراءة",
+  "moreTafseer": "التفسير",
+  "moreTafseerSubtitle": "اقرأ التفاسير وأدِر طبعاتها",
+  "moreApp": "التطبيق",
+  "moreStorageDownloads": "التخزين والتنزيلات",
+  "moreBackupRestore": "النسخ الاحتياطي والاستعادة",
+  "moreSearchContent": "البحث في جميع المحتويات",
+  "moreSearchSubtitle": "القرآن والتفسير والحديث والأدعية",
+  "moreLanguageEnglish": "الإنجليزية",
+  "moreLanguageUrdu": "الأردية",
+  "moreLanguageArabic": "العربية"
 }
