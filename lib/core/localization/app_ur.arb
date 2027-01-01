@@ -231,5 +231,6 @@
   "readerTranslationTafseer": "ترجمہ اور تفسیر",
   "readerTextAppearance": "متن اور رسم الخط",
   "readerAudioHighlighting": "آڈیو نمایاں کاری",
-  "taraweehOfflineUnavailable": "پوڈکاسٹ ناشر کی آف لائن محفوظ کرنے کی اجازت کی جانچ تک ڈاؤن لوڈ بند ہیں۔ آن لائن سننا دستیاب ہے۔"
+  "taraweehOfflineUnavailable": "پوڈکاسٹ ناشر کی آف لائن محفوظ کرنے کی اجازت کی جانچ تک ڈاؤن لوڈ بند ہیں۔ آن لائن سننا دستیاب ہے۔",
+  "readerNoTranslationPacks": "ابھی کوئی ترجمہ پیک نصب نہیں ہے۔ اصل عربی متن اور دستیاب تفسیر پھر بھی موجود ہیں۔"
 }
