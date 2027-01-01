@@ -17,6 +17,7 @@ import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_downloads.dart';
 import 'quran_audio_player.dart';
+import 'quran_audio_timing_urls.dart';
 import 'luhaidan_jamaat_sheet.dart';
 
 const _mp3QuranAudioSourceId = 'mp3quran_audio';
@@ -27,11 +28,6 @@ const _luhaidanAudioServer =
     'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/';
 const _misharyAudioServer =
     'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/';
-const _mp3QuranTimingBase =
-    'https://api.mp3quran.net/v4/recitations/';
-const _misharyTimingCode = 'mishary-alafasy/r1';
-const _luhaidanTimingBase =
-    'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/timings/';
 
 Future<void> showQuranAudioSheet(
   BuildContext context, {
@@ -251,12 +247,8 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     );
   }
 
-  String _wordTimingUrlFor(int surah, bool luhaidan) {
-    if (luhaidan) {
-      return '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json';
-    }
-    return '$_mp3QuranTimingBase/$_misharyTimingCode/surahs/$surah/word-timings?all=true';
-  }
+  String _wordTimingUrlFor(int surah, bool luhaidan) =>
+      quranWordTimingUrlFor(surah, luhaidan: luhaidan);
 
   Future<void> _loadFiles() async {
     try {
