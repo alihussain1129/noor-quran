@@ -129,7 +129,7 @@ class _ManualLocationDialogState extends State<_ManualLocationDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l.readerCancel),
         ),
-        FilledButton(onPressed: () => _save(l), child: Text(l.readerGo)),
+        FilledButton(onPressed: () => _save(l), child: Text(l.prayerSaveLocation)),
       ],
     );
   }
