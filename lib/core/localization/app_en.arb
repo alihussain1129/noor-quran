@@ -310,5 +310,8 @@
   "prayerChooseTone": "Choose prayer tone",
   "prayerTestAlarm": "Test alarm",
   "prayerSaveLocation": "Save location",
-  "prayerLocationTitle": "Set your location"
+  "prayerLocationTitle": "Set your location",
+  "quranTimingLoading": "Checking recitation timings…",
+  "quranTimingUnavailable": "This recording can still play, but synchronized Ayah timings are unavailable.",
+  "quranWordTimingNotice": "Word highlighting uses automatic timing and may not be exact."
 }
