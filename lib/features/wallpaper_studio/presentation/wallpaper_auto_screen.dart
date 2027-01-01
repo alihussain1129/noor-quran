@@ -653,16 +653,38 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                       child: Column(
                         children: [
                           ListTile(
-                            leading: const Icon(Icons.text_fields_rounded),
-                            title: const Text('Text style'),
+                            dense: true,
+                            visualDensity: VisualDensity.compact,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                            leading: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(Icons.text_fields_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 19),
+                            ),
+                            title: const Text('Text style', style: TextStyle(fontWeight: FontWeight.w700)),
                             subtitle: const Text('Fonts, size, weight and spacing'),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => context.push('/wallpaper/text-style'),
                           ),
-                          Divider(height: 1, indent: 56, color: Theme.of(context).colorScheme.outlineVariant),
+                          Divider(height: 1, indent: 66, color: Theme.of(context).colorScheme.outlineVariant),
                           ListTile(
-                            leading: const Icon(Icons.palette_outlined),
-                            title: const Text('Text colours'),
+                            dense: true,
+                            visualDensity: VisualDensity.compact,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                            leading: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(Icons.palette_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 19),
+                            ),
+                            title: const Text('Text colours', style: TextStyle(fontWeight: FontWeight.w700)),
                             subtitle: const Text('Intelligent contrast or your own colours'),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => context.push('/wallpaper/customize'),
