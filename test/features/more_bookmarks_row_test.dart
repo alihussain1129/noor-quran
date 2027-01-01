@@ -7,7 +7,7 @@ import 'package:noor/features/more/presentation/more_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Bookmarks are not duplicated in More; Quran owns the entry', (t) async {
+  testWidgets('More keeps Quran bookmarks out of the general settings hub', (t) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     t.view.physicalSize = const Size(800, 3200);
