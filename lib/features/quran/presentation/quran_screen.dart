@@ -93,7 +93,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               },
             ),
             IconButton(
-              tooltip: AppLocalizations.of(context).quranSearchAyahs,
+              tooltip: AppLocalizations.of(context).quranSearch,
               icon: Icon(Icons.manage_search_rounded, color: p.accentText),
               onPressed: () => context.push('/quran/search'),
             ),
