@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../core/content/content_providers.dart';
 import '../audio/quran_audio_downloads.dart';
 import '../data/surah_meta_data.dart';
 
@@ -17,14 +18,34 @@ class QuranDownloadsScreen extends ConsumerStatefulWidget {
 class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
   final _downloads = QuranAudioDownloads();
   late Future<List<File>> _files;
+  late Future<List<Map<String, Object?>>> _transfers;
 
   @override
   void initState() {
     super.initState();
     _files = _downloads.listDownloaded();
+    _transfers = _loadTransfers();
   }
 
-  void _refresh() => setState(() => _files = _downloads.listDownloaded());
+  Future<List<Map<String, Object?>>> _loadTransfers() async {
+    try {
+      return await ref.read(databaseProvider).query(
+        'quran_audio_download',
+        columns: ['reciter_id', 'surah', 'reciter_name', 'status',
+          'downloaded_bytes', 'expected_bytes', 'updated_at'],
+        where: "status != ?",
+        whereArgs: ['downloaded'],
+        orderBy: 'updated_at DESC',
+      );
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  void _refresh() => setState(() {
+    _files = _downloads.listDownloaded();
+    _transfers = _loadTransfers();
+  });
 
   Future<int> _totalBytes(List<File> files) async {
     var total = 0;
@@ -77,6 +98,18 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
     if (confirmed != true) return;
     try {
       await _downloads.remove(file);
+      final name = file.uri.pathSegments.last;
+      final reciterId = name.startsWith('luhaidan_')
+          ? 'mp3quran:luhaidan'
+          : 'mp3quran:123';
+      final surah = _surahNumber(file);
+      if (surah != null) {
+        await ref.read(databaseProvider).delete(
+          'quran_audio_download',
+          where: 'reciter_id = ? AND surah = ?',
+          whereArgs: [reciterId, surah],
+        );
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Download removed.')));
         _refresh();
@@ -142,6 +175,62 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                   ),
                 ]),
               ),
+            ),
+            FutureBuilder<List<Map<String, Object?>>>(
+              future: _transfers,
+              builder: (context, transferSnapshot) {
+                final transfers = transferSnapshot.data ?? const [];
+                if (transfers.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Download activity', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          for (final transfer in transfers.take(4))
+                            Builder(builder: (context) {
+                              final downloaded = (transfer['downloaded_bytes'] as num?)?.toInt() ?? 0;
+                              final expected = (transfer['expected_bytes'] as num?)?.toInt() ?? 0;
+                              final progress = expected > 0
+                                  ? (downloaded / expected).clamp(0.0, 1.0).toDouble()
+                                  : null;
+                              final status = transfer['status']?.toString() ?? 'pending';
+                              final surah = (transfer['surah'] as num?)?.toInt();
+                              final name = transfer['reciter_name']?.toString() ?? 'Recitation';
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(children: [
+                                      Expanded(child: Text(
+                                        surah != null && surah >= 1 && surah <= 114
+                                            ? '${surahMetaData[surah - 1].transliteration} · $name'
+                                            : name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      )),
+                                      Text(status == 'failed' ? 'Failed' : status == 'downloading' ? 'Downloading' : status),
+                                    ]),
+                                    const SizedBox(height: 5),
+                                    if (status == 'downloading')
+                                      LinearProgressIndicator(value: progress)
+                                    else if (status == 'failed')
+                                      Text('Open Listen to retry this download.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                                  ],
+                                ),
+                              );
+                            }),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
             Expanded(
               child: files.isEmpty
