@@ -9,6 +9,7 @@ import '../../../app/theme/noor_colors.dart';
 import '../../../app/theme/noor_reader_palette.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
+import '../audio/quran_audio_sheet.dart';
 import '../data/quran_providers.dart';
 import '../data/reading_position.dart';
 import '../data/surah_favourites.dart';
@@ -68,6 +69,25 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
           ),
           actions: [
+            IconButton(
+              tooltip: l.quranAudioDownloads,
+              icon: Icon(Icons.headphones_rounded, color: p.accentText),
+              onPressed: () {
+                final audioSurah = last != null &&
+                        last.surah >= 1 &&
+                        last.surah <= 114
+                    ? last.surah
+                    : 1;
+                final audioAyah = last != null && last.surah == audioSurah
+                    ? last.ayah.clamp(1, surahMetaData[audioSurah - 1].ayahs)
+                    : 1;
+                showQuranAudioSheet(
+                  context,
+                  surah: audioSurah,
+                  ayah: audioAyah,
+                );
+              },
+            ),
             IconButton(
               tooltip: AppLocalizations.of(context).quranSearchAyahs,
               icon: Icon(Icons.manage_search_rounded, color: p.accentText),
