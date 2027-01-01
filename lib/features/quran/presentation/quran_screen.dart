@@ -112,24 +112,25 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               icon: Icon(Icons.manage_search_rounded, color: p.accentText),
               onPressed: () => context.push('/quran/search'),
             ),
-            PopupMenuButton<String>(
-              tooltip: 'Quran sections',
+            IconButton(
+              tooltip: 'Quran Settings',
               icon: Icon(Icons.settings_outlined, color: p.accentText),
+              onPressed: () => context.push('/quran/settings'),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'More Quran sections',
+              icon: Icon(Icons.more_vert_rounded, color: p.accentText),
               onSelected: (value) {
                 switch (value) {
                   case 'tafseer':
                     context.push('/quran/tafseer-home');
                   case 'downloads':
                     context.push('/quran/downloads');
-                  case 'settings':
-                    context.push('/quran/settings');
                   case 'tafseer-search':
                     context.push('/quran/tafseer-search');
                 }
               },
               itemBuilder: (context) => const [
-                PopupMenuItem(value: 'settings', child: Text('Quran Settings')),
-                PopupMenuDivider(),
                 PopupMenuItem(value: 'tafseer', child: Text('Tafseer')),
                 PopupMenuItem(value: 'downloads', child: Text('Downloads')),
                 PopupMenuItem(value: 'tafseer-search', child: Text('Search Tafseer')),
