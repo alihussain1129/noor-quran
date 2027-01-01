@@ -451,6 +451,17 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         whereArgs: [_reciterId, surah],
       );
 
+      if (_useLuhaidan) {
+        unawaited(
+          _audio.cacheWordTimingForDownloadedAudio(
+            audioFile: file,
+            surah: surah,
+            timingUrl: _wordTimingUrl(surah)!,
+            audioUrl: _audioUri(surah).toString(),
+          ),
+        );
+      }
+
       if (!mounted) return;
       setState(() {
         _files[surah] = file;
