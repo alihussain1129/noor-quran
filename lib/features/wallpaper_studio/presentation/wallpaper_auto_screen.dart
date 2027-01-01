@@ -68,8 +68,6 @@ class _WallpaperStudioWithAutoState
     ref.listen<int>(hijriOffsetProvider, (previous, next) {
       if (previous != null && previous != next) _queueAutoRefresh();
     });
-    final prefs = ref.watch(sharedPrefsProvider);
-    final enabled = prefs.getBool(kAutoEnabledKey) ?? false;
     final cs = Theme.of(context).colorScheme;
     return Column(
       children: [
