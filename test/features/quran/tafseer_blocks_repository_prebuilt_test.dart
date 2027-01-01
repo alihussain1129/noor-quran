@@ -122,6 +122,17 @@ void main() {
       prebuiltPackIds: {'quranenc_urdu_saadi_ur'},
     ).packs();
     expect(packs.single.title, "Tafsir al-Sa'di (Urdu)");
+    expect(packs.single.author, 'Test author');
+    expect(packs.single.attribution, contains('QuranEnc.com'));
+    expect(
+      packs.single.attribution,
+      contains('Abd al-Rahman ibn Nasir al-Sa\'di'),
+    );
+    expect(packs.single.attribution, contains('Edition: 1.0.0'));
+    expect(
+      packs.single.attribution,
+      contains('https://quranenc.com/en/browse/urdu_saadi'),
+    );
   });
 
   test('Tafseer ranges, surah notes and empty blocks resolve correctly', () async {
