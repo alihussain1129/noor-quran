@@ -26,30 +26,6 @@ class QuranSettingsScreen extends ConsumerWidget {
         _SettingsHeading(title: 'ARABIC & SCRIPT', subtitle: 'Choose the text appearance you read best.'),
         const SizedBox(height: 10),
         _SettingsCard(
-          icon: Icons.format_size_rounded,
-          title: 'Arabic text size',
-          subtitle: 'Adjust the size of Quranic Arabic.',
-          child: Column(
-            children: [
-              Slider(
-                value: settings.arabicSize,
-                min: ReaderSettings.minArabicSize,
-                max: ReaderSettings.maxArabicSize,
-                divisions: 12,
-                label: settings.arabicSize.round().toString(),
-                onChanged: notifier.setArabicSize,
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text('${settings.arabicSize.round()} pt',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.primary, fontWeight: FontWeight.w700)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        _SettingsCard(
           icon: Icons.menu_book_rounded,
           title: 'Quran script',
           subtitle: 'Select your preferred Arabic script edition.',
@@ -96,6 +72,31 @@ class QuranSettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        _SettingsCard(
+          icon: Icons.format_size_rounded,
+          title: 'Arabic text size',
+          subtitle: 'Adjust the size of Quranic Arabic.',
+          child: Column(
+            children: [
+              Slider(
+                value: settings.arabicSize,
+                min: ReaderSettings.minArabicSize,
+                max: ReaderSettings.maxArabicSize,
+                divisions: 12,
+                label: settings.arabicSize.round().toString(),
+                onChanged: notifier.setArabicSize,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text('${settings.arabicSize.round()} pt',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.primary, fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
         const SizedBox(height: 22),
         _SettingsHeading(title: 'TRANSLATION', subtitle: 'Set the fonts and translations shown with each Ayah.'),
         const SizedBox(height: 10),
