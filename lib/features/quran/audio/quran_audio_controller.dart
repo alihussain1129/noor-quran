@@ -331,6 +331,19 @@ class QuranAudioController extends ChangeNotifier {
     }
     // The word-level recording cache is handled by
     // cacheWordTimingForDownloadedAudio; this cache is the reliable fallback.
+    // Existing verified legacy rows may be migrated without a network call.
+    final legacy = await _readCache(db, surah, null);
+    if (legacy != null) {
+      await _loadTimeline(db, surah, null);
+      return true;
+    }
+    if (!await _timingSourceCleared(
+      db,
+      'mp3quran_word_timings',
+      requireOfflineStorage: true,
+    )) {
+      return false;
+    }
     return await _loadTimeline(db, surah, null) != null;
   }
 
