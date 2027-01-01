@@ -36,7 +36,15 @@ class TranslationToggles extends ConsumerWidget {
         ],
       ),
       data: (packs) {
-        if (packs.isEmpty) return const SizedBox.shrink();
+        if (packs.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              AppLocalizations.of(context).readerNoTranslationPacks,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          );
+        }
         final hidden = ref.watch(hiddenTranslationsProvider);
         final notifier = ref.read(hiddenTranslationsProvider.notifier);
         final showEnglish = ref.watch(showEnglishProvider);
