@@ -162,8 +162,10 @@ class PrayerSettingsScreen extends ConsumerWidget {
                 onChanged: (value) => _setNotifications(context, ref, value),
               ),
             ),
-            const SizedBox(height: NoorSpacing.sm),
-            const PrayerAlarmPanel(),
+            if (settings.alarmsEnabled) ...[
+              const SizedBox(height: NoorSpacing.sm),
+              const PrayerAlarmPanel(),
+            ],
             if (settings.alarmsEnabled && settings.hasLocation) ...[
               const SizedBox(height: NoorSpacing.md),
               const PrayerRingCard(),
