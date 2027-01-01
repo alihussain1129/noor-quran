@@ -62,12 +62,23 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
 
     return NoorBackdrop(
       palette: p,
-      child: Scaffold(
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(
             l.quranReaderTitle,
             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+          ),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(48),
+            child: TabBar(
+              tabs: [
+                Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
+                Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
+              ],
+            ),
           ),
           actions: [
             IconButton(
@@ -107,7 +118,9 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             ),
           ],
         ),
-        body: installed.when(
+        body: TabBarView(
+          children: [
+            installed.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => Center(
             child: Padding(
@@ -200,8 +213,133 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               ],
             );
           },
+            ),
+            const _QuranAudioLibraryTab(),
+          ],
         ),
       ),
+      ),
+    );
+  }
+}
+
+class _QuranAudioLibraryTab extends StatelessWidget {
+  const _QuranAudioLibraryTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer.withValues(alpha: .55),
+              borderRadius: BorderRadius.circular(NoorRadius.card),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.headphones_rounded,
+                    size: 34, color: theme.colorScheme.primary),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Listen to the Quran',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          )),
+                      const SizedBox(height: 4),
+                      Text('Choose a Surah to listen, follow Arabic Ayahs and manage recitations.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.4,
+                          )),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            itemCount: surahMetaData.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final surah = surahMetaData[index];
+              return Material(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => showQuranAudioSheet(
+                    context,
+                    surah: surah.number,
+                    ayah: 1,
+                    onPlaybackStarted: (number, ayah) {
+                      if (context.mounted) {
+                        context.push('/quran/audio/surah/$number?ayah=$ayah');
+                      }
+                    },
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(alpha: .09),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text('${surah.number}',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              )),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(surah.transliteration,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  )),
+                              const SizedBox(height: 3),
+                              Text('${surah.english} · ${surah.ayahs} Ayahs',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  )),
+                            ],
+                          ),
+                        ),
+                        Text(surah.arabic,
+                            textDirection: TextDirection.rtl,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            )),
+                        const SizedBox(width: 8),
+                        Icon(Icons.play_circle_outline_rounded,
+                            color: theme.colorScheme.primary, size: 25),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
