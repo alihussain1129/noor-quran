@@ -169,7 +169,7 @@ class _DuasScreenState extends ConsumerState<DuasScreen> {
                       ),
                   ]),
                 ),
-        ),
+        )
       else if (categories.isEmpty)
         const _DuaEmptyState(
           icon: Icons.menu_book_outlined,
