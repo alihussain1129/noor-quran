@@ -32,7 +32,7 @@ class NoorSkylineHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     final top = MediaQuery.paddingOf(context).top;
-    final headerHeight = compact ? 256.0 : 310.0;
+    final headerHeight = compact ? 278.0 : 310.0;
     final skylineHeight = compact ? 126.0 : 150.0;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
@@ -79,7 +79,7 @@ class NoorSkylineHeader extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     16,
-                    top + (compact ? 26 : 44),
+                    top + (compact ? 52 : 44),
                     16,
                     compact ? 78 : 100,
                   ),
