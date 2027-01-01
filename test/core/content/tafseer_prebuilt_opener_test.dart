@@ -123,6 +123,23 @@ void main() {
     expect(rows[1]['text'], 'x1');
   });
 
+  test('legacy generic manifests remain readable without new coverage fields', () async {
+    await licence();
+    final manifest = File('${src.path}.manifest.json');
+    final data = jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
+    data.remove('sourceFileSha256');
+    data.remove('emptyTextBlocks');
+    data.remove('uncoveredAyahCount');
+    manifest.writeAsStringSync(jsonEncode(data));
+
+    final result = await open();
+    addTearDown(result.db.close);
+    expect(result.manifest.blockCount, 4);
+    expect(result.manifest.sourceFileSha256, isNull);
+    expect(result.manifest.emptyTextBlocks, isNull);
+    expect(result.manifest.uncoveredAyahCount, isNull);
+  });
+
   test('a manifest with an invalid source digest is refused', () async {
     await licence();
     final manifest = File('${src.path}.manifest.json');
