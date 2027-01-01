@@ -218,5 +218,6 @@
   "prayerRingReady": "خاموش اطلاع کے بجائے مکمل الارم۔",
   "prayerRingNeedsNotifications": "پہلے نماز کی اطلاعات فعال کریں۔",
   "prayerChooseTone": "نماز کے الارم کی آواز منتخب کریں",
-  "prayerTestAlarm": "الارم آزمائیں"
+  "prayerTestAlarm": "الارم آزمائیں",
+  "prayerSaveLocation": "مقام محفوظ کریں"
 }
