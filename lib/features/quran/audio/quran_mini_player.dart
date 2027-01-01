@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/surah_meta_data.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import 'quran_audio_controller.dart';
 import 'quran_audio_player.dart';
 
@@ -75,6 +76,16 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
                 title,
                 style: theme.textTheme.labelLarge,
               ),
+              if (!audio.isExternalPlayback && audio.timingLoading)
+                Text(
+                  AppLocalizations.of(context).quranTimingLoading,
+                  style: theme.textTheme.labelSmall,
+                )
+              else if (!audio.isExternalPlayback && !audio.hasTiming)
+                Text(
+                  AppLocalizations.of(context).quranTimingUnavailable,
+                  style: theme.textTheme.labelSmall,
+                ),
               if (audio.currentWord?.isTimingUncertain == true)
                 Text(
                   'This word timing needs review',
