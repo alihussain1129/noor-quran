@@ -889,17 +889,17 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                               final liveAyah = isCurrent ? _audio.currentAyah : null;
                               return Container(
                                 decoration: BoxDecoration(
-                                  color: colors.surface,
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: isCurrent
-                                        ? colors.primary.withValues(alpha: .75)
-                                        : colors.outlineVariant.withValues(alpha: .6),
-                                    width: isCurrent ? 1.5 : 1,
-                                  ),
+                                  color: colors.surfaceContainerLow,
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: isCurrent
+                                      ? Border.all(
+                                          color: colors.primary.withValues(alpha: .8),
+                                          width: 1.4,
+                                        )
+                                      : null,
                                 ),
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(14, 13, 10, 10),
+                                  padding: const EdgeInsets.fromLTRB(12, 11, 8, 8),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -987,17 +987,8 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                       ],
                                       const SizedBox(height: 8),
                                       Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
                                         children: [
-                                          Expanded(
-                                            child: Text(
-                                              isSynced
-                                                  ? 'Live Quran highlighting is ready.'
-                                                  : 'Set the passage and sync this recording to enable live highlighting.',
-                                              style: theme.textTheme.bodySmall?.copyWith(
-                                                color: colors.onSurfaceVariant),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
                                           FutureBuilder<File?>(
                                             future: _localFile(episode),
                                             builder: (context, fileSnapshot) {
