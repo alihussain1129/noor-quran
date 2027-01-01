@@ -701,17 +701,14 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 2, 18, 14),
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [colors.primary, colors.primary.withValues(alpha: .82)],
-                ),
-                borderRadius: BorderRadius.circular(22),
+                color: colors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,13 +716,17 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                   Row(
                     children: [
                       Container(
-                        width: 46,
-                        height: 46,
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
-                          color: colors.onPrimary.withValues(alpha: .14),
-                          borderRadius: BorderRadius.circular(15),
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(13),
                         ),
-                        child: Icon(Icons.mosque_rounded, color: colors.onPrimary, size: 25),
+                        child: Icon(
+                          Icons.mosque_rounded,
+                          color: colors.onPrimaryContainer,
+                          size: 23,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -733,46 +734,47 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Al-Luhaidan · Jamaat & Taraweeh',
+                              'Jamaat & Taraweeh',
                               style: theme.textTheme.titleMedium?.copyWith(
-                                color: colors.onPrimary, fontWeight: FontWeight.w800),
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: 2),
                             Text(
-                              'Published recordings by Sheikh Muhammad Al-Luhaidan',
+                              'Sheikh Muhammad Al-Luhaidan',
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onPrimary.withValues(alpha: .82)),
+                                color: colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 10),
                   Text(
-                    'Choose a recording, set its Quran passage and calibrate Ayah timing for live highlighting.',
+                    'Choose a recording, confirm its Quran passage and sync Ayah timings for live highlighting.',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onPrimary.withValues(alpha: .9), height: 1.4),
+                      color: colors.onSurfaceVariant,
+                      height: 1.4,
+                    ),
                   ),
-                  const SizedBox(height: 15),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
-                        foregroundColor: colors.primary,
-                        backgroundColor: colors.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
                       onPressed: _downloadingAll || _downloading.isNotEmpty
                           ? null
                           : () async {
                               final episodes = await _episodes;
                               if (mounted) await _downloadAll(episodes);
                             },
-                      icon: const Icon(Icons.download_for_offline_rounded),
-                      label: Text(_downloadingAll
-                          ? 'Preparing offline recordings…'
-                          : 'Download all for offline listening'),
+                      icon: const Icon(Icons.download_for_offline_rounded, size: 18),
+                      label: Text(
+                        _downloadingAll
+                            ? 'Preparing offline recordings…'
+                            : 'Download all',
+                      ),
                     ),
                   ),
                 ],
