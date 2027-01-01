@@ -13,7 +13,6 @@ import '../data/location_service.dart';
 import '../data/prayer_calc.dart';
 import '../data/prayer_settings.dart';
 import 'manual_location_dialog.dart';
-import 'next_prayer_line.dart';
 import 'now_ticker.dart';
 import 'prayer_labels.dart';
 import 'prayer_settings_screen.dart';
