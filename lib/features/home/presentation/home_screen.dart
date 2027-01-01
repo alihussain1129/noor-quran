@@ -12,12 +12,16 @@ import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/noor_backdrop.dart';
 import '../../../shared/widgets/noor_panel.dart';
 import '../../../shared/widgets/noor_skyline_header.dart';
+import '../../prayer/data/prayer_calc.dart';
+import '../../prayer/data/prayer_settings.dart';
 import '../../prayer/presentation/next_prayer_line.dart';
+import '../../prayer/presentation/prayer_labels.dart';
 import '../../quran/data/quran_models.dart';
 import '../../quran/data/quran_providers.dart';
 import '../../quran/data/reading_position.dart';
 import '../../quran/data/surah_meta_data.dart';
 import '../../quran/presentation/quran_text_style.dart';
+import '../../wallpaper_studio/data/builtin_wallpaper_catalog.dart';
 import '../data/daily_ayah.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -32,6 +36,12 @@ class HomeScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final now = today ?? DateTime.now();
+    final prayerSettings = ref.watch(prayerSettingsProvider);
+    final prayerTimes = prayerSettings.hasLocation
+        ? prayerTimesFor(prayerSettings, now)
+              .where((time) => time.isPrayer)
+              .toList(growable: false)
+        : const <PrayerTime>[];
     final last = ref.watch(lastReadProvider);
     final lastValid =
         last != null &&
@@ -154,6 +164,14 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (prayerTimes.isNotEmpty) ...[
+                    const SizedBox(height: NoorSpacing.sm),
+                    _PrayerTimesStrip(
+                      times: prayerTimes,
+                      palette: p,
+                      locale: locale,
+                    ),
+                  ],
                   if (lastValid) ...[
                     const SizedBox(height: NoorSpacing.md),
                     FadeSlideIn(
@@ -191,6 +209,11 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: NoorSpacing.lg),
+                  FadeSlideIn(
+                    index: 5,
+                    child: _WallpaperDiscovery(palette: p),
+                  ),
+                  const SizedBox(height: NoorSpacing.lg),
                 ],
               ),
             ),
@@ -199,6 +222,166 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _PrayerTimesStrip extends StatelessWidget {
+  const _PrayerTimesStrip({
+    required this.times,
+    required this.palette,
+    required this.locale,
+  });
+
+  final List<PrayerTime> times;
+  final NoorReaderPalette palette;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return NoorPanel(
+      palette: palette,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (var i = 0; i < times.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              SizedBox(
+                width: 66,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      prayerLabel(l, times[i].kind),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      DateFormat.jm(locale).format(times[i].time),
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: palette.text,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WallpaperDiscovery extends StatelessWidget {
+  const _WallpaperDiscovery({required this.palette});
+
+  final NoorReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return NoorPanel(
+      palette: palette,
+      padding: EdgeInsets.zero,
+      onTap: () => context.go('/wallpaper'),
+      child: FutureBuilder<BuiltinWallpaperCatalog>(
+        future: BuiltinWallpaperCatalog.load(),
+        builder: (context, snapshot) {
+          final images = snapshot.data?.images;
+          final asset = images != null && images.isNotEmpty
+              ? images.first.asset
+              : null;
+          return SizedBox(
+            height: 124,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (asset != null)
+                  Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => _wallpaperFallback(),
+                  )
+                else
+                  _wallpaperFallback(),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.72),
+                        Colors.black.withValues(alpha: 0.12),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.wallpaperStudio,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                blurRadius: 8,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _wallpaperFallback() => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [palette.makkiBg, palette.bgBottom],
+      ),
+    ),
+    child: Center(
+      child: Icon(
+        Icons.wallpaper_rounded,
+        color: palette.accent,
+        size: 42,
+      ),
+    ),
+  );
 }
 
 class _SectionHeading extends StatelessWidget {
