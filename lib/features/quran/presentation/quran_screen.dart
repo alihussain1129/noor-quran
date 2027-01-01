@@ -16,6 +16,8 @@ import '../data/surah_favourites.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import '../data/surah_search.dart';
+import 'quran_downloads_screen.dart';
+import 'quran_settings_screen.dart';
 import 'quran_text_style.dart';
 
 enum _Filter { all, makki, madani, favourites }
@@ -63,7 +65,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
     return NoorBackdrop(
       palette: p,
       child: DefaultTabController(
-        length: 2,
+        length: 4,
         child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -72,11 +74,15 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
           ),
           bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(48),
+            preferredSize: Size.fromHeight(58),
             child: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.center,
               tabs: [
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
                 Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
+                Tab(icon: Icon(Icons.download_outlined), text: 'Downloads'),
+                Tab(icon: Icon(Icons.tune_rounded), text: 'Settings'),
               ],
             ),
           ),
@@ -215,6 +221,8 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
           },
             ),
             const _QuranAudioLibraryTab(),
+            const QuranDownloadsScreen(),
+            const QuranSettingsScreen(),
           ],
         ),
       ),
