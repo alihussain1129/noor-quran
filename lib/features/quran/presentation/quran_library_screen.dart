@@ -157,8 +157,11 @@ class _ReadingHistoryTab extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final last = ref.watch(lastReadProvider);
     final audio = QuranAudioController.instance;
-    final playingSurah = audio.playingSurah;
-    return ListView(
+    return AnimatedBuilder(
+      animation: audio,
+      builder: (context, _) {
+        final playingSurah = audio.playingSurah;
+        return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
         Text('Recently opened', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
@@ -202,6 +205,8 @@ class _ReadingHistoryTab extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],
+        );
+      },
     );
   }
 }
