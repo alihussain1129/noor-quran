@@ -11,8 +11,6 @@ class WallpaperGalleryHeader extends StatelessWidget {
     required this.folders,
     required this.selectedFolder,
     required this.busy,
-    required this.selectedCount,
-    required this.visibleCount,
     required this.onAdd,
     required this.onCreateFolder,
     required this.onSelectFolder,
@@ -24,8 +22,6 @@ class WallpaperGalleryHeader extends StatelessWidget {
   final List<String> folders;
   final String selectedFolder;
   final bool busy;
-  final int selectedCount;
-  final int visibleCount;
   final VoidCallback onAdd;
   final VoidCallback onCreateFolder;
   final ValueChanged<String> onSelectFolder;
@@ -121,21 +117,6 @@ class WallpaperGalleryHeader extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: NoorSpacing.sm),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.sm),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.55)),
-          ),
-          child: Row(
-            children: [
-              Expanded(child: Text(selectedFolder == 'All' ? 'All photos' : selectedFolder, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700))),
-              Text('$selectedCount / $visibleCount selected', style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
-            ],
-          ),
-        ),
       ],
     );
   }
