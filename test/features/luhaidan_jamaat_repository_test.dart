@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:noor/features/quran/audio/luhaidan_jamaat_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('keeps the in-memory Taraweeh catalogue when offline refresh fails', () async {
+  test(
+    'keeps the in-memory Taraweeh catalogue when offline refresh fails',
+    () async {
     SharedPreferences.setMockInitialValues({});
     const feed = '''
       <rss version="2.0"><channel>
@@ -51,8 +53,9 @@ void main() {
     final refreshed = await repository.fetchEpisodes(refresh: true);
     expect(refreshed, hasLength(1));
     expect(refreshed.single.id, 'episode-memory-cache');
-    expect(refreshed.single.audioUrl, first.single.audioUrl);
-  });
+      expect(refreshed.single.audioUrl, first.single.audioUrl);
+    },
+  );
 
   test('offline filenames are bounded and tied to the exact recording URL', () {
     final original = LuhaidanJamaatEpisode(
