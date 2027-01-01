@@ -338,7 +338,11 @@ class QuranAudioController extends ChangeNotifier {
             cacheLocally: cacheWordTimings,
           )
         : null;
+    // The legacy Ayah timing cache is keyed to Mishary's MP3Quran
+    // recording only. Never apply it to Al-Luhaidan when his word dataset
+    // is missing or unavailable.
     final ayahTimingAllowed = allowAyahTiming &&
+        reciterId == _reciterId &&
         await _timingSourceCleared(
           db,
           'mp3quran_word_timings',
