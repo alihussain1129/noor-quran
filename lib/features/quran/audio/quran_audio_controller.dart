@@ -286,7 +286,12 @@ class QuranAudioController extends ChangeNotifier {
     final timeline = wordTimeline == null && ayahTimingAllowed
         ? await _loadTimeline(db, surah, audioMs)
         : null;
-    if (generation != _generation || !_player.player.playing) return false;
+    if (generation != _generation) return false;
+    if (!_player.player.playing) {
+      _timingLoading = false;
+      notifyListeners();
+      return false;
+    }
     _timingLoading = false;
     if (timeline == null && wordTimeline == null) {
       final actualStartAyah =
