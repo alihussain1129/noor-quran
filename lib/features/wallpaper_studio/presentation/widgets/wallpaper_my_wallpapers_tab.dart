@@ -72,12 +72,12 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                       Icon(Icons.photo_library_outlined, size: 34),
                       SizedBox(height: 8),
                       Text(
-                        'Your Gallery is empty',
+                        'Your collection is empty',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Add photos from your phone to build your own wallpaper collection.',
+                        'Add photos from your phone. They stay in your personal collection on this device.',
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -131,7 +131,7 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '$selectedCount of ${visibleGallery.length} selected',
+                        '$selectedCount of ${visibleGallery.length} in rotation',
                         style: Theme.of(context).textTheme.labelLarge
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -142,13 +142,13 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                           ? null
                           : () => onSetGroupEnabled(visibleGallery, true),
                       icon: const Icon(Icons.select_all_rounded, size: 17),
-                      label: const Text('Select all'),
+                      label: const Text('Include all'),
                     ),
                     TextButton(
                       onPressed: busy || selectedCount == 0
                           ? null
                           : () => onSetGroupEnabled(visibleGallery, false),
-                      child: const Text('Clear'),
+                      child: const Text('Clear selection'),
                     ),
                   ],
                 ),
