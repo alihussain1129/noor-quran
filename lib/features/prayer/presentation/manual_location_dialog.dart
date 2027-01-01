@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/generated/app_localizations.dart';
+
 /// Approximate city-centre coordinates, so prayer times still work when the
 /// phone cannot give a GPS or network fix. Edit or extend as needed.
 const manualLocationCities = <(String, double, double)>[
@@ -30,80 +32,82 @@ class _ManualLocationDialog extends StatefulWidget {
 }
 
 class _ManualLocationDialogState extends State<_ManualLocationDialog> {
-  final _lat = TextEditingController();
-  final _lon = TextEditingController();
+  final _latitude = TextEditingController();
+  final _longitude = TextEditingController();
   String? _error;
 
   @override
   void dispose() {
-    _lat.dispose();
-    _lon.dispose();
+    _latitude.dispose();
+    _longitude.dispose();
     super.dispose();
   }
 
-  void _pick((String, double, double) c) {
+  void _pick((String, double, double) city) {
     setState(() {
-      _lat.text = c.$2.toString();
-      _lon.text = c.$3.toString();
+      _latitude.text = city.$2.toString();
+      _longitude.text = city.$3.toString();
       _error = null;
     });
   }
 
-  void _save() {
-    final lat = double.tryParse(_lat.text.trim());
-    final lon = double.tryParse(_lon.text.trim());
-    if (lat == null || lon == null) {
-      setState(() => _error = 'Enter both numbers, for example 31.5204.');
+  void _save(AppLocalizations l) {
+    final latitude = double.tryParse(_latitude.text.trim());
+    final longitude = double.tryParse(_longitude.text.trim());
+    if (latitude == null || longitude == null) {
+      setState(() => _error = l.prayerManualCoordinatesError);
       return;
     }
-    if (!lat.isFinite ||
-        !lon.isFinite ||
-        lat < -90 ||
-        lat > 90 ||
-        lon < -180 ||
-        lon > 180) {
-      setState(
-        () => _error = 'Enter finite coordinates: latitude -90 to 90, longitude -180 to 180.',
-      );
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      setState(() => _error = l.prayerManualCoordinatesRangeError);
       return;
     }
-    Navigator.of(context).pop((lat, lon));
+    Navigator.of(context).pop((latitude, longitude));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     const keyboard = TextInputType.numberWithOptions(
       signed: true,
       decimal: true,
     );
     return AlertDialog(
-      title: const Text('Set location manually'),
+      title: Text(l.prayerManualLocationTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Pick a nearby city, or type your coordinates.'),
-            const SizedBox(height: 12),
+            Text(l.prayerManualLocationPrompt),
+            const SizedBox(height: NoorDialogSpacing.gap),
             Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final c in manualLocationCities)
-                  ActionChip(label: Text(c.$1), onPressed: () => _pick(c)),
+                for (final city in manualLocationCities)
+                  ActionChip(
+                    label: Text(city.$1),
+                    onPressed: () => _pick(city),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: _lat,
+              controller: _latitude,
               keyboardType: keyboard,
-              decoration: const InputDecoration(labelText: 'Latitude'),
+              decoration: InputDecoration(labelText: l.prayerLatitude),
             ),
             const SizedBox(height: 8),
             TextField(
-              controller: _lon,
+              controller: _longitude,
               keyboardType: keyboard,
-              decoration: const InputDecoration(labelText: 'Longitude'),
+              decoration: InputDecoration(labelText: l.prayerLongitude),
             ),
             if (_error != null) ...[
               const SizedBox(height: 8),
@@ -114,7 +118,7 @@ class _ManualLocationDialogState extends State<_ManualLocationDialog> {
             ],
             const SizedBox(height: 8),
             Text(
-              'City values are approximate centres. Stays on this phone.',
+              l.prayerManualLocationNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -123,10 +127,14 @@ class _ManualLocationDialogState extends State<_ManualLocationDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l.readerCancel),
         ),
-        FilledButton(onPressed: _save, child: const Text('Save')),
+        FilledButton(onPressed: () => _save(l), child: Text(l.readerGo)),
       ],
     );
   }
+}
+
+abstract final class NoorDialogSpacing {
+  static const double gap = 12;
 }
