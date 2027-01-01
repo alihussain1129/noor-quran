@@ -7,7 +7,7 @@ import 'package:noor/features/more/presentation/tafseer_packs_screen.dart';
 import 'package:noor/features/quran/data/tafseer_providers.dart';
 
 void main() {
-  testWidgets('the Search tafseer button opens /more/tafseer-search', (
+  testWidgets('the Search tafseer button opens /quran/tafseer-search', (
     t,
   ) async {
     t.view.physicalSize = const Size(800, 3200);
@@ -18,7 +18,7 @@ void main() {
       routes: [
         GoRoute(path: '/', builder: (_, _) => const TafseerPacksScreen()),
         GoRoute(
-          path: '/more/tafseer-search',
+          path: '/quran/tafseer-search',
           builder: (_, _) => const Scaffold(body: Text('SEARCH-STUB')),
         ),
       ],
