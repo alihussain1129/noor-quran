@@ -37,6 +37,17 @@ Future<void> seedContentRegistry(Database db) async {
           'pending explicit owner review.',
     },
     {
+      'id': 'luhaidan_taraweeh_podcast',
+      'name': 'Sheikh Muhammad Al-Luhaidan Jamaat & Taraweeh podcast',
+      'url': 'https://anchor.fm/s/110841e10/podcast/rss',
+      'category': 'quran_audio',
+      'notes':
+          'Publisher podcast feed and Apple directory metadata for Jamaat and '
+          'Taraweeh recordings. Online streaming is available. App-managed '
+          'offline storage and redistribution remain pending explicit owner '
+          'review; do not download recordings until cleared.',
+    },
+    {
       'id': 'mp3quran_word_timings',
       'name': 'MP3Quran.net recitation timing API',
       'url': 'https://api.mp3quran.net/v4/',
