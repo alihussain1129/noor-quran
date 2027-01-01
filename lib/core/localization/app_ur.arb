@@ -236,5 +236,8 @@
   "readerNoTafseerPacks": "اس بلڈ میں کوئی تصدیق شدہ تفسیر نصب نہیں ہے۔ قرآن کی تلاوت دستیاب رہے گی۔",
   "quranTranslationsLoadError": "ترجمے لوڈ نہیں ہو سکے۔",
   "quranEnglishTranslation": "انگریزی ترجمہ",
-  "quranShowEnglishSubtitle": "دیگر تراجم کے ساتھ انگریزی بھی دکھائیں۔ بطورِ ڈیفالٹ بند ہے۔"
+  "quranShowEnglishSubtitle": "دیگر تراجم کے ساتھ انگریزی بھی دکھائیں۔ بطورِ ڈیفالٹ بند ہے۔",
+  "searchSurahs": "سورتیں",
+  "searchAyahs": "آیات",
+  "searchCouldNotLoad": "تلاش کے نتائج لوڈ نہیں ہو سکے۔"
 }
