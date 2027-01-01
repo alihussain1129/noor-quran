@@ -63,7 +63,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Continue reading'), findsOneWidget);
-    expect(find.text('Al-Baqara · Ayah 255'), findsOneWidget);
+    expect(find.text('Ayah 255 of 286'), findsOneWidget);
   });
 
   testWidgets('ignores an invalid saved position', (tester) async {
@@ -74,25 +74,34 @@ void main() {
     expect(find.text('Continue reading'), findsNothing);
   });
 
-  testWidgets('Surah discovery keeps search in one dedicated action', (
-    tester,
-  ) async {
+  testWidgets('Surah discovery supports inline search', (tester) async {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.manage_search_rounded), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Al-Baqara · The Cow'), findsOneWidget);
     expect(find.text('Al-Faatiha · The Opening'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Baqara');
+    await tester.pumpAndSettle();
+    expect(find.text('Al-Baqara · The Cow'), findsOneWidget);
+    expect(find.text('Al-Faatiha · The Opening'), findsNothing);
   });
 
-  testWidgets('Quran home exposes audio and download management', (
+  testWidgets('Quran home exposes primary and secondary destinations', (
     tester,
   ) async {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
+    expect(find.text('Read'), findsOneWidget);
     expect(find.text('Listen'), findsOneWidget);
+    expect(find.text('My Library'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Quran Settings'), findsOneWidget);
+    expect(find.text('Tafseer'), findsOneWidget);
     expect(find.text('Downloads'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('Madani filter hides Makki surahs', (tester) async {
