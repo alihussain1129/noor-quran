@@ -20,12 +20,39 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
   final _downloads = QuranAudioDownloads();
   late Future<List<File>> _files;
   late Future<List<Map<String, Object?>>> _transfers;
+  TabController? _tabController;
+  bool _wasDownloadsTab = false;
 
   @override
   void initState() {
     super.initState();
     _files = _downloads.listDownloaded();
     _transfers = _loadTransfers();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = DefaultTabController.maybeOf(context);
+    if (controller == _tabController) return;
+    _tabController?.removeListener(_onTabChanged);
+    _tabController = controller;
+    _wasDownloadsTab = controller?.index == 2;
+    controller?.addListener(_onTabChanged);
+  }
+
+  void _onTabChanged() {
+    final controller = _tabController;
+    if (controller == null) return;
+    final selected = controller.index == 2 && !controller.indexIsChanging;
+    if (selected && !_wasDownloadsTab) _refresh();
+    _wasDownloadsTab = selected;
+  }
+
+  @override
+  void dispose() {
+    _tabController?.removeListener(_onTabChanged);
+    super.dispose();
   }
 
   Future<List<Map<String, Object?>>> _loadTransfers() async {
