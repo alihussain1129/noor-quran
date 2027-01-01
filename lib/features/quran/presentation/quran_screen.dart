@@ -12,6 +12,7 @@ import '../../../shared/widgets/noor_backdrop.dart';
 import '../audio/quran_audio_sheet.dart';
 import '../audio/luhaidan_jamaat_sheet.dart';
 import '../audio/quran_audio_controller.dart';
+import '../audio/quran_mini_player.dart';
 import '../data/quran_providers.dart';
 import '../data/reading_position.dart';
 import '../data/surah_favourites.dart';
@@ -454,6 +455,7 @@ class _QuranAudioLibraryTab extends StatelessWidget {
               ],
             ),
           ),
+          const QuranMiniPlayer(),
         ],
       ),
     );
