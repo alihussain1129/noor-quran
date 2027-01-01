@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/design_system/noor_tokens.dart';
 import '../../data/builtin_wallpaper_catalog.dart';
 
-/// Presents built-in wallpaper library counts, category filters, and actions.
+/// Collection overview, category navigation and selection actions.
 class WallpaperBuiltinLibraryHeader extends StatelessWidget {
   const WallpaperBuiltinLibraryHeader({
     super.key,
@@ -36,54 +36,172 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final hasCategory = selectedCategoryId != 'all';
+    final selectedName = hasCategory
+        ? categories
+            .where((item) => item.id == selectedCategoryId)
+            .map((item) => categoryNames[item.id] ?? item.defaultName)
+            .firstOrNull
+        : 'All photographs';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Built-in photographs',
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w800),
+          'A collection of places and moments',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 5),
         Text(
-          '$totalCount photographs across ${categories.length} categories. '
-          'Select the images you want included in automatic rotation. '
-          'New photographs are not selected automatically.',
-          style: Theme.of(context).textTheme.bodyMedium,
+          'Explore Noor’s curated photographs. Select the ones you want to include in automatic rotation.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
-        const SizedBox(height: NoorSpacing.sm),
+        const SizedBox(height: NoorSpacing.md),
+        Container(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+            ),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      Icons.collections_bookmark_outlined,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: NoorSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$totalCount photographs',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          '${categories.length} curated collections',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '$selectedCount / $totalCount',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: NoorSpacing.md),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  minHeight: 6,
+                  value: totalCount == 0 ? 0 : selectedCount / totalCount,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                ),
+              ),
+              const SizedBox(height: NoorSpacing.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Selected for rotation',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: busy || selectedCount == totalCount
+                        ? null
+                        : onSelectAll,
+                    child: const Text('Select all'),
+                  ),
+                  TextButton(
+                    onPressed: busy || selectedCount == 0 ? null : onClear,
+                    child: const Text('Clear'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: NoorSpacing.lg),
         Row(
           children: [
             Expanded(
               child: Text(
-                '$selectedCount of $totalCount selected',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                'Browse collections',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-            TextButton(
-              onPressed:
-                  busy || selectedCount == totalCount ? null : onSelectAll,
-              child: const Text('Select all'),
-            ),
-            TextButton(
-              onPressed: busy || selectedCount == 0 ? null : onClear,
-              child: const Text('Clear'),
-            ),
+            if (hasCategory)
+              PopupMenuButton<String>(
+                tooltip: 'Collection options',
+                enabled: !categoryNamesLoading,
+                onSelected: (value) {
+                  if (value == 'rename') onRenameCategory();
+                  if (value == 'reset') onResetCategoryName();
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(
+                    value: 'rename',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.edit_outlined),
+                      title: Text('Rename collection'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'reset',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.restart_alt_rounded),
+                      title: Text('Reset name'),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
+        const SizedBox(height: NoorSpacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: NoorSpacing.sm),
                 child: ChoiceChip(
                   label: const Text('All'),
                   selected: selectedCategoryId == 'all',
@@ -92,7 +210,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
               ),
               for (final category in categories)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: NoorSpacing.sm),
                   child: ChoiceChip(
                     label: Text(
                       categoryNames[category.id] ?? category.defaultName,
@@ -104,25 +222,26 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (hasCategory) ...[
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton.icon(
-                onPressed:
-                    categoryNamesLoading ? null : onResetCategoryName,
-                icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                label: const Text('Reset name'),
+        const SizedBox(height: NoorSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                selectedName,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              TextButton.icon(
-                onPressed: categoryNamesLoading ? null : onRenameCategory,
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Rename category'),
+            ),
+            Text(
+              'Tap a photo to preview',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ],
     );
   }
