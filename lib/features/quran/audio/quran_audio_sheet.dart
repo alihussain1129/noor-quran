@@ -792,7 +792,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                         },
                       ),
                       icon: const Icon(Icons.mosque_rounded),
-                      label: const Text('Jamaat & Taraweeh recordings'),
+                      label: Text(AppLocalizations.of(context).quranJamaatTaraweeh),
                     ),
                   ),
                 ],
