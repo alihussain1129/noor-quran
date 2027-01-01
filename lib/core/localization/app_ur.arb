@@ -243,5 +243,8 @@
   "quranSearch": "قرآن تلاش کریں",
   "quranTimingSourcePendingReview": "اس قاری کے لیے آیات اور الفاظ کی ہم وقت نمایاں کاری اس وقت تک بند ہے جب تک ٹائمنگ ڈیٹا کے ماخذ کا جائزہ مکمل نہ ہو۔ آڈیو پلے بیک اور ڈاؤن لوڈ دستیاب ہیں۔",
   "quranJamaatTaraweeh": "جماعت اور تراویح کی ریکارڈنگز",
-  "readerTafseerUnderAyah": "ہر آیت کے نیچے تفسیر دکھائیں"
+  "readerTafseerUnderAyah": "ہر آیت کے نیچے تفسیر دکھائیں",
+  "tafseerUnderEachAyah": "ہر آیت کے نیچے تفسیر",
+  "tafseerAboutSurah": "اس سورت کے بارے میں",
+  "tafseerLoading": "تفسیر لوڈ ہو رہی ہے…"
 }
