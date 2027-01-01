@@ -176,7 +176,7 @@
   "prayerSettings": "نماز کی ترتیبات",
   "prayerLocationSaved": "مقام محفوظ ہے",
   "prayerLocationPrivate": "آپ کا تقریبی مقام اسی فون پر محفوظ رہتا ہے۔",
-  "prayerLocationPrompt": "اپنے مقامی اوقاتِ نماز دیکھنے کے لیے اپنا تقریبی مقام مقرر کریں۔",
+  "prayerLocationPrompt": "مقامی اوقاتِ نماز دیکھنے کے لیے اپنا تقریبی مقام مقرر کریں۔ یہ اسی فون پر محفوظ رہتا ہے اور کبھی اپ لوڈ نہیں ہوتا۔",
   "prayerChangeLocation": "تبدیل کریں",
   "prayerEnterManually": "مقام دستی درج کریں",
   "prayerToday": "آج کے اوقاتِ نماز",
