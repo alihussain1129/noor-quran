@@ -953,9 +953,17 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                                     color: isCurrent ? colors.primary : colors.onSurface),
                                                 ),
                                                 const SizedBox(height: 4),
-                                                Text(_passageLabel(episode),
-                                                  style: theme.textTheme.bodySmall?.copyWith(
-                                                    color: colors.onSurfaceVariant)),
+                                                FutureBuilder<LuhaidanJamaatEpisode?>(
+                                                  future: _alignmentStore.loadPassage(episode),
+                                                  builder: (context, passageSnapshot) {
+                                                    return Text(
+                                                      _passageLabel(passageSnapshot.data ?? episode),
+                                                      style: theme.textTheme.bodySmall?.copyWith(
+                                                        color: colors.onSurfaceVariant,
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
                                               ],
                                             ),
                                           ),
