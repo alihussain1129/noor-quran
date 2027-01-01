@@ -9,15 +9,16 @@ class WallpaperSpecialOccasionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(NoorSpacing.md),
+        padding: const EdgeInsets.all(NoorSpacing.sm + 4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
               Icons.event_available_rounded,
               color: Theme.of(context).colorScheme.primary,
-              size: 26,
+              size: 21,
             ),
             const SizedBox(width: NoorSpacing.md),
             const Expanded(
@@ -28,9 +29,9 @@ class WallpaperSpecialOccasionsCard extends StatelessWidget {
                     'Special Islamic occasions',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  SizedBox(height: 5),
+                  SizedBox(height: 3),
                   Text(
-                    'During Ramadan, its last ten nights, Eid, the Day of Arafah, Ashura and other recognised dates, Noor automatically chooses relevant Quran Ayat or verified Hadith. Each update shows one item only, then your usual content preference resumes.',
+                    'On recognised dates including Ramadan, its last ten nights, Eid, Arafah and Ashura, Noor temporarily shows one relevant Quran Ayah or verified Hadith, then returns to your usual content preference.',
                   ),
                 ],
               ),
