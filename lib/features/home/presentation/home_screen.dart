@@ -71,6 +71,7 @@ class HomeScreen extends ConsumerWidget {
                 title: l.appName,
                 arabicTitle: 'نور',
                 subtitle: l.tagline,
+                compact: true,
                 caption: DateFormat.yMMMMEEEEd(locale).format(now),
                 clock: _LiveClock(fixed: today, palette: p),
                 trailing: Row(
@@ -176,7 +177,7 @@ class HomeScreen extends ConsumerWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      childAspectRatio: 2.65,
+                      mainAxisExtent: 66,
                       padding: EdgeInsets.zero,
                       children: [
                         for (final t in tiles)
