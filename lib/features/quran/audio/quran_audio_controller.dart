@@ -146,7 +146,7 @@ class QuranAudioController extends ChangeNotifier {
         'artist': reciterId == 'mp3quran:luhaidan'
             ? 'Sheikh Muhammad Al-Luhaidan'
             : reciterId == 'mp3quran:123'
-                ? 'Mishary Alafasy'
+                ? 'Mishary Rashid Alafasy'
                 : 'Quran recitation',
       };
       if (audioUrl != null) {
