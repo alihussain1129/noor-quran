@@ -16,7 +16,7 @@ const tafseerSearchStrings = <String, Map<String, String>>{
     'title': 'Search tafseer',
     'hint': 'Search installed tafseer',
     'noPacks':
-        'No tafseer pack is installed. Install one from More, Tafseer packs.',
+        'No tafseer pack is installed. Install one from Quran → Tafseer editions.',
     'prompt': 'Type at least 2 characters to search.',
     'noResults': 'No tafseer entry matches your search.',
     'loadMore': 'Show more',
@@ -40,7 +40,7 @@ const tafseerSearchStrings = <String, Map<String, String>>{
   'ar': {
     'title': 'البحث في التفسير',
     'hint': 'ابحث في التفسير المثبّت',
-    'noPacks': 'لا توجد حزمة تفسير مثبّتة. ثبّت واحدة من المزيد ← حزم التفسير.',
+    'noPacks': 'لا توجد حزمة تفسير مثبّتة. ثبّت واحدة من القرآن ← إصدارات التفسير.',
     'prompt': 'اكتب حرفين على الأقل للبحث.',
     'noResults': 'لا يوجد إدخال تفسير يطابق بحثك.',
     'loadMore': 'عرض المزيد',
