@@ -28,7 +28,11 @@ class AyahTimeline {
       final ayah = int.tryParse('${item['ayah']}');
       final start = int.tryParse('${item['start_time']}');
       final end = int.tryParse('${item['end_time']}');
-      if (ayah == null || start == null || end == null) continue;
+      // MP3Quran timing feeds may include ayah 0 (basmala) and -1
+      // (isti'adhah). The Surah reader highlights Quran ayahs 1..n only;
+      // retaining either preface row makes the completeness check reject the
+      // entire otherwise-valid timeline.
+      if (ayah == null || ayah < 1 || start == null || end == null) continue;
       if (start < 0 || end <= start) continue;
       spans.add(AyahSpan(ayah, start, end));
     }
