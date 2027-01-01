@@ -716,30 +716,28 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Jamaat & Taraweeh',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -.35,
-                            ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final title = Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Jamaat & Taraweeh',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.35,
                           ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'Sheikh Muhammad Al-Luhaidan',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Sheikh Muhammad Al-Luhaidan',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
                           ),
-                        ],
-                      ),
-                    ),
-                    OutlinedButton.icon(
+                        ),
+                      ],
+                    );
+                    final downloadAction = OutlinedButton.icon(
                       onPressed: _downloadingAll || _downloading.isNotEmpty
                           ? null
                           : () async {
@@ -754,8 +752,24 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                             )
                           : const Icon(Icons.download_rounded, size: 17),
                       label: Text(_downloadingAll ? 'Preparing…' : 'Download all'),
-                    ),
-                  ],
+                    );
+                    if (constraints.maxWidth < 390) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          title,
+                          const SizedBox(height: 8),
+                          downloadAction,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: title),
+                        downloadAction,
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
                 Text(
