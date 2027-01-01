@@ -18,6 +18,8 @@ import '../features/more/presentation/dhikr_screen.dart';
 import '../features/duas/presentation/duas_screen.dart';
 import '../features/quran/presentation/tafseer_search_screen.dart';
 import '../features/more/presentation/more_screen.dart';
+import '../features/more/presentation/settings_screen.dart';
+import '../features/prayer/presentation/prayer_settings_screen.dart';
 import '../features/more/presentation/offline_content_screen.dart';
 import '../features/more/presentation/storage_management_screen.dart';
 import '../features/more/presentation/sources_screen.dart';
@@ -164,7 +166,9 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
           routes: [
             GoRoute(
               path: '/more',
-              builder: (_, _) => const MoreScreen(),
+              builder: (_, state) => state.uri.path == '/more/settings'
+                  ? const SettingsScreen()
+                  : const MoreScreen(),
               routes: [
                 GoRoute(path: 'about', builder: (_, _) => const AboutScreen()),
                 GoRoute(
@@ -181,7 +185,11 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 ),
                 GoRoute(
                   path: 'settings',
-                  builder: (_, _) => const MoreScreen(),
+                  builder: (_, _) => const SettingsScreen(),
+                ),
+                GoRoute(
+                  path: 'prayer-settings',
+                  builder: (_, _) => const PrayerSettingsScreen(),
                 ),
                 GoRoute(path: 'qibla', builder: (_, _) => const QiblaScreen()),
                 GoRoute(
