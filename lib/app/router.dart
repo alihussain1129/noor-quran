@@ -29,7 +29,6 @@ import '../features/quran/presentation/bookmarks_screen.dart';
 import '../features/quran/presentation/quran_screen.dart';
 import '../features/quran/presentation/quran_downloads_screen.dart';
 import '../features/quran/presentation/quran_settings_screen.dart';
-import '../features/quran/audio/quran_audio_surah_screen.dart';
 import '../features/quran/presentation/search_screen.dart';
 import '../features/quran/presentation/surah_screen.dart';
 import '../features/quran/presentation/tafseer_screen.dart';
@@ -141,12 +140,6 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                   builder: (_, _) => Scaffold(
                     appBar: AppBar(title: const Text('Quran Settings')),
                     body: const QuranSettingsScreen(),
-                  ),
-                ),
-                GoRoute(
-                  path: 'audio/surah/:n',
-                  builder: (_, state) => QuranAudioSurahScreen(
-                    number: (int.tryParse(state.pathParameters['n'] ?? '') ?? 1).clamp(1, 114),
                   ),
                 ),
                 GoRoute(
