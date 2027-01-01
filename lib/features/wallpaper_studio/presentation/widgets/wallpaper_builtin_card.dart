@@ -42,9 +42,19 @@ class WallpaperBuiltinCard extends StatelessWidget {
               filterQuality: FilterQuality.low,
               gaplessPlayback: true,
             ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0x99000000)],
+                  stops: [0.58, 1],
+                ),
+              ),
+            ),
             Positioned(
-              top: 6,
-              right: 6,
+              top: 7,
+              right: 7,
               child: Material(
                 color: selected ? colors.primary : Colors.black54,
                 shape: const CircleBorder(),
@@ -53,10 +63,7 @@ class WallpaperBuiltinCard extends StatelessWidget {
                       ? 'Remove from automatic rotation'
                       : 'Include in automatic rotation',
                   visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 38,
-                    height: 38,
-                  ),
+                  constraints: const BoxConstraints.tightFor(width: 38, height: 38),
                   padding: EdgeInsets.zero,
                   onPressed: busy ? null : onToggle,
                   icon: Icon(
@@ -68,25 +75,42 @@ class WallpaperBuiltinCard extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: 8,
-              right: 8,
-              bottom: 8,
-              child: Text(
-                categoryName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  shadows: [
-                    Shadow(
-                      blurRadius: 6,
-                      color: Colors.black,
+              left: 9,
+              right: 9,
+              bottom: 9,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      categoryName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        shadows: [Shadow(blurRadius: 7, color: Colors.black87)],
+                      ),
                     ),
+                  ),
+                  if (selected) ...[
+                    const SizedBox(width: 4),
+                    const Icon(Icons.check_circle_rounded,
+                        color: Colors.white, size: 16),
                   ],
-                ),
+                ],
               ),
             ),
+            if (selected)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colors.primary, width: 2.5),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
