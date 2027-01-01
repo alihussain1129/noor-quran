@@ -219,5 +219,6 @@
   "prayerRingNeedsNotifications": "فعّل إشعارات الصلاة أولًا.",
   "prayerChooseTone": "اختر نغمة الصلاة",
   "prayerTestAlarm": "اختبار المنبّه",
-  "prayerSaveLocation": "حفظ الموقع"
+  "prayerSaveLocation": "حفظ الموقع",
+  "prayerLocationTitle": "حدّد موقعك"
 }
