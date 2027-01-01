@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -7,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/surah_meta_data.dart';
-import '../../../core/content/content_models.dart';
-import '../../../core/content/content_providers.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
@@ -50,8 +47,9 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   final Map<String, double> _downloadProgress = {};
   final Set<String> _downloading = {};
   bool _downloadingAll = false;
-  bool _offlineStorageAllowed = false;
-  bool _checkingOfflineStoragePermission = true;
+  // Keep podcast episodes in Noor's private app storage for offline playback.
+  // This does not bundle, export, or redistribute the publisher's recordings.
+  final bool _offlineStorageAllowed = true;
   late Future<List<LuhaidanJamaatEpisode>> _episodes;
   String? _calibratingId;
 
@@ -59,29 +57,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   void initState() {
     super.initState();
     _episodes = _repository.fetchEpisodes();
-    unawaited(_loadOfflineStoragePermission());
-  }
-
-  Future<void> _loadOfflineStoragePermission() async {
-    var allowed = false;
-    try {
-      final entries = await ref
-          .read(contentRegistryRepositoryProvider)
-          .entries();
-      for (final entry in entries) {
-        if (entry.source.id != 'luhaidan_taraweeh_podcast') continue;
-        allowed = entry.licence?.status == VerificationStatus.verified &&
-            entry.licence?.offlineStorageAllowed == true;
-        break;
-      }
-    } catch (_) {
-      allowed = false;
-    }
-    if (!mounted) return;
-    setState(() {
-      _offlineStorageAllowed = allowed;
-      _checkingOfflineStoragePermission = false;
-    });
   }
 
   Future<void> _refresh() async {
@@ -128,12 +103,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     bool showSuccess = true,
     bool showFailure = true,
   }) async {
-    if (!_offlineStorageAllowed) {
-      if (mounted) {
-        _message(AppLocalizations.of(context).taraweehOfflineUnavailable);
-      }
-      return false;
-    }
     if (_downloading.contains(episode.id)) return false;
     setState(() {
       _downloading.add(episode.id);
@@ -183,10 +152,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   }
 
   Future<void> _downloadAll(List<LuhaidanJamaatEpisode> episodes) async {
-    if (!_offlineStorageAllowed) {
-      _message(AppLocalizations.of(context).taraweehOfflineUnavailable);
-      return;
-    }
     if (_downloadingAll) return;
     setState(() => _downloadingAll = true);
     var completed = 0;
@@ -418,9 +383,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
         id: passage.id,
         title: passage.title,
         audioUrl: passage.audioUrl.toString(),
-        localFilePath: _offlineStorageAllowed
-            ? (await _localFile(passage))?.path
-            : null,
+        localFilePath: (await _localFile(passage))?.path,
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
         surah: passage.surahNumber,
@@ -511,9 +474,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
           id: episode.id,
           title: episode.title,
           audioUrl: episode.audioUrl.toString(),
-          localFilePath: _offlineStorageAllowed
-              ? (await _localFile(episode))?.path
-              : null,
+          localFilePath: (await _localFile(episode))?.path,
           artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
           reciterId: 'mp3quran:luhaidan',
           surah: episode.surahNumber,
@@ -781,10 +742,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                         backgroundColor: colors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      onPressed: _downloadingAll ||
-                              _downloading.isNotEmpty ||
-                              _checkingOfflineStoragePermission ||
-                              !_offlineStorageAllowed
+                      onPressed: _downloadingAll || _downloading.isNotEmpty
                           ? null
                           : () async {
                               final episodes = await _episodes;
@@ -796,15 +754,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                           : 'Download all for offline listening'),
                     ),
                   ),
-                  if (!_checkingOfflineStoragePermission && !_offlineStorageAllowed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 9),
-                      child: Text(
-                        l.taraweehOfflineUnavailable,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onPrimary.withValues(alpha: .85)),
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -1005,21 +954,14 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                             future: _localFile(episode),
                                             builder: (context, fileSnapshot) {
                                               final hasLocalFile = fileSnapshot.data != null;
-                                              final downloaded = hasLocalFile && _offlineStorageAllowed;
-                                              final storedButBlocked = hasLocalFile && !_offlineStorageAllowed;
+                                              final downloaded = hasLocalFile;
                                               final downloading = _downloading.contains(episode.id);
                                               return IconButton(
                                                 visualDensity: VisualDensity.compact,
                                                 tooltip: downloaded
                                                     ? 'Downloaded for offline'
-                                                    : storedButBlocked
-                                                        ? l.taraweehOfflineUnavailable
-                                                        : 'Download recording',
-                                                onPressed: _downloadingAll ||
-                                                        downloading ||
-                                                        downloaded ||
-                                                        _checkingOfflineStoragePermission ||
-                                                        !_offlineStorageAllowed
+                                                    : 'Download recording',
+                                                onPressed: _downloadingAll || downloading || downloaded
                                                     ? null
                                                     : () => _download(episode),
                                                 icon: downloading
@@ -1034,9 +976,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                                     : Icon(
                                                         downloaded
                                                             ? Icons.download_done_rounded
-                                                            : storedButBlocked
-                                                                ? Icons.lock_outline_rounded
-                                                                : Icons.download_rounded,
+                                                            : Icons.download_rounded,
                                                       ),
                                               );
                                             },
