@@ -799,7 +799,8 @@ class NoorWallpaperService : WallpaperService() {
                 paint.textAlign = oldAlign
             }
 
-            val use24 = flag("clock24h", false)
+            // Keep the live wallpaper clock in 24-hour format; never render AM/PM.
+            val use24 = true
             val textColor = if (st != null && st.has("textColor")) {
                 st.optLong("textColor", 0xFFF7F5EFL).toInt()
             } else {
