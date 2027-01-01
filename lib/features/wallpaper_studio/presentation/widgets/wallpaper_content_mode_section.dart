@@ -22,16 +22,23 @@ class WallpaperContentModeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            top: NoorSpacing.lg,
-            bottom: NoorSpacing.sm,
-          ),
-          child: Text(
-            'What to show',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+          padding: const EdgeInsets.only(top: NoorSpacing.md, bottom: NoorSpacing.sm),
+          child: Row(
+            children: [
+              Container(
+                width: 3,
+                height: 17,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Text(
+                'Content source',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ],
           ),
         ),
         SegmentedButton<ContentMode>(
@@ -45,7 +52,12 @@ class WallpaperContentModeSection extends StatelessWidget {
           onSelectionChanged: (selection) => onChanged(selection.first),
         ),
         const SizedBox(height: NoorSpacing.sm),
-        Text(hadithStatus),
+        Text(
+          hadithStatus,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
