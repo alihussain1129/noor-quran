@@ -138,8 +138,7 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
             ? const Center(child: CircularProgressIndicator.adaptive())
             : shown == null &&
                   shownBlocks == null &&
-                  packsState.hasError &&
-                  blocksState.hasError
+                  (packsState.hasError || blocksState.hasError)
             ? Center(
                 child: Padding(
                   padding: const EdgeInsets.all(NoorSpacing.lg),
