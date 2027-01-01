@@ -335,8 +335,8 @@ void main() {
         {
           'ayah': '1:8',
           'position': 1,
-          'start': 5.0,
-          'end': 5.2,
+          'start': 5.3,
+          'end': 5.5,
         },
       ];
       final outOfRangeTimeline = WordTimeline.tryParse(
