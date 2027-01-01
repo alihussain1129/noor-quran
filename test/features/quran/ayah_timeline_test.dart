@@ -20,6 +20,17 @@ void main() {
       expect(spans.single.endMs, 10000);
     });
 
+    test('ignores basmala and istiadhah rows so cached offline Surah timings stay valid', () {
+      final spans = AyahTimeline.parseSpans([
+        {'ayah': -1, 'start_time': 0, 'end_time': 1800},
+        {'ayah': 0, 'start_time': 1800, 'end_time': 5000},
+        {'ayah': 1, 'start_time': 5000, 'end_time': 9000},
+        {'ayah': 2, 'start_time': 9000, 'end_time': 13000},
+      ])!;
+      expect(spans.map((span) => span.ayah), [1, 2]);
+      expect(AyahTimeline.tryCreate(spans), isNotNull);
+    });
+
     test('rejects non-list payloads', () {
       expect(AyahTimeline.parseSpans({'a': 1}), isNull);
       expect(AyahTimeline.parseSpans(null), isNull);
