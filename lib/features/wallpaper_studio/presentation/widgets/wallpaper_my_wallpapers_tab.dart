@@ -83,12 +83,55 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                     ],
                   ),
                 )
+              else if (visibleGallery.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(NoorSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant
+                          .withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.folder_open_outlined,
+                        size: 34,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: NoorSpacing.sm),
+                      Text(
+                        'This folder is empty',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      const SizedBox(height: NoorSpacing.xs),
+                      Text(
+                        'Add photos here, or move existing wallpapers into this folder.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                      const SizedBox(height: NoorSpacing.md),
+                      FilledButton.tonalIcon(
+                        onPressed: busy ? null : onAdd,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: const Text('Add photos'),
+                      ),
+                    ],
+                  ),
+                )
               else
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        '$selectedCount selected',
+                        '$selectedCount of ${visibleGallery.length} selected',
                         style: Theme.of(context).textTheme.labelLarge
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -133,21 +176,6 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
               ),
             ),
           ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            NoorSpacing.md,
-            0,
-            NoorSpacing.md,
-            NoorSpacing.lg,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: FilledButton.icon(
-              onPressed: busy ? null : onAdd,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Add photos from Gallery'),
-            ),
-          ),
-        ),
       ],
     );
   }
