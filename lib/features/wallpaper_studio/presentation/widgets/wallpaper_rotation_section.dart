@@ -175,10 +175,20 @@ class WallpaperRotationSection extends StatelessWidget {
               ChoiceChip(
                 label: Text(_rotationLabel(option)),
                 selected: rotation == option,
-                onSelected: (_) => onChanged(option),
+                onSelected: customIntervalEnabled ? null : (_) => onChanged(option),
               ),
           ],
         ),
+        if (customIntervalEnabled)
+          Padding(
+            padding: const EdgeInsets.only(top: NoorSpacing.sm),
+            child: Text(
+              'Preset schedules are paused while your custom interval is active.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
         const SizedBox(height: NoorSpacing.md),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
