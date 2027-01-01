@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/generated/app_localizations.dart';
+
 import '../data/tafseer_inline.dart';
 import '../data/translation_settings.dart';
 import '../data/translation_providers.dart';
@@ -43,7 +45,7 @@ class ReaderContentSwitches extends ConsumerWidget {
                 child: _Pill(
                   switchKey: const Key('tarjuma-switch'),
                   icon: Icons.menu_book_outlined,
-                  label: 'Tarjuma',
+                  label: AppLocalizations.of(context).readerTranslations,
                   on: tarjuma,
                   accent: accent,
                   text: text,
@@ -58,7 +60,7 @@ class ReaderContentSwitches extends ConsumerWidget {
               child: _Pill(
                 switchKey: const Key('tafseer-switch'),
                 icon: Icons.auto_stories_outlined,
-                label: 'Tafseer',
+                label: AppLocalizations.of(context).itemTafseer,
                 on: tafseer,
                 accent: accent,
                 text: text,
