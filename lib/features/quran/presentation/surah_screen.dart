@@ -89,13 +89,16 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
       setState(() {});
       return;
     }
-    _setAyah(ayah);
+    // Live Taraweeh tracking is a listening aid, not a reading-progress
+    // action. Keep the reader following the recited Ayah without overwriting
+    // the user's last-read position.
+    _setAyah(ayah, persist: !audio.isExternalPlayback);
   }
 
-  void _setAyah(int a) {
+  void _setAyah(int a, {bool persist = true}) {
     if (a == _ayah) return;
     setState(() => _ayah = a);
-    _persist(a);
+    if (persist) _persist(a);
   }
 
   Future<void> _toggleBookmark(bool marked) async {
@@ -363,7 +366,10 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               _opened = true;
               if (_ayah > list.length) _ayah = list.length;
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _persist(_ayah);
+                if (mounted &&
+                    !QuranAudioController.instance.isExternalPlayback) {
+                  _persist(_ayah);
+                }
               });
             }
             if (continuous) {
