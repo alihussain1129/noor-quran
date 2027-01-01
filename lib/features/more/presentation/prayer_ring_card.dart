@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../prayer/data/prayer_alarm_scheduler.dart';
 import '../../prayer/data/prayer_settings.dart';
 import 'hijri_widgets.dart';
@@ -14,34 +15,35 @@ class PrayerRingCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(prayerSettingsProvider);
-    final n = ref.read(prayerSettingsProvider.notifier);
-    final cs = Theme.of(context).colorScheme;
-    final ready = s.alarmsEnabled && s.hasLocation;
+    final settings = ref.watch(prayerSettingsProvider);
+    final notifier = ref.read(prayerSettingsProvider.notifier);
+    final colors = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
+    final ready = settings.alarmsEnabled && settings.hasLocation;
 
     return SoftCard(
       padding: const EdgeInsets.symmetric(vertical: NoorSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ListTile(
-            leading: IconBadge(Icons.alarm_rounded),
+          ListTile(
+            leading: const IconBadge(Icons.alarm_rounded),
             title: Text(
-              'Ring like an alarm',
-              style: TextStyle(fontWeight: FontWeight.w800),
+              l.prayerRingTitle,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-            subtitle: Text('Prayer times ring until you press Stop.'),
+            subtitle: Text(l.prayerRingSubtitle),
           ),
           SwitchListTile.adaptive(
-            title: const Text('Prayers ring like an alarm'),
+            title: Text(l.prayerRingEnabled),
             subtitle: Text(
-              ready
-                  ? 'Instead of a quiet notification'
-                  : 'Turn on prayer notifications first.',
-              style: TextStyle(color: cs.onSurfaceVariant),
+              ready ? l.prayerRingReady : l.prayerRingNeedsNotifications,
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
-            value: s.ringPrayers,
-            onChanged: ready ? (v) => unawaited(n.setRingPrayers(v)) : null,
+            value: settings.ringPrayers,
+            onChanged: ready
+                ? (value) => unawaited(notifier.setRingPrayers(value))
+                : null,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md),
@@ -51,12 +53,12 @@ class PrayerRingCard extends ConsumerWidget {
                 OutlinedButton.icon(
                   onPressed: () => unawaited(pickPrayerTone()),
                   icon: const Icon(Icons.music_note_rounded),
-                  label: const Text('Choose prayer tone'),
+                  label: Text(l.prayerChooseTone),
                 ),
                 TextButton.icon(
                   onPressed: () => unawaited(testPrayerRing()),
                   icon: const Icon(Icons.notifications_active_rounded),
-                  label: const Text('Test prayer alarm'),
+                  label: Text(l.prayerTestAlarm),
                 ),
               ],
             ),
