@@ -296,7 +296,7 @@ void main() {
 
     expect(find.text('Quran audio'), findsOneWidget);
     expect(
-      find.text('Mishary Alafasi · Hafs an Asim · Murattal'),
+      find.text('Mishary Rashid Alafasy · Hafs an Asim · Murattal'),
       findsOneWidget,
     );
     expect(find.text('Al-Faatiha'), findsOneWidget);
