@@ -38,12 +38,12 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hasCategory = selectedCategoryId != 'all';
-    final selectedName = hasCategory
-        ? categories
-            .where((item) => item.id == selectedCategoryId)
-            .map((item) => categoryNames[item.id] ?? item.defaultName)
-            .firstOrNull
-        : 'All photographs';
+    final matchingCategories = categories.where((item) => item.id == selectedCategoryId);
+    final selectedName = !hasCategory
+        ? 'All photographs'
+        : matchingCategories.isEmpty
+            ? 'Collection'
+            : categoryNames[matchingCategories.first.id] ?? matchingCategories.first.defaultName;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
