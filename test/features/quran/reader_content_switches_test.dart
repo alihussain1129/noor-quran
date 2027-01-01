@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/tafseer_inline.dart';
 import 'package:noor/features/quran/data/translation_settings.dart';
+import 'package:noor/features/quran/data/translation_providers.dart';
 import 'package:noor/features/quran/presentation/reader_content_switches.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,34 @@ Future<ProviderContainer> _container([Map<String, Object> v = const {}]) async {
   final prefs = await SharedPreferences.getInstance();
   final c = ProviderContainer(
     overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+  );
+  addTearDown(c.dispose);
+  return c;
+}
+
+Future<ProviderContainer> _containerWithTranslations({
+  required bool installed,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final c = ProviderContainer(
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(prefs),
+      translationPacksProvider.overrideWith(
+        (ref) async => installed
+            ? const [
+                TranslationPack(
+                  id: 'test.translation',
+                  sourceId: 'test.source',
+                  language: 'en',
+                  isRtl: false,
+                  title: 'Test translation',
+                  translator: 'Test translator',
+                ),
+              ]
+            : const [],
+      ),
+    ],
   );
   addTearDown(c.dispose);
   return c;
@@ -69,8 +98,31 @@ void main() {
     expect(c.read(hiddenTranslationsProvider), isEmpty);
   });
 
+  testWidgets('hides Tarjuma when no translation pack is installed', (
+    tester,
+  ) async {
+    final c = await _containerWithTranslations(installed: false);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: ReaderContentSwitches(
+              accent: Colors.green,
+              text: Colors.black,
+              muted: Colors.grey,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tarjuma-switch')), findsNothing);
+    expect(find.byKey(const Key('tafseer-switch')), findsOneWidget);
+  });
+
   testWidgets('tapping each pill changes only its own switch', (t) async {
-    final c = await _container();
+    final c = await _containerWithTranslations(installed: true);
     await t.pumpWidget(
       UncontrolledProviderScope(
         container: c,
