@@ -179,6 +179,7 @@ class WordTimeline {
       final suppliedOccurrence = item.length > 4 ? _asInt(item[4]) : null;
       if (ayah == null ||
           ayah < 1 ||
+          ayah > expectedAyahCount ||
           position == null ||
           position < 1 ||
           start == null ||
