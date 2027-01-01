@@ -337,6 +337,20 @@ class QuranAudioController extends ChangeNotifier {
       await _loadTimeline(db, surah, null);
       return true;
     }
+    final cachedPayload = await _readTimingCache(
+      db: db,
+      surah: surah,
+      kind: 'ayah',
+      sourceKey: '',
+    );
+    final cachedSpans = AyahTimeline.parseSpans(cachedPayload);
+    if (cachedSpans != null &&
+        AyahTimeline.isReliable(
+          cachedSpans,
+          expectedAyahCount: surahMetaData[surah - 1].ayahs,
+        )) {
+      return true;
+    }
     if (!await _timingSourceCleared(
       db,
       'mp3quran_word_timings',
