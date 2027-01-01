@@ -69,6 +69,7 @@ class QuranAudioController extends ChangeNotifier {
   /// Prepares CC0 word timings when a matching Al-Luhaidan audio file is
   /// downloaded. This makes the first offline playback highlight-ready.
   Future<bool> cacheWordTimingForDownloadedAudio({
+    required Database database,
     required File audioFile,
     required int surah,
     required String timingUrl,
@@ -76,6 +77,13 @@ class QuranAudioController extends ChangeNotifier {
   }) async {
     try {
       if (!await audioFile.exists() || await audioFile.length() == 0) {
+        return false;
+      }
+      if (!await _timingSourceCleared(
+        database,
+        'luhaidan_word_timings',
+        requireOfflineStorage: true,
+      )) {
         return false;
       }
       final response = await _dio.get<dynamic>(
@@ -101,6 +109,29 @@ class QuranAudioController extends ChangeNotifier {
     }
   }
 
+  Future<bool> _timingSourceCleared(
+    Database database,
+    String sourceId, {
+    required bool requireOfflineStorage,
+  }) async {
+    try {
+      final rows = await database.query(
+        'content_licence',
+        columns: ['verification_status', 'offline_storage_allowed'],
+        where: 'source_id = ?',
+        whereArgs: [sourceId],
+        limit: 1,
+      );
+      if (rows.isEmpty || rows.first['verification_status'] != 'verified') {
+        return false;
+      }
+      return !requireOfflineStorage ||
+          rows.first['offline_storage_allowed'] == 1;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Starts playback and synchronisation. Returns false when playback runs
   /// without reliable ayah timing (no highlight is shown in that case).
   Future<bool> play({
@@ -112,6 +143,7 @@ class QuranAudioController extends ChangeNotifier {
     String? reciterId,
     String? audioUrl,
     String? wordTimingUrl,
+    String? timingSourceId,
     String? timingAudioUrl,
     bool cacheWordTimings = true,
     bool allowAyahTiming = false,
@@ -217,18 +249,31 @@ class QuranAudioController extends ChangeNotifier {
     });
 
     final audioMs = _player.player.duration?.inMilliseconds;
-    final wordTimeline = wordTimingUrl == null
-        ? null
-        : await _loadWordTimeline(
-            wordTimingUrl,
+    final wordTimingAllowed = wordTimingUrl != null &&
+        timingSourceId != null &&
+        await _timingSourceCleared(
+          db,
+          timingSourceId,
+          requireOfflineStorage: cacheWordTimings,
+        );
+    final wordTimeline = wordTimingAllowed
+        ? await _loadWordTimeline(
+            wordTimingUrl!,
             surah: surah,
             audioUrl: audioUrl,
             timingAudioUrl: timingAudioUrl ?? audioUrl,
             localPath: audioUrl == null ? path : null,
             audioMs: audioMs,
             cacheLocally: cacheWordTimings,
-          );
-    final timeline = wordTimeline == null && allowAyahTiming
+          )
+        : null;
+    final ayahTimingAllowed = allowAyahTiming &&
+        await _timingSourceCleared(
+          db,
+          'mp3quran_word_timings',
+          requireOfflineStorage: true,
+        );
+    final timeline = wordTimeline == null && ayahTimingAllowed
         ? await _loadTimeline(db, surah, audioMs)
         : null;
     if (generation != _generation) return false;
