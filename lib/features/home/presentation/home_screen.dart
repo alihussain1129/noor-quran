@@ -28,7 +28,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const p = NoorReaderPalette.dark;
+    final p = NoorReaderPalette.of(context);
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final now = today ?? DateTime.now();
@@ -51,8 +51,6 @@ class HomeScreen extends ConsumerWidget {
       (Icons.auto_stories_rounded, l.itemHadith, '/more/hadith'),
       (Icons.calendar_month_rounded, l.itemCalendar, '/more/calendar'),
       (Icons.wallpaper_rounded, l.tabWallpaper, '/wallpaper'),
-      (Icons.palette_outlined, 'Customize fonts', '/wallpaper/customize'),
-      (Icons.grid_view_rounded, l.tabMore, '/more'),
     ];
 
     return NoorBackdrop(
@@ -125,16 +123,30 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (lastValid) ...[
+                    const SizedBox(height: NoorSpacing.md),
+                    FadeSlideIn(
+                      index: 2,
+                      child: _ContinueReading(position: last, palette: p),
+                    ),
+                  ],
                   const SizedBox(height: NoorSpacing.md),
                   FadeSlideIn(
-                    index: 2,
+                    index: 3,
+                    child: _DailyAyah(date: now, palette: p),
+                  ),
+                  const SizedBox(height: NoorSpacing.lg),
+                  _SectionHeading(title: l.quickAccess, palette: p),
+                  const SizedBox(height: NoorSpacing.sm),
+                  FadeSlideIn(
+                    index: 4,
                     child: GridView.count(
-                      crossAxisCount: 3,
+                      crossAxisCount: 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      childAspectRatio: 1.05,
+                      childAspectRatio: 2.65,
                       padding: EdgeInsets.zero,
                       children: [
                         for (final t in tiles)
@@ -149,18 +161,6 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (lastValid) ...[
-                    const SizedBox(height: NoorSpacing.md),
-                    FadeSlideIn(
-                      index: 3,
-                      child: _ContinueReading(position: last, palette: p),
-                    ),
-                  ],
-                  const SizedBox(height: NoorSpacing.md),
-                  FadeSlideIn(
-                    index: 4,
-                    child: _DailyAyah(date: now, palette: p),
-                  ),
                   const SizedBox(height: NoorSpacing.lg),
                 ],
               ),
@@ -170,6 +170,26 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, required this.palette});
+  final String title;
+  final NoorReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2),
+    child: Text(
+      title,
+      style: TextStyle(
+        color: palette.text,
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.2,
+      ),
+    ),
+  );
 }
 
 class _Tile extends StatelessWidget {
@@ -190,23 +210,24 @@ class _Tile extends StatelessWidget {
     return NoorPanel(
       palette: p,
       onTap: onTap,
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
         children: [
-          Icon(icon, color: p.accent, size: 28),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: p.text,
-              fontWeight: FontWeight.w700,
-              fontSize: 12.5,
+          Icon(icon, color: p.accent, size: 23),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: p.text,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
             ),
           ),
+          Icon(Icons.chevron_right_rounded, color: p.muted, size: 18),
         ],
       ),
     );
