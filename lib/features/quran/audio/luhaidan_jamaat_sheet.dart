@@ -156,7 +156,15 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     try {
       for (final episode in episodes) {
         if (!mounted) return;
-        if (await _localFile(episode) != null) {
+        var alreadyDownloaded = false;
+        try {
+          alreadyDownloaded = await _localFile(episode) != null;
+        } catch (_) {
+          // A storage inspection failure should not abort the whole batch.
+          // Let the normal downloader attempt the recording and report its
+          // own actionable error if storage is still unavailable.
+        }
+        if (alreadyDownloaded) {
           completed++;
           continue;
         }
