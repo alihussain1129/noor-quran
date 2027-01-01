@@ -229,6 +229,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         wordTimingUrl: _wordTimingUrlFor(surah, isLuhaidan),
         timingSourceId: isLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: isLuhaidan,
+        allowAyahTiming: true,
         onPlaybackStarted: (actualAyah) =>
             _openReaderAfterPlayback(surah, actualAyah),
       );
