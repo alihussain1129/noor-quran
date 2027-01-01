@@ -477,6 +477,17 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
           startAyah: episode.startAyah,
         );
       }
+      // Bind every calibration mark to the playback session that was
+      // deliberately started for this episode. Android media controls or a
+      // second playback action can replace the source while the sync dialog
+      // is open; timestamps from that other recording must never be saved.
+      final calibrationSession = _audio.playbackSession;
+      if (!_audio.isExternalPlayback ||
+          _audio.playingExternalId != episode.id) {
+        _message('This recording is no longer playing. Start it again before syncing.');
+        return false;
+      }
+
       final player = QuranAudioPlayer.instance.player;
       if (player.duration == null) {
         try {
@@ -549,6 +560,13 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                 ),
                 FilledButton.icon(
                   onPressed: () async {
+                    if (!_audio.isExternalPlayback ||
+                        _audio.playingExternalId != episode.id ||
+                        _audio.playbackSession != calibrationSession) {
+                      update(() => calibrationError =
+                          'Playback changed while syncing. Restart this recording and try again.');
+                      return;
+                    }
                     final positionMs = player.position.inMilliseconds;
                     if (!isFinishing) {
                       if (marks.isNotEmpty && positionMs <= marks.last) {
@@ -564,6 +582,13 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                     if (positionMs <= marks.last) {
                       update(() => calibrationError =
                           'Finish after the last Ayah has ended.');
+                      return;
+                    }
+                    if (!_audio.isExternalPlayback ||
+                        _audio.playingExternalId != episode.id ||
+                        _audio.playbackSession != calibrationSession) {
+                      update(() => calibrationError =
+                          'Playback changed before the sync could be saved. Start again to avoid incorrect highlighting.');
                       return;
                     }
                     final spans = <AyahSpan>[
