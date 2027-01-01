@@ -28,14 +28,14 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(NoorSpacing.md, NoorSpacing.md, NoorSpacing.md, NoorSpacing.xl),
       children: [
-        Text('A quieter space for your screen', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.45)),
+        Text('A calmer screen, your way', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.45)),
         const SizedBox(height: 5),
-        Text('Choose a background that feels like yours.', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+        Text('Explore the collection and make your screen feel like yours.', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
         const SizedBox(height: NoorSpacing.md),
         ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: SizedBox(
-            height: 236,
+            height: 204,
             child: Stack(fit: StackFit.expand, children: [
               if (featuredAsset != null)
                 Image.asset(featuredAsset!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _fallback())
@@ -59,9 +59,9 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
                 const SizedBox(height: 7),
                 Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFE9D7A8), borderRadius: BorderRadius.circular(30)), child: Text('${builtinCount ?? 142} built-in backgrounds', style: const TextStyle(color: Color(0xFF173F38), fontSize: 11, fontWeight: FontWeight.w800))),
                 const SizedBox(height: 9),
-                const Text('Find your background', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3)),
+                const Text('Make it yours.', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3)),
                 const SizedBox(height: 3),
-                const Text('Explore the collection and choose what belongs in your rotation.', style: TextStyle(color: Colors.white, fontSize: 12, height: 1.35)),
+                const Text('Choose a design for your everyday screen.', style: TextStyle(color: Colors.white, fontSize: 12, height: 1.35)),
                 const SizedBox(height: 10),
                 InkWell(onTap: onBuiltInTap, borderRadius: BorderRadius.circular(24), child: const Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Row(mainAxisSize: MainAxisSize.min, children: [Text('Explore collection', style: TextStyle(color: Color(0xFFE9D7A8), fontWeight: FontWeight.w800)), SizedBox(width: 6), Icon(Icons.arrow_forward_rounded, color: Color(0xFFE9D7A8), size: 17)]))),
               ])),
@@ -69,17 +69,17 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: NoorSpacing.lg),
-        Row(children: [Expanded(child: Text('Your library', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.35))), TextButton(onPressed: onGalleryTap, child: const Text('Manage'))]),
+        Row(children: [Expanded(child: Text('Your collection', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.35))), TextButton(onPressed: onGalleryTap, child: const Text('Manage'))]),
         const SizedBox(height: NoorSpacing.sm),
         Container(padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.md), decoration: BoxDecoration(color: colors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: colors.outlineVariant.withValues(alpha: .65))), child: Row(children: [Expanded(child: _stat(context, builtinCount?.toString() ?? '—', 'Built-in')), _divider(context), Expanded(child: _stat(context, importedPersonalCount.toString(), 'Personal')), _divider(context), Expanded(child: _stat(context, totalInRotation.toString(), 'In rotation'))])),
         const SizedBox(height: NoorSpacing.lg),
-        Text('Manage your wallpapers', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.35)),
+        Text('Studio tools', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.35)),
         const SizedBox(height: NoorSpacing.sm),
-        _ActionTile(icon: Icons.photo_library_outlined, title: 'My Wallpapers', subtitle: 'Your photos, folders and collections', trailing: '$savedCount saved', onTap: onGalleryTap),
+        _ActionTile(icon: Icons.photo_library_outlined, title: 'My Wallpapers', subtitle: 'Import photos and organise folders', trailing: '$savedCount saved', onTap: onGalleryTap),
         const SizedBox(height: NoorSpacing.sm),
         _ActionTile(icon: Icons.tune_rounded, title: 'Live Wallpaper', subtitle: 'Content, text appearance and rotation', trailing: 'Settings', onTap: onSettingsTap),
         const SizedBox(height: NoorSpacing.md),
-        Container(padding: const EdgeInsets.all(NoorSpacing.md), decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(16)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.shield_outlined, size: 19, color: colors.primary), const SizedBox(width: NoorSpacing.sm), Expanded(child: Text('Your personal photos stay on this device. Original Gallery files are left unchanged.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.4)))])),
+        Container(padding: const EdgeInsets.all(NoorSpacing.md), decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(16)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.shield_outlined, size: 19, color: colors.primary), const SizedBox(width: NoorSpacing.sm), Expanded(child: Text('Your personal photos stay on this device. Original Gallery files are never changed.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.4)))])),
       ],
     );
   }
