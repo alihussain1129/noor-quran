@@ -246,5 +246,21 @@
   "wallpaperSetDone": "Wallpaper updated.",
   "wallpaperSetFailed": "Could not set the wallpaper.",
   "wallpaperLive": "Apply as live wallpaper",
-  "wallpaperLiveFailed": "Could not open the live wallpaper screen."
+  "wallpaperLiveFailed": "Could not open the live wallpaper screen.",
+  "moreMyInfo": "My Info",
+  "morePersonalDetails": "Personal details and prayer preferences",
+  "morePreferences": "Preferences",
+  "moreExplore": "Explore",
+  "moreQuranTools": "Quran tools",
+  "moreReadingPlan": "Reading plan",
+  "moreTafseer": "Tafseer",
+  "moreTafseerSubtitle": "Read and manage editions",
+  "moreApp": "App",
+  "moreStorageDownloads": "Storage & downloads",
+  "moreBackupRestore": "Backup & restore",
+  "moreSearchContent": "Search all content",
+  "moreSearchSubtitle": "Quran, Tafseer, Hadith and Duas",
+  "moreLanguageEnglish": "English",
+  "moreLanguageUrdu": "Urdu",
+  "moreLanguageArabic": "Arabic"
 }
