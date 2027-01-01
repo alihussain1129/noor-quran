@@ -31,6 +31,8 @@ class _QuranAudioSurahScreenState
   final _player = QuranAudioPlayer.instance;
   double _speed = 1;
   int? _lastRevealedAyah;
+  int? _revealTargetAyah;
+  int _revealAttempts = 0;
   final Map<int, GlobalKey> _ayahKeys = {};
   final ScrollController _scrollController = ScrollController();
 
@@ -54,6 +56,10 @@ class _QuranAudioSurahScreenState
 
   void _scheduleAyahReveal(int? ayah) {
     if (ayah == null || ayah == _lastRevealedAyah) return;
+    if (_revealTargetAyah != ayah) {
+      _revealTargetAyah = ayah;
+      _revealAttempts = 0;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final target = _ayahKeys[ayah]?.currentContext;
@@ -67,7 +73,8 @@ class _QuranAudioSurahScreenState
         );
         return;
       }
-      if (!_scrollController.hasClients) return;
+      if (!_scrollController.hasClients || _revealAttempts >= 5) return;
+      _revealAttempts++;
       final max = _scrollController.position.maxScrollExtent;
       final count = surahMetaData[widget.number - 1].ayahs;
       final ratio = count <= 1 ? 0.0 : ((ayah - 1) / (count - 1)).clamp(0.0, 1.0);
