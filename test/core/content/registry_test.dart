@@ -84,10 +84,11 @@ void main() {
           'quran_foundation',
           'sunnah_com',
           'mp3quran_audio',
+          'mp3quran_word_timings',
           'luhaidan_word_timings',
         ]),
       );
-      expect(entries.length, 5);
+      expect(entries.length, 6);
       for (final e in entries) {
         expect(e.licence?.status, VerificationStatus.licencePending);
         expect(e.licence?.redistributionAllowed, isNull);
@@ -163,11 +164,24 @@ void main() {
     await db.close();
   });
 
+  test('MP3Quran API timings remain pending separate owner review', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await applyRegistryReviews(db);
+    final timing = (await ContentRegistryRepository(db).entries())
+        .firstWhere((e) => e.source.id == 'mp3quran_word_timings');
+    expect(timing.licence?.status, VerificationStatus.licencePending);
+    expect(timing.licence?.offlineStorageAllowed, isNot(true));
+    expect(timing.licence?.redistributionAllowed, isNot(true));
+    expect(timing.canBundle, isFalse);
+    await db.close();
+  });
+
   test('seeding twice does not duplicate rows', () async {
     final db = await open();
     await seedContentRegistry(db);
     await seedContentRegistry(db);
-    expect((await ContentRegistryRepository(db).entries()).length, 5);
+    expect((await ContentRegistryRepository(db).entries()).length, 6);
     await db.close();
   });
 
