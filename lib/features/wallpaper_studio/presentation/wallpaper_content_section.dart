@@ -21,13 +21,26 @@ class WallpaperContentSection extends ConsumerWidget {
   final ValueChanged<WallpaperSettings> onChanged;
 
   Widget _head(BuildContext context, String t) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 7),
-    child: Text(
-      t,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.1,
-      ),
+    padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
+    child: Row(
+      children: [
+        Container(
+          width: 3,
+          height: 17,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Text(
+          t,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.15,
+          ),
+        ),
+      ],
     ),
   );
 
@@ -42,7 +55,14 @@ class WallpaperContentSection extends ConsumerWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$label: ${v.toStringAsFixed(2)}'),
+        Row(
+          children: [
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+            Text(v.toStringAsFixed(2), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
+          ],
+        ),
         Slider(
           value: v.clamp(lo, hi).toDouble(),
           min: lo,
@@ -82,20 +102,39 @@ class WallpaperContentSection extends ConsumerWidget {
             ],
           ),
         ),
-        SwitchListTile(
-          title: const Text('Arabic Quran'),
-          value: s.showArabic,
-          onChanged: (v) => onChanged(s.copyWith(showArabic: v)),
-        ),
-        SwitchListTile(
-          title: const Text('Urdu Tarjuma'),
-          value: s.showTranslation,
-          onChanged: (v) => onChanged(s.copyWith(showTranslation: v)),
-        ),
-        SwitchListTile(
-          title: const Text('Tafseer'),
-          value: s.showTafseer,
-          onChanged: (v) => onChanged(s.copyWith(showTafseer: v)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Column(
+            children: [
+              SwitchListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                title: const Text('Arabic Quran'),
+                value: s.showArabic,
+                onChanged: (v) => onChanged(s.copyWith(showArabic: v)),
+              ),
+              SwitchListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                title: const Text('Urdu Tarjuma'),
+                value: s.showTranslation,
+                onChanged: (v) => onChanged(s.copyWith(showTranslation: v)),
+              ),
+              SwitchListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                title: const Text('Tafseer'),
+                value: s.showTafseer,
+                onChanged: (v) => onChanged(s.copyWith(showTafseer: v)),
+              ),
+            ],
+          ),
         ),
         if (problem != null)
           Padding(
