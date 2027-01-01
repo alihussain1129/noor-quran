@@ -90,7 +90,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   ayah: audioAyah,
                   onPlaybackStarted: (surah, ayah) {
                     if (!context.mounted) return;
-                    context.push('/quran/surah/$surah?ayah=$ayah');
+                    context.push('/quran/audio/surah/$surah?ayah=$ayah');
                   },
                 );
               },
