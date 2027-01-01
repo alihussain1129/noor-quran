@@ -19,8 +19,8 @@ const _tanzilReviewNote =
 const _mp3QuranSourceNote =
     'MP3Quran.net recitation audio. Personal offline storage is covered '
     'by the bundled owner review with selected-reciter attribution. '
-    'MP3Quran API Ayah/word timing metadata is a separate source and remains pending explicit owner review.'
-    'pending review.';
+    'MP3Quran API Ayah/word timing metadata is a separate source and remains '
+    'pending explicit owner review.';
 
 const _luhaidanTimingReviewNote =
     'Reviewed against the quran-word-timings repository README and its '
