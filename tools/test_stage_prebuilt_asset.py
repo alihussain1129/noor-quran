@@ -162,12 +162,13 @@ class StagePrebuiltAssetTests(unittest.TestCase):
         self.write_manifest()
         manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
         manifest["blockCount"] = 0
+        manifest["emptyTextBlocks"] = 0
         self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
 
         result, output = self.run_main()
 
         self.assertEqual(result, 1)
-        self.assertIn("blockCount mismatch", output)
+        self.assertIn("empty Tafseer database", output)
         self.assertFalse(self.output.exists())
 
     def test_wrong_source_or_category_cannot_authorize_staging(self):
