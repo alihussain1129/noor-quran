@@ -70,26 +70,24 @@ class WallpaperGalleryHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(NoorSpacing.md),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFE8EFE9), Color(0xFFF4F1E9)],
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFD9E2D9)),
           ),
           child: Row(
             children: [
               Container(
-                width: 46,
-                height: 46,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF125352),
-                  borderRadius: BorderRadius.circular(15),
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.photo_library_outlined,
-                  color: Color(0xFFF7F5EF),
+                  color: theme.colorScheme.onPrimaryContainer,
                 ),
               ),
               const SizedBox(width: NoorSpacing.md),
@@ -100,23 +98,22 @@ class WallpaperGalleryHeader extends StatelessWidget {
                     Text(
                       '${gallery.length} personal photos',
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: const Color(0xFF092D2D),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${gallery.where((item) => item.enabled).length} selected across your gallery',
+                      '${gallery.where((item) => item.enabled).length} selected for rotation',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF42625C),
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
               Icon(
-                Icons.lock_outline_rounded,
-                color: const Color(0xFF125352).withValues(alpha: 0.8),
+                Icons.phone_android_rounded,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),
