@@ -347,7 +347,7 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
   }
 
   Widget _heading(String text) => Padding(
-    padding: const EdgeInsets.only(top: NoorSpacing.xl, bottom: NoorSpacing.sm),
+    padding: const EdgeInsets.only(top: NoorSpacing.lg, bottom: NoorSpacing.sm),
     child: Text(
       text,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
