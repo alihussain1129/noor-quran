@@ -5,6 +5,7 @@ import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/prayer/data/location_service.dart';
 import 'package:noor/features/prayer/presentation/prayer_screen.dart';
+import 'package:noor/features/prayer/presentation/prayer_settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _now = DateTime(2026, 11, 21, 12);
@@ -104,10 +105,25 @@ void main() {
     expect(find.textContaining('differ by a few minutes'), findsOneWidget);
   });
 
-  testWidgets('the chosen method and Asr rule are saved', (tester) async {
+  testWidgets('prayer settings are separate from the daily timetable', (tester) async {
     await tester.pumpWidget(await _host(tester, prefs: _saved));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Egyptian General Authority of Survey'));
+    expect(find.text('Calculation method'), findsNothing);
+    await tester.tap(find.byTooltip('Prayer settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrayerSettingsScreen), findsOneWidget);
+    expect(find.text('Calculation method'), findsOneWidget);
+    expect(find.text('Notifications & alarms'), findsOneWidget);
+  });
+
+  testWidgets('the chosen method and Asr rule are saved in settings', (tester) async {
+    await tester.pumpWidget(await _host(tester, prefs: _saved));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Prayer settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<PrayerMethod>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Egyptian General Authority of Survey').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text("Standard (Shafi'i, Maliki, Hanbali)"));
     await tester.pumpAndSettle();
