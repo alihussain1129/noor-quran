@@ -733,15 +733,50 @@ class QuranAudioController extends ChangeNotifier {
     int surah,
     int? audioMs,
   ) async {
-    final cached = await _readCache(db, surah, audioMs);
-    if (cached != null) return cached;
+    // Migrate already-verified legacy timing rows into the durable cache so
+    // they remain available even if the legacy table is later unavailable.
+    final legacy = await _readCache(db, surah, audioMs);
+    if (legacy != null) {
+      await _writeTimingCache(
+        db: db,
+        surah: surah,
+        kind: 'ayah',
+        sourceKey: '',
+        payload: [
+          for (final span in legacy.spans)
+            {
+              'ayah': span.ayah,
+              'start_time': span.startMs,
+              'end_time': span.endMs,
+            },
+        ],
+      );
+      return legacy;
+    }
+
+    final cached = await _readTimingCache(
+      db: db,
+      surah: surah,
+      kind: 'ayah',
+      sourceKey: '',
+    );
+    final cachedSpans = AyahTimeline.parseSpans(cached);
+    final cachedTimeline = cachedSpans == null
+        ? null
+        : AyahTimeline.tryCreate(
+            cachedSpans,
+            audioMs: audioMs,
+            expectedAyahCount: surahMetaData[surah - 1].ayahs,
+          );
+    if (cachedTimeline != null) return cachedTimeline;
+
     try {
       final response = await _dio.get<dynamic>(
         _timingEndpoint,
         queryParameters: {'surah': surah, 'read': _timingReadId},
         options: Options(
-          connectTimeout: const Duration(seconds: 4),
-          receiveTimeout: const Duration(seconds: 8),
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 20),
         ),
       );
       final data = response.data;
@@ -754,10 +789,75 @@ class QuranAudioController extends ChangeNotifier {
         expectedAyahCount: surahMetaData[surah - 1].ayahs,
       );
       if (timeline == null) return null;
+      await _writeTimingCache(
+        db: db,
+        surah: surah,
+        kind: 'ayah',
+        sourceKey: '',
+        payload: [
+          for (final span in timeline.spans)
+            {
+              'ayah': span.ayah,
+              'start_time': span.startMs,
+              'end_time': span.endMs,
+            },
+        ],
+      );
       await _writeCache(db, surah, timeline.spans);
       return timeline;
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<Object?> _readTimingCache({
+    required Database db,
+    required int surah,
+    required String kind,
+    required String sourceKey,
+  }) async {
+    try {
+      final rows = await db.query(
+        'quran_audio_timing_cache',
+        columns: ['payload_json'],
+        where: 'reciter_id = ? AND surah = ? AND kind = ? AND source_key = ?',
+        whereArgs: [
+          kind == 'word' ? 'mp3quran:luhaidan' : _reciterId,
+          surah,
+          kind,
+          sourceKey,
+        ],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      return jsonDecode(rows.single['payload_json'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _writeTimingCache({
+    required Database db,
+    required int surah,
+    required String kind,
+    required String sourceKey,
+    required Object payload,
+  }) async {
+    try {
+      await db.insert(
+        'quran_audio_timing_cache',
+        {
+          'reciter_id': kind == 'word' ? 'mp3quran:luhaidan' : _reciterId,
+          'surah': surah,
+          'kind': kind,
+          'source_key': sourceKey,
+          'payload_json': jsonEncode(payload),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (_) {
+      // Cache writes must never interrupt recitation.
     }
   }
 
