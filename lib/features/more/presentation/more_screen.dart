@@ -32,6 +32,48 @@ class MoreScreen extends ConsumerWidget {
           NoorSpacing.xl,
         ),
         children: [
+          Container(
+            padding: const EdgeInsets.all(NoorSpacing.md),
+            decoration: BoxDecoration(
+              color: cs.primary,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: cs.secondary.withValues(alpha: 0.75)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: cs.onPrimary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.spa_outlined, color: cs.secondary, size: 26),
+                ),
+                const SizedBox(width: NoorSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Your spiritual space',
+                        style: TextStyle(
+                          color: cs.onPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                        )),
+                      const SizedBox(height: 3),
+                      Text('Duas, Hadith, Dhikr and daily tools',
+                        style: TextStyle(
+                          color: cs.onPrimary.withValues(alpha: 0.78),
+                          fontSize: 12.5,
+                        )),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: NoorSpacing.md),
           _DestinationTile(
             icon: Icons.person_outline_rounded,
             title: l.moreMyInfo,
@@ -133,7 +175,7 @@ class MoreScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: NoorSpacing.lg),
-          _SectionTitle(title: l.moreExplore),
+          _SectionTitle(title: 'Worship & learning'),
           _DestinationGroup(
             children: [
               _DestinationTile(
@@ -182,7 +224,7 @@ class MoreScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: NoorSpacing.lg),
-          _SectionTitle(title: l.moreApp),
+          _SectionTitle(title: 'App & content'),
           _DestinationGroup(
             children: [
               _DestinationTile(
