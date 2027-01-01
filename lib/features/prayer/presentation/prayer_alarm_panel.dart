@@ -91,11 +91,6 @@ class _PrayerAlarmPanelState extends ConsumerState<PrayerAlarmPanel>
                     ? (value) => notifier.setPrayerEnabled(kind, value)
                     : null,
               ),
-            if (!settings.alarmsEnabled)
-              Padding(
-                padding: const EdgeInsets.all(NoorSpacing.md),
-                child: Text(l.prayerAlarmTurnOnFirst),
-              ),
             if (status != null && status.available) ...[
               const Divider(),
               _statusRow(
