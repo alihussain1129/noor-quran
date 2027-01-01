@@ -14,7 +14,6 @@ import '../data/reading_position.dart';
 import '../data/surah_favourites.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
-import '../data/surah_search.dart';
 import 'quran_text_style.dart';
 
 enum _Filter { all, makki, madani, favourites }
@@ -27,16 +26,8 @@ class QuranScreen extends ConsumerStatefulWidget {
 }
 
 class _QuranScreenState extends ConsumerState<QuranScreen> {
-  final _search = TextEditingController();
-  String _query = '';
   _Filter _filter = _Filter.all;
   bool _alphabetical = false;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   List<SurahMeta> _visible(Set<int> favs) {
     final list = surahMetaData
@@ -48,7 +39,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             _Filter.favourites => favs.contains(s.number),
           },
         )
-        .where((s) => surahMatches(s, _query))
         .toList();
     if (_alphabetical) {
       list.sort(
@@ -111,15 +101,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 last != null && last.surah >= 1 && last.surah <= 114;
             return Column(
               children: [
-                _SearchField(
-                  controller: _search,
-                  palette: p,
-                  onChanged: (v) => setState(() => _query = v),
-                  onClear: () {
-                    _search.clear();
-                    setState(() => _query = '');
-                  },
-                ),
                 _FilterBar(
                   palette: p,
                   filter: _filter,
@@ -170,62 +151,6 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               ],
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({
-    required this.controller,
-    required this.palette,
-    required this.onChanged,
-    required this.onClear,
-  });
-  final TextEditingController controller;
-  final NoorReaderPalette palette;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(28),
-      borderSide: BorderSide(color: p.line),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        NoorSpacing.md,
-        NoorSpacing.xs,
-        NoorSpacing.md,
-        NoorSpacing.sm,
-      ),
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        style: TextStyle(color: p.text),
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: AppLocalizations.of(context).quranSearchHint,
-          hintStyle: TextStyle(color: p.muted),
-          prefixIcon: Icon(Icons.search_rounded, color: p.accentText),
-          suffixIcon: controller.text.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: AppLocalizations.of(context).quranClear,
-                  icon: Icon(Icons.close_rounded, color: p.muted),
-                  onPressed: onClear,
-                ),
-          filled: true,
-          fillColor: p.field,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          border: border,
-          enabledBorder: border,
-          focusedBorder: border.copyWith(
-            borderSide: BorderSide(color: p.accent, width: 1.6),
-          ),
         ),
       ),
     );
