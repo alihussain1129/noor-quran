@@ -71,19 +71,15 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
     final meta = surahMetaData[n - 1];
     final count = meta.ayahs;
     final ayah = _ayah.clamp(1, count);
-    final packs = ref
-        .watch(tafseerPacksProvider)
-        .maybeWhen(data: (v) => v, orElse: () => const <TafseerPack>[]);
+    final packsState = ref.watch(tafseerPacksProvider);
+    final blocksState = ref.watch(tafseerBlocksPacksProvider);
+    final packs = packsState.valueOrNull ?? const <TafseerPack>[];
+    final blockPacks =
+        blocksState.valueOrNull ?? const <TafseerBlocksPackInfo>[];
     TafseerPack? selected;
     for (final pk in packs) {
       if (pk.id == _packId) selected = pk;
     }
-    final blockPacks = ref
-        .watch(tafseerBlocksPacksProvider)
-        .maybeWhen(
-          data: (v) => v,
-          orElse: () => const <TafseerBlocksPackInfo>[],
-        );
     TafseerBlocksPackInfo? selectedBlocks;
     for (final bp in blockPacks) {
       if (bp.id == _packId) selectedBlocks = bp;
@@ -137,7 +133,36 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
             style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
           ),
         ),
-        body: shown == null && shownBlocks == null
+        body: shown == null && shownBlocks == null &&
+                (packsState.isLoading || blocksState.isLoading)
+            ? const Center(child: CircularProgressIndicator.adaptive())
+            : shown == null &&
+                  shownBlocks == null &&
+                  packsState.hasError &&
+                  blocksState.hasError
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(NoorSpacing.lg),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l.tafseerCouldNotRead,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: p.muted),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          ref.invalidate(tafseerPacksProvider);
+                          ref.invalidate(tafseerBlocksPacksProvider);
+                        },
+                        child: Text(l.quranTryAgain),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : shown == null && shownBlocks == null
             ? _Empty(palette: p)
             : Column(
                 children: [
