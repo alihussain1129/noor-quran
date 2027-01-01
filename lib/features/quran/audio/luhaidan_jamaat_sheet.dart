@@ -420,7 +420,9 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
         id: passage.id,
         title: passage.title,
         audioUrl: passage.audioUrl.toString(),
-        localFilePath: (await _localFile(passage))?.path,
+        localFilePath: _offlineStorageAllowed
+            ? (await _localFile(passage))?.path
+            : null,
         artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
         reciterId: 'mp3quran:luhaidan',
         surah: passage.surahNumber,
@@ -511,7 +513,9 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
           id: episode.id,
           title: episode.title,
           audioUrl: episode.audioUrl.toString(),
-          localFilePath: (await _localFile(episode))?.path,
+          localFilePath: _offlineStorageAllowed
+              ? (await _localFile(episode))?.path
+              : null,
           artist: 'Sheikh Muhammad Al-Luhaidan · Jamaat & Taraweeh',
           reciterId: 'mp3quran:luhaidan',
           surah: episode.surahNumber,
