@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../audio/quran_audio_controller.dart';
 import '../audio/quran_audio_player.dart';
+import '../audio/quran_audio_sheet.dart';
 import '../data/quran_providers.dart';
 import '../data/surah_meta_data.dart';
 
@@ -28,6 +30,8 @@ class _QuranAudioSurahScreenState
   final _audio = QuranAudioController.instance;
   final _player = QuranAudioPlayer.instance;
   double _speed = 1;
+  int? _lastRevealedAyah;
+  final Map<int, GlobalKey> _ayahKeys = {};
 
   @override
   void initState() {
@@ -42,7 +46,24 @@ class _QuranAudioSurahScreenState
   }
 
   void _onAudioChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final ayah = _audio.playingSurah == widget.number ? _audio.currentAyah : null;
+    setState(() {});
+    if (ayah != null && ayah != _lastRevealedAyah) {
+      _lastRevealedAyah = ayah;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final target = _ayahKeys[ayah]?.currentContext;
+        if (target != null) {
+          Scrollable.ensureVisible(
+            target,
+            alignment: 0.22,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
+    }
   }
 
   @override
@@ -57,6 +78,22 @@ class _QuranAudioSurahScreenState
       appBar: AppBar(
         title: const Text('Quran audio'),
         actions: [
+          IconButton(
+            tooltip: 'Reciter and audio downloads',
+            icon: const Icon(Icons.library_music_outlined),
+            onPressed: () => showQuranAudioSheet(
+              context,
+              surah: widget.number,
+              ayah: _audio.playingSurah == widget.number
+                  ? (_audio.currentAyah ?? 1)
+                  : 1,
+              onPlaybackStarted: (surah, ayah) {
+                if (context.mounted) {
+                  context.go('/quran/audio/surah/$surah?ayah=$ayah');
+                }
+              },
+            ),
+          ),
           PopupMenuButton<double>(
             tooltip: 'Playback speed',
             initialValue: _speed,
@@ -107,6 +144,21 @@ class _QuranAudioSurahScreenState
                   player: _player,
                   active: active,
                 ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () => showQuranAudioSheet(
+                    context,
+                    surah: widget.number,
+                    ayah: active ? (_audio.currentAyah ?? 1) : 1,
+                    onPlaybackStarted: (surah, ayah) {
+                      if (context.mounted) {
+                        context.go('/quran/audio/surah/$surah?ayah=$ayah');
+                      }
+                    },
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Reciter & download options'),
+                ),
               ],
             ),
           ),
@@ -123,8 +175,10 @@ class _QuranAudioSurahScreenState
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final ayah = items[index];
+                  final ayahKey = _ayahKeys.putIfAbsent(ayah.number, GlobalKey.new);
                   final selected = currentAyah == ayah.number;
                   return Material(
+                    key: ayahKey,
                     color: selected
                         ? theme.colorScheme.primaryContainer.withValues(alpha: .7)
                         : theme.colorScheme.surface,
