@@ -52,7 +52,7 @@ Future<Widget> _host(
 }
 
 void main() {
-  testWidgets('shows the header, next-prayer panel and nine shortcuts', (
+  testWidgets('shows the header, next-prayer panel and eight shortcuts', (
     tester,
   ) async {
     await tester.pumpWidget(await _host(tester));
@@ -68,10 +68,10 @@ void main() {
       'Hadith',
       'Islamic calendar',
       'Wallpaper',
-      'More',
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    expect(find.byTooltip('More'), findsOneWidget);
   });
 
   testWidgets('shows a clock in the header', (tester) async {
