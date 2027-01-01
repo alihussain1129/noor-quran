@@ -406,22 +406,22 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(15),
         child: Padding(
-          padding: const EdgeInsets.all(NoorSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.sm + 2),
           child: Row(
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: colors.onPrimaryContainer, size: 25),
+                child: Icon(icon, color: colors.onPrimaryContainer, size: 21),
               ),
               const SizedBox(width: NoorSpacing.md),
               Expanded(
@@ -676,8 +676,8 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
                   padding: const EdgeInsets.all(NoorSpacing.md),
                   children: [
                     Text(
-                      'Control when your wallpaper changes and which images are included.',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      'Choose your sources and change schedule.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
