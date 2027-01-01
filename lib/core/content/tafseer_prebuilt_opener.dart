@@ -23,6 +23,9 @@ class PrebuiltManifest {
     required this.sourceId,
     required this.schemaVersion,
     required this.blockCount,
+    required this.emptyTextBlocks,
+    required this.uncoveredAyahCount,
+    required this.sourceFileSha256,
     required this.dbSha256,
     required this.dbBytes,
   });
@@ -31,6 +34,9 @@ class PrebuiltManifest {
   final String sourceId;
   final int schemaVersion;
   final int blockCount;
+  final int emptyTextBlocks;
+  final int uncoveredAyahCount;
+  final String sourceFileSha256;
   final String dbSha256;
   final int dbBytes;
 
@@ -64,6 +70,12 @@ class PrebuiltManifest {
       return v;
     }
 
+    final sourceSha = str('sourceFileSha256');
+    if (!_hex64.hasMatch(sourceSha)) {
+      throw const PrebuiltIntegrityError(
+        'manifest sourceFileSha256 is not 64 lowercase hex characters',
+      );
+    }
     final sha = str('dbSha256');
     if (!_hex64.hasMatch(sha)) {
       throw const PrebuiltIntegrityError(
@@ -75,11 +87,27 @@ class PrebuiltManifest {
         'manifest does not record a passed integrity check',
       );
     }
+    final blockCount = num_('blockCount');
+    final emptyTextBlocks = num_('emptyTextBlocks');
+    final uncoveredAyahCount = num_('uncoveredAyahCount');
+    if (emptyTextBlocks > blockCount) {
+      throw const PrebuiltIntegrityError(
+        'manifest emptyTextBlocks exceeds blockCount',
+      );
+    }
+    if (uncoveredAyahCount != 0) {
+      throw const PrebuiltIntegrityError(
+        'manifest reports uncovered Ayahs',
+      );
+    }
     return PrebuiltManifest(
       packId: str('packId'),
       sourceId: str('sourceId'),
       schemaVersion: num_('schemaVersion'),
-      blockCount: num_('blockCount'),
+      blockCount: blockCount,
+      emptyTextBlocks: emptyTextBlocks,
+      uncoveredAyahCount: uncoveredAyahCount,
+      sourceFileSha256: sourceSha,
       dbSha256: sha,
       dbBytes: num_('dbBytes'),
     );
@@ -235,6 +263,17 @@ Future<PrebuiltOpenResult> openLicensedPrebuiltTafseerDb({
     if (rows != m.blockCount) {
       throw PrebuiltIntegrityError(
         'file has $rows blocks, the manifest says ${m.blockCount}',
+      );
+    }
+    final emptyRows = Sqflite.firstIntValue(
+      await db.rawQuery(
+        "SELECT COUNT(*) FROM tafseer_block WHERE TRIM(text) = ''",
+      ),
+    );
+    if (emptyRows != m.emptyTextBlocks) {
+      throw PrebuiltIntegrityError(
+        'file has $emptyRows empty text blocks, the manifest says '
+        '${m.emptyTextBlocks}',
       );
     }
   } catch (_) {
