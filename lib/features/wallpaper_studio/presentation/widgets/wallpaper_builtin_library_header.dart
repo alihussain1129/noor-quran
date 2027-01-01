@@ -110,7 +110,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$selectedCount / $totalCount',
+                    '$selectedCount of $totalCount',
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w800,
@@ -132,7 +132,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Selected for rotation',
+                      'Selected across all collections',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
