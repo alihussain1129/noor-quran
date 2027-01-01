@@ -59,17 +59,19 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: NoorSpacing.sm,
+                runSpacing: NoorSpacing.xs,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('$totalCount wallpapers', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 2),
-                        Text('${categories.length} collections', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                      ],
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('$totalCount wallpapers', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 2),
+                      Text('${categories.length} collections', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    ],
                   ),
                   Text('$selectedCount selected', style: theme.textTheme.labelLarge?.copyWith(color: colors.primary, fontWeight: FontWeight.w700)),
                 ],
@@ -100,7 +102,7 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
             if (hasCategory)
               PopupMenuButton<String>(
                 tooltip: 'Collection options',
-                enabled: !categoryNamesLoading,
+                enabled: !categoryNamesLoading && !busy,
                 onSelected: (value) {
                   if (value == 'rename') onRenameCategory();
                   if (value == 'reset') onResetCategoryName();
@@ -119,15 +121,22 @@ class WallpaperBuiltinLibraryHeader extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: NoorSpacing.sm),
-                child: ChoiceChip(label: const Text('All'), selected: selectedCategoryId == 'all', onSelected: (_) => onSelectCategory('all')),
+                child: ChoiceChip(label: Text('All · $totalCount'), selected: selectedCategoryId == 'all', onSelected: busy ? null : (_) => onSelectCategory('all')),
               ),
               for (final category in categories)
                 Padding(
                   padding: const EdgeInsets.only(right: NoorSpacing.sm),
                   child: ChoiceChip(
-                    label: Text(categoryNames[category.id] ?? category.defaultName),
+                    label: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 190),
+                      child: Text(
+                        '${categoryNames[category.id] ?? category.defaultName} · ${category.wallpaperIds.length}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     selected: selectedCategoryId == category.id,
-                    onSelected: (_) => onSelectCategory(category.id),
+                    onSelected: busy ? null : (_) => onSelectCategory(category.id),
                   ),
                 ),
             ],
