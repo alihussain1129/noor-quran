@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/prayer/data/location_service.dart';
+import 'package:noor/features/prayer/data/prayer_settings.dart';
 import 'package:noor/features/prayer/presentation/prayer_screen.dart';
 import 'package:noor/features/prayer/presentation/prayer_settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
