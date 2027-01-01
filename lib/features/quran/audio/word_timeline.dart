@@ -148,6 +148,7 @@ class WordTimeline {
     required int expectedSurah,
     required String audioUrl,
     required int durationMs,
+    required int expectedAyahCount,
     String audioSha256 = '',
   }) {
     final data = raw is Map && raw['data'] is Map
@@ -159,6 +160,7 @@ class WordTimeline {
         expectedSurah > 114 ||
         !audioUrl.startsWith('https://') ||
         durationMs <= 0 ||
+        expectedAyahCount <= 0 ||
         (audioSha256.isNotEmpty &&
             !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(audioSha256))) {
       return null;
@@ -208,13 +210,19 @@ class WordTimeline {
       }
     }
 
-    return WordTimeline._(
+    final timeline = WordTimeline._(
       surah: expectedSurah,
       audioUrl: audioUrl,
       audioSha256: audioSha256.toLowerCase(),
       durationMs: durationMs,
       words: List.unmodifiable(words),
     );
+    // A partial response must not create a misleading live highlight. Every
+    // Ayah needs a contiguous word-position sequence before this is accepted.
+    for (var ayah = 1; ayah <= expectedAyahCount; ayah++) {
+      if (timeline.wordCountForAyah(ayah) == null) return null;
+    }
+    return timeline;
   }
   /// Number of distinct Quran.com word positions represented for an ayah.
   /// Repeated recitations keep the same position and do not inflate this count.
