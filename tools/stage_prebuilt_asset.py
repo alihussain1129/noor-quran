@@ -7,6 +7,7 @@ import hashlib
 import json
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 SOURCE_ID = "quranenc_urdu_saadi_ur"
@@ -20,29 +21,46 @@ FLAGS = (
     "redistributionAllowed",
     "offlineStorageAllowed",
 )
+EXPECTED_LICENCE_URL = "https://quranenc.com/en/home/api/terms"
 
 
 def cleared():
     try:
         review = json.loads(REVIEW.read_text(encoding="utf-8"))
-    except Exception:
+        if not isinstance(review, dict):
+            return False
+        if review.get("format") != "noor-owner-review" or review.get("v") != 1:
+            return False
+        if review.get("category") != "tafseer":
+            return False
+        if review.get("sourceId") != SOURCE_ID:
+            return False
+        if review.get("licenceUrl") != EXPECTED_LICENCE_URL:
+            return False
+        if not isinstance(review.get("licenceName"), str):
+            return False
+        if not review["licenceName"].strip() or "pending" in review["licenceName"].lower():
+            return False
+        if not isinstance(review.get("attribution"), str) or not review["attribution"].strip():
+            return False
+        if not isinstance(review.get("updatePolicy"), str) or not review["updatePolicy"].strip():
+            return False
+        if not all(review.get(flag) is True for flag in FLAGS):
+            return False
+        verified_on = review.get("verifiedOn")
+        if not isinstance(verified_on, str):
+            return False
+        date.fromisoformat(verified_on)
+        return True
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
         return False
-
-    return (
-        isinstance(review, dict)
-        and all(review.get(flag) is True for flag in FLAGS)
-        and bool(review.get("verifiedOn"))
-        and "pending" not in str(
-            review.get("licenceName", "")
-        ).lower()
-    )
 
 
 def main():
     if not cleared():
         print(
-            "Refusing: owner licence review is incomplete. "
-            "Nothing was copied."
+            "Refusing: the exact QuranEnc Tafseer owner review is missing, "
+            "incomplete, or does not match this source. Nothing was copied."
         )
         return 1
 
