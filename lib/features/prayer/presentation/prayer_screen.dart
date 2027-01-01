@@ -123,7 +123,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       ? l.prayerLocationPrivate
                       undefined
                   busy: _busy,
-                  onUseLocation: _busy ? null : () => unawaited(_locate()),
+                  onUseLocation: () => unawaited(_locate()),
                   onManualLocation: _busy ? null : _manualLocation,
                   actionLabel: settings.hasLocation
                       ? l.prayerChangeLocation
@@ -256,7 +256,7 @@ class _LocationSummary extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool busy;
-  final VoidCallback? onUseLocation;
+  final VoidCallback onUseLocation;
   final VoidCallback? onManualLocation;
   final String actionLabel;
   final String manualLabel;
@@ -282,9 +282,8 @@ class _LocationSummary extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onUseLocation != null)
-                TextButton(
-                  onPressed: onUseLocation,
+              TextButton(
+                  onPressed: busy ? null : onUseLocation,
                   child: busy
                       ? const SizedBox(
                           width: 16,
