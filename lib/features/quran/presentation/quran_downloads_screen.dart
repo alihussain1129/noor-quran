@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
 import '../audio/quran_audio_downloads.dart';
+import '../audio/quran_audio_sheet.dart';
 import '../data/surah_meta_data.dart';
 
 class QuranDownloadsScreen extends ConsumerStatefulWidget {
@@ -109,6 +111,19 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                     Text('${_size(totalBytes)} stored on this device', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   ])),
                   IconButton(onPressed: _refresh, tooltip: 'Refresh downloads', icon: const Icon(Icons.refresh_rounded)),
+                  const SizedBox(width: 4),
+                  FilledButton.tonalIcon(
+                    onPressed: () => showQuranAudioSheet(
+                      context,
+                      surah: 1,
+                      ayah: 1,
+                      onPlaybackStarted: (surah, ayah) {
+                        if (context.mounted) context.push('/quran/audio/surah/$surah?ayah=$ayah');
+                      },
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Browse'),
+                  ),
                 ]),
               ),
             ),
