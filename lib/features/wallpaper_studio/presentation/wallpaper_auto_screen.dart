@@ -450,7 +450,20 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Live Wallpaper', style: TextStyle(fontWeight: FontWeight.w800)),
+          title: const Text(
+            'Live Wallpaper',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
+          bottom: const TabBar(
+            isScrollable: true,
+            dividerColor: Colors.transparent,
+            tabs: [
+              Tab(icon: Icon(Icons.dashboard_outlined, size: 18), text: 'Overview'),
+              Tab(icon: Icon(Icons.menu_book_outlined, size: 18), text: 'Content'),
+              Tab(icon: Icon(Icons.text_fields_rounded, size: 18), text: 'Appearance'),
+              Tab(icon: Icon(Icons.autorenew_rounded, size: 18), text: 'Rotation'),
+            ],
+          ),
         ),
         body: Builder(
           builder: (tabContext) {
