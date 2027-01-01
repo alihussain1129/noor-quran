@@ -97,11 +97,12 @@ void main() {
     expect(find.text('Listen'), findsOneWidget);
     expect(find.text('My Library'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Quran Settings'), findsOneWidget);
     expect(find.text('Tafseer'), findsOneWidget);
     expect(find.text('Downloads'), findsOneWidget);
+    expect(find.text('Search Tafseer'), findsOneWidget);
   });
 
   testWidgets('Madani filter hides Makki surahs', (tester) async {
