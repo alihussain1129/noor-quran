@@ -82,6 +82,16 @@ void main() {
     );
   });
 
+  test('falls back to the previous complete cache if the current one is corrupt', () async {
+    final cache = QuranWordTimingCache();
+    final sidecar = cache.sidecarFor(audio);
+    await sidecar.writeAsString('{broken');
+    await File('${sidecar.path}.backup').writeAsString('{"surah":2}');
+
+    expect(await cache.read(audio), {'surah': 2});
+    expect(await sidecar.exists(), isTrue);
+  });
+
   test('removes malformed cached JSON and reports a cache miss', () async {
     final cache = QuranWordTimingCache();
     await cache.sidecarFor(audio).writeAsString('{broken');
