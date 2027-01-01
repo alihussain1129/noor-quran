@@ -23,9 +23,9 @@ class PrebuiltManifest {
     required this.sourceId,
     required this.schemaVersion,
     required this.blockCount,
-    required this.emptyTextBlocks,
-    required this.uncoveredAyahCount,
-    required this.sourceFileSha256,
+    this.emptyTextBlocks,
+    this.uncoveredAyahCount,
+    this.sourceFileSha256,
     required this.dbSha256,
     required this.dbBytes,
   });
@@ -34,9 +34,9 @@ class PrebuiltManifest {
   final String sourceId;
   final int schemaVersion;
   final int blockCount;
-  final int emptyTextBlocks;
-  final int uncoveredAyahCount;
-  final String sourceFileSha256;
+  final int? emptyTextBlocks;
+  final int? uncoveredAyahCount;
+  final String? sourceFileSha256;
   final String dbSha256;
   final int dbBytes;
 
@@ -70,12 +70,29 @@ class PrebuiltManifest {
       return v;
     }
 
-    final sourceSha = str('sourceFileSha256');
-    if (!_hex64.hasMatch(sourceSha)) {
-      throw const PrebuiltIntegrityError(
-        'manifest sourceFileSha256 is not 64 lowercase hex characters',
-      );
+    String? optionalSha(String key) {
+      final value = map[key];
+      if (value == null) return null;
+      if (value is! String || !_hex64.hasMatch(value)) {
+        throw PrebuiltIntegrityError(
+          'manifest $key is not 64 lowercase hex characters',
+        );
+      }
+      return value;
     }
+
+    int? optionalNum(String key) {
+      final value = map[key];
+      if (value == null) return null;
+      if (value is! int || value < 0) {
+        throw PrebuiltIntegrityError(
+          'manifest field "$key" is not a non-negative integer',
+        );
+      }
+      return value;
+    }
+
+    final sourceSha = optionalSha('sourceFileSha256');
     final sha = str('dbSha256');
     if (!_hex64.hasMatch(sha)) {
       throw const PrebuiltIntegrityError(
@@ -88,9 +105,9 @@ class PrebuiltManifest {
       );
     }
     final blockCount = num_('blockCount');
-    final emptyTextBlocks = num_('emptyTextBlocks');
-    final uncoveredAyahCount = num_('uncoveredAyahCount');
-    if (emptyTextBlocks > blockCount) {
+    final emptyTextBlocks = optionalNum('emptyTextBlocks');
+    final uncoveredAyahCount = optionalNum('uncoveredAyahCount');
+    if (emptyTextBlocks != null && emptyTextBlocks > blockCount) {
       throw const PrebuiltIntegrityError(
         'manifest emptyTextBlocks exceeds blockCount',
       );
@@ -197,7 +214,9 @@ Future<PrebuiltOpenResult> openLicensedPrebuiltTafseerDb({
   // The bundled QuranEnc Sa'di edition is advertised as a complete Quran
   // reference. Other user-imported prebuilt packs may intentionally be partial.
   if (m.sourceId == 'quranenc_urdu_saadi_ur' &&
-      m.uncoveredAyahCount != 0) {
+      (m.uncoveredAyahCount != 0 ||
+          m.emptyTextBlocks == null ||
+          m.sourceFileSha256 == null)) {
     throw const PrebuiltIntegrityError(
       'manifest reports uncovered Ayahs',
     );
@@ -268,16 +287,18 @@ Future<PrebuiltOpenResult> openLicensedPrebuiltTafseerDb({
         'file has $rows blocks, the manifest says ${m.blockCount}',
       );
     }
-    final emptyRows = Sqflite.firstIntValue(
-      await db.rawQuery(
-        "SELECT COUNT(*) FROM tafseer_block WHERE TRIM(text) = ''",
-      ),
-    );
-    if (emptyRows != m.emptyTextBlocks) {
-      throw PrebuiltIntegrityError(
-        'file has $emptyRows empty text blocks, the manifest says '
-        '${m.emptyTextBlocks}',
+    if (m.emptyTextBlocks != null) {
+      final emptyRows = Sqflite.firstIntValue(
+        await db.rawQuery(
+          "SELECT COUNT(*) FROM tafseer_block WHERE TRIM(text) = ''",
+        ),
       );
+      if (emptyRows != m.emptyTextBlocks) {
+        throw PrebuiltIntegrityError(
+          'file has $emptyRows empty text blocks, the manifest says '
+          '${m.emptyTextBlocks}',
+        );
+      }
     }
   } catch (_) {
     try {
