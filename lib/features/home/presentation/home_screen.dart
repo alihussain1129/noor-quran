@@ -67,154 +67,97 @@ class HomeScreen extends ConsumerWidget {
       (Icons.wallpaper_rounded, l.tabWallpaper, '/wallpaper'),
     ];
 
-    return NoorBackdrop(
-      palette: p,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            FadeSlideIn(
-              index: 0,
-              child: NoorSkylineHeader(
+    return Scaffold(
+      backgroundColor: p.bgBottom,
+      body: NoorBackdrop(
+        palette: p,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: _HomeHero(
                 palette: p,
                 title: l.appName,
-                arabicTitle: 'نور',
                 subtitle: l.tagline,
-                compact: true,
                 caption: DateFormat.yMMMMEEEEd(locale).format(now),
                 clock: _LiveClock(fixed: today, palette: p),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: l.searchHint,
-                      icon: const Icon(Icons.search_rounded),
-                      color: p.accentText,
-                      onPressed: () => context.push('/more/search'),
-                    ),
-                    IconButton(
-                      tooltip: l.tabMore,
-                      icon: const Icon(Icons.settings_rounded),
-                      color: p.accentText,
-                      onPressed: () => context.go('/more/settings'),
-                    ),
-                  ],
-                ),
+                onSearch: () => context.push('/more/search'),
+                onSettings: () => context.go('/more/settings'),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(NoorSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                NoorSpacing.md, NoorSpacing.md, NoorSpacing.md, NoorSpacing.lg,
+              ),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  _GreetingBanner(greeting: greeting, salam: l.salam, palette: p),
+                  const SizedBox(height: NoorSpacing.md),
+                  NoorPanel(
+                    palette: p,
+                    onTap: () => context.go('/prayer'),
+                    padding: const EdgeInsets.all(NoorSpacing.md),
+                    child: Row(
                       children: [
-                        Text(
-                          greeting,
-                          style: TextStyle(
-                            color: p.text,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
+                        Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: p.accent.withValues(alpha: 0.13),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(Icons.mosque_rounded, color: p.accentText, size: 31),
+                        ),
+                        const SizedBox(width: NoorSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l.nextPrayerTitle, style: TextStyle(
+                                color: p.muted, fontSize: 13, fontWeight: FontWeight.w600,
+                              )),
+                              const SizedBox(height: 3),
+                              NextPrayerLine(palette: p, now: today),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l.salam,
-                          style: TextStyle(
-                            color: p.muted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                        Icon(Icons.chevron_right_rounded, color: p.muted),
                       ],
-                    ),
-                  ),
-                  FadeSlideIn(
-                    index: 1,
-                    child: NoorPanel(
-                      palette: p,
-                      onTap: () => context.go('/prayer'),
-                      child: Row(
-                        children: [
-                          Icon(Icons.mosque_rounded, color: p.accent, size: 36),
-                          const SizedBox(width: NoorSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l.nextPrayerTitle,
-                                  style: TextStyle(
-                                    color: p.text,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 17,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                NextPrayerLine(palette: p, now: today),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ),
                   if (prayerTimes.isNotEmpty) ...[
                     const SizedBox(height: NoorSpacing.sm),
-                    _PrayerTimesStrip(
-                      times: prayerTimes,
-                      palette: p,
-                      locale: locale,
-                    ),
+                    _PrayerTimesStrip(times: prayerTimes, palette: p, locale: locale, now: now),
                   ],
                   if (lastValid) ...[
                     const SizedBox(height: NoorSpacing.md),
-                    FadeSlideIn(
-                      index: 2,
-                      child: _ContinueReading(position: last, palette: p),
-                    ),
+                    _ContinueReading(position: last, palette: p),
                   ],
                   const SizedBox(height: NoorSpacing.md),
-                  FadeSlideIn(
-                    index: 3,
-                    child: _DailyAyah(date: now, palette: p),
-                  ),
+                  _DailyAyah(date: now, palette: p),
                   const SizedBox(height: NoorSpacing.lg),
                   _SectionHeading(title: l.quickAccess, palette: p),
                   const SizedBox(height: NoorSpacing.sm),
-                  FadeSlideIn(
-                    index: 4,
-                    child: GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      mainAxisExtent: 66,
-                      padding: EdgeInsets.zero,
-                      children: [
-                        for (final t in tiles)
-                          _Tile(
-                            palette: p,
-                            icon: t.$1,
-                            label: t.$2,
-                            onTap: () => context.go(t.$3),
-                          ),
-                      ],
-                    ),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    mainAxisExtent: 68,
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final t in tiles)
+                        _Tile(
+                          palette: p,
+                          icon: t.$1,
+                          label: t.$2,
+                          onTap: () => context.go(t.$3),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: NoorSpacing.lg),
-                  FadeSlideIn(
-                    index: 5,
-                    child: _WallpaperDiscovery(palette: p),
-                  ),
-                  const SizedBox(height: NoorSpacing.lg),
-                ],
+                  _WallpaperDiscovery(palette: p),
+                ]),
               ),
             ),
           ],
@@ -224,31 +167,191 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+class _HomeHero extends StatelessWidget {
+  const _HomeHero({
+    required this.palette,
+    required this.title,
+    required this.subtitle,
+    required this.caption,
+    required this.clock,
+    required this.onSearch,
+    required this.onSettings,
+  });
+
+  final NoorReaderPalette palette;
+  final String title;
+  final String subtitle;
+  final String caption;
+  final Widget clock;
+  final VoidCallback onSearch;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return FutureBuilder<BuiltinWallpaperCatalog>(
+      future: BuiltinWallpaperCatalog.load(),
+      builder: (context, snapshot) {
+        final images = snapshot.data?.images;
+        final asset = images != null && images.isNotEmpty ? images.first.asset : null;
+        return SizedBox(
+          height: 326 + MediaQuery.paddingOf(context).top,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (asset != null)
+                  Image.asset(asset, fit: BoxFit.cover, cacheWidth: 1100,
+                    errorBuilder: (_, _, _) => _heroFallback(p))
+                else
+                  _heroFallback(p),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.30),
+                        Colors.black.withValues(alpha: 0.10),
+                        const Color(0xFF071F1F).withValues(alpha: 0.78),
+                      ],
+                      stops: const [0, 0.42, 1],
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 14, 18),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.mosque_rounded, color: Color(0xFFF4E7C2), size: 30),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                            ),
+                            _HeroAction(icon: Icons.search_rounded, tooltip: AppLocalizations.of(context).searchHint, onTap: onSearch),
+                            const SizedBox(width: 7),
+                            _HeroAction(icon: Icons.settings_rounded, tooltip: AppLocalizations.of(context).tabMore, onTap: onSettings),
+                          ],
+                        ),
+                        const Spacer(),
+                        Text('نور', textDirection: TextDirection.rtl,
+                          style: const TextStyle(fontFamily: 'NotoNaskhArabic', color: Color(0xFFF1D99D), fontSize: 46, height: 1.2)),
+                        Text(title, style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.7)),
+                        Text(subtitle, style: const TextStyle(color: Color(0xFFF4E7C2), fontSize: 14, fontWeight: FontWeight.w500)),
+                        const SizedBox(height: 10),
+                        clock,
+                        Text(caption, textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _heroFallback(NoorReaderPalette p) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF9DBBB0), Color(0xFF174D46), Color(0xFF092D2D)]),
+    ),
+    child: CustomPaint(painter: NoorPatternPainter(color: Colors.white24)),
+  );
+}
+
+class _HeroAction extends StatelessWidget {
+  const _HeroAction({required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onTap,
+    style: IconButton.styleFrom(
+      backgroundColor: const Color(0xFFF7F2E5).withValues(alpha: 0.94),
+      foregroundColor: const Color(0xFF125352),
+      fixedSize: const Size(42, 42),
+    ),
+    icon: Icon(icon, size: 22),
+  );
+}
+
+class _GreetingBanner extends StatelessWidget {
+  const _GreetingBanner({required this.greeting, required this.salam, required this.palette});
+  final String greeting;
+  final String salam;
+  final NoorReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+        colors: [Color(0xFF125352), Color(0xFF092D2D)]),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: const Color(0xFFC6A66B).withValues(alpha: 0.75)),
+      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.nightlight_round, color: Color(0xFFE2C98F), size: 30),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(greeting, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 3),
+          Text(salam, style: const TextStyle(color: Color(0xFFE8E0CE), fontSize: 14)),
+        ])),
+      ],
+    ),
+  );
+}
+
 class _PrayerTimesStrip extends StatelessWidget {
   const _PrayerTimesStrip({
     required this.times,
     required this.palette,
     required this.locale,
+    required this.now,
   });
 
   final List<PrayerTime> times;
   final NoorReaderPalette palette;
   final String locale;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final nextIndex = times.indexWhere((time) => time.time.isAfter(now));
+    final activeIndex = nextIndex < 0 ? 0 : nextIndex;
     return NoorPanel(
       palette: palette,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             for (var i = 0; i < times.length; i++) ...[
               if (i > 0) const SizedBox(width: 4),
-              SizedBox(
-                width: 57,
+              Container(
+                width: 61,
+                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+                decoration: BoxDecoration(
+                  color: i == activeIndex ? palette.accent.withValues(alpha: 0.15) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -257,7 +360,7 @@ class _PrayerTimesStrip extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: palette.muted,
+                        color: i == activeIndex ? palette.accentText : palette.muted,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
