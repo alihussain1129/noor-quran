@@ -85,7 +85,7 @@ class _ManualLocationDialogState extends State<_ManualLocationDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.prayerManualLocationPrompt),
-            const SizedBox(height: NoorDialogSpacing.gap),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -133,8 +133,4 @@ class _ManualLocationDialogState extends State<_ManualLocationDialog> {
       ],
     );
   }
-}
-
-abstract final class NoorDialogSpacing {
-  static const double gap = 12;
 }
