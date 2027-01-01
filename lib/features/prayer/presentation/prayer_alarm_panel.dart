@@ -2,18 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/design_system/noor_tokens.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../data/prayer_alarm_scheduler.dart';
 import '../data/prayer_settings.dart';
 
-const _prayers = <(String, String)>[
-  ('fajr', 'Fajr'),
-  ('dhuhr', 'Dhuhr'),
-  ('asr', 'Asr'),
-  ('maghrib', 'Maghrib'),
-  ('isha', 'Isha'),
-];
-
-/// Per-prayer switches and an honest status of what Android allows.
 class PrayerAlarmPanel extends ConsumerStatefulWidget {
   const PrayerAlarmPanel({super.key});
 
@@ -44,29 +36,29 @@ class _PrayerAlarmPanelState extends ConsumerState<PrayerAlarmPanel>
   }
 
   Future<void> _refresh() async {
-    final s = await prayerAlarmStatus();
+    final status = await prayerAlarmStatus();
     if (!mounted) return;
-    setState(() => _status = s);
+    setState(() => _status = status);
   }
 
-  Widget _row(
+  Widget _statusRow(
     BuildContext context, {
     required bool ok,
     required String okText,
-    required String badText,
+    required String warningText,
     VoidCallback? fix,
-    String fixLabel = 'Fix',
+    String? fixLabel,
   }) {
-    final cs = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
     return ListTile(
       dense: true,
       leading: Icon(
         ok ? Icons.check_circle_outline_rounded : Icons.warning_amber_rounded,
-        color: ok ? cs.primary : cs.error,
+        color: ok ? colors.primary : colors.error,
       ),
-      title: Text(ok ? okText : badText),
+      title: Text(ok ? okText : warningText),
       trailing: (!ok && fix != null)
-          ? TextButton(onPressed: fix, child: Text(fixLabel))
+          ? TextButton(onPressed: fix, child: Text(fixLabel!))
           : null,
     );
   }
@@ -75,54 +67,58 @@ class _PrayerAlarmPanelState extends ConsumerState<PrayerAlarmPanel>
   Widget build(BuildContext context) {
     final settings = ref.watch(prayerSettingsProvider);
     final notifier = ref.read(prayerSettingsProvider.notifier);
-    final st = _status;
+    final status = _status;
+    final l = AppLocalizations.of(context);
+    final prayers = <(String, String)>[
+      ('fajr', l.prayerFajr),
+      ('dhuhr', l.prayerDhuhr),
+      ('asr', l.prayerAsr),
+      ('maghrib', l.prayerMaghrib),
+      ('isha', l.prayerIsha),
+    ];
+
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: NoorSpacing.xs),
         child: Column(
           children: [
-            for (final (kind, label) in _prayers)
+            for (final (kind, label) in prayers)
               SwitchListTile.adaptive(
                 dense: true,
                 title: Text(label),
                 value: !settings.disabledPrayers.contains(kind),
                 onChanged: settings.alarmsEnabled
-                    ? (v) => notifier.setPrayerEnabled(kind, v)
+                    ? (value) => notifier.setPrayerEnabled(kind, value)
                     : null,
               ),
             if (!settings.alarmsEnabled)
-              const Padding(
-                padding: EdgeInsets.all(NoorSpacing.md),
-                child: Text(
-                  'Turn on prayer notifications first. If Android asks for '
-                  'permission, allow it and switch notifications on again.',
-                ),
+              Padding(
+                padding: const EdgeInsets.all(NoorSpacing.md),
+                child: Text(l.prayerAlarmTurnOnFirst),
               ),
-            if (st != null && st.available) ...[
+            if (status != null && status.available) ...[
               const Divider(),
-              _row(
+              _statusRow(
                 context,
-                ok: st.notifications,
-                okText: 'Notifications are allowed',
-                badText: 'Notifications are blocked, so no alert can show',
+                ok: status.notifications,
+                okText: l.prayerAlarmNotificationsAllowed,
+                warningText: l.prayerAlarmNotificationsBlocked,
               ),
-              _row(
+              _statusRow(
                 context,
-                ok: st.exactAlarm,
-                okText: 'Exact alarms are allowed',
-                badText: 'Exact alarms are not allowed: alerts may arrive late',
+                ok: status.exactAlarm,
+                okText: l.prayerAlarmExactAllowed,
+                warningText: l.prayerAlarmExactBlocked,
                 fix: openExactAlarmSettings,
-                fixLabel: 'Allow',
+                fixLabel: l.prayerAlarmAllow,
               ),
-              _row(
+              _statusRow(
                 context,
-                ok: st.batteryUnrestricted,
-                okText: 'Battery use is unrestricted',
-                badText:
-                    'Battery optimisation is on: some phones delay or block '
-                    'alerts',
+                ok: status.batteryUnrestricted,
+                okText: l.prayerAlarmBatteryAllowed,
+                warningText: l.prayerAlarmBatteryRestricted,
                 fix: openBatterySettings,
-                fixLabel: 'Open',
+                fixLabel: l.prayerAlarmOpen,
               ),
             ],
           ],
