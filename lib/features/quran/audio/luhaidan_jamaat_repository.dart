@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:xml/xml.dart';
 import 'package:crypto/crypto.dart';
+import 'package:xml/xml.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/surah_meta_data.dart';
@@ -44,7 +44,7 @@ class LuhaidanJamaatEpisode {
   /// exact enclosure URL. A publisher can retain a GUID while replacing its
   /// MP3; the replacement must never play an older downloaded recording.
   static String offlineFileNameFor(LuhaidanJamaatEpisode episode) {
-    final identity = '${episode.id}\\n${episode.audioUrl}';
+    final identity = '${episode.id}\n${episode.audioUrl}';
     final digest = sha256.convert(utf8.encode(identity)).toString();
     return 'jamaat_$digest.mp3';
   }
