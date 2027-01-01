@@ -117,14 +117,14 @@ Future<void> applyRegistryReviews(Database db) async {
   await db.update(
     'content_licence',
     {
-      'licence_name': 'Owner-approved personal local cache (not a provider licence)',
+      'licence_name': 'No provider licence identified; owner-approved local cache only',
       'licence_url': 'https://docs.mp3quran.net/conventions',
-      'attribution': 'Timing metadata: MP3Quran.net API v4. Not for redistribution.',
+      'attribution': 'Timing metadata: MP3Quran.net API v4. Personal local use only; not for redistribution.',
       'redistribution_allowed': 0,
       'offline_storage_allowed': 1,
       'update_policy': 'Personal local caching inside Noor only, approved by the project owner on 2027-01-01. The API documentation is marked UNLICENSED; this record is not a licence grant from MP3Quran.net. Do not redistribute or expose timing payloads. Re-check provider terms before changing scope.',
-      'verification_status': 'verified',
-      'verified_on': '2027-01-01',
+      'verification_status': 'licence_pending',
+      'verified_on': null,
       'notes': _mp3QuranTimingReviewNote,
     },
     where: 'id = ? AND verification_status = ?',
