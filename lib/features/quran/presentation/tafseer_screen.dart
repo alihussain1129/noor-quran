@@ -88,10 +88,13 @@ class _TafseerScreenState extends ConsumerState<TafseerScreen> {
     for (final bp in blockPacks) {
       if (bp.id == _packId) selectedBlocks = bp;
     }
-    if (selectedBlocks == null) {
-      selected ??= packs.isEmpty ? null : packs.first;
-      if (selected == null && blockPacks.isNotEmpty) {
+    if (selectedBlocks == null && selected == null) {
+      // Prefer the bundled, fully attributed block edition when no source was
+      // explicitly selected. Legacy imports remain available as alternatives.
+      if (blockPacks.isNotEmpty) {
         selectedBlocks = blockPacks.first;
+      } else if (packs.isNotEmpty) {
+        selected = packs.first;
       }
     }
     final shown = selected;
