@@ -131,7 +131,10 @@ class TafseerBlocksBody extends ConsumerWidget {
           const SizedBox(height: NoorSpacing.sm),
           ...suraSection,
           ayahBlocks.when(
-            loading: () => const SizedBox.shrink(),
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: NoorSpacing.md),
+              child: Center(child: CircularProgressIndicator.adaptive()),
+            ),
             error: (e, s) =>
                 Text(l.tafseerCouldNotRead, style: TextStyle(color: p.muted)),
             data: (v) => v.isEmpty
