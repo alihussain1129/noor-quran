@@ -105,7 +105,7 @@ class _CombinedResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final results = state.valueOrNull;
+    final results = state.asData?.value;
     final loading = state.isLoading;
     final failed = state.hasError;
     if (surahs.isEmpty &&
@@ -134,7 +134,7 @@ class _CombinedResults extends StatelessWidget {
                 trailing: Text(
                   surah.arabic,
                   textDirection: TextDirection.rtl,
-                  style: uthmaniQuranStyle(size: 22),
+                  style: uthmaniQuranStyle(size: 22, height: 1.8),
                 ),
                 onTap: () => context.push('/quran/surah/${surah.number}'),
               ),
