@@ -566,6 +566,11 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                           'Playback changed while syncing. Restart this recording and try again.');
                       return;
                     }
+                    if (!player.playing) {
+                      update(() => calibrationError =
+                          'Resume the recording before marking this Ayah.');
+                      return;
+                    }
                     final positionMs = player.position.inMilliseconds;
                     if (!isFinishing) {
                       if (marks.isNotEmpty && positionMs <= marks.last) {
