@@ -27,6 +27,7 @@ import '../data/reading_position.dart';
 import '../data/surah_meta_data.dart';
 import '../data/surah_meta_model.dart';
 import '../data/tafseer_blocks_providers.dart';
+import '../data/tafseer_inline.dart';
 import '../data/tafseer_providers.dart';
 import 'ayah_badge.dart';
 import 'ayah_tafseer.dart';
@@ -145,7 +146,12 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
       _note(AppLocalizations.of(context).readerNoTafseer);
       return;
     }
-    await context.push('/quran/tafseer/$surah/$ayah');
+    final inline = ref.read(tafseerInlineProvider);
+    final selectedPack = inline.enabled ? inline.packId : null;
+    final location = selectedPack == null
+        ? '/quran/tafseer/$surah/$ayah'
+        : '/quran/tafseer/$surah/$ayah?pack=${Uri.encodeQueryComponent(selectedPack)}';
+    await context.push(location);
   }
 
   void _openSettings() {
