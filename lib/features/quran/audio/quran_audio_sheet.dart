@@ -223,6 +223,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             : _savedPlaybackReciter,
         audioUrl: hasLocalFile ? null : streamUrl,
         wordTimingUrl: _wordTimingUrlFor(surah, isLuhaidan),
+        timingSourceId: isLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: isLuhaidan,
         onPlaybackStarted: () => _openReaderAfterPlayback(surah, 1),
       );
@@ -448,6 +449,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       if (_useLuhaidan) {
         unawaited(
           _audio.cacheWordTimingForDownloadedAudio(
+            database: ref.read(databaseProvider),
             audioFile: file,
             surah: surah,
             timingUrl: _wordTimingUrl(surah)!,
@@ -586,6 +588,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         startingAyah: startingAyah,
         reciterId: _reciterId,
         wordTimingUrl: _wordTimingUrl(surah),
+        timingSourceId: _useLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: _useLuhaidan,
         onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
       );
@@ -612,6 +615,7 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         reciterId: _reciterId,
         audioUrl: _audioUri(surah).toString(),
         wordTimingUrl: _wordTimingUrl(surah),
+        timingSourceId: _useLuhaidan ? 'luhaidan_word_timings' : null,
         cacheWordTimings: _useLuhaidan,
         onPlaybackStarted: () => _openReaderAfterPlayback(surah, startingAyah),
       );
