@@ -123,9 +123,55 @@ class WallpaperBuiltinLibraryTab extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.all(NoorSpacing.md),
-                  sliver: SliverGrid(
+                if (visible.isEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      NoorSpacing.md,
+                      NoorSpacing.sm,
+                      NoorSpacing.md,
+                      NoorSpacing.md,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(NoorSpacing.lg),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.photo_outlined,
+                              size: 34,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(height: NoorSpacing.sm),
+                            Text(
+                              'No photographs in this collection',
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: NoorSpacing.xs),
+                            Text(
+                              'Choose another collection to explore the built-in wallpapers.',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.all(NoorSpacing.md),
+                    sliver: SliverGrid(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final entry = visible[index];
                       final categoryName =
