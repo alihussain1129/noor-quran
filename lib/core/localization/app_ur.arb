@@ -219,5 +219,6 @@
   "prayerRingNeedsNotifications": "پہلے نماز کی اطلاعات فعال کریں۔",
   "prayerChooseTone": "نماز کے الارم کی آواز منتخب کریں",
   "prayerTestAlarm": "الارم آزمائیں",
-  "prayerSaveLocation": "مقام محفوظ کریں"
+  "prayerSaveLocation": "مقام محفوظ کریں",
+  "prayerLocationTitle": "اپنا مقام مقرر کریں"
 }
