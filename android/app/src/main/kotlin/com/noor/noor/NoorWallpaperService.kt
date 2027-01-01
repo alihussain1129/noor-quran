@@ -1,5 +1,6 @@
 package com.noor.noor
 
+import android.app.WallpaperColors
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -319,6 +320,9 @@ class NoorWallpaperService : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                notifyColorsChanged()
+            }
             draw()
         }
 
@@ -445,8 +449,8 @@ class NoorWallpaperService : WallpaperService() {
             val right = (centerX + halfWidthFraction).coerceIn(0f, 1f)
             val top = (centerY - halfHeightFraction).coerceIn(0f, 1f)
             val bottom = (centerY + halfHeightFraction).coerceIn(0f, 1f)
-            val topColor = 0xFF092D2D.toInt()
-            val bottomColor = 0xFF125352.toInt()
+            val topColor = 0xFF111B2A.toInt()
+            val bottomColor = 0xFF1D2838.toInt()
             val darkness = overlay.coerceIn(0f, 0.8f)
 
             for (row in 0..8) {
@@ -736,6 +740,11 @@ class NoorWallpaperService : WallpaperService() {
             fun textStyle(group: String): JSONObject? = typography?.optJSONObject(group)
             fun styleScale(group: String): Float =
                 (textStyle(group)?.optDouble("scale", 1.0) ?: 1.0).toFloat().coerceIn(0.65f, 1.8f)
+            fun styleColor(group: String): Int? {
+                val style = textStyle(group) ?: return null
+                if (!style.has("color") || style.isNull("color")) return null
+                return style.optLong("color", 0L).toInt()
+            }
             fun styleTypeface(group: String, defaultBold: Boolean): Typeface {
                 val style = textStyle(group)
                 val preset = style?.optString("preset", "system") ?: "system"
@@ -809,13 +818,13 @@ class NoorWallpaperService : WallpaperService() {
                 else -> w / 2f
             }
 
-            // Background: brand dark green gradient, then the darkness overlay.
+            // Background: neutral dark blue-grey gradient, then the darkness overlay.
             if (backgroundShader == null || backgroundShaderHeight != h.toInt()) {
                 backgroundShaderHeight = h.toInt()
                 backgroundShader = LinearGradient(
                     0f, 0f, 0f, h,
-                    0xFF092D2DL.toInt(),
-                    0xFF125352L.toInt(),
+                    0xFF111B2AL.toInt(),
+                    0xFF1D2838L.toInt(),
                     Shader.TileMode.CLAMP,
                 )
             }
@@ -845,7 +854,7 @@ class NoorWallpaperService : WallpaperService() {
                 "bottom" -> h * 0.76f
                 else -> 120f * k
             }
-            val clockColor = adaptiveTextColor(
+            val clockColor = styleColor("clock") ?: adaptiveTextColor(
                 backgroundForSampling,
                 w.toInt(),
                 h.toInt(),
@@ -993,9 +1002,10 @@ class NoorWallpaperService : WallpaperService() {
                         halfHeightFraction = 0.03f,
                         custom = useCustomTextColor && flag("customColorCountdown", true),
                     )
+                    val chosenCountdownColor = styleColor("countdown") ?: nextColor
                     val p = textPaint(
                         16f * k * styleScale("countdown"),
-                        if (!(useCustomTextColor && flag("customColorCountdown", true)) && Color.luminance(nextColor) > 0.5f) gold else nextColor,
+                        if (styleColor("countdown") == null && !(useCustomTextColor && flag("customColorCountdown", true)) && Color.luminance(chosenCountdownColor) > 0.5f) gold else chosenCountdownColor,
                         Paint.Align.CENTER,
                         true,
                         shadowOn,
