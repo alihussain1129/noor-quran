@@ -95,7 +95,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
                 Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
                 Tab(icon: Icon(Icons.library_books_outlined), text: 'Library'),
-                Tab(icon: Icon(Icons.tune_rounded), text: 'Settings'),
+                Tab(icon: Icon(Icons.tune_rounded), text: 'Preferences'),
               ],
             ),
           ),
