@@ -48,6 +48,18 @@ void main() {
   late File src;
   late String dest;
 
+  Future<void> buildSource({String sourceId = 's1'}) async {
+    final json = File('${dir.path}/pack.json')
+      ..writeAsStringSync(jsonEncode(_pack(sourceId: sourceId)));
+    await buildPrebuiltTafseerDb(
+      factory: databaseFactoryFfi,
+      source: json,
+      outPath: '${dir.path}/src/t.db',
+      requireFullCoverage: false,
+    );
+    src = File('${dir.path}/src/t.db');
+  }
+
   setUp(() async {
     dir = Directory.systemTemp.createTempSync('opener_');
     dest = '${dir.path}/installed/t.db';
@@ -68,18 +80,6 @@ void main() {
     await appDb.close();
     dir.deleteSync(recursive: true);
   });
-
-  Future<void> buildSource({String sourceId = 's1'}) async {
-    final json = File('${dir.path}/pack.json')
-      ..writeAsStringSync(jsonEncode(_pack(sourceId: sourceId)));
-    await buildPrebuiltTafseerDb(
-      factory: databaseFactoryFfi,
-      source: json,
-      outPath: '${dir.path}/src/t.db',
-      requireFullCoverage: false,
-    );
-    src = File('${dir.path}/src/t.db');
-  }
 
   Future<void> licence({
     String status = 'verified',
