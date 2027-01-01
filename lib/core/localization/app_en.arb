@@ -323,5 +323,8 @@
   "readerAudioHighlighting": "Audio highlighting",
   "taraweehOfflineUnavailable": "Offline downloads are disabled until the podcast publisher's storage permission is reviewed. Online streaming remains available.",
   "readerNoTranslationPacks": "No translation pack is installed. The original Arabic text and available Tafseer remain accessible.",
-  "readerNoTafseerPacks": "No verified Tafseer edition is installed in this build. Quran reading remains available."
+  "readerNoTafseerPacks": "No verified Tafseer edition is installed in this build. Quran reading remains available.",
+  "quranTranslationsLoadError": "Translations couldn't be loaded.",
+  "quranEnglishTranslation": "English translation",
+  "quranShowEnglishSubtitle": "Show English with your other translations. Off by default."
 }
