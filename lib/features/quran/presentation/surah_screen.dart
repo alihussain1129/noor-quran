@@ -1079,9 +1079,14 @@ class _AyahTile extends StatelessWidget {
     return ListenableBuilder(
       listenable: audio,
       builder: (context, _) {
-        final recited =
+        final wordSyncActive = wordHighlightEnabled &&
+            audio.playingSurah == ayah.surah &&
+            audio.wordTimeline != null;
+        final recited = !wordSyncActive &&
             audio.playingSurah == ayah.surah &&
             audio.currentAyah == ayah.number;
+        final showSelected = selected &&
+            !(wordSyncActive && audio.currentAyah == ayah.number);
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -1090,7 +1095,7 @@ class _AyahTile extends StatelessWidget {
                 duration: const Duration(milliseconds: 180),
                 color: recited
                     ? _recitedGreen.withValues(alpha: 0.16)
-                    : selected
+                    : showSelected
                     ? p.accent.withValues(alpha: 0.12)
                     : Colors.transparent,
                 child: Padding(
