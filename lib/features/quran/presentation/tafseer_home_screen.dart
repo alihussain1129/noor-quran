@@ -164,7 +164,7 @@ class _TafseerHomeScreenState extends ConsumerState<TafseerHomeScreen> {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<int>(
-            value: _ayah.clamp(1, surah.ayahs),
+            value: _ayah,
             decoration: const InputDecoration(
               labelText: 'Ayah',
               prefixIcon: Icon(Icons.format_list_numbered_rounded),
@@ -180,10 +180,10 @@ class _TafseerHomeScreenState extends ConsumerState<TafseerHomeScreen> {
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
-            onPressed: selected == null
+            onPressed: selectedEdition == null
                 ? null
                 : () => context.push(
-                    '/quran/tafseer/$_surah/$_ayah?pack=${Uri.encodeQueryComponent(selected)}',
+                    '/quran/tafseer/$_surah/$_ayah?pack=${Uri.encodeQueryComponent(selectedEdition.id)}',
                   ),
             icon: const Icon(Icons.menu_book_rounded),
             label: const Text('Open Tafseer'),
