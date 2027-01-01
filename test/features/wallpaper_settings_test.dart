@@ -32,7 +32,7 @@ void main() {
       showPrayerTable: false,
       showNextPrayer: false,
     );
-    expect(bare.backgroundId, isNotEmpty);
+    expect(bare.backgroundId, 'gradient:1');
     expect(
       bare.overlayOpacity,
       inInclusiveRange(0, WallpaperSettings.maxOverlay),
@@ -86,6 +86,20 @@ void main() {
       'builtin:skies:013',
     ]);
     expect(back.selectedPhotoCategories, ['Makkah', 'Ramadan']);
+  });
+
+  test('legacy implicit emerald default migrates to neutral navy', () {
+    final migrated = WallpaperSettings.fromJson({
+      'v': 1,
+      'backgroundId': 'gradient:0',
+    });
+    expect(migrated.backgroundId, 'gradient:1');
+
+    final explicit = WallpaperSettings.fromJson({
+      'v': 2,
+      'backgroundId': 'gradient:0',
+    });
+    expect(explicit.backgroundId, 'gradient:0');
   });
 
   test('all non-Quran wallpaper text starts with the airy light preset', () {
@@ -146,7 +160,7 @@ void main() {
     expect(s.hijriOffset, 1);
     expect(s.align, WallpaperAlign.center);
     expect(s.showClock, isTrue);
-    expect(s.backgroundId, 'gradient:0');
+    expect(s.backgroundId, 'gradient:1');
     final selected = WallpaperSettings.fromJson({
       'selectedBackgroundIds': ['gradient:4', 'file:/private/photo.jpg', 3],
     });
