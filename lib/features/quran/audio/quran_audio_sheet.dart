@@ -463,6 +463,14 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
           _message(AppLocalizations.of(context).quranTimingUnavailable);
         }
       }
+      final ayahTimingCached = await _audio.prepareOfflineTiming(
+        surah: surah,
+        localPath: file.path,
+        db: ref.read(databaseProvider),
+      );
+      if (!ayahTimingCached && mounted) {
+        _message(AppLocalizations.of(context).quranTimingUnavailable);
+      }
 
       if (!mounted) return;
       setState(() {
