@@ -183,9 +183,9 @@
   "quranAddFavourite": "Add to favourites",
   "quranNoFavourites": "No favourite surahs yet.\nTap the star on any surah to add it.",
   "quranNoSurahMatch": "No surah matches your search.",
-  "searchHint": "Search Arabic text or 2:255",
-  "searchPrompt": "Type Arabic words, or an ayah like 2:255.",
-  "searchNoResults": "No matching ayahs.",
+  "searchHint": "Search Surahs, Arabic text or 2:255",
+  "searchPrompt": "Type a Surah name, Arabic words, or an ayah like 2:255.",
+  "searchNoResults": "No matching Surahs or Ayahs.",
   "searchShowingFirst": "Showing the first {count} results. Add more words to narrow down.",
   "@searchShowingFirst": {
     "placeholders": {
