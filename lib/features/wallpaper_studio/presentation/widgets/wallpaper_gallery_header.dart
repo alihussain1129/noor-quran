@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/design_system/noor_tokens.dart';
 import '../../data/wallpaper_library.dart';
 
-/// Gallery summary and folder navigation. Folder mutations remain owned by
-/// WallpaperLibraryScreen and are exposed here as callbacks.
+/// Personal collection summary and folder navigation.
 class WallpaperGalleryHeader extends StatelessWidget {
   const WallpaperGalleryHeader({
     super.key,
@@ -40,62 +39,62 @@ class WallpaperGalleryHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'My Gallery',
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    'Your photographs',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 4),
                   Text(
-                    '${gallery.length} personal photos · ${folders.length} folders',
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    'A personal collection, kept on this device.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
-            FilledButton.tonalIcon(
+            const SizedBox(width: NoorSpacing.sm),
+            FilledButton.icon(
               onPressed: busy ? null : onAdd,
-              icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+              icon: const Icon(Icons.add_rounded, size: 19),
               label: const Text('Add photos'),
             ),
           ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Your photos stay private on this device. Original Gallery files are never changed.',
-          style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: NoorSpacing.md),
         Container(
           padding: const EdgeInsets.all(NoorSpacing.md),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                theme.colorScheme.secondaryContainer,
-                theme.colorScheme.surfaceContainerHigh,
-              ],
+              colors: [Color(0xFFE8EFE9), Color(0xFFF4F1E9)],
             ),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
-            ),
+            border: Border.all(color: const Color(0xFFD9E2D9)),
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.photo_library_outlined,
-                color: theme.colorScheme.onSecondaryContainer,
-                size: 30,
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF125352),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(
+                  Icons.photo_library_outlined,
+                  color: Color(0xFFF7F5EF),
+                ),
               ),
               const SizedBox(width: NoorSpacing.md),
               Expanded(
@@ -103,43 +102,55 @@ class WallpaperGalleryHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${gallery.length} personal wallpapers',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      '${gallery.length} personal photos',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: const Color(0xFF092D2D),
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 3),
-                    const Text(
-                      'Choose which photos can appear in automatic rotation.',
+                    Text(
+                      '$selectedCount selected for automatic rotation',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF42625C),
+                      ),
                     ),
                   ],
                 ),
               ),
+              Icon(
+                Icons.lock_outline_rounded,
+                color: const Color(0xFF125352).withValues(alpha: 0.8),
+              ),
             ],
           ),
         ),
-        const SizedBox(height: NoorSpacing.md),
+        const SizedBox(height: NoorSpacing.lg),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'Your folders',
-                style: TextStyle(fontWeight: FontWeight.w800),
+                'Folders',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-            FilledButton.tonalIcon(
+            TextButton.icon(
               onPressed: busy ? null : onCreateFolder,
               icon: const Icon(Icons.create_new_folder_outlined, size: 18),
               label: const Text('New folder'),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: NoorSpacing.xs),
         SizedBox(
           height: 42,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: NoorSpacing.sm),
                 child: FilterChip(
                   label: Text('All · ${gallery.length}'),
                   selected: selectedFolder == 'All',
@@ -148,7 +159,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
               ),
               for (final folder in folders)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: NoorSpacing.sm),
                   child: FilterChip(
                     avatar: const Icon(Icons.folder_outlined, size: 16),
                     label: Text(
@@ -165,43 +176,61 @@ class WallpaperGalleryHeader extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: PopupMenuButton<String>(
+              tooltip: 'Folder options',
               onSelected: (value) {
                 if (value == 'rename') onRenameFolder();
                 if (value == 'delete') onDeleteFolder();
               },
               itemBuilder: (context) => const [
-                PopupMenuItem(value: 'rename', child: Text('Rename folder')),
-                PopupMenuItem(value: 'delete', child: Text('Delete folder')),
-              ],
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.more_horiz_rounded, size: 18),
-                    SizedBox(width: 4),
-                    Text('Folder options'),
-                  ],
+                PopupMenuItem(
+                  value: 'rename',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.edit_outlined),
+                    title: Text('Rename folder'),
+                  ),
                 ),
-              ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.delete_outline_rounded),
+                    title: Text('Delete folder'),
+                  ),
+                ),
+              ],
             ),
           ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                selectedFolder == 'All'
-                    ? 'All gallery wallpapers'
-                    : selectedFolder,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+        const SizedBox(height: NoorSpacing.sm),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: NoorSpacing.md,
+            vertical: NoorSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  selectedFolder == 'All' ? 'All gallery wallpapers' : selectedFolder,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
-            Text(
-              '$selectedCount / $visibleCount selected',
-              style: theme.textTheme.labelMedium,
-            ),
-          ],
+              Text(
+                '$selectedCount / $visibleCount selected',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
