@@ -27,8 +27,10 @@ const _luhaidanAudioServer =
     'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/';
 const _misharyAudioServer =
     'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/';
-const _luhaidanTimingBase =
-    'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/timings/';
+const _mp3QuranTimingBase =
+    'https://api.mp3quran.net/v4/recitations/';
+const _misharyTimingCode = 'mishary-alafasy/r1';
+const _luhaidanTimingCode = 'muhammad-luhaidan/r1';
 
 Future<void> showQuranAudioSheet(
   BuildContext context, {
@@ -227,8 +229,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
             : _savedPlaybackReciter,
         audioUrl: hasLocalFile ? null : streamUrl,
         wordTimingUrl: _wordTimingUrlFor(surah, isLuhaidan),
-        timingSourceId: isLuhaidan ? 'luhaidan_word_timings' : null,
-        cacheWordTimings: isLuhaidan,
+        timingSourceId: 'mp3quran_word_timings',
+        timingAudioUrl: _audioUriForReciter(surah, isLuhaidan).toString(),
+        cacheWordTimings: true,
         allowAyahTiming: true,
         onPlaybackStarted: (actualAyah) =>
             _openReaderAfterPlayback(surah, actualAyah),
@@ -245,9 +248,10 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
     );
   }
 
-  String? _wordTimingUrlFor(int surah, bool luhaidan) => luhaidan
-      ? '$_luhaidanTimingBase${surah.toString().padLeft(3, '0')}.json'
-      : null;
+  String _wordTimingUrlFor(int surah, bool luhaidan) {
+    final code = luhaidan ? _luhaidanTimingCode : _misharyTimingCode;
+    return '$_mp3QuranTimingBase/$code/surahs/$surah/word-timings?all=true';
+  }
 
   Future<void> _loadFiles() async {
     try {
@@ -452,24 +456,17 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         whereArgs: [_reciterId, surah],
       );
 
-      if (_useLuhaidan) {
-        final timingCached = await _audio.cacheWordTimingForDownloadedAudio(
-          database: ref.read(databaseProvider),
-          audioFile: file,
-          surah: surah,
-          timingUrl: _wordTimingUrl(surah)!,
-          audioUrl: _audioUri(surah).toString(),
-        );
-        if (!timingCached && mounted) {
-          _message(AppLocalizations.of(context).quranTimingUnavailable);
-        }
-      }
-      final ayahTimingCached = await _audio.prepareOfflineTiming(
+      final timingCached =
+          await _audio.cacheMp3QuranWordTimingForDownloadedAudio(
+        database: ref.read(databaseProvider),
+        audioFile: file,
         surah: surah,
-        localPath: file.path,
-        db: ref.read(databaseProvider),
+        recitationCode: _useLuhaidan
+            ? _luhaidanTimingCode
+            : _misharyTimingCode,
+        audioUrl: _audioUri(surah).toString(),
       );
-      if (!ayahTimingCached && mounted) {
+      if (!timingCached && mounted) {
         _message(AppLocalizations.of(context).quranTimingUnavailable);
       }
 
@@ -610,8 +607,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         startingAyah: startingAyah,
         reciterId: _reciterId,
         wordTimingUrl: _wordTimingUrl(surah),
-        timingSourceId: _useLuhaidan ? 'luhaidan_word_timings' : null,
-        cacheWordTimings: _useLuhaidan,
+        timingSourceId: 'mp3quran_word_timings',
+        timingAudioUrl: _audioUri(surah).toString(),
+        cacheWordTimings: true,
         allowAyahTiming: true,
         onPlaybackStarted: (actualAyah) => _openReaderAfterPlayback(
           surah,
@@ -642,8 +640,9 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
         reciterId: _reciterId,
         audioUrl: _audioUri(surah).toString(),
         wordTimingUrl: _wordTimingUrl(surah),
-        timingSourceId: _useLuhaidan ? 'luhaidan_word_timings' : null,
-        cacheWordTimings: _useLuhaidan,
+        timingSourceId: 'mp3quran_word_timings',
+        timingAudioUrl: _audioUri(surah).toString(),
+        cacheWordTimings: true,
         allowAyahTiming: true,
         onPlaybackStarted: (actualAyah) => _openReaderAfterPlayback(
           surah,
