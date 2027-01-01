@@ -123,12 +123,12 @@ class QuranAudioDownloads {
       if (!await partial.exists() || await partial.length() == 0) {
         throw StateError('Downloaded audio file is empty.');
       }
-      if (!hasMpegAudioHeader(await partial.openRead(0, 3).fold<List<int>>(
+      if (!hasSupportedAudioHeader(await partial.openRead(0, 12).fold<List<int>>(
         <int>[],
         (bytes, chunk) => bytes..addAll(chunk),
       ))) {
         throw StateError(
-          'The download is not a valid MP3 stream. The previous audio file was kept.',
+          'The download is not a supported audio file. The previous recording was kept.',
         );
       }
 
@@ -178,7 +178,7 @@ class QuranAudioDownloads {
   }
 
   /// Rejects HTML error pages and other non-audio responses saved with an
-  /// .mp3 extension. MP3 streams normally begin with an ID3 tag or an MPEG
+  /// audio extension. MP3 streams normally begin with an ID3 tag or an MPEG
   /// audio frame sync word.
   static bool hasMpegAudioHeader(List<int> bytes) {
     if (bytes.length < 3) return false;
@@ -189,12 +189,30 @@ class QuranAudioDownloads {
     return hasId3 || hasMpegFrame;
   }
 
+  /// Apple podcast enclosures commonly use M4A. Its ISO-BMFF container
+  /// advertises an M4A/M4B major brand in the file-type box.
+  static bool hasM4aAudioHeader(List<int> bytes) {
+    if (bytes.length < 12 ||
+        bytes[4] != 0x66 ||
+        bytes[5] != 0x74 ||
+        bytes[6] != 0x79 ||
+        bytes[7] != 0x70) {
+      return false;
+    }
+    final brand = String.fromCharCodes(bytes.sublist(8, 12));
+    return brand == 'M4A ' || brand == 'M4B ';
+  }
+
+  static bool hasSupportedAudioHeader(List<int> bytes) =>
+      hasMpegAudioHeader(bytes) || hasM4aAudioHeader(bytes);
+
   Future<List<File>> listDownloaded() async {
     await cleanupStaleTemporaryFiles();
     final dir = await audioDirectory();
     final files = <File>[];
     await for (final entity in dir.list()) {
-      if (entity is File && entity.path.toLowerCase().endsWith('.mp3')) {
+      if (entity is File && (entity.path.toLowerCase().endsWith('.mp3') ||
+          entity.path.toLowerCase().endsWith('.m4a'))) {
         files.add(entity);
       }
     }
