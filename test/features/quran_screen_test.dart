@@ -85,6 +85,14 @@ void main() {
     expect(find.text('Al-Faatiha · The Opening'), findsOneWidget);
   });
 
+  testWidgets('Quran home exposes audio and download management', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await _host(_two));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Quran audio & downloads'), findsOneWidget);
+  });
+
   testWidgets('Madani filter hides Makki surahs', (tester) async {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
