@@ -361,7 +361,7 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
                             style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
                           const SizedBox(height: 16),
                           FilledButton.icon(
-                            onPressed: () => DefaultTabController.of(context).animateTo(1),
+                            onPressed: _browseRecitations,
                             icon: const Icon(Icons.headphones_rounded),
                             label: const Text('Browse recitations'),
                           ),
