@@ -80,6 +80,15 @@ void main() {
       LuhaidanJamaatEpisode.offlineFileNameFor(original),
       originalName,
     );
+    final m4a = LuhaidanJamaatEpisode(
+      id: 'apple-episode',
+      title: 'Apple podcast episode',
+      audioUrl: Uri.parse('https://audio.example.org/episode.m4a'),
+    );
+    expect(
+      LuhaidanJamaatEpisode.offlineFileNameFor(m4a),
+      endsWith('.m4a'),
+    );
   });
 
   group('LuhaidanJamaatRepository.parsePodcastFeed', () {
