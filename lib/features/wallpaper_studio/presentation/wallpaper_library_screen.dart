@@ -447,10 +447,16 @@ class _WallpaperLibraryScreenState
     final personalItems = _items.where((entry) => entry.sourceUrl == null);
     final enabled = personalItems.where((entry) => entry.enabled).length;
     final imported = personalItems.length;
+    final settings = ref.watch(wallpaperSettingsProvider);
     return FutureBuilder<BuiltinWallpaperCatalog>(
       future: _builtinCatalogFuture,
       builder: (context, snapshot) => WallpaperStudioOverviewTab(
         builtinCount: snapshot.data?.images.length,
+        featuredAsset: snapshot.data?.images.isNotEmpty == true
+            ? snapshot.data!.images.first.asset
+            : null,
+        enabledBuiltinCount: settings.selectedBuiltinWallpaperIds.length,
+        rotationEnabled: ref.watch(sharedPrefsProvider).getBool(kAutoEnabledKey) ?? false,
         savedCount: imported,
         enabledPersonalCount: enabled,
         importedPersonalCount: imported,
