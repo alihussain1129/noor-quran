@@ -450,7 +450,7 @@ class _WallpaperLibraryScreenState
       future: _builtinCatalogFuture,
       builder: (context, snapshot) => WallpaperStudioOverviewTab(
         builtinCount: snapshot.data?.images.length,
-        savedCount: _items.length,
+        savedCount: imported,
         enabledPersonalCount: enabled,
         importedPersonalCount: imported,
         onBuiltInTap: () => DefaultTabController.of(tabContext).animateTo(1),
