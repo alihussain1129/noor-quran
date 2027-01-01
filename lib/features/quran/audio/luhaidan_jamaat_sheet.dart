@@ -856,14 +856,18 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                     FutureBuilder<File?>(
                                       future: _localFile(episode),
                                       builder: (context, fileSnapshot) {
-                                        final downloaded = fileSnapshot.data != null;
+                                        final hasLocalFile = fileSnapshot.data != null;
+                                        final downloaded = hasLocalFile && _offlineStorageAllowed;
+                                        final storedButBlocked = hasLocalFile && !_offlineStorageAllowed;
                                         final downloading = _downloading.contains(episode.id);
                                         return IconButton(
                                           tooltip: downloaded
                                               ? 'Downloaded for offline'
-                                              : _offlineStorageAllowed
-                                                  ? 'Download recording'
-                                                  : l.taraweehOfflineUnavailable,
+                                              : storedButBlocked
+                                                  ? l.taraweehOfflineUnavailable
+                                                  : _offlineStorageAllowed
+                                                      ? 'Download recording'
+                                                      : l.taraweehOfflineUnavailable,
                                           onPressed: _downloadingAll ||
                                                   downloading ||
                                                   downloaded ||
@@ -880,7 +884,13 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                                     value: _downloadProgress[episode.id],
                                                   ),
                                                 )
-                                              : Icon(downloaded ? Icons.download_done_rounded : Icons.download_rounded),
+                                              : Icon(
+                                                  downloaded
+                                                      ? Icons.download_done_rounded
+                                                      : storedButBlocked
+                                                          ? Icons.lock_outline_rounded
+                                                          : Icons.download_rounded,
+                                                ),
                                         );
                                       },
                                     ),
