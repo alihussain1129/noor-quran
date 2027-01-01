@@ -1093,11 +1093,12 @@ class _AyahTile extends StatelessWidget {
         final wordSyncActive = wordHighlightEnabled &&
             audio.playingSurah == ayah.surah &&
             audio.wordTimeline != null;
-        final recited = !wordSyncActive &&
-            audio.playingSurah == ayah.surah &&
+        // Keep the whole Ayah visibly active while word-level timing is
+        // running. Word highlighting supplements the recited-Ayah state; it
+        // must not suppress the only visible Ayah-level synchronization cue.
+        final recited = audio.playingSurah == ayah.surah &&
             audio.currentAyah == ayah.number;
-        final showSelected = selected &&
-            !(wordSyncActive && audio.currentAyah == ayah.number);
+        final showSelected = selected && !recited;
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
