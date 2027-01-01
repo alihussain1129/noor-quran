@@ -105,15 +105,15 @@ class MoreScreen extends ConsumerWidget {
                           value: 'system',
                           label: Text(l.languageSystem),
                         ),
-                        const ButtonSegment(
+                        ButtonSegment(
                           value: 'en',
                           label: Text(l.moreLanguageEnglish),
                         ),
-                        const ButtonSegment(
+                        ButtonSegment(
                           value: 'ur',
                           label: Text(l.moreLanguageUrdu),
                         ),
-                        const ButtonSegment(
+                        ButtonSegment(
                           value: 'ar',
                           label: Text(l.moreLanguageArabic),
                         ),
@@ -284,7 +284,7 @@ class _DestinationTile extends StatelessWidget {
       children: [
         ListTile(
           dense: !prominent,
-          contentPadding: const EdgeInsets.symmetric(
+          contentPadding: EdgeInsets.symmetric(
             horizontal: NoorSpacing.md,
             vertical: prominent ? NoorSpacing.xs : 0,
           ),
