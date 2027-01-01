@@ -231,5 +231,6 @@
   "readerTranslationTafseer": "الترجمة والتفسير",
   "readerTextAppearance": "النص والرسم",
   "readerAudioHighlighting": "تمييز التلاوة",
-  "taraweehOfflineUnavailable": "التنزيلات غير المتصلة معطّلة حتى مراجعة إذن ناشر البودكاست بالتخزين. يظل الاستماع عبر الإنترنت متاحًا."
+  "taraweehOfflineUnavailable": "التنزيلات غير المتصلة معطّلة حتى مراجعة إذن ناشر البودكاست بالتخزين. يظل الاستماع عبر الإنترنت متاحًا.",
+  "readerNoTranslationPacks": "لا توجد حزمة ترجمة مثبتة. يظل النص العربي الأصلي والتفسير المتاحان متوفرين."
 }
