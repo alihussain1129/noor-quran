@@ -172,7 +172,7 @@ class HomeScreen extends ConsumerWidget {
                       locale: locale,
                     ),
                   ],
-                  if (lastValid) ...[
+                  if (lastValid && last != null) ...[
                     const SizedBox(height: NoorSpacing.md),
                     FadeSlideIn(
                       index: 2,
@@ -312,6 +312,7 @@ class _WallpaperDiscovery extends StatelessWidget {
                   Image.asset(
                     asset,
                     fit: BoxFit.cover,
+                    cacheWidth: 800,
                     errorBuilder: (context, error, stackTrace) => _wallpaperFallback(),
                   )
                 else
