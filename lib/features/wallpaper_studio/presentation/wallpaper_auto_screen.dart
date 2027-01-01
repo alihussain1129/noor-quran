@@ -374,6 +374,69 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     );
   }
 
+  Widget _previewFallback() => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF7D9C8B), Color(0xFF174D46), Color(0xFF082E2B)],
+      ),
+    ),
+    child: Center(
+      child: Icon(Icons.mosque_rounded, color: Color(0x66FFFFFF), size: 82),
+    ),
+  );
+
+  Widget _hubDestination(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(NoorSpacing.md),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(icon, color: colors.onPrimaryContainer, size: 25),
+              ),
+              const SizedBox(width: NoorSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    )),
+                    const SizedBox(height: 3),
+                    Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    )),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: colors.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final prefs = ref.watch(sharedPrefsProvider);
@@ -384,271 +447,352 @@ class _WallpaperAutoScreenState extends ConsumerState<WallpaperAutoScreen> {
     final status = _statusText(prefs);
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Live wallpaper settings',
-            style: TextStyle(fontWeight: FontWeight.w800),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(54),
-            child: TabBar(
-              isScrollable: false,
-              dividerColor: Colors.transparent,
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicatorPadding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-              tabs: const [
-                Tab(icon: Icon(Icons.menu_book_outlined), text: 'Content'),
-                Tab(icon: Icon(Icons.palette_outlined), text: 'Appearance'),
-                Tab(icon: Icon(Icons.autorenew_rounded), text: 'Rotation'),
-              ],
-            ),
-          ),
+          title: const Text('Live Wallpaper', style: TextStyle(fontWeight: FontWeight.w800)),
         ),
-        body: TabBarView(
-          children: [
-            ListView(
-              padding: const EdgeInsets.all(NoorSpacing.md),
+        body: Builder(
+          builder: (tabContext) {
+            final tabs = DefaultTabController.of(tabContext);
+            return TabBarView(
               children: [
-                Text(
-                  'Choose what appears on your wallpaper.',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: NoorSpacing.md),
-                WallpaperContentModeSection(
-                  mode: settings.contentMode,
-                  hadithStatus: _hadithStatus(hadith),
-                  onChanged: (mode) =>
-                      _set((current) => current.copyWith(contentMode: mode)),
-                ),
-                WallpaperContentSection(
-                  settings: settings,
-                  onChanged: (value) => _set((_) => value),
-                ),
-                const SizedBox(height: NoorSpacing.sm),
-                const WallpaperSpecialOccasionsCard(),
-              ],
-            ),
-            ListView(
-              padding: const EdgeInsets.all(NoorSpacing.md),
-              children: [
-                Text(
-                  'Make every element clear and comfortable to read.',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: NoorSpacing.md),
-                Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.text_fields_rounded),
-                        title: const Text('Text style'),
-                        subtitle: const Text('Fonts, size, weight and spacing'),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => context.push('/wallpaper/text-style'),
-                      ),
-                      Divider(
-                        height: 1,
-                        indent: 56,
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.palette_outlined),
-                        title: const Text('Text colours'),
-                        subtitle: const Text('Intelligent contrast or your own colours'),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => context.push('/wallpaper/customize'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            ListView(
-              padding: const EdgeInsets.all(NoorSpacing.md),
-              children: [
-                Text(
-                  'Control when your wallpaper changes and which images are included.',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: NoorSpacing.md),
-                if (_busy) const LinearProgressIndicator(),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Automatic rotation'),
-                  subtitle: const Text(
-                    'Works with the app closed and after a restart. Noor must be your live wallpaper.',
-                  ),
-                  value: enabled,
-                  onChanged: _busy ? null : _toggle,
-                ),
-                FutureBuilder<bool>(
-                  future: _active,
-                  builder: (context, snapshot) {
-                    if (snapshot.data != false) {
-                      return const SizedBox.shrink();
-                    }
-                    return Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: OutlinedButton.icon(
-                        onPressed: openLivePicker,
-                        icon: const Icon(Icons.wallpaper_rounded),
-                        label: const Text('Make Noor the live wallpaper'),
-                      ),
-                    );
-                  },
-                ),
-                WallpaperRotationSection(
-                  rotation: settings.rotation,
-                  hasLocation: prayer.hasLocation,
-                  customIntervalEnabled: settings.customIntervalEnabled,
-                  customIntervalMinutes: settings.customIntervalMinutes,
-                  onChanged: (rotation) =>
-                      _set((current) => current.copyWith(rotation: rotation)),
-                  onCustomIntervalChanged: (value) => _set(
-                    (current) => current.copyWith(
-                      customIntervalEnabled: value,
-                      customIntervalAnchorMillis: value &&
-                              !current.customIntervalEnabled
-                          ? DateTime.now().millisecondsSinceEpoch
-                          : current.customIntervalAnchorMillis,
-                    ),
-                  ),
-                  onCustomIntervalMinutesChanged: (minutes) => _set(
-                    (current) => current.copyWith(
-                      customIntervalMinutes: minutes,
-                      customIntervalAnchorMillis:
-                          DateTime.now().millisecondsSinceEpoch,
-                    ),
-                  ),
-                ),
-                _heading('Wallpaper sources'),
-                FutureBuilder<BuiltinWallpaperCatalog>(
-                  future: BuiltinWallpaperCatalog.load(),
-                  builder: (context, catalogSnapshot) {
-                    final catalog = catalogSnapshot.data;
-                    final total = catalog?.images.length;
-                    final selectedIds = settings.selectedBuiltinWallpaperIds.toSet();
-                    final selectedCount = catalog == null
-                        ? selectedIds.length
-                        : catalog.images.where((image) => selectedIds.contains(image.id)).length;
-                    final countLabel = total == null
-                        ? '$selectedCount built-in photographs selected'
-                        : '$selectedCount of $total built-in photographs selected';
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(NoorSpacing.md),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.photo_library_outlined, size: 26),
-                            const SizedBox(width: NoorSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(countLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    'Choose photographs in the Built-in tab. Your existing collection is unchanged.',
-                                    style: Theme.of(context).textTheme.bodySmall,
+                ListView(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  children: [
+                    FutureBuilder<BuiltinWallpaperCatalog>(
+                      future: BuiltinWallpaperCatalog.load(),
+                      builder: (context, snapshot) {
+                        final asset = snapshot.data?.images.isNotEmpty == true
+                            ? snapshot.data!.images.first.asset
+                            : null;
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: SizedBox(
+                            height: 230,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (asset != null)
+                                  Image.asset(asset, fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => _previewFallback())
+                                else
+                                  _previewFallback(),
+                                const DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [Color(0x10000000), Color(0xD9082523)],
+                                    ),
                                   ),
-                                ],
+                                ),
+                                Positioned(
+                                  left: 18, right: 18, bottom: 17,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        enabled ? 'Your live wallpaper is active' : 'Make your screen your own',
+                                        style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        enabled ? 'Automatic rotation is on' : 'Personalize the content and appearance',
+                                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: NoorSpacing.md),
+                    _hubDestination(
+                      context,
+                      icon: Icons.menu_book_rounded,
+                      title: 'Content & on-screen elements',
+                      subtitle: 'Ayah, translation, dates, clock and prayer times',
+                      onTap: () => tabs.animateTo(1),
+                    ),
+                    const SizedBox(height: NoorSpacing.sm),
+                    _hubDestination(
+                      context,
+                      icon: Icons.text_fields_rounded,
+                      title: 'Text appearance',
+                      subtitle: 'Fonts, size, spacing and intelligent colours',
+                      onTap: () => tabs.animateTo(2),
+                    ),
+                    const SizedBox(height: NoorSpacing.sm),
+                    _hubDestination(
+                      context,
+                      icon: Icons.autorenew_rounded,
+                      title: 'Wallpaper rotation',
+                      subtitle: 'Schedule, background sources and photo order',
+                      onTap: () => tabs.animateTo(3),
+                    ),
+                    const SizedBox(height: NoorSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md, vertical: NoorSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: .65),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer),
+                          const SizedBox(width: NoorSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              settings.textColorMode == WallpaperTextColorMode.intelligent
+                                  ? 'Intelligent text contrast is on'
+                                  : 'Custom text colours are active',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const Icon(Icons.check_circle_rounded),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: NoorSpacing.sm),
-                FutureBuilder<List<WallpaperImageEntry>>(
-                  future: _galleryFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
-                        child: LinearProgressIndicator(),
-                      );
-                    }
-                    final gallery = (snapshot.data ?? const <WallpaperImageEntry>[])
-                        .where((photo) => photo.sourceUrl == null)
-                        .toList();
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(NoorSpacing.md),
-                        child: WallpaperAutoPhotoGroup(
-                          title: 'My gallery',
-                          photos: gallery,
-                          busy: _busy,
-                          onSelectAll: () => _setPhotoGroup(gallery, prefs, true, enabled),
-                          onClear: () => _setPhotoGroup(gallery, prefs, false, enabled),
-                          onToggle: (photo, selected) =>
-                              _setPhotoEnabled(photo, prefs, selected, enabled),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                _heading('Photograph order'),
-                Wrap(
-                  spacing: NoorSpacing.sm,
-                  runSpacing: NoorSpacing.sm,
-                  children: [
-                    for (final mode in const [
-                      BackgroundMode.sequential,
-                      BackgroundMode.random,
-                    ])
-                      ChoiceChip(
-                        label: Text(mode == BackgroundMode.random ? 'Random' : 'One after another'),
-                        selected: (settings.backgroundMode == BackgroundMode.fixed
-                                ? BackgroundMode.sequential
-                                : settings.backgroundMode) == mode,
-                        onSelected: (_) =>
-                            _set((current) => current.copyWith(backgroundMode: mode)),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: NoorSpacing.lg),
-                FilledButton.icon(
-                  onPressed: (_busy || !enabled) ? null : _updateNow,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Update now'),
-                ),
-                const SizedBox(height: NoorSpacing.sm),
-                const Text(
-                  'Settings save automatically. When rotation is on, the schedule refreshes after a change.',
-                ),
-                if (_message != null) ...[
-                  const SizedBox(height: NoorSpacing.md),
-                  Text(_message!, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  if (_failed)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: _busy ? null : _updateNow,
-                        icon: const Icon(Icons.replay_rounded),
-                        label: const Text('Retry'),
+                          ),
+                        ],
                       ),
                     ),
-                ],
-                if (status != null) ...[
-                  const SizedBox(height: NoorSpacing.md),
-                  Text(status),
-                ],
+                    const SizedBox(height: NoorSpacing.md),
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      tileColor: Theme.of(context).colorScheme.surface,
+                      title: const Text('Automatic rotation', style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Change backgrounds on your chosen schedule'),
+                      value: enabled,
+                      onChanged: _busy ? null : _toggle,
+                    ),
+                    if (_busy) const LinearProgressIndicator(),
+                    if (_message != null) ...[
+                      const SizedBox(height: NoorSpacing.sm),
+                      Text(_message!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ],
+                  ],
+                ),
+                ListView(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  children: [
+                    Text(
+                      'Choose what appears on your wallpaper.',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: NoorSpacing.md),
+                    WallpaperContentModeSection(
+                      mode: settings.contentMode,
+                      hadithStatus: _hadithStatus(hadith),
+                      onChanged: (mode) =>
+                          _set((current) => current.copyWith(contentMode: mode)),
+                    ),
+                    WallpaperContentSection(
+                      settings: settings,
+                      onChanged: (value) => _set((_) => value),
+                    ),
+                    const SizedBox(height: NoorSpacing.sm),
+                    const WallpaperSpecialOccasionsCard(),
+                  ],
+                ),
+                ListView(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  children: [
+                    Text(
+                      'Make every element clear and comfortable to read.',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: NoorSpacing.md),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.text_fields_rounded),
+                            title: const Text('Text style'),
+                            subtitle: const Text('Fonts, size, weight and spacing'),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => context.push('/wallpaper/text-style'),
+                          ),
+                          Divider(height: 1, indent: 56, color: Theme.of(context).colorScheme.outlineVariant),
+                          ListTile(
+                            leading: const Icon(Icons.palette_outlined),
+                            title: const Text('Text colours'),
+                            subtitle: const Text('Intelligent contrast or your own colours'),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => context.push('/wallpaper/customize'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                ListView(
+                  padding: const EdgeInsets.all(NoorSpacing.md),
+                  children: [
+                    Text(
+                      'Control when your wallpaper changes and which images are included.',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: NoorSpacing.md),
+                    if (_busy) const LinearProgressIndicator(),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Automatic rotation'),
+                      subtitle: const Text('Works with the app closed and after a restart. Noor must be your live wallpaper.'),
+                      value: enabled,
+                      onChanged: _busy ? null : _toggle,
+                    ),
+                    FutureBuilder<bool>(
+                      future: _active,
+                      builder: (context, snapshot) {
+                        if (snapshot.data != false) return const SizedBox.shrink();
+                        return Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: OutlinedButton.icon(
+                            onPressed: openLivePicker,
+                            icon: const Icon(Icons.wallpaper_rounded),
+                            label: const Text('Make Noor the live wallpaper'),
+                          ),
+                        );
+                      },
+                    ),
+                    WallpaperRotationSection(
+                      rotation: settings.rotation,
+                      hasLocation: prayer.hasLocation,
+                      customIntervalEnabled: settings.customIntervalEnabled,
+                      customIntervalMinutes: settings.customIntervalMinutes,
+                      onChanged: (rotation) => _set((current) => current.copyWith(rotation: rotation)),
+                      onCustomIntervalChanged: (value) => _set((current) => current.copyWith(
+                        customIntervalEnabled: value,
+                        customIntervalAnchorMillis: value && !current.customIntervalEnabled
+                            ? DateTime.now().millisecondsSinceEpoch
+                            : current.customIntervalAnchorMillis,
+                      )),
+                      onCustomIntervalMinutesChanged: (minutes) => _set((current) => current.copyWith(
+                        customIntervalMinutes: minutes,
+                        customIntervalAnchorMillis: DateTime.now().millisecondsSinceEpoch,
+                      )),
+                    ),
+                    _heading('Wallpaper sources'),
+                    FutureBuilder<BuiltinWallpaperCatalog>(
+                      future: BuiltinWallpaperCatalog.load(),
+                      builder: (context, catalogSnapshot) {
+                        final catalog = catalogSnapshot.data;
+                        final total = catalog?.images.length;
+                        final selectedIds = settings.selectedBuiltinWallpaperIds.toSet();
+                        final selectedCount = catalog == null
+                            ? selectedIds.length
+                            : catalog.images.where((image) => selectedIds.contains(image.id)).length;
+                        final countLabel = total == null
+                            ? '$selectedCount built-in photographs selected'
+                            : '$selectedCount of $total built-in photographs selected';
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(NoorSpacing.md),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.photo_library_outlined, size: 26),
+                                const SizedBox(width: NoorSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(countLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
+                                      const SizedBox(height: 3),
+                                      Text('Choose photographs in the Built-in tab. Your existing collection is unchanged.',
+                                        style: Theme.of(context).textTheme.bodySmall),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.check_circle_rounded),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: NoorSpacing.sm),
+                    FutureBuilder<List<WallpaperImageEntry>>(
+                      future: _galleryFuture,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+                            child: LinearProgressIndicator(),
+                          );
+                        }
+                        final gallery = (snapshot.data ?? const <WallpaperImageEntry>[])
+                            .where((photo) => photo.sourceUrl == null).toList();
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(NoorSpacing.md),
+                            child: WallpaperAutoPhotoGroup(
+                              title: 'My gallery',
+                              photos: gallery,
+                              busy: _busy,
+                              onSelectAll: () => _setPhotoGroup(gallery, prefs, true, enabled),
+                              onClear: () => _setPhotoGroup(gallery, prefs, false, enabled),
+                              onToggle: (photo, selected) => _setPhotoEnabled(photo, prefs, selected, enabled),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    _heading('Photograph order'),
+                    Wrap(
+                      spacing: NoorSpacing.sm,
+                      runSpacing: NoorSpacing.sm,
+                      children: [
+                        for (final mode in const [BackgroundMode.sequential, BackgroundMode.random])
+                          ChoiceChip(
+                            label: Text(mode == BackgroundMode.random ? 'Random' : 'One after another'),
+                            selected: (settings.backgroundMode == BackgroundMode.fixed
+                                ? BackgroundMode.sequential : settings.backgroundMode) == mode,
+                            onSelected: (_) => _set((current) => current.copyWith(backgroundMode: mode)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: NoorSpacing.lg),
+                    FilledButton.icon(
+                      onPressed: (_busy || !enabled) ? null : _updateNow,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('Update now'),
+                    ),
+                    const SizedBox(height: NoorSpacing.sm),
+                    const Text('Settings save automatically. When rotation is on, the schedule refreshes after a change.'),
+                    if (_message != null) ...[
+                      const SizedBox(height: NoorSpacing.md),
+                      Text(_message!, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (_failed)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: _busy ? null : _updateNow,
+                            icon: const Icon(Icons.replay_rounded),
+                            label: const Text('Retry'),
+                          ),
+                        ),
+                    ],
+                    if (status != null) ...[
+                      const SizedBox(height: NoorSpacing.md),
+                      Text(status),
+                    ],
+                  ],
+                ),
               ],
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
