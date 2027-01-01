@@ -174,15 +174,6 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                right: 18,
-                top: 22,
-                child: Icon(
-                  Icons.mosque_rounded,
-                  size: 112,
-                  color: const Color(0x24F7F5EF),
-                ),
-              ),
               Padding(
                 padding: const EdgeInsets.all(NoorSpacing.lg),
                 child: Column(
