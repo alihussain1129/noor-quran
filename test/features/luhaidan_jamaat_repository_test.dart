@@ -9,50 +9,50 @@ void main() {
   test(
     'keeps the in-memory Taraweeh catalogue when offline refresh fails',
     () async {
-    SharedPreferences.setMockInitialValues({});
-    const feed = '''
-      <rss version="2.0"><channel>
-        <item>
-          <title>Surah Al-Isra | سوره الإسراء (19-23)</title>
-          <guid>episode-memory-cache</guid>
-          <enclosure url="https://media.example.org/isra.mp3" type="audio/mpeg"/>
-        </item>
-      </channel></rss>
-    ''';
-    final dio = Dio();
-    var requests = 0;
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          requests++;
-          if (requests == 1) {
-            handler.resolve(
-              Response<String>(
-                requestOptions: options,
-                data: feed,
-                statusCode: 200,
-              ),
-            );
-          } else {
-            handler.reject(
-              DioException(
-                requestOptions: options,
-                type: DioExceptionType.connectionError,
-              ),
-            );
-          }
-        },
-      ),
-    );
+      SharedPreferences.setMockInitialValues({});
+      const feed = '''
+        <rss version="2.0"><channel>
+          <item>
+            <title>Surah Al-Isra | سوره الإسراء (19-23)</title>
+            <guid>episode-memory-cache</guid>
+            <enclosure url="https://media.example.org/isra.mp3" type="audio/mpeg"/>
+          </item>
+        </channel></rss>
+      ''';
+      final dio = Dio();
+      var requests = 0;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests++;
+            if (requests == 1) {
+              handler.resolve(
+                Response<String>(
+                  requestOptions: options,
+                  data: feed,
+                  statusCode: 200,
+                ),
+              );
+            } else {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.connectionError,
+                ),
+              );
+            }
+          },
+        ),
+      );
 
-    final repository = LuhaidanJamaatRepository(dio: dio);
-    final first = await repository.fetchEpisodes();
-    expect(first, hasLength(1));
-    await (await SharedPreferences.getInstance()).clear();
+      final repository = LuhaidanJamaatRepository(dio: dio);
+      final first = await repository.fetchEpisodes();
+      expect(first, hasLength(1));
+      await (await SharedPreferences.getInstance()).clear();
 
-    final refreshed = await repository.fetchEpisodes(refresh: true);
-    expect(refreshed, hasLength(1));
-    expect(refreshed.single.id, 'episode-memory-cache');
+      final refreshed = await repository.fetchEpisodes(refresh: true);
+      expect(refreshed, hasLength(1));
+      expect(refreshed.single.id, 'episode-memory-cache');
       expect(refreshed.single.audioUrl, first.single.audioUrl);
     },
   );
