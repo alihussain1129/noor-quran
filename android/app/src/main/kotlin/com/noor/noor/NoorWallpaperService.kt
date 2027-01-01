@@ -881,7 +881,7 @@ class NoorWallpaperService : WallpaperService() {
                 drawStyledText(canvas, "clock", text, x, y, p)
                 y += 36f * k * scale
             }
-            val gregorianDateColor = adaptiveTextColor(
+            val gregorianDateColor = styleColor("dates") ?: adaptiveTextColor(
                 backgroundForSampling,
                 w.toInt(),
                 h.toInt(),
@@ -908,7 +908,7 @@ class NoorWallpaperService : WallpaperService() {
             val hijri = if (fresh && !hideDup && flag("showHijri", true)) snap?.optJSONObject("hijri") else null
             if (hijri != null) {
                 val text = "${hijri.optInt("day")} ${hijri.optString("monthName")} ${hijri.optInt("year")} AH"
-                val hijriDateColor = adaptiveTextColor(
+                val hijriDateColor = styleColor("dates") ?: adaptiveTextColor(
                     backgroundForSampling,
                     w.toInt(),
                     h.toInt(),
@@ -981,8 +981,9 @@ class NoorWallpaperService : WallpaperService() {
                             halfHeightFraction = 0.025f,
                             custom = useCustomTextColor,
                         )
-                        val labelColor = if (!customPrayerNames && isNext && Color.luminance(nameColor) > 0.5f) gold else nameColor
-                        val displayedTimeColor = if (!useCustomTextColor && isNext && Color.luminance(timeColor) > 0.5f) gold else timeColor
+                        val selectedPrayerColor = styleColor("prayers")
+                        val labelColor = selectedPrayerColor ?: if (!customPrayerNames && isNext && Color.luminance(nameColor) > 0.5f) gold else nameColor
+                        val displayedTimeColor = selectedPrayerColor ?: if (!useCustomTextColor && isNext && Color.luminance(timeColor) > 0.5f) gold else timeColor
                         val label = primaryTextPaint
                         configureTextPaint(label, 11f * k * styleScale("prayers"), labelColor, Paint.Align.CENTER, false, shadowOn, strength, k)
                         label.typeface = styleTypeface("prayers", false)
