@@ -47,7 +47,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
                 children: [
                   Text('My Wallpapers', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
                   const SizedBox(height: 3),
-                  Text('Your photos, organised your way.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  Text('Your personal collection, organised your way.', style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                 ],
               ),
             ),
@@ -72,7 +72,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: NoorSpacing.lg),
+        const SizedBox(height: NoorSpacing.md),
         Row(
           children: [
             Expanded(child: Text('Folders', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
