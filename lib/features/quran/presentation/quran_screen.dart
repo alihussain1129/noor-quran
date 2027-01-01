@@ -114,7 +114,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             ),
             PopupMenuButton<String>(
               tooltip: 'Quran sections',
-              icon: Icon(Icons.grid_view_rounded, color: p.accentText),
+              icon: Icon(Icons.settings_outlined, color: p.accentText),
               onSelected: (value) {
                 switch (value) {
                   case 'tafseer':
