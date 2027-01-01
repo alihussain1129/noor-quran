@@ -85,10 +85,11 @@ void main() {
           'sunnah_com',
           'mp3quran_audio',
           'mp3quran_word_timings',
+          'luhaidan_taraweeh_podcast',
           'luhaidan_word_timings',
         ]),
       );
-      expect(entries.length, 6);
+      expect(entries.length, 7);
       for (final e in entries) {
         expect(e.licence?.status, VerificationStatus.licencePending);
         expect(e.licence?.redistributionAllowed, isNull);
@@ -177,11 +178,23 @@ void main() {
     await db.close();
   });
 
+  test('Taraweeh podcast offline storage stays pending owner review', () async {
+    final db = await open();
+    await seedContentRegistry(db);
+    await applyRegistryReviews(db);
+    final source = (await ContentRegistryRepository(db).entries())
+        .firstWhere((e) => e.source.id == 'luhaidan_taraweeh_podcast');
+    expect(source.licence?.status, VerificationStatus.licencePending);
+    expect(source.licence?.offlineStorageAllowed, isNot(true));
+    expect(source.canBundle, isFalse);
+    await db.close();
+  });
+
   test('seeding twice does not duplicate rows', () async {
     final db = await open();
     await seedContentRegistry(db);
     await seedContentRegistry(db);
-    expect((await ContentRegistryRepository(db).entries()).length, 6);
+    expect((await ContentRegistryRepository(db).entries()).length, 7);
     await db.close();
   });
 
