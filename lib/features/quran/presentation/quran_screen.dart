@@ -79,7 +79,9 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                     ? last.surah
                     : 1;
                 final audioAyah = last != null && last.surah == audioSurah
-                    ? last.ayah.clamp(1, surahMetaData[audioSurah - 1].ayahs)
+                    ? last.ayah
+                          .clamp(1, surahMetaData[audioSurah - 1].ayahs)
+                          .toInt()
                     : 1;
                 showQuranAudioSheet(
                   context,
