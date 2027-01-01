@@ -34,15 +34,27 @@ class StagePrebuiltAssetTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def write_review(self, approved):
+    def write_review(self, approved, **overrides):
         review = {
+            "format": "noor-owner-review",
+            "v": 1,
+            "category": "tafseer",
+            "sourceId": stage.SOURCE_ID,
+            "sourceName": "QuranEnc Urdu Tafsir al-Sa'di",
+            "licenceName": (
+                "QuranEnc conditional republication terms"
+                if approved else "Pending manual review"
+            ),
+            "licenceUrl": stage.EXPECTED_LICENCE_URL,
+            "attribution": "QuranEnc.com; Abd al-Rahman ibn Nasir al-Sa'di.",
+            "updatePolicy": "Preserve the source text exactly and retain attribution.",
             "ownerPersonallyReviewed": approved,
             "acceptTerms": approved,
             "redistributionAllowed": approved,
             "offlineStorageAllowed": approved,
             "verifiedOn": "2026-11-27" if approved else None,
-            "licenceName": "Test licence" if approved else "Pending manual review",
         }
+        review.update(overrides)
         self.review.write_text(json.dumps(review), encoding="utf-8")
 
     def write_manifest(self, digest=None):
@@ -70,7 +82,7 @@ class StagePrebuiltAssetTests(unittest.TestCase):
         result, output = self.run_main()
 
         self.assertEqual(result, 1)
-        self.assertIn("licence review is incomplete", output)
+        self.assertIn("owner review", output)
         self.assertFalse(self.output.exists())
 
     def test_approved_review_and_valid_manifest_copy_files(self):
@@ -80,9 +92,7 @@ class StagePrebuiltAssetTests(unittest.TestCase):
         result, output = self.run_main()
 
         self.assertEqual(result, 0, output)
-        self.assertEqual(
-            (self.output / stage.NAME).read_bytes(), self.db_bytes
-        )
+        self.assertEqual((self.output / stage.NAME).read_bytes(), self.db_bytes)
         self.assertEqual(
             (self.output / (stage.NAME + ".manifest.json")).read_bytes(),
             self.manifest.read_bytes(),
@@ -110,6 +120,33 @@ class StagePrebuiltAssetTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertIn("empty Tafseer database", output)
         self.assertFalse(self.output.exists())
+
+    def test_wrong_source_or_category_cannot_authorize_staging(self):
+        for field, value in (
+            ("sourceId", "different_source"),
+            ("category", "translation"),
+        ):
+            with self.subTest(field=field):
+                self.write_review(True, **{field: value})
+                self.write_manifest()
+                result, _ = self.run_main()
+                self.assertEqual(result, 1)
+                self.assertFalse(self.output.exists())
+
+    def test_incomplete_or_malformed_owner_review_is_rejected(self):
+        for field, value in (
+            ("offlineStorageAllowed", False),
+            ("ownerPersonallyReviewed", False),
+            ("verifiedOn", "2026-99-99"),
+            ("licenceUrl", "https://example.com/terms"),
+            ("updatePolicy", ""),
+        ):
+            with self.subTest(field=field):
+                self.write_review(True, **{field: value})
+                self.write_manifest()
+                result, _ = self.run_main()
+                self.assertEqual(result, 1)
+                self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":
