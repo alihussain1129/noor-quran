@@ -148,6 +148,52 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     }
   }
 
+  Future<void> _deleteDownload(LuhaidanJamaatEpisode episode) async {
+    File? file;
+    try {
+      file = await _localFile(episode);
+    } catch (_) {
+      _message('Could not inspect this offline recording. Try again.');
+      return;
+    }
+    if (file == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove offline recording?'),
+        content: Text(
+          'Remove “${episode.title}” from this device? You can download it again later.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      if (_audio.isExternalPlayback &&
+          _audio.playingExternalId == episode.id) {
+        await _audio.stop();
+      }
+      await _downloads.remove(file);
+      if (mounted) {
+        setState(() {});
+        _message('Offline recording removed. You can stream or download it again.');
+      }
+    } catch (_) {
+      if (mounted) {
+        _message('Could not remove this offline recording. Please try again.');
+      }
+    }
+  }
+
   Future<void> _downloadAll(List<LuhaidanJamaatEpisode> episodes) async {
     if (_downloadingAll) return;
     setState(() => _downloadingAll = true);
@@ -1043,31 +1089,58 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
                                           FutureBuilder<File?>(
                                             future: _localFile(episode),
                                             builder: (context, fileSnapshot) {
-                                              final hasLocalFile = fileSnapshot.data != null;
-                                              final downloaded = hasLocalFile;
+                                              final downloaded = fileSnapshot.data != null;
                                               final downloading = _downloading.contains(episode.id);
+                                              if (downloading) {
+                                                return Padding(
+                                                  padding: const EdgeInsets.all(10),
+                                                  child: SizedBox(
+                                                    width: 20,
+                                                    height: 20,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      value: _downloadProgress[episode.id],
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                              if (downloaded) {
+                                                return Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    IconButton(
+                                                      visualDensity: VisualDensity.compact,
+                                                      tooltip: 'Saved for offline listening',
+                                                      onPressed: null,
+                                                      icon: const Icon(Icons.download_done_rounded),
+                                                    ),
+                                                    IconButton(
+                                                      visualDensity: VisualDensity.compact,
+                                                      tooltip: 'Remove offline recording',
+                                                      onPressed: _downloadingAll
+                                                          ? null
+                                                          : () => _deleteDownload(episode),
+                                                      icon: const Icon(Icons.delete_outline_rounded),
+                                                    ),
+                                                  ],
+                                                );
+                                              }
                                               return IconButton(
                                                 visualDensity: VisualDensity.compact,
-                                                tooltip: downloaded
-                                                    ? 'Downloaded for offline'
+                                                tooltip: fileSnapshot.connectionState == ConnectionState.waiting
+                                                    ? 'Checking offline recording'
                                                     : 'Download recording',
-                                                onPressed: _downloadingAll || downloading || downloaded
+                                                onPressed: _downloadingAll ||
+                                                        fileSnapshot.connectionState == ConnectionState.waiting
                                                     ? null
                                                     : () => _download(episode),
-                                                icon: downloading
-                                                    ? SizedBox(
-                                                        width: 20,
-                                                        height: 20,
-                                                        child: CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          value: _downloadProgress[episode.id],
-                                                        ),
+                                                icon: fileSnapshot.connectionState == ConnectionState.waiting
+                                                    ? const SizedBox(
+                                                        width: 18,
+                                                        height: 18,
+                                                        child: CircularProgressIndicator(strokeWidth: 2),
                                                       )
-                                                    : Icon(
-                                                        downloaded
-                                                            ? Icons.download_done_rounded
-                                                            : Icons.download_rounded,
-                                                      ),
+                                                    : const Icon(Icons.download_rounded),
                                               );
                                             },
                                           ),
