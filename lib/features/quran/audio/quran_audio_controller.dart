@@ -190,7 +190,7 @@ class QuranAudioController extends ChangeNotifier {
       final isOwnerApprovedLocalTimingCache =
           sourceId == 'mp3quran_word_timings' &&
           rows.first['offline_storage_allowed'] == 1 &&
-          (rows.first['notes'] as String? ?? '').contains(
+          (rows.first['notes'] as String? ?? '').toLowerCase().contains(
             'owner-approved personal local cache',
           );
       if (rows.first['verification_status'] != 'verified' &&
