@@ -104,16 +104,12 @@ class _WallpaperStudioWithAutoState
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: enabled
-                                ? cs.primaryContainer
-                                : cs.surfaceContainerHighest,
+                            color: cs.primaryContainer,
                             borderRadius: BorderRadius.circular(13),
                           ),
                           child: Icon(
                             Icons.autorenew_rounded,
-                            color: enabled
-                                ? cs.onPrimaryContainer
-                                : cs.onSurfaceVariant,
+                            color: cs.onPrimaryContainer,
                           ),
                         ),
                         const SizedBox(width: NoorSpacing.md),
@@ -122,16 +118,14 @@ class _WallpaperStudioWithAutoState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                enabled ? 'Automatic rotation is on' : 'Automatic rotation is off',
+                                'Live wallpaper settings',
                                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                enabled
-                                    ? 'Your selected wallpapers follow your schedule.'
-                                    : 'Set a schedule for your selected wallpapers.',
+                                'Content, text appearance and automatic rotation.',
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
