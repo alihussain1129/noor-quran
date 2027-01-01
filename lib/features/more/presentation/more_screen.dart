@@ -111,7 +111,7 @@ class MoreScreen extends ConsumerWidget {
                         ),
                         ButtonSegment(
                           value: 'ur',
-                          label: Text(l.moreLanguageUrdu),
+                          label: const Text('اردو'),
                         ),
                         ButtonSegment(
                           value: 'ar',
