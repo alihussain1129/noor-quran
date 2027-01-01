@@ -800,14 +800,25 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Row(
               children: [
-                Text('RECORDING LIBRARY',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    letterSpacing: 1.05, fontWeight: FontWeight.w800, color: colors.primary)),
+                Text(
+                  'Recordings',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const Spacer(),
-                Icon(Icons.wifi_tethering_rounded, size: 15, color: colors.onSurfaceVariant),
+                Icon(
+                  Icons.library_music_outlined,
+                  size: 15,
+                  color: colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 5),
-                Text('Podcast feed',
-                  style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                Text(
+                  'Published collection',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
