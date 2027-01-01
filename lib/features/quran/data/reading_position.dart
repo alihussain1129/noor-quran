@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/prefs.dart';
+import 'surah_meta_data.dart';
 
 class ReadingPosition {
   const ReadingPosition(this.surah, this.ayah);
@@ -40,7 +41,7 @@ class ReadingHistoryEntry {
 
 bool _validSurah(int s) => s >= 1 && s <= 114;
 bool _validAyah(int surah, int ayah) =>
-    _validSurah(surah) && ayah >= 1 && ayah <= 286;
+    _validSurah(surah) && ayah >= 1 && ayah <= surahMetaData[surah - 1].ayahs;
 
 class ReadingHistoryNotifier extends Notifier<List<ReadingHistoryEntry>> {
   static const _key = 'quran.reading_history';
