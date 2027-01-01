@@ -444,8 +444,9 @@ class _WallpaperLibraryScreenState
   }
 
   Widget _homeTab(BuildContext tabContext) {
-    final enabled = _items.where((entry) => entry.enabled).length;
-    final imported = _items.where((entry) => entry.sourceUrl == null).length;
+    final personalItems = _items.where((entry) => entry.sourceUrl == null);
+    final enabled = personalItems.where((entry) => entry.enabled).length;
+    final imported = personalItems.length;
     return FutureBuilder<BuiltinWallpaperCatalog>(
       future: _builtinCatalogFuture,
       builder: (context, snapshot) => WallpaperStudioOverviewTab(
