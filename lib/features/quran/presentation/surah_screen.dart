@@ -315,7 +315,34 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
             Expanded(
               child: ayahs.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
+          error: (_, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(NoorSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.menu_book_outlined, color: p.muted, size: 32),
+                  const SizedBox(height: NoorSpacing.sm),
+                  Text(
+                    l.quranLoadError,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.muted, height: 1.5),
+                  ),
+                  const SizedBox(height: NoorSpacing.md),
+                  FilledButton.icon(
+                    onPressed: () => ref.invalidate(
+                      surahAyahsForEditionProvider((
+                        surah: n,
+                        editionId: activeEditionId,
+                      )),
+                    ),
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text(l.quranTryAgain),
+                  ),
+                ],
+              ),
+            ),
+          ),
           data: (list) {
             if (list.isEmpty) {
               return Center(
