@@ -209,7 +209,7 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
                     const SizedBox(
                       width: 235,
                       child: Text(
-                        'A calmer view,\nevery time you look.',
+                        'Your wallpaper,\nyour space.',
                         style: TextStyle(
                           color: Color(0xFFF7F5EF),
                           fontSize: 27,
@@ -223,7 +223,7 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
                     const SizedBox(
                       width: 245,
                       child: Text(
-                        'Create a thoughtful space with Quran-inspired wallpapers and photographs you love.',
+                        'Explore Noor’s built-in collection, add your own photos, and personalise your live wallpaper.',
                         style: TextStyle(
                           color: Color(0xFFD8E5DE),
                           height: 1.45,
@@ -278,7 +278,7 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
             _metric(
               context,
               value: importedPersonalCount.toString(),
-              label: 'Your photos',
+              label: 'Personal photos',
               icon: Icons.collections_outlined,
             ),
             const SizedBox(width: NoorSpacing.sm),
@@ -325,9 +325,9 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
           context,
           icon: Icons.tune_rounded,
           eyebrow: 'Live experience',
-          title: 'Live wallpaper settings',
-          subtitle: 'Content, timing and text appearance',
-          trailing: 'Personalise',
+          title: 'Live wallpaper & rotation',
+          subtitle: 'Quran content, text style and automatic changes',
+          trailing: 'Configure',
           onTap: onSettingsTap,
         ),
         const SizedBox(height: NoorSpacing.md),
@@ -344,7 +344,7 @@ class WallpaperStudioOverviewTab extends StatelessWidget {
               const SizedBox(width: NoorSpacing.sm),
               Expanded(
                 child: Text(
-                  'Your imported photographs stay on this device. Noor does not change your original Gallery files.',
+                  'Your personal photographs stay on this device. Noor keeps your original Gallery files unchanged.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     height: 1.4,
