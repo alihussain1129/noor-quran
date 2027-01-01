@@ -31,7 +31,7 @@ class WallpaperAutoPhotoGroup extends StatelessWidget {
             Expanded(
               child: Text(
                 '$title · $selectedCount of ${photos.length} selected',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
             if (photos.isNotEmpty) ...[
@@ -48,20 +48,22 @@ class WallpaperAutoPhotoGroup extends StatelessWidget {
         ),
         if (photos.isEmpty)
           const Text(
-            'No gallery wallpapers added yet. Add photos from your phone in Wallpaper Studio.',
+            'No personal wallpapers yet. Add photos from your phone in Wallpaper Studio.',
           )
         else
           for (final photo in photos)
             CheckboxListTile(
               dense: true,
-              contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 6),
               value: photo.enabled,
               title: Text(
                 photo.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: const Text('Saved privately on this device'),
+              subtitle: Text('On this device', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               secondary: const Icon(Icons.image_outlined),
               onChanged: busy
                   ? null
