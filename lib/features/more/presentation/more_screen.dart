@@ -6,83 +6,16 @@ import '../../../app/design_system/noor_tokens.dart';
 import '../../../app/locale_controller.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/localization/generated/app_localizations.dart';
-import '../../wallpaper_studio/data/hijri.dart';
-import '../data/islamic_calendar.dart';
-import '../data/ramadan.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
     final mode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
-
-    final items = <(IconData, String, String?)>[
-      (Icons.auto_stories_rounded, l.itemHadith, 'M10'),
-      (Icons.blur_circular_rounded, l.itemDhikr, null),
-      (Icons.favorite_border_rounded, l.itemDuas, null),
-      (Icons.calendar_month_rounded, l.itemCalendar, 'M11'),
-      (Icons.nightlight_round, l.itemRamadan, 'M11'),
-      (Icons.headphones_rounded, l.itemAudio, 'M3'),
-      (Icons.bookmark_border_rounded, l.itemBookmarks, null),
-      (Icons.track_changes_rounded, 'Quran reading plan', null),
-      (Icons.menu_book_rounded, 'Tafseer', null),
-      (Icons.menu_book_outlined, 'Tafseer packs', 'M6'),
-      (Icons.family_restroom_rounded, l.itemFamily, 'M12'),
-    ];
-
-    VoidCallback? tapFor(String title) {
-      if (title == l.itemHadith) return () => context.push('/more/hadith');
-      if (title == l.itemCalendar) return () => context.push('/more/calendar');
-      if (title == l.itemRamadan) return () => context.push('/more/ramadan');
-      if (title == 'Quran reading plan') {
-        return () => context.push('/more/quran-plan');
-      }
-      if (title == l.itemBookmarks) {
-        return () => context.push('/more/bookmarks');
-      }
-      if (title == l.itemDhikr) {
-        return () => context.push('/more/dhikr');
-      }
-      if (title == l.itemDuas) {
-        return () => context.push('/more/duas');
-      }
-      if (title == 'Tafseer') return () => context.push('/more/tafseer');
-      if (title == 'Tafseer packs') {
-        return () => context.push('/more/tafseer-packs');
-      }
-      return null;
-    }
-
-    final offset = ref.watch(hijriOffsetProvider);
-    final clock = DateTime.now();
-    final today = DateTime(clock.year, clock.month, clock.day);
-    final hijri = hijriFromGregorian(today, offsetDays: offset);
-    final ramadan = ramadanInfo(clock, offsetDays: offset);
-
-    Widget? subtitleFor(String title) {
-      if (title == l.itemCalendar) {
-        return Text('${hijri.day} ${hijri.monthName} ${hijri.year} AH');
-      }
-      if (title == l.itemRamadan) {
-        if (ramadan.isRamadan) {
-          return Text('Day ${ramadan.dayNumber} of Ramadan');
-        }
-        final n = ramadan.daysUntilStart;
-        return Text(
-          n == 1 ? 'Ramadan starts tomorrow' : 'Ramadan starts in $n days',
-        );
-      }
-      return null;
-    }
-
-    Widget label(String t) => Text(
-      t,
-      style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w700),
-    );
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -92,143 +25,283 @@ class MoreScreen extends ConsumerWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(NoorSpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          NoorSpacing.md,
+          NoorSpacing.sm,
+          NoorSpacing.md,
+          NoorSpacing.xl,
+        ),
         children: [
-          Text(
-            'Settings',
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
+          _DestinationTile(
+            icon: Icons.person_outline_rounded,
+            title: 'My Info',
+            subtitle: 'Personal details and prayer preferences',
+            onTap: () => context.push('/my-info'),
+            prominent: true,
           ),
-          const SizedBox(height: NoorSpacing.xs),
-          Text(
-            'Personalize Noor and access your Islamic tools.',
-            style: TextStyle(color: cs.onSurfaceVariant),
-          ),
-          const SizedBox(height: NoorSpacing.md),
+          const SizedBox(height: NoorSpacing.sm),
+          _SectionTitle(title: 'Preferences'),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
-              title: const Text('My Info'),
-              subtitle: const Text(
-                'Name, city, language and prayer method. Stored on this device only.',
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push('/my-info'),
-            ),
-          ),
-          const SizedBox(height: NoorSpacing.lg),
-          label(l.appearance),
-          const SizedBox(height: NoorSpacing.sm),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: const Icon(Icons.brightness_auto_rounded),
-                label: Text(l.themeSystem),
-              ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: const Icon(Icons.light_mode_rounded),
-                label: Text(l.themeLight),
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: const Icon(Icons.dark_mode_rounded),
-                label: Text(l.themeDark),
-              ),
-            ],
-            selected: {mode},
-            onSelectionChanged: (s) =>
-                ref.read(themeModeProvider.notifier).setMode(s.first),
-          ),
-          const SizedBox(height: NoorSpacing.lg),
-          label(l.language),
-          const SizedBox(height: NoorSpacing.sm),
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: 'system', label: Text(l.languageSystem)),
-              const ButtonSegment(value: 'en', label: Text('English')),
-              const ButtonSegment(value: 'ur', label: Text('اردو')),
-              const ButtonSegment(value: 'ar', label: Text('الْعَرَبِيَّة')),
-            ],
-            selected: {locale?.languageCode ?? 'system'},
-            onSelectionChanged: (s) => ref
-                .read(localeProvider.notifier)
-                .setLocale(s.first == 'system' ? null : Locale(s.first)),
-          ),
-          const SizedBox(height: NoorSpacing.lg),
-          label(l.sections),
-          const SizedBox(height: NoorSpacing.sm),
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.search_rounded, color: cs.primary),
-              title: const Text('Search all content'),
-              subtitle: const Text(
-                'Quran, translations, Tafseer, Hadith and Duas',
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push('/more/search'),
-            ),
-          ),
-          const SizedBox(height: NoorSpacing.sm),
-          Card(
-            child: Column(
-              children: [
-                for (final item in items)
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: NoorSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   ListTile(
-                    leading: Icon(item.$1, color: cs.primary),
-                    title: Text(item.$2),
-                    subtitle: subtitleFor(item.$2),
-                    onTap: tapFor(item.$2),
-                    trailing: tapFor(item.$2) != null
-                        ? const Icon(Icons.chevron_right_rounded)
-                        : Text(
-                            item.$3 ?? '',
-                            style: TextStyle(color: cs.onSurfaceVariant),
+                    dense: true,
+                    leading: const Icon(Icons.palette_outlined),
+                    title: Text(l.appearance),
+                    subtitle: Text(switch (mode) {
+                      ThemeMode.system => l.themeSystem,
+                      ThemeMode.light => l.themeLight,
+                      ThemeMode.dark => l.themeDark,
+                    }),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md),
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          label: Text(l.themeSystem),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          label: Text(l.themeLight),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          label: Text(l.themeDark),
+                        ),
+                      ],
+                      selected: {mode},
+                      onSelectionChanged: (selection) => ref
+                          .read(themeModeProvider.notifier)
+                          .setMode(selection.first),
+                    ),
+                  ),
+                  const Divider(height: NoorSpacing.lg),
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.language_rounded),
+                    title: Text(l.language),
+                    subtitle: Text(
+                      switch (locale?.languageCode ?? 'system') {
+                        'en' => 'English',
+                        'ur' => 'اردو',
+                        'ar' => 'العربية',
+                        _ => l.languageSystem,
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: NoorSpacing.md),
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: 'system',
+                          label: Text(l.languageSystem),
+                        ),
+                        const ButtonSegment(
+                          value: 'en',
+                          label: Text('English'),
+                        ),
+                        const ButtonSegment(
+                          value: 'ur',
+                          label: Text('اردو'),
+                        ),
+                        const ButtonSegment(
+                          value: 'ar',
+                          label: Text('العربية'),
+                        ),
+                      ],
+                      selected: {locale?.languageCode ?? 'system'},
+                      onSelectionChanged: (selection) => ref
+                          .read(localeProvider.notifier)
+                          .setLocale(
+                            selection.first == 'system'
+                                ? null
+                                : Locale(selection.first),
                           ),
+                    ),
                   ),
-                ListTile(
-                  leading: Icon(Icons.explore_rounded, color: cs.primary),
-                  title: Text(l.itemQibla),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('/more/qibla'),
-                ),
-                ListTile(
-                  leading: Icon(Icons.verified_outlined, color: cs.primary),
-                  title: Text(l.itemSources),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('/more/sources'),
-                ),
-                ListTile(
-                  leading: Icon(Icons.storage_rounded, color: cs.primary),
-                  title: const Text('Storage & downloads'),
-                  subtitle: const Text(
-                    'Review and remove offline Quran audio saved on this device',
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('/more/storage'),
-                ),
-                ListTile(
-                  leading: Icon(Icons.backup_rounded, color: cs.primary),
-                  title: const Text('Backup & restore'),
-                  subtitle: const Text(
-                    'Protect Noor data before changing or reinstalling your phone',
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('/more/backup'),
-                ),
-                ListTile(
-                  leading: Icon(Icons.info_outline_rounded, color: cs.primary),
-                  title: Text(l.aboutTitle),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.push('/more/about'),
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
+          const SizedBox(height: NoorSpacing.lg),
+          _SectionTitle(title: 'Explore'),
+          _DestinationGroup(
+            children: [
+              _DestinationTile(
+                icon: Icons.blur_circular_rounded,
+                title: l.itemDhikr,
+                onTap: () => context.push('/more/dhikr'),
+              ),
+              _DestinationTile(
+                icon: Icons.favorite_border_rounded,
+                title: l.itemDuas,
+                onTap: () => context.push('/more/duas'),
+              ),
+              _DestinationTile(
+                icon: Icons.auto_stories_rounded,
+                title: l.itemHadith,
+                onTap: () => context.push('/more/hadith'),
+              ),
+              _DestinationTile(
+                icon: Icons.calendar_month_rounded,
+                title: l.itemCalendar,
+                onTap: () => context.push('/more/calendar'),
+              ),
+              _DestinationTile(
+                icon: Icons.nightlight_round,
+                title: l.itemRamadan,
+                onTap: () => context.push('/more/ramadan'),
+              ),
+              _DestinationTile(
+                icon: Icons.explore_outlined,
+                title: l.itemQibla,
+                onTap: () => context.push('/more/qibla'),
+                showDivider: false,
+              ),
+            ],
+          ),
+          const SizedBox(height: NoorSpacing.lg),
+          _SectionTitle(title: 'Quran tools'),
+          _DestinationGroup(
+            children: [
+              _DestinationTile(
+                icon: Icons.track_changes_rounded,
+                title: 'Reading plan',
+                onTap: () => context.push('/more/quran-plan'),
+              ),
+              _DestinationTile(
+                icon: Icons.menu_book_rounded,
+                title: 'Tafseer',
+                subtitle: 'Read and manage editions',
+                onTap: () => context.push('/more/tafseer'),
+                showDivider: false,
+              ),
+            ],
+          ),
+          const SizedBox(height: NoorSpacing.lg),
+          _SectionTitle(title: 'App'),
+          _DestinationGroup(
+            children: [
+              _DestinationTile(
+                icon: Icons.storage_outlined,
+                title: 'Storage & downloads',
+                onTap: () => context.push('/more/storage'),
+              ),
+              _DestinationTile(
+                icon: Icons.backup_outlined,
+                title: 'Backup & restore',
+                onTap: () => context.push('/more/backup'),
+              ),
+              _DestinationTile(
+                icon: Icons.verified_outlined,
+                title: l.itemSources,
+                onTap: () => context.push('/more/sources'),
+              ),
+              _DestinationTile(
+                icon: Icons.info_outline_rounded,
+                title: l.aboutTitle,
+                onTap: () => context.push('/more/about'),
+                showDivider: false,
+              ),
+            ],
+          ),
+          const SizedBox(height: NoorSpacing.sm),
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: NoorSpacing.sm),
+            leading: Icon(Icons.search_rounded, color: cs.primary),
+            title: const Text('Search all content'),
+            subtitle: const Text('Quran, Tafseer, Hadith and Duas'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/more/search'),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: NoorSpacing.sm),
+    child: Text(
+      title,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+}
+
+class _DestinationGroup extends StatelessWidget {
+  const _DestinationGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: children),
+  );
+}
+
+class _DestinationTile extends StatelessWidget {
+  const _DestinationTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.prominent = false,
+    this.showDivider = true,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+  final bool prominent;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        ListTile(
+          dense: !prominent,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: NoorSpacing.md,
+            vertical: prominent ? NoorSpacing.xs : 0,
+          ),
+          leading: Icon(icon, color: cs.primary),
+          title: Text(
+            title,
+            style: TextStyle(
+              fontWeight: prominent ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+          subtitle: subtitle == null ? null : Text(subtitle!),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: onTap,
+        ),
+        if (showDivider && !prominent)
+          const Divider(height: 1, indent: 56, endIndent: NoorSpacing.md),
+      ],
     );
   }
 }
