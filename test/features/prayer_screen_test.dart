@@ -98,6 +98,20 @@ void main() {
     expect(p.getDouble('prayer.lat'), 31.5204);
   });
 
+  testWidgets('manual city selection saves approximate coordinates', (tester) async {
+    await tester.pumpWidget(await _host(tester));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enter location manually'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lahore'));
+    await tester.tap(find.text('Save location'));
+    await tester.pumpAndSettle();
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getDouble('prayer.lat'), 31.5204);
+    expect(preferences.getDouble('prayer.lon'), 74.3587);
+    expect(find.text('Fajr'), findsWidgets);
+  });
+
   testWidgets('a saved location shows the times at once', (tester) async {
     await tester.pumpWidget(await _host(tester, prefs: _saved));
     await tester.pumpAndSettle();
