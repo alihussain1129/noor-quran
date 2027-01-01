@@ -60,8 +60,6 @@ class WallpaperMyWallpapersTab extends StatelessWidget {
                   folders: folders,
                   selectedFolder: selectedFolder,
                   busy: busy,
-                  selectedCount: selectedCount,
-                  visibleCount: visibleGallery.length,
                   onAdd: onAdd,
                   onCreateFolder: onCreateFolder,
                   onSelectFolder: onSelectFolder,
