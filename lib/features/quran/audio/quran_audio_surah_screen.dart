@@ -32,6 +32,7 @@ class _QuranAudioSurahScreenState
   double _speed = 1;
   int? _lastRevealedAyah;
   final Map<int, GlobalKey> _ayahKeys = {};
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -47,23 +48,33 @@ class _QuranAudioSurahScreenState
   @override
   void dispose() {
     _audio.removeListener(_onAudioChanged);
+    _scrollController.dispose();
     super.dispose();
   }
 
   void _scheduleAyahReveal(int? ayah) {
     if (ayah == null || ayah == _lastRevealedAyah) return;
-    _lastRevealedAyah = ayah;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final target = _ayahKeys[ayah]?.currentContext;
       if (target != null) {
+        _lastRevealedAyah = ayah;
         Scrollable.ensureVisible(
           target,
           alignment: 0.22,
           duration: const Duration(milliseconds: 260),
           curve: Curves.easeOutCubic,
         );
+        return;
       }
+      if (!_scrollController.hasClients) return;
+      final max = _scrollController.position.maxScrollExtent;
+      final count = surahMetaData[widget.number - 1].ayahs;
+      final ratio = count <= 1 ? 0.0 : ((ayah - 1) / (count - 1)).clamp(0.0, 1.0);
+      _scrollController.jumpTo(max * ratio);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scheduleAyahReveal(ayah);
+      });
     });
   }
 
@@ -184,6 +195,7 @@ class _QuranAudioSurahScreenState
                     style: theme.textTheme.bodyMedium),
               ),
               data: (items) => ListView.separated(
+                controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 itemCount: items.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
