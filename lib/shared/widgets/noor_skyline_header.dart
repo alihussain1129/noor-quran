@@ -17,6 +17,7 @@ class NoorSkylineHeader extends StatelessWidget {
     this.caption,
     this.trailing,
     this.clock,
+    this.compact = false,
   });
   final NoorReaderPalette palette;
   final String title;
@@ -25,11 +26,14 @@ class NoorSkylineHeader extends StatelessWidget {
   final String? caption;
   final Widget? trailing;
   final Widget? clock;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
     final top = MediaQuery.paddingOf(context).top;
+    final headerHeight = compact ? 256.0 : 310.0;
+    final skylineHeight = compact ? 126.0 : 150.0;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
       child: DecoratedBox(
@@ -44,7 +48,7 @@ class NoorSkylineHeader extends StatelessWidget {
           ),
         ),
         child: SizedBox(
-          height: 310 + top,
+          height: headerHeight + top,
           child: Stack(
             children: [
               Positioned.fill(
@@ -58,22 +62,27 @@ class NoorSkylineHeader extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: 150,
+                height: skylineHeight,
                 child: CustomPaint(painter: _SkylinePainter(fill: p.bgBottom)),
               ),
               Positioned(
                 left: 28,
-                top: top + 70,
+                top: top + (compact ? 48 : 70),
                 child: CustomPaint(
                   size: const Size(44, 44),
                   painter: _CrescentPainter(color: p.accent),
                 ),
               ),
               if (trailing != null)
-                Positioned(right: 8, top: top + 4, child: trailing!),
+                Positioned(right: 8, top: top + (compact ? 2 : 4), child: trailing!),
               Positioned.fill(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, top + 44, 16, 100),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    top + (compact ? 26 : 44),
+                    16,
+                    compact ? 78 : 100,
+                  ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Column(
@@ -84,7 +93,7 @@ class NoorSkylineHeader extends StatelessWidget {
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
                             fontFamily: _arabicDisplayFamily,
-                            fontSize: 52,
+                            fontSize: compact ? 44 : 52,
                             height: 1.3,
                             color: p.accent,
                           ),
@@ -92,7 +101,7 @@ class NoorSkylineHeader extends StatelessWidget {
                         Text(
                           title,
                           style: TextStyle(
-                            fontSize: 30,
+                            fontSize: compact ? 27 : 30,
                             fontWeight: FontWeight.w700,
                             color: p.text,
                           ),
