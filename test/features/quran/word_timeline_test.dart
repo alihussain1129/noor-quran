@@ -121,6 +121,78 @@ void main() {
     });
   });
 
+  group('MP3Quran v4 word timings', () {
+    const url =
+        'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/001.mp3';
+
+    test('parses ordered millisecond tuples and preserves repeated words', () {
+      final timeline = WordTimeline.tryParseMp3QuranV4(
+        {
+          'data': {
+            'surah': 1,
+            'words': [
+              [1, 1, 120, 450, 1],
+              [1, 2, 460, 820, 1],
+              [1, 2, 1200, 1500, 2],
+            ],
+          },
+        },
+        expectedSurah: 1,
+        audioUrl: url,
+        durationMs: 45000,
+        audioSha256:
+            '8ee25de09c572e0d90b05090253f4b5a4b33ce52390cc8e0ba30f144c9c55450',
+      )!;
+
+      expect(timeline.words.map((word) => word.position), [1, 2, 2]);
+      expect(timeline.words.map((word) => word.occurrence), [1, 1, 2]);
+      expect(timeline.wordAt(130)?.position, 1);
+      expect(timeline.wordAt(1300)?.occurrence, 2);
+      expect(timeline.audioUrl, url);
+      expect(timeline.audioSha256, isNotEmpty);
+    });
+
+    test('rejects wrong surah, invalid hashes, and overlapping timings', () {
+      final payload = {
+        'data': {
+          'surah': 1,
+          'words': [
+            [1, 1, 100, 500, 1],
+            [1, 2, 450, 700, 1],
+          ],
+        },
+      };
+      expect(
+        WordTimeline.tryParseMp3QuranV4(
+          payload,
+          expectedSurah: 2,
+          audioUrl: url,
+          durationMs: 45000,
+        ),
+        isNull,
+      );
+      expect(
+        WordTimeline.tryParseMp3QuranV4(
+          payload,
+          expectedSurah: 1,
+          audioUrl: url,
+          durationMs: 45000,
+          audioSha256: 'bad',
+        ),
+        isNull,
+      );
+      expect(
+        WordTimeline.tryParseMp3QuranV4(
+          payload,
+          expectedSurah: 1,
+          audioUrl: url,
+          durationMs: 45000,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('wordAt', () {
     final timeline = WordTimeline.tryParse(_payload())!;
 
