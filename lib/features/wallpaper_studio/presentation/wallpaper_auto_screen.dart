@@ -69,6 +69,8 @@ class _WallpaperStudioWithAutoState
       if (previous != null && previous != next) _queueAutoRefresh();
     });
     final cs = Theme.of(context).colorScheme;
+    final rotationEnabled =
+        ref.watch(sharedPrefsProvider).getBool(kAutoEnabledKey) ?? false;
     return Column(
       children: [
         Material(
@@ -116,14 +118,18 @@ class _WallpaperStudioWithAutoState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Live wallpaper settings',
+                                rotationEnabled
+                                    ? 'Automatic rotation is on'
+                                    : 'Automatic rotation is off',
                                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Content, text appearance and automatic rotation.',
+                                rotationEnabled
+                                    ? 'Your selected wallpapers follow your schedule.'
+                                    : 'Choose wallpapers and set a schedule for automatic changes.',
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
