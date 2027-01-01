@@ -5,6 +5,7 @@ import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/tafseer_inline.dart';
 import 'package:noor/features/quran/data/translation_settings.dart';
 import 'package:noor/features/quran/data/translation_providers.dart';
+import 'package:noor/features/quran/data/translation_repository.dart';
 import 'package:noor/features/quran/presentation/reader_content_switches.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
