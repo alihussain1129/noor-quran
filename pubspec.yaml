@@ -30,7 +30,7 @@ dependencies:
   adhan_dart: ^2.0.2
   geolocator: ^14.2.0
   flutter_compass: ^0.8.1
-  gal: ^3.0.1
+  gal: ^3.0.2
   async_wallpaper: ^3.7.0
   workmanager: ^0.10.11
   share_plus: ^13.3.1
