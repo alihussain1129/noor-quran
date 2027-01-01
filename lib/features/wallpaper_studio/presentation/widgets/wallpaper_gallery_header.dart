@@ -68,7 +68,7 @@ class WallpaperGalleryHeader extends StatelessWidget {
               Icon(Icons.photo_library_outlined, color: colors.primary),
               const SizedBox(width: NoorSpacing.sm),
               Expanded(child: Text('${gallery.length} photos', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-              Text('$selectedCount in rotation', style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant)),
+              Text('${gallery.where((item) => item.enabled).length} in rotation', style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant)),
             ],
           ),
         ),
