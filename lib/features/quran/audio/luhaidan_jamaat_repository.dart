@@ -46,7 +46,10 @@ class LuhaidanJamaatEpisode {
   static String offlineFileNameFor(LuhaidanJamaatEpisode episode) {
     final identity = '${episode.id}\n${episode.audioUrl}';
     final digest = sha256.convert(utf8.encode(identity)).toString();
-    return 'jamaat_$digest.mp3';
+    final extension = episode.audioUrl.path.toLowerCase().endsWith('.m4a')
+        ? 'm4a'
+        : 'mp3';
+    return 'jamaat_$digest.$extension';
   }
 
   LuhaidanJamaatEpisode withQuranReference({
