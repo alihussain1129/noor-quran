@@ -827,6 +827,16 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                     },
             ),
           ),
+          if (!_useLuhaidan)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Text(
+                AppLocalizations.of(context).quranTimingSourcePendingReview,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           const Divider(height: 1),
           Expanded(
             child: _loading
