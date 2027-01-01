@@ -5,6 +5,8 @@ import 'package:noor/features/quran/data/reading_position.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late SharedPreferences preferences;
   late ProviderContainer container;
 
