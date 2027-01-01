@@ -98,7 +98,11 @@ class QuranAudioController extends ChangeNotifier {
         response.data,
         expectedSurah: surah,
       );
-      if (timeline == null || timeline.audioUrl != audioUrl) return false;
+      if (timeline == null ||
+          timeline.audioUrl != audioUrl ||
+          !_hasCompleteWordCoverage(timeline, surah)) {
+        return false;
+      }
       final digest = await sha256.bind(audioFile.openRead()).first;
       if (digest.toString() != timeline.audioSha256) return false;
       await _wordTimingCache.write(audioFile, response.data);
@@ -107,6 +111,15 @@ class QuranAudioController extends ChangeNotifier {
       // Timing preparation is optional; never fail a valid audio download.
       return false;
     }
+  }
+
+  bool _hasCompleteWordCoverage(WordTimeline timeline, int surah) {
+    if (surah < 1 || surah > 114) return false;
+    final ayahCount = surahMetaData[surah - 1].ayahs;
+    for (var ayah = 1; ayah <= ayahCount; ayah++) {
+      if (timeline.wordCountForAyah(ayah) == null) return false;
+    }
+    return true;
   }
 
   Future<bool> _timingSourceCleared(
@@ -672,7 +685,9 @@ class QuranAudioController extends ChangeNotifier {
       }
 
       final timeline = WordTimeline.tryParse(raw, expectedSurah: surah);
-      if (timeline == null) return null;
+      if (timeline == null || !_hasCompleteWordCoverage(timeline, surah)) {
+        return null;
+      }
       if (audioUrl != null && timeline.audioUrl != audioUrl) return null;
       if (localFile != null) {
         final digest = await sha256.bind(localFile.openRead()).first;
