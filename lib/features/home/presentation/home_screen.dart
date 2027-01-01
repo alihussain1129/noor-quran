@@ -88,7 +88,7 @@ class HomeScreen extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      tooltip: 'Search all content',
+                      tooltip: l.searchHint,
                       icon: const Icon(Icons.search_rounded),
                       color: p.accentText,
                       onPressed: () => context.push('/more/search'),
