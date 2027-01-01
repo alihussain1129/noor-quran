@@ -45,6 +45,7 @@ class WallpaperContentSection extends ConsumerWidget {
   );
 
   Widget _slider(
+    BuildContext context,
     String label,
     double v,
     double lo,
@@ -247,6 +248,7 @@ class WallpaperContentSection extends ConsumerWidget {
 
         _head(context, 'Text appearance'),
         _slider(
+          context,
           'Arabic size',
           s.arabicScale,
           WallpaperSettings.minTextScale,
@@ -254,6 +256,7 @@ class WallpaperContentSection extends ConsumerWidget {
           (v) => onChanged(s.copyWith(arabicScale: v)),
         ),
         _slider(
+          context,
           'Urdu size',
           s.translationScale,
           WallpaperSettings.minTextScale,
@@ -261,6 +264,7 @@ class WallpaperContentSection extends ConsumerWidget {
           (v) => onChanged(s.copyWith(translationScale: v)),
         ),
         _slider(
+          context,
           'Tafseer size',
           s.tafseerScale,
           WallpaperSettings.minTextScale,
@@ -268,6 +272,7 @@ class WallpaperContentSection extends ConsumerWidget {
           (v) => onChanged(s.copyWith(tafseerScale: v)),
         ),
         _slider(
+          context,
           'Arabic line spacing',
           s.arabicSpacing,
           WallpaperSettings.minLineSpacing,
@@ -275,6 +280,7 @@ class WallpaperContentSection extends ConsumerWidget {
           (v) => onChanged(s.copyWith(arabicSpacing: v)),
         ),
         _slider(
+          context,
           'Urdu line spacing',
           s.translationSpacing,
           WallpaperSettings.minLineSpacing,
@@ -282,6 +288,7 @@ class WallpaperContentSection extends ConsumerWidget {
           (v) => onChanged(s.copyWith(translationSpacing: v)),
         ),
         _slider(
+          context,
           'Tafseer line spacing',
           s.tafseerSpacing,
           WallpaperSettings.minLineSpacing,
@@ -289,6 +296,7 @@ class WallpaperContentSection extends ConsumerWidget {
           (v) => onChanged(s.copyWith(tafseerSpacing: v)),
         ),
         _slider(
+          context,
           'Content spacing',
           s.contentSpacing,
           WallpaperSettings.minContentSpacing,
