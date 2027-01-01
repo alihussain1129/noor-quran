@@ -452,15 +452,16 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
       );
 
       if (_useLuhaidan) {
-        unawaited(
-          _audio.cacheWordTimingForDownloadedAudio(
-            database: ref.read(databaseProvider),
-            audioFile: file,
-            surah: surah,
-            timingUrl: _wordTimingUrl(surah)!,
-            audioUrl: _audioUri(surah).toString(),
-          ),
+        final timingCached = await _audio.cacheWordTimingForDownloadedAudio(
+          database: ref.read(databaseProvider),
+          audioFile: file,
+          surah: surah,
+          timingUrl: _wordTimingUrl(surah)!,
+          audioUrl: _audioUri(surah).toString(),
         );
+        if (!timingCached && mounted) {
+          _message(AppLocalizations.of(context).quranTimingUnavailable);
+        }
       }
 
       if (!mounted) return;
