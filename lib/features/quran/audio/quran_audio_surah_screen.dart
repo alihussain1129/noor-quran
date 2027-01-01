@@ -37,6 +37,11 @@ class _QuranAudioSurahScreenState
   void initState() {
     super.initState();
     _audio.addListener(_onAudioChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scheduleAyahReveal(_audio.playingSurah == widget.number
+          ? _audio.currentAyah
+          : null);
+    });
   }
 
   @override
@@ -45,25 +50,28 @@ class _QuranAudioSurahScreenState
     super.dispose();
   }
 
+  void _scheduleAyahReveal(int? ayah) {
+    if (ayah == null || ayah == _lastRevealedAyah) return;
+    _lastRevealedAyah = ayah;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final target = _ayahKeys[ayah]?.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.22,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
+  }
+
   void _onAudioChanged() {
     if (!mounted) return;
     final ayah = _audio.playingSurah == widget.number ? _audio.currentAyah : null;
     setState(() {});
-    if (ayah != null && ayah != _lastRevealedAyah) {
-      _lastRevealedAyah = ayah;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final target = _ayahKeys[ayah]?.currentContext;
-        if (target != null) {
-          Scrollable.ensureVisible(
-            target,
-            alignment: 0.22,
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-          );
-        }
-      });
-    }
+    _scheduleAyahReveal(ayah);
   }
 
   @override
@@ -78,6 +86,12 @@ class _QuranAudioSurahScreenState
       appBar: AppBar(
         title: const Text('Quran audio'),
         actions: [
+          if (_audio.playingSurah == widget.number)
+            IconButton(
+              tooltip: 'Stop playback to change reciter',
+              icon: const Icon(Icons.stop_rounded),
+              onPressed: _audio.stop,
+            ),
           IconButton(
             tooltip: 'Reciter and audio downloads',
             icon: const Icon(Icons.library_music_outlined),
@@ -175,7 +189,7 @@ class _QuranAudioSurahScreenState
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final ayah = items[index];
-                  final ayahKey = _ayahKeys.putIfAbsent(ayah.number, GlobalKey.new);
+                  final ayahKey = _ayahKeys.putIfAbsent(ayah.number, () => GlobalKey());
                   final selected = currentAyah == ayah.number;
                   return Material(
                     key: ayahKey,
