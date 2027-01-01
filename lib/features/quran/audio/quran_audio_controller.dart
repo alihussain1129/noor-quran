@@ -114,7 +114,7 @@ class QuranAudioController extends ChangeNotifier {
     String? wordTimingUrl,
     String? timingAudioUrl,
     bool cacheWordTimings = true,
-    bool fallbackToAyahTiming = false,
+    bool allowAyahTiming = false,
     VoidCallback? onPlaybackStarted,
   }) async {
     final generation = ++_generation;
@@ -228,8 +228,7 @@ class QuranAudioController extends ChangeNotifier {
             audioMs: audioMs,
             cacheLocally: cacheWordTimings,
           );
-    final timeline = wordTimeline == null &&
-            (wordTimingUrl == null || fallbackToAyahTiming)
+    final timeline = wordTimeline == null && allowAyahTiming
         ? await _loadTimeline(db, surah, audioMs)
         : null;
     if (generation != _generation) return false;
