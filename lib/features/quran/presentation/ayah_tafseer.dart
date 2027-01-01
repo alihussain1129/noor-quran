@@ -40,23 +40,88 @@ class AyahTafseer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final urduFont = ref.watch(readerSettingsProvider).urduFont;
     final s = ref.watch(tafseerInlineProvider);
     if (!s.enabled) return const SizedBox.shrink();
-    final packs = ref
-        .watch(tafseerBlocksPacksProvider)
-        .maybeWhen(
-          data: (v) => v,
-          orElse: () => const <TafseerBlocksPackInfo>[],
-        );
-    final pack = selectedInlinePack(packs, s.packId);
-    if (pack == null) return const SizedBox.shrink();
-    final blocks = ref
-        .watch(tafseerSurahBlocksProvider((pack: pack.id, surah: surah)))
-        .maybeWhen(data: (m) => m[ayah], orElse: () => null);
-    if (blocks == null || blocks.isEmpty) return const SizedBox.shrink();
 
+    final packsState = ref.watch(tafseerBlocksPacksProvider);
+    return packsState.when(
+      loading: () => _status(context, loading: true),
+      error: (_, _) => _status(
+        context,
+        onRetry: () => ref.invalidate(tafseerBlocksPacksProvider),
+      ),
+      data: (packs) {
+        final pack = selectedInlinePack(packs, s.packId);
+        if (pack == null) return const SizedBox.shrink();
+        final blocksState = ref.watch(
+          tafseerSurahBlocksProvider((pack: pack.id, surah: surah)),
+        );
+        return blocksState.when(
+          loading: () => _status(context, loading: true),
+          error: (_, _) => _status(
+            context,
+            onRetry: () => ref.invalidate(
+              tafseerSurahBlocksProvider((pack: pack.id, surah: surah)),
+            ),
+          ),
+          data: (byAyah) {
+            final blocks = byAyah[ayah] ?? const <TafseerBlock>[];
+            if (blocks.isEmpty) return const SizedBox.shrink();
+            return _content(
+              context,
+              ref,
+              pack,
+              blocks,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _status(
+    BuildContext context, {
+    bool loading = false,
+    VoidCallback? onRetry,
+  }) {
     final l = AppLocalizations.of(context);
+    final p = palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          if (loading)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+            )
+          else
+            Icon(Icons.info_outline_rounded, size: 16, color: p.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              loading ? l.tafseerLoading : l.tafseerCouldNotRead,
+              style: TextStyle(color: p.muted, fontSize: 12),
+            ),
+          ),
+          if (onRetry != null)
+            TextButton(
+              onPressed: onRetry,
+              child: Text(l.quranTryAgain),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    TafseerBlocksPackInfo pack,
+    List<TafseerBlock> blocks,
+  ) {
+    final urduFont = ref.watch(readerSettingsProvider).urduFont;
     final p = palette;
     final dir = pack.isRtl ? TextDirection.rtl : TextDirection.ltr;
     final urdu = isUrduLanguage(pack.language);
@@ -94,7 +159,10 @@ class AyahTafseer extends ConsumerWidget {
           ),
           if (b.ayahEnd > b.ayahStart)
             Text(
-              l.tafseerCovers(b.ayahStart, b.ayahEnd),
+              AppLocalizations.of(context).tafseerCovers(
+                b.ayahStart,
+                b.ayahEnd,
+              ),
               style: TextStyle(color: label, fontSize: 11),
             ),
           const SizedBox(height: 2),
@@ -149,9 +217,15 @@ class TafseerToggles extends ConsumerWidget {
           ),
         ),
       ),
-      error: (_, _) => Text(
-        l.tafseerCouldNotRead,
-        style: Theme.of(context).textTheme.bodySmall,
+      error: (_, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.tafseerCouldNotRead),
+          TextButton(
+            onPressed: () => ref.invalidate(tafseerBlocksPacksProvider),
+            child: Text(l.quranTryAgain),
+          ),
+        ],
       ),
       data: (packs) {
         if (packs.isEmpty) {
@@ -172,7 +246,7 @@ class TafseerToggles extends ConsumerWidget {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Tafseer under each ayah'),
+              title: Text(l.tafseerUnderEachAyah),
               subtitle: Text('${sel.title} · ${sel.author}'),
               value: s.enabled,
               onChanged: (v) => n.setEnabled(v),
