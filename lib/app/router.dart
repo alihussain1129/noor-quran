@@ -137,7 +137,7 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                 GoRoute(
                   path: 'settings',
                   builder: (_, _) => Scaffold(
-                    appBar: AppBar(title: const Text('Quran preferences')),
+                    appBar: AppBar(title: const Text('Quran Settings')),
                     body: const QuranSettingsScreen(),
                   ),
                 ),
