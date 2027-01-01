@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_player.dart';
 import 'word_timeline.dart';
+import 'word_timing_cache.dart';
+import '../data/surah_meta_data.dart';
 
 const _reciterId = 'mp3quran:123';
 const _timingReadId = 123;
@@ -25,6 +27,7 @@ class QuranAudioController extends ChangeNotifier {
 
   final QuranAudioPlayer _player = QuranAudioPlayer.instance;
   final Dio _dio = Dio();
+  final QuranWordTimingCache _wordTimingCache = QuranWordTimingCache();
 
   int? _playingSurah;
   String? _playingReciterId;
@@ -129,6 +132,12 @@ class QuranAudioController extends ChangeNotifier {
     }
     if (generation != _generation) return false;
 
+    // Resume immediately after the audio source is ready. Timing metadata may
+    // be unavailable offline, but it must never hold the recording at 0:00.
+    if (initialPosition != null && initialPosition > Duration.zero) {
+      await _player.seek(initialPosition);
+    }
+
     // Notify the UI as soon as the audio source is ready and playback has
     // started. Timing downloads continue afterwards and must not delay opening
     // the corresponding Surah reader.
@@ -140,6 +149,8 @@ class QuranAudioController extends ChangeNotifier {
       audioUrl: audioUrl,
       reciterId: reciterId,
       wordTimingUrl: wordTimingUrl,
+      initialPosition: initialPosition,
+      startingAyah: startingAyah,
     );
     _positionSaveSub = _player.positionStream.listen((position) {
       if (position.inSeconds > 0 && position.inSeconds % 5 == 0) {
@@ -179,9 +190,8 @@ class QuranAudioController extends ChangeNotifier {
     _wordTimeline = wordTimeline;
     _positionSub = _player.positionStream.listen(_onPosition);
     if (initialPosition != null && initialPosition > Duration.zero) {
-      await _player.seek(initialPosition);
-      _onPosition(initialPosition);
-      await _savePlaybackPosition(initialPosition, force: true);
+      _onPosition(_player.player.position);
+      await _savePlaybackPosition(_player.player.position, force: true);
     } else if (startingAyah > 1) {
       await seekToAyah(startingAyah);
     } else {
@@ -458,6 +468,8 @@ class QuranAudioController extends ChangeNotifier {
     required String? audioUrl,
     required String? reciterId,
     required String? wordTimingUrl,
+    required Duration? initialPosition,
+    required int startingAyah,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -469,8 +481,11 @@ class QuranAudioController extends ChangeNotifier {
         'quran_audio.last_word_timing_url',
         wordTimingUrl ?? '',
       );
-      await prefs.setInt('quran_audio.last_position_ms', 0);
-      await prefs.setInt('quran_audio.last_ayah', 1);
+      await prefs.setInt(
+        'quran_audio.last_position_ms',
+        initialPosition?.inMilliseconds ?? 0,
+      );
+      await prefs.setInt('quran_audio.last_ayah', startingAyah);
     } catch (_) {
       // Playback must remain available if preference storage is unavailable.
     }
@@ -528,30 +543,48 @@ class QuranAudioController extends ChangeNotifier {
     required String? localPath,
     required int? audioMs,
   }) async {
-    try {
-      final response = await _dio.get<dynamic>(
-        url,
-        options: Options(
-          responseType: ResponseType.json,
-          receiveTimeout: const Duration(seconds: 30),
-        ),
-      );
-      final timeline = WordTimeline.tryParse(
-        response.data,
-        expectedSurah: surah,
-      );
-      if (timeline == null) return null;
+    final localFile = localPath == null ? null : File(localPath);
 
-      // Never apply timestamps to a different recitation file.
+    Future<WordTimeline?> parseAndVerify(Object? raw) async {
+      final timeline = WordTimeline.tryParse(raw, expectedSurah: surah);
+      if (timeline == null) return null;
       if (audioUrl != null && timeline.audioUrl != audioUrl) return null;
-      if (localPath != null) {
-        final digest = await sha256.bind(File(localPath).openRead()).first;
+      if (localFile != null) {
+        final digest = await sha256.bind(localFile.openRead()).first;
         if (digest.toString() != timeline.audioSha256) return null;
       }
       if (audioMs != null &&
           (timeline.durationMs - audioMs).abs() >
               AyahTimeline.durationToleranceMs) {
         return null;
+      }
+      return timeline;
+    }
+
+    // A downloaded recording can keep its verified timing data beside it,
+    // allowing word highlighting to work without a network.
+    if (localFile != null) {
+      final cached = await _wordTimingCache.read(localFile);
+      if (cached != null) {
+        final timeline = await parseAndVerify(cached);
+        if (timeline != null) return timeline;
+        await _wordTimingCache.remove(localFile);
+      }
+    }
+
+    try {
+      final response = await _dio.get<dynamic>(
+        url,
+        options: Options(
+          responseType: ResponseType.json,
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 6),
+        ),
+      );
+      final timeline = await parseAndVerify(response.data);
+      if (timeline == null) return null;
+      if (localFile != null) {
+        await _wordTimingCache.write(localFile, response.data);
       }
       return timeline;
     } catch (_) {
@@ -576,7 +609,11 @@ class QuranAudioController extends ChangeNotifier {
       final raw = data is Map ? data['ayat_timing'] : data;
       final spans = AyahTimeline.parseSpans(raw);
       if (spans == null) return null;
-      final timeline = AyahTimeline.tryCreate(spans, audioMs: audioMs);
+      final timeline = AyahTimeline.tryCreate(
+        spans,
+        audioMs: audioMs,
+        expectedAyahCount: surahMetaData[surah - 1].ayahs,
+      );
       if (timeline == null) return null;
       await _writeCache(db, surah, timeline.spans);
       return timeline;
@@ -602,7 +639,11 @@ class QuranAudioController extends ChangeNotifier {
             (row['end_ms'] as num).toInt(),
           ),
       ];
-      return AyahTimeline.tryCreate(spans, audioMs: audioMs);
+      return AyahTimeline.tryCreate(
+        spans,
+        audioMs: audioMs,
+        expectedAyahCount: surahMetaData[surah - 1].ayahs,
+      );
     } catch (_) {
       return null;
     }
