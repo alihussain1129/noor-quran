@@ -1,11 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/reading_position.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   late SharedPreferences preferences;
   late ProviderContainer container;
 
@@ -38,13 +37,12 @@ void main() {
 
   test('persists reading history between provider containers', () async {
     await container.read(lastReadProvider.notifier).save(36, 12);
-    container.dispose();
-
-    container = ProviderContainer(
+    final restored = ProviderContainer(
       overrides: [sharedPrefsProvider.overrideWithValue(preferences)],
     );
+    addTearDown(restored.dispose);
 
-    final history = container.read(readingHistoryProvider);
+    final history = restored.read(readingHistoryProvider);
     expect(history.single.surah, 36);
     expect(history.single.ayah, 12);
   });
