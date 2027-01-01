@@ -189,10 +189,10 @@ class _QuranAudioSurahScreenState
                     onPlaybackStarted: (surah, ayah) {
                       if (context.mounted) {
                         context.go(
-                    _audio.isExternalPlayback
-                        ? '/quran/surah/$surah?ayah=$ayah'
-                        : '/quran/audio/surah/$surah?ayah=$ayah',
-                  );
+                          _audio.isExternalPlayback
+                              ? '/quran/surah/$surah?ayah=$ayah'
+                              : '/quran/audio/surah/$surah?ayah=$ayah',
+                        );
                       }
                     },
                   ),
