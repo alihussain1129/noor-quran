@@ -155,16 +155,23 @@ class WallpaperRotationSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            top: NoorSpacing.lg,
-            bottom: NoorSpacing.sm,
-          ),
-          child: Text(
-            'When to change',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+          padding: const EdgeInsets.only(top: NoorSpacing.md, bottom: NoorSpacing.sm),
+          child: Row(
+            children: [
+              Container(
+                width: 3,
+                height: 17,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Text(
+                'Change schedule',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ],
           ),
         ),
         Wrap(
@@ -191,7 +198,9 @@ class WallpaperRotationSection extends StatelessWidget {
           ),
         const SizedBox(height: NoorSpacing.md),
         SwitchListTile(
-          contentPadding: EdgeInsets.zero,
+          dense: true,
+          visualDensity: VisualDensity.compact,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
           title: const Text('Use a custom interval'),
           subtitle: const Text(
             'Set any interval from 1 minute up to 365 days. '
