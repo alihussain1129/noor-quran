@@ -230,5 +230,6 @@
   "readerReadingMode": "وضع القراءة",
   "readerTranslationTafseer": "الترجمة والتفسير",
   "readerTextAppearance": "النص والرسم",
-  "readerAudioHighlighting": "تمييز التلاوة"
+  "readerAudioHighlighting": "تمييز التلاوة",
+  "taraweehOfflineUnavailable": "التنزيلات غير المتصلة معطّلة حتى مراجعة إذن ناشر البودكاست بالتخزين. يظل الاستماع عبر الإنترنت متاحًا."
 }
