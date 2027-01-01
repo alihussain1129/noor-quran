@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/core/localization/generated/app_localizations.dart';
 import 'package:noor/core/storage/prefs.dart';
 import 'package:noor/features/quran/data/tafseer_inline.dart';
 import 'package:noor/features/quran/data/translation_settings.dart';
@@ -106,8 +107,10 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: c,
-        child: const MaterialApp(
-          home: Scaffold(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
             body: ReaderContentSwitches(
               accent: Colors.green,
               text: Colors.black,
@@ -127,8 +130,10 @@ void main() {
     await t.pumpWidget(
       UncontrolledProviderScope(
         container: c,
-        child: const MaterialApp(
-          home: Scaffold(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
             body: ReaderContentSwitches(
               accent: Colors.green,
               text: Colors.black,
