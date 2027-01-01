@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xml/xml.dart';
 
 import '../data/surah_meta_data.dart';
+import 'podcast_transcript_aligner.dart';
 
 const luhaidanJamaatPodcastFeed =
     'https://anchor.fm/s/110841e10/podcast/rss';
@@ -20,6 +21,7 @@ class LuhaidanJamaatEpisode {
     this.surahNumber,
     this.startAyah,
     this.endAyah,
+    this.transcriptUrl,
   });
 
   final String id;
@@ -30,6 +32,7 @@ class LuhaidanJamaatEpisode {
   final int? surahNumber;
   final int? startAyah;
   final int? endAyah;
+  final Uri? transcriptUrl;
 
   bool get hasSurahReference => surahNumber != null;
 
@@ -50,6 +53,7 @@ class LuhaidanJamaatEpisode {
       surahNumber: surahNumber,
       startAyah: startAyah,
       endAyah: endAyah,
+      transcriptUrl: transcriptUrl,
     );
   }
 }
@@ -140,6 +144,30 @@ class LuhaidanJamaatRepository {
 
   static const _episodeCacheKey = 'quran.taraweeh.luhaidan.episodes.v1';
 
+  /// Downloads an explicitly published word-timed WebVTT transcript.
+  /// Sentence-level captions are not converted into invented word timings.
+  Future<List<PodcastTranscriptCue>?> fetchWordTranscript(
+    LuhaidanJamaatEpisode episode,
+  ) async {
+    final uri = episode.transcriptUrl;
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+    final response = await _dio.get<String>(
+      uri.toString(),
+      options: Options(
+        responseType: ResponseType.plain,
+        followRedirects: true,
+        receiveTimeout: const Duration(seconds: 30),
+        headers: const {'Accept': 'text/vtt, text/plain'},
+      ),
+    );
+    final body = response.data;
+    if (body == null || body.isEmpty || body.length > 2 * 1024 * 1024) {
+      return null;
+    }
+    final cues = PodcastTranscriptAligner.parseWebVtt(body);
+    return cues.isEmpty ? null : cues;
+  }
+
   Future<void> _saveCachedEpisodes(
     List<LuhaidanJamaatEpisode> episodes,
   ) async {
@@ -158,6 +186,7 @@ class LuhaidanJamaatRepository {
               'surahNumber': episode.surahNumber,
               'startAyah': episode.startAyah,
               'endAyah': episode.endAyah,
+              'transcriptUrl': episode.transcriptUrl?.toString(),
             },
         ]),
       );
@@ -189,6 +218,8 @@ class LuhaidanJamaatRepository {
         final surah = item['surahNumber'];
         final start = item['startAyah'];
         final end = item['endAyah'];
+        final transcript = item['transcriptUrl']?.toString();
+        final transcriptUri = transcript == null ? null : Uri.tryParse(transcript);
         episodes.add(LuhaidanJamaatEpisode(
           id: id,
           title: title,
@@ -202,6 +233,7 @@ class LuhaidanJamaatRepository {
           surahNumber: surah is int ? surah : null,
           startAyah: start is int ? start : null,
           endAyah: end is int ? end : null,
+          transcriptUrl: transcriptUri != null && transcriptUri.scheme == 'https' && transcriptUri.host.isNotEmpty ? transcriptUri : null,
         ));
       }
       return List.unmodifiable(episodes);
@@ -248,6 +280,7 @@ class LuhaidanJamaatRepository {
           surahNumber: reference.surahNumber,
           startAyah: reference.startAyah,
           endAyah: reference.endAyah,
+          transcriptUrl: transcriptUrl,
         ),
       );
     }
@@ -373,6 +406,18 @@ class LuhaidanJamaatRepository {
           publishedAt = HttpDate.parse(publishedText).toUtc();
         } on FormatException {
           publishedAt = DateTime.tryParse(publishedText)?.toUtc();
+        }
+      }
+
+      Uri? transcriptUrl;
+      for (final element in item.descendants.whereType<XmlElement>()) {
+        if (element.name.local == 'transcript') {
+          final candidate = element.getAttribute('url');
+          final type = element.getAttribute('type')?.toLowerCase() ?? '';
+          final uri = candidate == null ? null : Uri.tryParse(candidate);
+          if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty && (type.contains('vtt') || type.contains('webvtt'))) {
+            transcriptUrl = uri;
+          }
         }
       }
 
