@@ -382,6 +382,23 @@ void main() {
     },
   );
 
+  testWidgets('reading mode is grouped in reader settings', (tester) async {
+    await tester.pumpWidget(await _host(2, ayah: 2, ayahMode: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Reading settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reading mode'), findsOneWidget);
+    expect(find.text('Continuous'), findsOneWidget);
+    expect(find.text('Ayah by Ayah'), findsOneWidget);
+
+    await tester.tap(find.text('Continuous'));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('reader.mode'), 0);
+  });
+
   testWidgets('a translation can be hidden from the reading settings', (
     tester,
   ) async {
