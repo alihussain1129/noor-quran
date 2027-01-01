@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/design_system/noor_tokens.dart';
 import '../../../core/content/content_providers.dart';
 import '../audio/quran_audio_downloads.dart';
+import '../audio/quran_audio_controller.dart';
 import '../data/surah_meta_data.dart';
 
 class QuranDownloadsScreen extends ConsumerStatefulWidget {
@@ -97,18 +98,29 @@ class _QuranDownloadsScreenState extends ConsumerState<QuranDownloadsScreen> {
     );
     if (confirmed != true) return;
     try {
-      await _downloads.remove(file);
       final name = file.uri.pathSegments.last;
       final reciterId = name.startsWith('luhaidan_')
           ? 'mp3quran:luhaidan'
           : 'mp3quran:123';
       final surah = _surahNumber(file);
+      final audio = QuranAudioController.instance;
+      if (surah != null &&
+          audio.playingSurah == surah &&
+          audio.playingReciterId == reciterId) {
+        await audio.stop();
+      }
+      await _downloads.remove(file);
       if (surah != null) {
-        await ref.read(databaseProvider).delete(
-          'quran_audio_download',
-          where: 'reciter_id = ? AND surah = ?',
-          whereArgs: [reciterId, surah],
-        );
+        try {
+          await ref.read(databaseProvider).delete(
+            'quran_audio_download',
+            where: 'reciter_id = ? AND surah = ?',
+            whereArgs: [reciterId, surah],
+          );
+        } catch (_) {
+          // The audio file is already removed; the next download will repair
+          // its catalogue record.
+        }
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Download removed.')));
