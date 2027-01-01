@@ -315,5 +315,6 @@
   "quranTimingUnavailable": "This recording can still play, but synchronized Ayah timings are unavailable.",
   "quranWordTimingNotice": "Word highlighting uses automatic timing and may not be exact.",
   "quranLoadError": "We couldn't load the Quran text. Your saved reading position is safe. Please try again.",
-  "quranTryAgain": "Try again"
+  "quranTryAgain": "Try again",
+  "quranAudioDownloads": "Quran audio & downloads"
 }
