@@ -27,7 +27,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('Preferences'), findsOneWidget);
-    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Worship & learning'), findsOneWidget);
     expect(find.text('Quran tools'), findsOneWidget);
     expect(find.text('Reading plan'), findsOneWidget);
     expect(find.text('Storage & downloads'), findsOneWidget);
