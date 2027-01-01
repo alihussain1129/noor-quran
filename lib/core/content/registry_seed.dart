@@ -28,7 +28,7 @@ Future<void> seedContentRegistry(Database db) async {
     {
       'id': 'mp3quran_audio',
       'name': 'MP3Quran.net',
-      'url': 'https://www.mp3quran.net/eng/privacy/',
+      'url': 'https://www.mp3quran.org/eng/privacy',
       'category': 'quran_audio',
       'notes':
           'MP3Quran.net recitation audio. Personal offline storage is covered '
