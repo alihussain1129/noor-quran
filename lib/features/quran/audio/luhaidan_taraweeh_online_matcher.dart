@@ -41,34 +41,48 @@ class LuhaidanTaraweehOnlineMatcher {
     }
 
     try {
-      Object? payload;
+      // A stale or malformed sidecar must not permanently block recovery.
+      // Validate the cache first; if it does not match this exact recording,
+      // retry the authoritative timing endpoint while online.
       if (localFile != null) {
-        payload = await _timingCache.read(localFile);
-      }
-      if (payload == null) {
-        final response = await _dio.get<dynamic>(
-          quranWordTimingUrlFor(surah, luhaidan: true),
-          options: Options(
-            responseType: ResponseType.json,
-            connectTimeout: const Duration(seconds: 5),
-            receiveTimeout: const Duration(seconds: 10),
-          ),
+        final cachedPayload = await _timingCache.read(localFile);
+        final cachedTimeline = WordTimeline.tryParse(
+          cachedPayload,
+          expectedSurah: surah,
         );
-        payload = response.data;
+        if (cachedTimeline != null &&
+            await _matchesExactAudio(
+              episode: episode,
+              timeline: cachedTimeline,
+              actualDurationMs: actualDurationMs,
+              localFile: localFile,
+            )) {
+          return cachedTimeline;
+        }
       }
+
+      final response = await _dio.get<dynamic>(
+        quranWordTimingUrlFor(surah, luhaidan: true),
+        options: Options(
+          responseType: ResponseType.json,
+          connectTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      final payload = response.data;
       final wordTimeline = WordTimeline.tryParse(
         payload,
         expectedSurah: surah,
       );
-      if (wordTimeline == null) return null;
-
-      final exactAudioMatch = await _matchesExactAudio(
-        episode: episode,
-        timeline: wordTimeline,
-        actualDurationMs: actualDurationMs,
-        localFile: localFile,
-      );
-      if (!exactAudioMatch) return null;
+      if (wordTimeline == null ||
+          !await _matchesExactAudio(
+            episode: episode,
+            timeline: wordTimeline,
+            actualDurationMs: actualDurationMs,
+            localFile: localFile,
+          )) {
+        return null;
+      }
 
       // Cache timing metadata only beside a local episode file whose hash
       // has already matched the dataset. Never cache timings by episode title.
