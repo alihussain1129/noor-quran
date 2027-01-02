@@ -106,7 +106,6 @@ class _TaraweehPassageScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text('${meta.transliteration} · Taraweeh'),
-        subtitle: null,
       ),
       body: data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
