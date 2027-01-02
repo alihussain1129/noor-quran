@@ -549,7 +549,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       // be the exact timed file (SHA-256 for a local copy, or canonical
       // redirect URL plus matching decoded duration for a stream).
       WordTimeline? matchedWordTimeline;
-      if (timeline == null && await _wordTimingStorageApproved()) {
+      if (await _wordTimingStorageApproved()) {
         final durationMs = await _decodedDurationMs();
         if (durationMs != null) {
           matchedWordTimeline = await _onlineMatcher.matchWords(
