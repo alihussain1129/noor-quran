@@ -30,11 +30,13 @@ class _TaraweehPassageScreenState
     extends ConsumerState<TaraweehPassageScreen> {
   final QuranAudioController _audio = QuranAudioController.instance;
   final Map<int, GlobalKey> _ayahKeys = {};
+  int? _lastScrolledAyah;
 
   @override
   void initState() {
     super.initState();
     _audio.addListener(_onPlaybackChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onPlaybackChanged());
   }
 
   @override
@@ -50,9 +52,13 @@ class _TaraweehPassageScreenState
       return;
     }
     final ayah = _audio.currentAyah;
-    if (ayah == null || ayah < widget.startAyah || ayah > widget.endAyah) {
+    if (ayah == null ||
+        ayah < widget.startAyah ||
+        ayah > widget.endAyah ||
+        ayah == _lastScrolledAyah) {
       return;
     }
+    _lastScrolledAyah = ayah;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = _ayahKeys[ayah]?.currentContext;
       if (mounted && context != null) {
