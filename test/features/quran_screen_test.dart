@@ -94,7 +94,7 @@ void main() {
     await tester.pumpWidget(await _host(_two));
     await tester.pumpAndSettle();
     expect(find.text('Read'), findsOneWidget);
-    expect(find.text('Listen'), findsOneWidget);
+    expect(find.text('Audio'), findsOneWidget);
     expect(find.text('My Library'), findsOneWidget);
 
     expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
