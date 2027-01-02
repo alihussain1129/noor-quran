@@ -41,9 +41,20 @@ import 'translation_toggles.dart';
 const _lastAyahSentinel = 9999;
 
 class SurahScreen extends ConsumerStatefulWidget {
-  const SurahScreen({super.key, required this.number, this.initialAyah});
+  const SurahScreen({
+    super.key,
+    required this.number,
+    this.initialAyah,
+    this.passageStartAyah,
+    this.passageEndAyah,
+    this.episodeId,
+  });
   final int number;
   final int? initialAyah;
+  /// When set, reuse the normal reader UI but expose only this recording's passage.
+  final int? passageStartAyah;
+  final int? passageEndAyah;
+  final String? episodeId;
 
   @override
   ConsumerState<SurahScreen> createState() => _SurahScreenState();
@@ -58,10 +69,16 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
     super.initState();
     QuranAudioController.instance.addListener(_onAudio);
     final last = ref.read(lastReadProvider);
-    _ayah =
-        widget.initialAyah ??
+    _ayah = widget.initialAyah ??
+        widget.passageStartAyah ??
         (last != null && last.surah == widget.number ? last.ayah : 1);
     if (_ayah < 1) _ayah = 1;
+    if (widget.passageStartAyah != null && _ayah < widget.passageStartAyah!) {
+      _ayah = widget.passageStartAyah!;
+    }
+    if (widget.passageEndAyah != null && _ayah > widget.passageEndAyah!) {
+      _ayah = widget.passageEndAyah!;
+    }
   }
 
   void _persist(int a) =>
@@ -82,8 +99,14 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
       setState(() {});
       return;
     }
+    if (widget.episodeId != null && audio.playingExternalId != widget.episodeId) {
+      return;
+    }
     final ayah = audio.currentAyah;
-    if (ayah == null || ayah == _ayah) {
+    if (ayah == null ||
+        (widget.passageStartAyah != null && ayah < widget.passageStartAyah!) ||
+        (widget.passageEndAyah != null && ayah > widget.passageEndAyah!) ||
+        ayah == _ayah) {
       // Rebuild the live status even when playback has entered a verified
       // timing gap or the first synchronized Ayah matches the opening route.
       setState(() {});
@@ -369,6 +392,15 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                     firstAyahText: list.first.text,
                     standardBismillah: bismillah,
                   );
+            final passageStart = widget.passageStartAyah ?? 1;
+            final passageEnd = widget.passageEndAyah ?? list.length;
+            final visibleAyahs = widget.passageStartAyah == null
+                ? list
+                : list.where((item) => item.number >= passageStart && item.number <= passageEnd).toList(growable: false);
+            if (visibleAyahs.isEmpty || visibleAyahs.length != passageEnd - passageStart + 1) {
+              return const Center(child: Text('The selected Taraweeh passage is unavailable.'));
+            }
+            final localAyah = (_ayah - passageStart + 1).clamp(1, visibleAyahs.length);
             if (!_opened) {
               _opened = true;
               if (_ayah > list.length) _ayah = list.length;
@@ -386,8 +418,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   ? audio.currentAyah
                   : _ayah;
               return _ContinuousView(
-                ayahs: list,
-                current: _ayah,
+                ayahs: visibleAyahs,
+                current: localAyah,
                 highlightedAyah: highlightedAyah,
                 size: settings.arabicSize,
                 height: settings.lineHeight,
@@ -398,14 +430,17 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                     ? 'Quran text: Quran Foundation (Content Sync)'
                     : l.quranCredit,
                 header: header,
-                onVisibleAyah: _setAyah,
+                onVisibleAyah: (local) => _setAyah(
+                  local + passageStart - 1,
+                  persist: widget.passageStartAyah == null,
+                ),
               );
             }
-            final index = _ayah.clamp(1, list.length);
+            final index = localAyah;
             return _AyahView(
-              ayahs: list,
+              ayahs: visibleAyahs,
               surah: n,
-              current: _ayah,
+              current: localAyah,
               size: settings.arabicSize,
               height: settings.lineHeight,
               scriptEditionId: activeEditionId,
@@ -413,20 +448,23 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               header: header,
               marked: marked,
               wordHighlightEnabled: settings.wordHighlightEnabled,
-              onSelect: _setAyah,
+              onSelect: (local) => _setAyah(
+                local + passageStart - 1,
+                persist: widget.passageStartAyah == null,
+              ),
               onBookmark: () => unawaited(_toggleBookmark(marked)),
               onCopy: () => unawaited(
                 _copy(
-                  list[index - 1],
+                  visibleAyahs[index - 1],
                   meta,
-                  openingBismillah: index == 1 ? openingBismillah : null,
+                  openingBismillah: visibleAyahs[index - 1].number == 1 ? openingBismillah : null,
                   editionId: activeEditionId,
                 ),
               ),
               onPlay: () => showQuranAudioSheet(
                 context,
                 surah: n,
-                ayah: index,
+                ayah: visibleAyahs[index - 1].number,
                 onAyahChanged: _setAyah,
                 onPlaybackStarted: (surah, ayah) {
                   if (surah != n) {
@@ -439,13 +477,13 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                   }
                 },
               ),
-              onTafseer: () => unawaited(_openTafseer(n, index)),
-              onPrevSurah: n > 1
+              onTafseer: () => unawaited(_openTafseer(n, visibleAyahs[index - 1].number)),
+              onPrevSurah: widget.passageStartAyah == null && n > 1
                   ? () => context.pushReplacement(
                       '/quran/surah/${n - 1}?ayah=$_lastAyahSentinel',
                     )
                   : null,
-              onNextSurah: n < 114
+              onNextSurah: widget.passageStartAyah == null && n < 114
                   ? () =>
                         context.pushReplacement('/quran/surah/${n + 1}?ayah=1')
                   : null,
