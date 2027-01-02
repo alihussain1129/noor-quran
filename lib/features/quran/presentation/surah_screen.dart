@@ -315,6 +315,13 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                     persist: !QuranAudioController.instance.isExternalPlayback,
                   );
                 },
+                onTaraweehPlaybackStarted: (surah, start, end, episodeId) {
+                  if (context.mounted) {
+                    context.push(
+                      '/quran/surah/$surah?ayah=$start&passageStart=$start&passageEnd=$end&episode=${Uri.encodeQueryComponent(episodeId)}',
+                    );
+                  }
+                },
               ),
             ),
             IconButton(
