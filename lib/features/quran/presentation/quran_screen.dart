@@ -335,6 +335,11 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                                 context.push('/quran/surah/$number?ayah=$ayah');
                               }
                             },
+                            onTaraweehPlaybackStarted: (number, start, end, episodeId) {
+                              if (context.mounted) {
+                                context.push('/quran/taraweeh/$number?start=$start&end=$end&episode=${Uri.encodeComponent(episodeId)}');
+                              }
+                            },
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(14),
@@ -403,6 +408,11 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                                         ? '/quran/surah/$number?ayah=$ayah'
                                         : '/quran/surah/$number?ayah=$ayah';
                                     context.push(route);
+                                  }
+                                },
+                                onTaraweehPlaybackStarted: (number, start, end, episodeId) {
+                                  if (context.mounted) {
+                                    context.push('/quran/taraweeh/$number?start=$start&end=$end&episode=${Uri.encodeComponent(episodeId)}');
                                   }
                                 },
                               ),
