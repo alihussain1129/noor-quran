@@ -26,6 +26,11 @@ Map<String, Object?> _payload({bool includeSecondAyah = true}) => {
     {'ayah': '1:1', 'position': 1, 'start': 1, 'end': 2},
     if (includeSecondAyah)
       {'ayah': '1:2', 'position': 1, 'start': 3, 'end': 4},
+    {'ayah': '1:3', 'position': 1, 'start': 4.5, 'end': 5},
+    {'ayah': '1:4', 'position': 1, 'start': 5.5, 'end': 6},
+    {'ayah': '1:5', 'position': 1, 'start': 6.5, 'end': 7},
+    {'ayah': '1:6', 'position': 1, 'start': 7.5, 'end': 8},
+    {'ayah': '1:7', 'position': 1, 'start': 8.5, 'end': 9},
   ],
 };
 
