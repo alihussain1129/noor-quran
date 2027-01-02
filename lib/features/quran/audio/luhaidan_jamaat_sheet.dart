@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../core/content/content_registry_repository.dart';
+import '../data/quran_providers.dart';
 import '../data/surah_meta_data.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
@@ -117,6 +119,37 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     bool showFailure = true,
   }) async {
     if (_downloading.contains(episode.id)) return false;
+
+    // The podcast feed grants access to streaming, not automatic permission
+    // for Noor to keep copies on-device. Respect the source registry before
+    // creating an app-managed offline copy.
+    try {
+      final entries = await ContentRegistryRepository(
+        ref.read(databaseProvider),
+      ).entries();
+      final source = entries.where(
+        (entry) => entry.source.id == 'luhaidan_taraweeh_podcast',
+      );
+      final licence = source.isEmpty ? null : source.first.licence;
+      final offlineStorageApproved =
+          licence?.status.dbValue == 'verified' &&
+          licence?.offlineStorageAllowed == true;
+      if (!offlineStorageApproved) {
+        if (mounted && showFailure) {
+          _message(
+            'Offline downloads are disabled until storage permission for this podcast is reviewed in Sources. Streaming remains available.',
+          );
+        }
+        return false;
+      }
+    } catch (_) {
+      if (mounted && showFailure) {
+        _message('Could not verify podcast download permission. Please try again.');
+      }
+      return false;
+    }
+
+    if (!mounted) return false;
     setState(() {
       _downloading.add(episode.id);
       _downloadProgress[episode.id] = 0;
