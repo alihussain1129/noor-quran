@@ -16,6 +16,7 @@ import 'quran_audio_downloads.dart';
 import 'luhaidan_jamaat_repository.dart';
 import 'luhaidan_taraweeh_alignment.dart';
 import 'luhaidan_taraweeh_online_matcher.dart';
+import 'word_timeline.dart';
 
 Future<void> showLuhaidanJamaatSheet(
   BuildContext context, {
@@ -547,28 +548,29 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       // every Ayah. It is accepted only when the podcast audio is proven to
       // be the exact timed file (SHA-256 for a local copy, or canonical
       // redirect URL plus matching decoded duration for a stream).
+      WordTimeline? matchedWordTimeline;
       if (timeline == null && await _wordTimingStorageApproved()) {
         final durationMs = await _decodedDurationMs();
         if (durationMs != null) {
-          final matched = await _onlineMatcher.match(
+          matchedWordTimeline = await _onlineMatcher.matchWords(
             episode: passage,
             actualDurationMs: durationMs,
             localFile: streamedAfterOfflineFailure ? null : offlineFile,
           );
-          if (matched != null) {
-            await _alignmentStore.save(
-              passage,
-              spans: matched.spans,
-              durationMs: durationMs,
+          if (matchedWordTimeline != null) {
+            timeline = LuhaidanTaraweehOnlineMatcher.toAyahTimeline(
+              wordTimeline: matchedWordTimeline,
+              episode: passage,
+              actualDurationMs: durationMs,
             );
-            timeline = await _alignmentStore.loadForPlayback(
-              passage,
-              actualDuration: _decodedDurationMs,
-            );
-            if (timeline != null && mounted) {
-              _message(
-                'Matched online timing data for this exact recording. Ayah sync is saved for offline playback.',
+            if (timeline != null) {
+              await _alignmentStore.save(
+                passage,
+                spans: timeline.spans,
+                durationMs: durationMs,
               );
+            } else {
+              matchedWordTimeline = null;
             }
           }
         }
@@ -598,10 +600,16 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
         return;
       }
 
-      final attached = await _audio.setExternalAyahTimeline(
-        id: passage.id,
-        timeline: timeline,
-      );
+      final attached = matchedWordTimeline == null
+          ? await _audio.setExternalAyahTimeline(
+              id: passage.id,
+              timeline: timeline,
+            )
+          : await _audio.setExternalWordTimeline(
+              id: passage.id,
+              wordTimeline: matchedWordTimeline,
+              ayahTimeline: timeline,
+            );
       if (!attached) {
         throw StateError('The calibrated Taraweeh recording is no longer playing.');
       }
