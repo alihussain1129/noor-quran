@@ -264,7 +264,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     if (!await _podcastOfflineStorageApproved()) {
       if (mounted) {
         _message(
-          'Offline downloads are disabled until the project owner clears this podcast's offline-storage permission. Streaming remains available.',
+          "Offline downloads are disabled until the project owner clears this podcast's offline-storage permission. Streaming remains available.",
         );
       }
       return;
