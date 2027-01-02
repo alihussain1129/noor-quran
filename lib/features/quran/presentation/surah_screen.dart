@@ -345,6 +345,8 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
           children: [
             if (QuranAudioController.instance.isExternalPlayback &&
                 QuranAudioController.instance.playingSurah == n &&
+                (widget.episodeId == null ||
+                    QuranAudioController.instance.playingExternalId == widget.episodeId) &&
                 QuranAudioController.instance.hasTiming)
               _LiveJamaatBanner(ayah: QuranAudioController.instance.currentAyah),
             Expanded(
@@ -420,8 +422,10 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
             }
             if (continuous) {
               final audio = QuranAudioController.instance;
+              final playbackMatches = widget.episodeId == null ||
+                  (audio.isExternalPlayback && audio.playingExternalId == widget.episodeId);
               final highlightedAyah = audio.isExternalPlayback &&
-                      audio.playingSurah == n
+                      audio.playingSurah == n && playbackMatches
                   ? audio.currentAyah
                   : _ayah;
               return _ContinuousView(
@@ -432,6 +436,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                 height: settings.lineHeight,
                 scriptEditionId: activeEditionId,
                 wordHighlightEnabled: settings.wordHighlightEnabled,
+                episodeId: widget.episodeId,
                 bismillah: openingBismillah,
                 credit: activeEditionId == qfIndopakEditionId
                     ? 'Quran text: Quran Foundation (Content Sync)'
@@ -455,6 +460,7 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
               header: header,
               marked: marked,
               wordHighlightEnabled: settings.wordHighlightEnabled,
+              episodeId: widget.episodeId,
               onSelect: (local) => _setAyah(
                 local + passageStart - 1,
                 persist: widget.passageStartAyah == null,
@@ -714,6 +720,7 @@ class _ContinuousView extends StatefulWidget {
     required this.height,
     required this.scriptEditionId,
     required this.wordHighlightEnabled,
+    this.episodeId,
     required this.bismillah,
     required this.credit,
     required this.header,
@@ -727,6 +734,7 @@ class _ContinuousView extends StatefulWidget {
   final double height;
   final String scriptEditionId;
   final bool wordHighlightEnabled;
+  final String? episodeId;
   final String? bismillah;
   final String credit;
   final Widget header;
@@ -956,11 +964,12 @@ class _ContinuousViewState extends State<_ContinuousView> {
                 child: _AyahTile(
                   key: _keyFor(i),
                   ayah: widget.ayahs[i],
-                  openingBismillah: i == 0 ? widget.bismillah : null,
+                  openingBismillah: widget.ayahs[i].number == 1 ? widget.bismillah : null,
                   style: style,
                   palette: p,
-                  selected: widget.highlightedAyah == i + 1,
+                  selected: widget.highlightedAyah == widget.ayahs[i].number,
                   wordHighlightEnabled: widget.wordHighlightEnabled,
+                  episodeId: widget.episodeId,
                 ),
               ),
             ),
@@ -1119,6 +1128,7 @@ class _AyahTile extends StatelessWidget {
     required this.palette,
     required this.selected,
     required this.wordHighlightEnabled,
+    this.episodeId,
   });
   final Ayah ayah;
   final String? openingBismillah;
@@ -1126,6 +1136,7 @@ class _AyahTile extends StatelessWidget {
   final NoorReaderPalette palette;
   final bool selected;
   final bool wordHighlightEnabled;
+  final String? episodeId;
 
   @override
   Widget build(BuildContext context) {
@@ -1137,8 +1148,12 @@ class _AyahTile extends StatelessWidget {
         // Keep the whole Ayah visibly active while word-level timing is
         // running. Word highlighting supplements the recited-Ayah state; it
         // must not suppress the only visible Ayah-level synchronization cue.
-        final recited = audio.playingSurah == ayah.surah &&
-            audio.currentAyah == ayah.number;
+        final playbackMatches = episodeId == null
+            ? audio.playingSurah == ayah.surah
+            : audio.isExternalPlayback &&
+                audio.playingExternalId == episodeId &&
+                audio.playingSurah == ayah.surah;
+        final recited = playbackMatches && audio.currentAyah == ayah.number;
         final showSelected = selected && !recited;
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -1171,9 +1186,7 @@ class _AyahTile extends StatelessWidget {
                                   openingBismillah,
                                 ),
                                 style: style,
-                                activeWord: audio.playingSurah == ayah.surah
-                                    ? audio.currentWord
-                                    : null,
+                                activeWord: playbackMatches ? audio.currentWord : null,
                                 ayah: ayah.number,
                                 expectedWordCount: audio.wordTimeline?.wordCountForAyah(ayah.number),
                                 enabled: wordHighlightEnabled,
@@ -1227,6 +1240,7 @@ class _AyahView extends StatelessWidget {
     required this.header,
     required this.marked,
     required this.wordHighlightEnabled,
+    this.episodeId,
     required this.onSelect,
     required this.onBookmark,
     required this.onCopy,
@@ -1245,6 +1259,7 @@ class _AyahView extends StatelessWidget {
   final Widget header;
   final bool marked;
   final bool wordHighlightEnabled;
+  final String? episodeId;
   final ValueChanged<int> onSelect;
   final VoidCallback onBookmark;
   final VoidCallback onCopy;
@@ -1272,7 +1287,10 @@ class _AyahView extends StatelessWidget {
       size: size,
       height: height,
     ).copyWith(color: p.parchmentText);
+    final playbackMatches = episodeId == null ||
+        (audio.isExternalPlayback && audio.playingExternalId == episodeId);
     final isLiveRecited = audio.isExternalPlayback &&
+        playbackMatches &&
         audio.playingSurah == surah &&
         audio.currentAyah == ayah.number;
     final bismillahAyah = surah == 1 ? 1 : 0;
@@ -1352,7 +1370,7 @@ class _AyahView extends StatelessWidget {
                             builder: (context, _) => _timedArabicText(
                               text: bismillah!,
                               style: style,
-                              activeWord: audio.playingSurah == surah
+                              activeWord: playbackMatches && audio.playingSurah == surah
                                   ? audio.currentWord
                                   : null,
                               ayah: bismillahAyah,
