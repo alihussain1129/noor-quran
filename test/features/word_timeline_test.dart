@@ -68,7 +68,17 @@ void main() {
         {'ayah': '1:2', 'position': 1, 'start': 3, 'end': 4},
       ];
 
-      expect(WordTimeline.tryParse(payload, expectedSurah: 1), isNull);
+      final timeline = WordTimeline.tryParse(payload, expectedSurah: 1);
+
+      // Parsing validates the payload shape; recording attachment is where
+      // completeness across every Ayah is enforced.
+      expect(timeline, isNotNull);
+      expect(timeline!.matchesRecording(
+        expectedAudioUrl: _audioUrl,
+        expectedAudioSha256: _hash,
+        expectedDurationMs: 10000,
+        expectedAyahCount: 2,
+      ), isFalse);
     });
   });
 }
