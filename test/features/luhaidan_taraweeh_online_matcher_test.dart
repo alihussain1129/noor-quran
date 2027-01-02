@@ -36,6 +36,26 @@ Map<String, Object?> _payload({bool includeSecondAyah = true}) => {
 
 void main() {
   group('LuhaidanTaraweehOnlineMatcher.toAyahTimeline', () {
+    test('rejects an invalid Surah reference without indexing metadata', () {
+      final words = WordTimeline.tryParse(_payload(), expectedSurah: 1)!;
+      final invalidEpisode = LuhaidanJamaatEpisode(
+        id: 'invalid-surah',
+        title: 'Invalid passage',
+        audioUrl: Uri.parse('https://podcast.example.org/invalid.mp3'),
+        surahNumber: 115,
+        startAyah: 1,
+        endAyah: 2,
+      );
+      expect(
+        LuhaidanTaraweehOnlineMatcher.toAyahTimeline(
+          wordTimeline: words,
+          episode: invalidEpisode,
+          actualDurationMs: 10000,
+        ),
+        isNull,
+      );
+    });
+
     test('converts exact word timing coverage into passage Ayah spans', () {
       final words = WordTimeline.tryParse(_payload(), expectedSurah: 1);
       expect(words, isNotNull);
