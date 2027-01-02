@@ -25,11 +25,7 @@ const _mp3QuranV4Base = 'https://api.mp3quran.net/v4/recitations';
 /// the audio after the sheet closes.
 class QuranAudioController extends ChangeNotifier {
   QuranAudioController._() {
-    _errorSub = _player.player.errorStream.listen((error) {
-      _playbackError = error;
-      _timingLoading = false;
-      notifyListeners();
-    });
+    _errorSub = _player.player.errorStream.listen(_onPlaybackError);
   }
   static final QuranAudioController instance = QuranAudioController._();
 
@@ -78,6 +74,16 @@ class QuranAudioController extends ChangeNotifier {
   PlayerException? get playbackError => _playbackError;
 
   void clearPlaybackError() => _playbackError = null;
+
+  void _onPlaybackError(PlayerException error) {
+    _playbackError = error;
+    _timingLoading = false;
+    _timeline = null;
+    _wordTimeline = null;
+    _currentWord = null;
+    _currentAyah = null;
+    notifyListeners();
+  }
 
   /// Prepares CC0 word timings when a matching Al-Luhaidan audio file is
   /// downloaded. This makes the first offline playback highlight-ready.
