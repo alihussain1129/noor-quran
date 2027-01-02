@@ -489,6 +489,23 @@ class _SurahScreenState extends ConsumerState<SurahScreen> {
                     );
                   }
                 },
+                onTaraweehPlaybackStarted: (
+                  surah,
+                  startAyah,
+                  endAyah,
+                  episodeId,
+                ) {
+                  if (!mounted) return;
+                  unawaited(
+                    context.push(
+                      '/quran/surah/$surah'
+                      '?ayah=$startAyah'
+                      '&passageStart=$startAyah'
+                      '&passageEnd=$endAyah'
+                      '&episode=${Uri.encodeComponent(episodeId)}',
+                    ),
+                  );
+                },
               ),
               onTafseer: () => unawaited(_openTafseer(n, visibleAyahs[index - 1].number)),
               onPrevSurah: widget.passageStartAyah == null && n > 1
