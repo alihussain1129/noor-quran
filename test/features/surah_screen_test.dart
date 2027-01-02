@@ -149,7 +149,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Al-Baqarah'), findsOneWidget);
+    expect(find.text(surahMetaData[1].transliteration), findsOneWidget);
     expect(find.text('TEST-AYAH-2-2'), findsOneWidget);
     expect(find.text('TEST-AYAH-2-3'), findsOneWidget);
     expect(find.text('TEST-AYAH-2-1'), findsNothing);
