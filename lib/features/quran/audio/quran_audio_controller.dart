@@ -546,6 +546,32 @@ class QuranAudioController extends ChangeNotifier {
       }
     });
   }
+  /// Pure guard used before mutating live player state. Keeping this
+  /// recording-identity check separate makes stale episode, Surah and
+  /// duration rejection directly testable without a platform audio engine.
+  @visibleForTesting
+  static bool canAttachExternalWordTimeline({
+    required bool isExternalPlayback,
+    required String? playingExternalId,
+    required int? playingSurah,
+    required int? durationMs,
+    required String requestedId,
+    required WordTimeline wordTimeline,
+  }) {
+    if (!isExternalPlayback ||
+        playingExternalId != requestedId ||
+        playingSurah != wordTimeline.surah ||
+        durationMs == null ||
+        wordTimeline.surah < 1 ||
+        wordTimeline.surah > surahMetaData.length) {
+      return false;
+    }
+    return wordTimeline.matchesRecording(
+      expectedDurationMs: durationMs,
+      expectedAyahCount: surahMetaData[wordTimeline.surah - 1].ayahs,
+    );
+  }
+
   /// Attaches exact-recording word timings to the currently playing
   /// Taraweeh episode. The caller must have verified the audio URL or SHA-256.
   Future<bool> setExternalWordTimeline({
@@ -553,17 +579,14 @@ class QuranAudioController extends ChangeNotifier {
     required WordTimeline wordTimeline,
     required AyahTimeline ayahTimeline,
   }) async {
-    if (!_externalPlayback ||
-        _playingExternalId != id ||
-        _playingSurah != wordTimeline.surah) {
-      return false;
-    }
-    final durationMs = _player.player.duration?.inMilliseconds;
-    if (durationMs == null ||
-        !wordTimeline.matchesRecording(
-          expectedDurationMs: durationMs,
-          expectedAyahCount: surahMetaData[wordTimeline.surah - 1].ayahs,
-        )) {
+    if (!canAttachExternalWordTimeline(
+      isExternalPlayback: _externalPlayback,
+      playingExternalId: _playingExternalId,
+      playingSurah: _playingSurah,
+      durationMs: _player.player.duration?.inMilliseconds,
+      requestedId: id,
+      wordTimeline: wordTimeline,
+    )) {
       return false;
     }
     final generation = _generation;
