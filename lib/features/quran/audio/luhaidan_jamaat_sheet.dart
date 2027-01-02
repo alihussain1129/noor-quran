@@ -14,6 +14,7 @@ import 'quran_audio_player.dart';
 import 'quran_audio_downloads.dart';
 import 'luhaidan_jamaat_repository.dart';
 import 'luhaidan_taraweeh_alignment.dart';
+import 'luhaidan_taraweeh_online_matcher.dart';
 
 Future<void> showLuhaidanJamaatSheet(
   BuildContext context, {
@@ -43,6 +44,8 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   final LuhaidanJamaatRepository _repository = LuhaidanJamaatRepository();
   final LuhaidanTaraweehAlignmentStore _alignmentStore =
       LuhaidanTaraweehAlignmentStore();
+  final LuhaidanTaraweehOnlineMatcher _onlineMatcher =
+      LuhaidanTaraweehOnlineMatcher();
   final QuranAudioController _audio = QuranAudioController.instance;
   final QuranAudioDownloads _downloads = QuranAudioDownloads();
   final Map<String, double> _downloadProgress = {};
@@ -62,6 +65,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   @override
   void dispose() {
     _audio.removeListener(_onAudioChanged);
+    _onlineMatcher.dispose();
     super.dispose();
   }
 
@@ -111,6 +115,22 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
       return 'The server did not provide a supported audio recording. Please try again later.';
     }
     return 'Could not download this recording. Please try again.';
+  }
+
+  Future<bool> _wordTimingStorageApproved() async {
+    try {
+      final entries = await ContentRegistryRepository(
+        ref.read(databaseProvider),
+      ).entries();
+      final source = entries.where(
+        (entry) => entry.source.id == 'luhaidan_word_timings',
+      );
+      final licence = source.isEmpty ? null : source.first.licence;
+      return licence?.status.dbValue == 'verified' &&
+          licence?.offlineStorageAllowed == true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> _podcastOfflineStorageApproved() async {
@@ -517,10 +537,41 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
 
       // Validate saved timing against the decoded recording before applying
       // it. The same episode must never inherit timings from another MP3.
-      final timeline = await _alignmentStore.loadForPlayback(
+      var timeline = await _alignmentStore.loadForPlayback(
         passage,
         actualDuration: _decodedDurationMs,
       );
+
+      // Try public Al-Luhaidan timing data before asking the user to mark
+      // every Ayah. It is accepted only when the podcast audio is proven to
+      // be the exact timed file (SHA-256 for a local copy, or canonical
+      // redirect URL plus matching decoded duration for a stream).
+      if (timeline == null && await _wordTimingStorageApproved()) {
+        final durationMs = await _decodedDurationMs();
+        if (durationMs != null) {
+          final matched = await _onlineMatcher.match(
+            episode: passage,
+            actualDurationMs: durationMs,
+            localFile: streamedAfterOfflineFailure ? null : offlineFile,
+          );
+          if (matched != null) {
+            await _alignmentStore.save(
+              passage,
+              spans: matched.spans,
+              durationMs: durationMs,
+            );
+            timeline = await _alignmentStore.loadForPlayback(
+              passage,
+              actualDuration: _decodedDurationMs,
+            );
+            if (timeline != null && mounted) {
+              _message(
+                'Matched online timing data for this exact recording. Ayah sync is saved for offline playback.',
+              );
+            }
+          }
+        }
+      }
 
       if (timeline == null) {
         // Give first-time recordings a chance to be calibrated immediately,
