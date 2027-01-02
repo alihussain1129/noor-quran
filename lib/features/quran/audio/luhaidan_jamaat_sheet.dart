@@ -7,7 +7,6 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../core/content/content_registry_repository.dart';
 import '../../../core/content/content_providers.dart';
-import '../data/quran_providers.dart';
 import '../data/surah_meta_data.dart';
 import 'ayah_timeline.dart';
 import 'quran_audio_controller.dart';
