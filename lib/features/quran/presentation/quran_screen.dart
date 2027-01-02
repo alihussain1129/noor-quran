@@ -442,8 +442,10 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: () => showLuhaidanJamaatSheet(
                             context,
-                            onPlaybackStarted: (number, ayah) {
-                              if (context.mounted) context.push('/quran/surah/$number?ayah=$ayah');
+                            onPlaybackStarted: (number, start, end, episodeId) {
+                              if (context.mounted) {
+                                context.push('/quran/taraweeh/$number?start=$start&end=$end&episode=${Uri.encodeComponent(episodeId)}');
+                              }
                             },
                           ),
                           icon: const Icon(Icons.play_arrow_rounded),
