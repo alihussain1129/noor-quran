@@ -8,6 +8,7 @@ import 'ayah_timeline.dart';
 import 'luhaidan_jamaat_repository.dart';
 import 'quran_audio_timing_urls.dart';
 import 'word_timeline.dart';
+import 'word_timing_cache.dart';
 
 /// Looks up public Al-Luhaidan timing data, but accepts it only when the
 /// podcast episode is provably the same audio file as the timed recording.
@@ -16,8 +17,9 @@ class LuhaidanTaraweehOnlineMatcher {
   LuhaidanTaraweehOnlineMatcher({Dio? dio}) : _dio = dio ?? Dio();
 
   final Dio _dio;
+  final QuranWordTimingCache _timingCache = QuranWordTimingCache();
 
-  Future<AyahTimeline?> match({
+  Future<WordTimeline?> matchWords({
     required LuhaidanJamaatEpisode episode,
     required int actualDurationMs,
     File? localFile,
@@ -29,23 +31,33 @@ class LuhaidanTaraweehOnlineMatcher {
         surah == null ||
         firstAyah == null ||
         lastAyah == null ||
-        actualDurationMs <= 0 ||
         surah < 1 ||
-        surah > surahMetaData.length) {
+        surah > surahMetaData.length ||
+        firstAyah < 1 ||
+        lastAyah < firstAyah ||
+        lastAyah > surahMetaData[surah - 1].ayahs ||
+        actualDurationMs <= 0) {
       return null;
     }
 
     try {
-      final response = await _dio.get<dynamic>(
-        quranWordTimingUrlFor(surah, luhaidan: true),
-        options: Options(
-          responseType: ResponseType.json,
-          connectTimeout: const Duration(seconds: 5),
-          receiveTimeout: const Duration(seconds: 10),
-        ),
-      );
+      Object? payload;
+      if (localFile != null) {
+        payload = await _timingCache.read(localFile);
+      }
+      if (payload == null) {
+        final response = await _dio.get<dynamic>(
+          quranWordTimingUrlFor(surah, luhaidan: true),
+          options: Options(
+            responseType: ResponseType.json,
+            connectTimeout: const Duration(seconds: 5),
+            receiveTimeout: const Duration(seconds: 10),
+          ),
+        );
+        payload = response.data;
+      }
       final wordTimeline = WordTimeline.tryParse(
-        response.data,
+        payload,
         expectedSurah: surah,
       );
       if (wordTimeline == null) return null;
@@ -58,16 +70,34 @@ class LuhaidanTaraweehOnlineMatcher {
       );
       if (!exactAudioMatch) return null;
 
-      return toAyahTimeline(
-        wordTimeline: wordTimeline,
-        episode: episode,
-        actualDurationMs: actualDurationMs,
-      );
+      // Cache timing metadata only beside a local episode file whose hash
+      // has already matched the dataset. Never cache timings by episode title.
+      if (localFile != null) {
+        await _timingCache.write(localFile, payload);
+      }
+      return wordTimeline;
     } catch (_) {
-      // Online matching is opportunistic. A missing source, network failure,
-      // or non-identical recording falls back to the explicit sync workflow.
       return null;
     }
+  }
+
+  Future<AyahTimeline?> match({
+    required LuhaidanJamaatEpisode episode,
+    required int actualDurationMs,
+    File? localFile,
+  }) async {
+    final words = await matchWords(
+      episode: episode,
+      actualDurationMs: actualDurationMs,
+      localFile: localFile,
+    );
+    return words == null
+        ? null
+        : toAyahTimeline(
+            wordTimeline: words,
+            episode: episode,
+            actualDurationMs: actualDurationMs,
+          );
   }
 
   Future<bool> _matchesExactAudio({
