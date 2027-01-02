@@ -20,7 +20,7 @@ import 'word_timeline.dart';
 
 Future<void> showLuhaidanJamaatSheet(
   BuildContext context, {
-  required void Function(int surah, int ayah) onPlaybackStarted,
+  required void Function(int surah, int startAyah, int endAyah, String episodeId) onPlaybackStarted,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -36,7 +36,7 @@ Future<void> showLuhaidanJamaatSheet(
 class _LuhaidanJamaatSheet extends ConsumerStatefulWidget {
   const _LuhaidanJamaatSheet({required this.onPlaybackStarted});
 
-  final void Function(int surah, int ayah) onPlaybackStarted;
+  final void Function(int surah, int startAyah, int endAyah, String episodeId) onPlaybackStarted;
 
   @override
   ConsumerState<_LuhaidanJamaatSheet> createState() => _LuhaidanJamaatSheetState();
@@ -639,7 +639,12 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     // Close this episode sheet first. The parent Quran-audio sheet is closed
     // by its callback before the reader route is pushed.
     Navigator.of(context).pop();
-    widget.onPlaybackStarted(surah, episode.startAyah ?? 1);
+    widget.onPlaybackStarted(
+      surah,
+      episode.startAyah ?? 1,
+      episode.endAyah ?? episode.startAyah ?? 1,
+      episode.id,
+    );
   }
 
   Future<bool> _calibrate(
