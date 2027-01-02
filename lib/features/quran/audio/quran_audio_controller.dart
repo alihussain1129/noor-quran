@@ -546,6 +546,51 @@ class QuranAudioController extends ChangeNotifier {
       }
     });
   }
+  /// Attaches exact-recording word timings to the currently playing
+  /// Taraweeh episode. The caller must have verified the audio URL or SHA-256.
+  Future<bool> setExternalWordTimeline({
+    required String id,
+    required WordTimeline wordTimeline,
+    required AyahTimeline ayahTimeline,
+  }) async {
+    if (!_externalPlayback ||
+        _playingExternalId != id ||
+        _playingSurah != wordTimeline.surah) {
+      return false;
+    }
+    final durationMs = _player.player.duration?.inMilliseconds;
+    if (durationMs == null ||
+        !wordTimeline.matchesRecording(
+          expectedDurationMs: durationMs,
+          expectedAyahCount: surahMetaData[wordTimeline.surah - 1].ayahs,
+        )) {
+      return false;
+    }
+    final generation = _generation;
+    await _positionSub?.cancel();
+    if (generation != _generation ||
+        !_externalPlayback ||
+        _playingExternalId != id) {
+      return false;
+    }
+    _timeline = ayahTimeline;
+    _wordTimeline = wordTimeline;
+    _currentWord = null;
+    _currentAyah = null;
+    await _player.seek(
+      Duration(milliseconds: ayahTimeline.spans.first.startMs),
+    );
+    if (generation != _generation ||
+        !_externalPlayback ||
+        _playingExternalId != id) {
+      return false;
+    }
+    _positionSub = _player.positionStream.listen(_onPosition);
+    _onPosition(_player.player.position);
+    notifyListeners();
+    return true;
+  }
+
   /// Activates freshly calibrated timings on the recording already playing.
   /// Seek to the first measured Ayah so the user can immediately see the
   /// synchronized reader follow the recording from a known boundary.
@@ -631,10 +676,11 @@ class QuranAudioController extends ChangeNotifier {
       final next = _externalPlayback
           ? timeline.ayahAt(ms)
           : timeline.followAt(ms, _currentAyah);
-      if (next != _currentAyah) {
-        _currentAyah = next;
-        notifyListeners();
-      }
+      final previousAyah = _currentAyah;
+      if (next != _currentAyah) _currentAyah = next;
+      final wordChanged = word?.key != previousWord?.key ||
+          word?.occurrence != previousWord?.occurrence;
+      if (next != previousAyah || wordChanged) notifyListeners();
       return;
     }
 
