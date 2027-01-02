@@ -1344,7 +1344,7 @@ class _AyahView extends StatelessWidget {
                     palette: p,
                     child: Column(
                     children: [
-                      if (current == 1 && bismillah != null)
+                      if (ayah.number == 1 && bismillah != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: ListenableBuilder(
