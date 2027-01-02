@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor/features/quran/audio/word_timeline.dart';
 
-const _hash = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+final _hash = List.filled(64, 'a').join();
 const _audioUrl = 'https://audio.example.org/surah-1.mp3';
 
 Map<String, Object?> _payload() => {
@@ -40,7 +40,7 @@ void main() {
         expectedAyahCount: 2,
       ), isFalse);
       expect(timeline.matchesRecording(
-        expectedAudioSha256: 'b' * 64,
+        expectedAudioSha256: List.filled(64, 'b').join(),
         expectedAyahCount: 2,
       ), isFalse);
       expect(timeline.matchesRecording(
