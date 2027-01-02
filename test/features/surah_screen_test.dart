@@ -45,6 +45,9 @@ const _en = TranslationPack(
 Future<Widget> _host(
   int surah, {
   int? ayah,
+  int? passageStart,
+  int? passageEnd,
+  String? episodeId,
   bool ayahMode = false,
   int count = 3,
   List<TranslationPack> packs = const [],
@@ -97,7 +100,13 @@ Future<Widget> _host(
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, _) => SurahScreen(number: surah, initialAyah: ayah),
+            builder: (_, _) => SurahScreen(
+              number: surah,
+              initialAyah: ayah,
+              passageStartAyah: passageStart,
+              passageEndAyah: passageEnd,
+              episodeId: episodeId,
+            ),
           ),
           GoRoute(
             path: '/quran/tafseer/:s/:a',
@@ -122,6 +131,54 @@ class _TestPathProviderPlatform extends PathProviderPlatform {
 }
 
 void main() {
+  testWidgets('Taraweeh passage uses the standard reader and bounds its Ayahs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      await _host(
+        2,
+        ayah: 2,
+        passageStart: 2,
+        passageEnd: 3,
+        episodeId: 'episode-test',
+        count: 4,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al-Baqarah'), findsOneWidget);
+    expect(find.text('TEST-AYAH-2-2'), findsOneWidget);
+    expect(find.text('TEST-AYAH-2-3'), findsOneWidget);
+    expect(find.text('TEST-AYAH-2-1'), findsNothing);
+    expect(find.text('TEST-AYAH-2-4'), findsNothing);
+    expect(find.byType(AyahBadge), findsNWidgets(2));
+  });
+
+  testWidgets('bounded ayah mode starts at the absolute passage Ayah', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await _host(
+        2,
+        ayah: 2,
+        passageStart: 2,
+        passageEnd: 3,
+        episodeId: 'episode-test',
+        ayahMode: true,
+        count: 4,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2:2'), findsOneWidget);
+    expect(find.text('TEST-AYAH-2-2'), findsOneWidget);
+    expect(find.text('TEST-AYAH-2-1'), findsNothing);
+    expect(find.text('TEST-AYAH-2-4'), findsNothing);
+  });
+
   testWidgets('header shows the Tanzil name, meaning and reference', (
     tester,
   ) async {
