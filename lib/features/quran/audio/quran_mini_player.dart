@@ -76,6 +76,15 @@ class _MiniPlayerPanelState extends State<_MiniPlayerPanel> {
                 title,
                 style: theme.textTheme.labelLarge,
               ),
+              if (audio.playbackError != null)
+                Text(
+                  'Playback failed. Check your connection or try the downloaded recording again.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               if (!audio.isExternalPlayback && audio.timingLoading)
                 Text(
                   AppLocalizations.of(context).quranTimingLoading,
