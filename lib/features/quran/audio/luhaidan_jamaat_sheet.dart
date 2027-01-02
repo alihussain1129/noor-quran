@@ -113,16 +113,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     return 'Could not download this recording. Please try again.';
   }
 
-  Future<bool> _download(
-    LuhaidanJamaatEpisode episode, {
-    bool showSuccess = true,
-    bool showFailure = true,
-  }) async {
-    if (_downloading.contains(episode.id)) return false;
-
-    // The podcast feed grants access to streaming, not automatic permission
-    // for Noor to keep copies on-device. Respect the source registry before
-    // creating an app-managed offline copy.
+  Future<bool> _podcastOfflineStorageApproved() async {
     try {
       final entries = await ContentRegistryRepository(
         ref.read(databaseProvider),
@@ -131,24 +122,28 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
         (entry) => entry.source.id == 'luhaidan_taraweeh_podcast',
       );
       final licence = source.isEmpty ? null : source.first.licence;
-      final offlineStorageApproved =
-          licence?.status.dbValue == 'verified' &&
+      return licence?.status.dbValue == 'verified' &&
           licence?.offlineStorageAllowed == true;
-      if (!offlineStorageApproved) {
-        if (mounted && showFailure) {
-          _message(
-            'Offline downloads are disabled until storage permission for this podcast is reviewed in Sources. Streaming remains available.',
-          );
-        }
-        return false;
-      }
     } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _download(
+    LuhaidanJamaatEpisode episode, {
+    bool showSuccess = true,
+    bool showFailure = true,
+  }) async {
+    if (_downloading.contains(episode.id)) return false;
+    final approved = await _podcastOfflineStorageApproved();
+    if (!approved) {
       if (mounted && showFailure) {
-        _message('Could not verify podcast download permission. Please try again.');
+        _message(
+          'Offline downloads are disabled until storage permission for this podcast is reviewed in Sources. Streaming remains available.',
+        );
       }
       return false;
     }
-
     if (!mounted) return false;
     setState(() {
       _downloading.add(episode.id);
@@ -245,6 +240,15 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
 
   Future<void> _downloadAll(List<LuhaidanJamaatEpisode> episodes) async {
     if (_downloadingAll) return;
+    if (!await _podcastOfflineStorageApproved()) {
+      if (mounted) {
+        _message(
+          'Offline downloads are disabled until storage permission for this podcast is reviewed in Sources. Streaming remains available.',
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     setState(() => _downloadingAll = true);
     var completed = 0;
     var failed = 0;
