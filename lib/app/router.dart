@@ -31,6 +31,7 @@ import '../features/quran/presentation/quran_downloads_screen.dart';
 import '../features/quran/presentation/quran_settings_screen.dart';
 import '../features/quran/presentation/search_screen.dart';
 import '../features/quran/presentation/surah_screen.dart';
+import '../features/quran/presentation/taraweeh_passage_screen.dart';
 import '../features/quran/presentation/tafseer_screen.dart';
 import '../features/quran/presentation/tafseer_home_screen.dart';
 import '../features/hadith/presentation/hadith_screen.dart';
@@ -140,6 +141,15 @@ GoRouter buildRouter({bool showWelcome = false}) => GoRouter(
                   builder: (_, _) => Scaffold(
                     appBar: AppBar(title: const Text('Quran Settings')),
                     body: const QuranSettingsScreen(),
+                  ),
+                ),
+                GoRoute(
+                  path: 'taraweeh/:surah',
+                  builder: (_, state) => TaraweehPassageScreen(
+                    surah: int.tryParse(state.pathParameters['surah'] ?? '') ?? 1,
+                    startAyah: int.tryParse(state.uri.queryParameters['start'] ?? '') ?? 1,
+                    endAyah: int.tryParse(state.uri.queryParameters['end'] ?? '') ?? 1,
+                    episodeId: state.uri.queryParameters['episode'] ?? '',
                   ),
                 ),
                 GoRoute(
