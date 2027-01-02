@@ -14,6 +14,11 @@ on:
         required: false
         default: false
         type: boolean
+      build_debug_apk:
+        description: "Build an unsigned ARM64 debug APK for phone testing"
+        required: false
+        default: false
+        type: boolean
       source_branch:
         description: "Source branch to build for this distributable"
         required: true
@@ -232,8 +237,8 @@ jobs:
             --notes "Signed, obfuscated ARM64 Android APK built from the wallpaper optimization branch. APK signature verified by CI. This is a public prerelease build."
 
   device-debug-apk:
-    # One-off opt-in through a commit message; this does not publish a release.
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[build-debug]')
+    # Explicit manual opt-in or one-off push marker; this never publishes a release.
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-debug]'))
     needs: analyze-test-build
     runs-on: ubuntu-latest
     timeout-minutes: 45
