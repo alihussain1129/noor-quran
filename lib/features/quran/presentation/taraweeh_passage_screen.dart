@@ -101,6 +101,16 @@ class _TaraweehPassageScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (widget.surah < 1 ||
+        widget.surah > surahMetaData.length ||
+        widget.startAyah < 1 ||
+        widget.endAyah < widget.startAyah ||
+        widget.endAyah > surahMetaData[widget.surah - 1].ayahs ||
+        widget.episodeId.isEmpty) {
+      return const Scaffold(
+        body: Center(child: Text('This Taraweeh passage reference is invalid.')),
+      );
+    }
     final meta = surahMetaData[widget.surah - 1];
     final data = ref.watch(surahAyahsProvider(widget.surah));
     return Scaffold(
