@@ -73,7 +73,11 @@ class QuranAudioController extends ChangeNotifier {
   bool get timingLoading => _timingLoading;
   PlayerException? get playbackError => _playbackError;
 
-  void clearPlaybackError() => _playbackError = null;
+  void clearPlaybackError() {
+    if (_playbackError == null) return;
+    _playbackError = null;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
