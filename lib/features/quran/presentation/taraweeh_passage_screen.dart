@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../audio/quran_audio_controller.dart';
 import '../data/quran_providers.dart';
+import 'quran_ayah_presentation.dart';
 import '../data/surah_meta_data.dart';
 
 /// A bounded reader for one Taraweeh recording. Unlike SurahScreen, this
@@ -119,6 +120,14 @@ class _TaraweehPassageScreenState
     }
     final meta = surahMetaData[widget.surah - 1];
     final data = ref.watch(surahAyahsProvider(widget.surah));
+    final openingBismillah = widget.startAyah == 1 &&
+            widget.surah != 1 &&
+            widget.surah != 9
+        ? ref.watch(bismillahProvider).maybeWhen(
+            data: (value) => value,
+            orElse: () => null,
+          )
+        : null;
     return Scaffold(
       appBar: AppBar(
         title: Text('${meta.transliteration} · Taraweeh'),
@@ -154,6 +163,18 @@ class _TaraweehPassageScreenState
                             style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 4),
                         Text('Only Ayahs ${widget.startAyah}–${widget.endAyah}'),
+                        if (openingBismillah != null) ...[
+                          const SizedBox(height: 14),
+                          _arabicText(
+                            openingBismillah,
+                            0,
+                            TextStyle(
+                              fontSize: 27,
+                              height: 1.8,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -193,7 +214,9 @@ class _TaraweehPassageScreenState
                           ),
                           const SizedBox(height: 12),
                           _arabicText(
-                            ayah.text,
+                            ayah.number == 1
+                                ? tanzilAyahBodyForDisplay(ayah.text, openingBismillah)
+                                : ayah.text,
                             ayah.number,
                             TextStyle(
                               fontSize: 29,
