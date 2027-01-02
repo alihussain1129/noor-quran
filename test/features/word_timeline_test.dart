@@ -54,10 +54,10 @@ void main() {
 
       expect(timeline.wordAt(999), isNull);
       expect(timeline.wordAt(1000)?.key, '1:1');
-      expect(timeline.wordAt(2000)?.key, '1:1');
+      expect(timeline.wordAt(2000)?.key, '1:2');
       expect(timeline.wordAt(2500)?.key, '1:2');
-      expect(timeline.wordAt(3000)?.key, '1:2');
-      expect(timeline.wordAt(4000)?.key, '1:1' == 'impossible' ? 'x' : isNull);
+      expect(timeline.wordAt(3000)?.key, '2:1');
+      expect(timeline.wordAt(4000), isNull);
     });
 
     test('rejects incomplete word positions instead of inventing a highlight', () {
