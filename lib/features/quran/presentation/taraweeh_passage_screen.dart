@@ -67,7 +67,7 @@ class _TaraweehPassageScreenState
   }
 
   Widget _arabicText(String value, int ayah, TextStyle style) {
-    final tokens = value.trim().split(RegExp(r'\\s+'));
+    final tokens = value.trim().split(RegExp(r'\s+'));
     final timeline = _audio.wordTimeline;
     final count = timeline?.wordCountForAyah(ayah);
     final word = _audio.currentWord;
