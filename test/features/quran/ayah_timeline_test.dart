@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noor/features/quran/audio/quran_audio_controller.dart';
 import 'package:noor/features/quran/audio/ayah_timeline.dart';
 
 List<Map<String, Object?>> _raw() => [
@@ -119,6 +120,38 @@ void main() {
           audioMs: 3000,
         ),
         isNull,
+      );
+    });
+  });
+
+  group('synchronized active ayah', () {
+    test('active verified word takes precedence over a timing gap', () {
+      expect(
+        QuranAudioController.resolveSynchronizedAyah(
+          activeWordAyah: 7,
+          timelineAyah: null,
+        ),
+        7,
+      );
+    });
+
+    test('Ayah timeline remains the fallback when no word is active', () {
+      expect(
+        QuranAudioController.resolveSynchronizedAyah(
+          activeWordAyah: null,
+          timelineAyah: 8,
+        ),
+        8,
+      );
+    });
+
+    test('word timing wins if sources disagree at a boundary', () {
+      expect(
+        QuranAudioController.resolveSynchronizedAyah(
+          activeWordAyah: 9,
+          timelineAyah: 8,
+        ),
+        9,
       );
     });
   });

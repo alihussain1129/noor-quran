@@ -649,6 +649,15 @@ class QuranAudioController extends ChangeNotifier {
     return true;
   }
 
+  /// Word timing is the most precise source while a word is active. An
+  /// Ayah timeline can contain small boundary gaps (or be rounded differently)
+  /// and must not erase the Ayah already identified by that exact word.
+  @visibleForTesting
+  static int? resolveSynchronizedAyah({
+    required int? activeWordAyah,
+    required int? timelineAyah,
+  }) => activeWordAyah ?? timelineAyah;
+
   void _onPosition(Duration position) {
     if (_playingSurah == null) return;
     final ms = position.inMilliseconds;
@@ -696,9 +705,13 @@ class QuranAudioController extends ChangeNotifier {
       // Taraweeh episode timings describe only the published Quran passage.
       // Clear the live highlight outside that exact range instead of leaving
       // the final Ayah highlighted through the rest of the recording.
-      final next = _externalPlayback
+      final timelineAyah = _externalPlayback
           ? timeline.ayahAt(ms)
           : timeline.followAt(ms, _currentAyah);
+      final next = resolveSynchronizedAyah(
+        activeWordAyah: word?.ayah,
+        timelineAyah: timelineAyah,
+      );
       final previousAyah = _currentAyah;
       if (next != _currentAyah) _currentAyah = next;
       final wordChanged = word?.key != previousWord?.key ||
