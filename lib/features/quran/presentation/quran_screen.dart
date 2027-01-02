@@ -332,7 +332,7 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                             ayah: 1,
                             onPlaybackStarted: (number, ayah) {
                               if (context.mounted) {
-                                context.push('/quran/audio/surah/$number?ayah=$ayah');
+                                context.push('/quran/surah/$number?ayah=$ayah');
                               }
                             },
                           ),
@@ -401,7 +401,7 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                                   if (context.mounted) {
                                     final route = QuranAudioController.instance.isExternalPlayback
                                         ? '/quran/surah/$number?ayah=$ayah'
-                                        : '/quran/audio/surah/$number?ayah=$ayah';
+                                        : '/quran/surah/$number?ayah=$ayah';
                                     context.push(route);
                                   }
                                 },
