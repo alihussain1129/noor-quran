@@ -101,7 +101,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
               tabs: [
                 Tab(icon: Icon(Icons.menu_book_outlined), text: 'Read'),
-                Tab(icon: Icon(Icons.headphones_outlined), text: 'Listen'),
+                Tab(icon: Icon(Icons.headphones_outlined), text: 'Audio'),
                 Tab(icon: Icon(Icons.library_books_outlined), text: 'My Library'),
               ],
             ),
