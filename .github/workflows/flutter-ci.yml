@@ -246,7 +246,7 @@ jobs:
       - name: Check out tested source
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.source_branch || github.sha }}
 
       - name: Set up Java
         uses: actions/setup-java@v6
