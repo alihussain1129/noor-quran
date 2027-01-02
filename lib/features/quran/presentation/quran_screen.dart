@@ -337,7 +337,7 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                             },
                             onTaraweehPlaybackStarted: (number, start, end, episodeId) {
                               if (context.mounted) {
-                                context.push('/quran/taraweeh/$number?start=$start&end=$end&episode=${Uri.encodeComponent(episodeId)}');
+                                context.push('/quran/surah/$number?ayah=$start&passageStart=$start&passageEnd=$end&episode=${Uri.encodeQueryComponent(episodeId)}');
                               }
                             },
                           ),
@@ -412,7 +412,7 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                                 },
                                 onTaraweehPlaybackStarted: (number, start, end, episodeId) {
                                   if (context.mounted) {
-                                    context.push('/quran/taraweeh/$number?start=$start&end=$end&episode=${Uri.encodeComponent(episodeId)}');
+                                    context.push('/quran/surah/$number?ayah=$start&passageStart=$start&passageEnd=$end&episode=${Uri.encodeQueryComponent(episodeId)}');
                                   }
                                 },
                               ),
@@ -454,7 +454,7 @@ class _QuranAudioLibraryTab extends StatelessWidget {
                             context,
                             onPlaybackStarted: (number, start, end, episodeId) {
                               if (context.mounted) {
-                                context.push('/quran/taraweeh/$number?start=$start&end=$end&episode=${Uri.encodeComponent(episodeId)}');
+                                context.push('/quran/surah/$number?ayah=$start&passageStart=$start&passageEnd=$end&episode=${Uri.encodeQueryComponent(episodeId)}');
                               }
                             },
                           ),
