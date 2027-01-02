@@ -53,7 +53,24 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   @override
   void initState() {
     super.initState();
+    _audio.addListener(_onAudioChanged);
     _episodes = _repository.fetchEpisodes();
+  }
+
+  @override
+  void dispose() {
+    _audio.removeListener(_onAudioChanged);
+    _repository.dispose();
+    super.dispose();
+  }
+
+  void _onAudioChanged() {
+    if (!mounted) return;
+    final playbackError = _audio.playbackError;
+    if (playbackError != null && _audio.isExternalPlayback) {
+      _audio.clearPlaybackError();
+      _message('Taraweeh playback failed. Check the recording or download it again.');
+    }
   }
 
   Future<void> _refresh() async {
