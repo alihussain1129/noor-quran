@@ -169,6 +169,11 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
 
   void _onAudioChanged() {
     if (!mounted) return;
+    final playbackError = _audio.playbackError;
+    if (playbackError != null && !_audio.isExternalPlayback) {
+      _audio.clearPlaybackError();
+      _message(_audioErrorMessage(playbackError, action: 'played'));
+    }
     final currentAyah = _audio.currentAyah;
     if (_audio.playingSurah == widget.surah && currentAyah != null) {
       widget.onAyahChanged?.call(currentAyah);
