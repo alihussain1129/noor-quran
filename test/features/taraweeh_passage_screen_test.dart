@@ -32,7 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ayahs 2–3'), findsOneWidget);
+    expect(find.text('Only Ayahs 2–3'), findsOneWidget);
     expect(find.text('Ayah 2'), findsOneWidget);
     expect(find.text('Ayah 3'), findsOneWidget);
     expect(find.text('TEST-AYAH-2'), findsOneWidget);
