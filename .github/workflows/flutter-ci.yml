@@ -236,6 +236,7 @@ jobs:
             --title "Noor 1.0.0 — Wallpaper Studio (ARM64)" \
             --notes "Signed, obfuscated ARM64 Android APK built from the wallpaper optimization branch. APK signature verified by CI. This is a public prerelease build."
 
+  # Device validation build requested after the shared-reader changes.
   device-debug-apk:
     # Explicit manual opt-in or one-off push marker; this never publishes a release.
     if: (github.event_name == 'workflow_dispatch' && inputs.build_debug_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-debug]'))
