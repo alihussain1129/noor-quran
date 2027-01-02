@@ -36,6 +36,8 @@ Future<void> showQuranAudioSheet(
   required int ayah,
   ValueChanged<int>? onAyahChanged,
   void Function(int surah, int ayah)? onPlaybackStarted,
+  void Function(int surah, int startAyah, int endAyah, String episodeId)?
+      onTaraweehPlaybackStarted,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -47,6 +49,7 @@ Future<void> showQuranAudioSheet(
       ayah: ayah,
       onAyahChanged: onAyahChanged,
       onPlaybackStarted: onPlaybackStarted,
+      onTaraweehPlaybackStarted: onTaraweehPlaybackStarted,
     ),
   );
 }
@@ -57,12 +60,15 @@ class _QuranAudioSheet extends ConsumerStatefulWidget {
     required this.ayah,
     this.onAyahChanged,
     this.onPlaybackStarted,
+    this.onTaraweehPlaybackStarted,
   });
 
   final int surah;
   final int ayah;
   final ValueChanged<int>? onAyahChanged;
   final void Function(int surah, int ayah)? onPlaybackStarted;
+  final void Function(int surah, int startAyah, int endAyah, String episodeId)?
+      onTaraweehPlaybackStarted;
 
   @override
   ConsumerState<_QuranAudioSheet> createState() => _QuranAudioSheetState();
@@ -818,11 +824,13 @@ class _QuranAudioSheetState extends ConsumerState<_QuranAudioSheet> {
                     child: OutlinedButton.icon(
                       onPressed: () => showLuhaidanJamaatSheet(
                         context,
-                        onPlaybackStarted: (surah, ayah) {
+                        onPlaybackStarted: (surah, startAyah, endAyah, episodeId) {
                           if (!mounted) return;
                           // Dismiss the parent Quran-audio sheet as well.
                           Navigator.of(context).pop();
-                          widget.onPlaybackStarted?.call(surah, ayah);
+                          widget.onTaraweehPlaybackStarted?.call(
+                            surah, startAyah, endAyah, episodeId,
+                          );
                         },
                       ),
                       icon: const Icon(Icons.mosque_rounded),
