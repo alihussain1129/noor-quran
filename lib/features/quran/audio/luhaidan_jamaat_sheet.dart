@@ -60,7 +60,6 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
   @override
   void dispose() {
     _audio.removeListener(_onAudioChanged);
-    _repository.dispose();
     super.dispose();
   }
 
