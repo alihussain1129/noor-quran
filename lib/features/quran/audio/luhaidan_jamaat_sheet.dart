@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../core/content/content_registry_repository.dart';
+import '../../../core/content/content_providers.dart';
 import '../data/quran_providers.dart';
 import '../data/surah_meta_data.dart';
 import 'ayah_timeline.dart';
@@ -159,7 +160,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     if (!approved) {
       if (mounted && showFailure) {
         _message(
-          'Offline downloads are disabled until the project owner clears this podcast's offline-storage permission. Streaming remains available.',
+          "Offline downloads are disabled until the project owner clears this podcast's offline-storage permission. Streaming remains available.",
         );
       }
       return false;
