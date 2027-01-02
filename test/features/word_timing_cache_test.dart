@@ -24,7 +24,7 @@ void main() {
   test('persists and reads timing JSON beside its exact audio file', () async {
     final payload = {
       'surah': 1,
-      'audio': {'sha256': 'a' * 64},
+      'audio': {'sha256': List.filled(64, 'a').join()},
       'words': [
         {'ayah': '1:1', 'position': 1, 'start': 0, 'end': 1},
       ],
