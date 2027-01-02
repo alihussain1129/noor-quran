@@ -231,3 +231,43 @@ jobs:
             --title "Noor 1.0.0 — Wallpaper Studio (ARM64)" \
             --notes "Signed, obfuscated ARM64 Android APK built from the wallpaper optimization branch. APK signature verified by CI. This is a public prerelease build."
 
+  device-debug-apk:
+    # One-off opt-in through a commit message; this does not publish a release.
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[build-debug]')
+    needs: analyze-test-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out tested source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies and stage offline Urdu Tafseer database
+        run: |
+          flutter pub get
+          dart run tools/build_prebuilt_tafseer.dart
+          python3 tools/stage_prebuilt_asset.py
+
+      - name: Build ARM64 debug APK
+        run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Upload device-test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: noor-device-test-arm64-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
