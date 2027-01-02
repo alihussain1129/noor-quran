@@ -159,7 +159,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     if (!approved) {
       if (mounted && showFailure) {
         _message(
-          'Offline downloads are disabled until storage permission for this podcast is reviewed in Sources. Streaming remains available.',
+          'Offline downloads are disabled until the project owner clears this podcast's offline-storage permission. Streaming remains available.',
         );
       }
       return false;
@@ -263,7 +263,7 @@ class _LuhaidanJamaatSheetState extends ConsumerState<_LuhaidanJamaatSheet> {
     if (!await _podcastOfflineStorageApproved()) {
       if (mounted) {
         _message(
-          'Offline downloads are disabled until storage permission for this podcast is reviewed in Sources. Streaming remains available.',
+          'Offline downloads are disabled until the project owner clears this podcast's offline-storage permission. Streaming remains available.',
         );
       }
       return;
