@@ -75,6 +75,16 @@ class QuranAudioController extends ChangeNotifier {
 
   void clearPlaybackError() => _playbackError = null;
 
+  @override
+  void dispose() {
+    if (_errorSub != null) unawaited(_errorSub!.cancel());
+    if (_positionSub != null) unawaited(_positionSub!.cancel());
+    if (_positionSaveSub != null) unawaited(_positionSaveSub!.cancel());
+    if (_stateSub != null) unawaited(_stateSub!.cancel());
+    _dio.close(force: true);
+    super.dispose();
+  }
+
   void _onPlaybackError(PlayerException error) {
     _playbackError = error;
     _timingLoading = false;
