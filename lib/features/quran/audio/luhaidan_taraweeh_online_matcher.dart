@@ -122,6 +122,9 @@ class LuhaidanTaraweehOnlineMatcher {
         lastAyah == null ||
         surah < 1 ||
         surah > surahMetaData.length ||
+        firstAyah < 1 ||
+        lastAyah < firstAyah ||
+        lastAyah > surahMetaData[surah - 1].ayahs ||
         actualDurationMs <= 0 ||
         !wordTimeline.matchesRecording(
           expectedAudioUrl: wordTimeline.audioUrl,
