@@ -24,7 +24,13 @@ const _mp3QuranV4Base = 'https://api.mp3quran.net/v4/recitations';
 /// outlives the audio sheet, so the reader and the player bar keep following
 /// the audio after the sheet closes.
 class QuranAudioController extends ChangeNotifier {
-  QuranAudioController._();
+  QuranAudioController._() {
+    _errorSub = _player.player.errorStream.listen((error) {
+      _playbackError = error;
+      _timingLoading = false;
+      notifyListeners();
+    });
+  }
   static final QuranAudioController instance = QuranAudioController._();
 
   final QuranAudioPlayer _player = QuranAudioPlayer.instance;
@@ -47,6 +53,8 @@ class QuranAudioController extends ChangeNotifier {
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<Duration>? _positionSaveSub;
   StreamSubscription<PlayerState>? _stateSub;
+  StreamSubscription<PlayerException>? _errorSub;
+  PlayerException? _playbackError;
   int _lastPositionSaveSecond = -1;
   bool _savingPosition = false;
   bool _timingLoading = false;
@@ -67,6 +75,9 @@ class QuranAudioController extends ChangeNotifier {
   bool get repeatAyah => _repeatAyah;
   bool get hasTiming => _timeline != null || _wordTimeline != null;
   bool get timingLoading => _timingLoading;
+  PlayerException? get playbackError => _playbackError;
+
+  void clearPlaybackError() => _playbackError = null;
 
   /// Prepares CC0 word timings when a matching Al-Luhaidan audio file is
   /// downloaded. This makes the first offline playback highlight-ready.
@@ -243,6 +254,7 @@ class QuranAudioController extends ChangeNotifier {
     _currentAyah = null;
     _repeatSeekPending = false;
     _timingLoading = true;
+    _playbackError = null;
     notifyListeners();
 
     try {
@@ -475,6 +487,7 @@ class QuranAudioController extends ChangeNotifier {
     // until the player's actual position enters its first span.
     _currentAyah = null;
     _timingLoading = false;
+    _playbackError = null;
     _repeatAyah = false;
     _repeatSeekPending = false;
     notifyListeners();
